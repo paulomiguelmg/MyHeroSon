@@ -1,0 +1,56 @@
+class_name FormData
+extends Resource
+
+## Define uma Forma do herói: aparência, corpo, física e habilidades.
+## Cada Forma é um arquivo .tres em data/forms/. O Player e os estados
+## leem os valores daqui, então trocar de Forma = trocar este recurso.
+
+@export var id: StringName = &"base"
+@export var display_name: String = "Base"
+
+@export_group("Aparência")
+## Animações da Forma (usado quando houver arte; no greybox fica vazio).
+@export var sprite_frames: SpriteFrames
+## Cor do retângulo provisório (greybox).
+@export var placeholder_color: Color = Color(0.25, 0.55, 0.95)
+
+@export_group("Corpo")
+## Tamanho da colisão em pixels (largura, altura). A origem fica nos pés.
+@export var body_size: Vector2 = Vector2(14.0, 30.0)
+## Área que recebe dano (usada quando existir o HurtboxComponent).
+@export var hurtbox_size: Vector2 = Vector2(12.0, 26.0)
+
+@export_group("Corrida")
+## Velocidade de corrida em pixels por segundo.
+@export var run_speed: float = 90.0
+
+@export_group("Pulo e gravidade")
+## Velocidade inicial do pulo (px/s, para cima).
+@export var jump_velocity: float = 320.0
+## Aceleração da gravidade (px/s²).
+@export var gravity: float = 900.0
+## Velocidade máxima de queda (px/s).
+@export var max_fall_speed: float = 340.0
+## Quanto da subida sobra ao soltar o botão de pulo (0 = para na hora).
+@export_range(0.0, 1.0) var jump_cut_multiplier: float = 0.3
+
+@export_group("Dash")
+## Velocidade do dash (px/s). Também é a velocidade no ar do dash-jump.
+@export var dash_speed: float = 210.0
+## Duração máxima do dash (s).
+@export var dash_duration: float = 0.45
+## Quantos dashes no ar por pulo.
+@export var max_air_dashes: int = 1
+
+@export_group("Parede")
+@export var can_wall_jump: bool = true
+## Velocidade máxima de queda deslizando na parede (px/s).
+@export var wall_slide_speed: float = 90.0
+## Impulso do wall-jump: x = para longe da parede, y = para cima.
+@export var wall_jump_velocity: Vector2 = Vector2(150.0, 300.0)
+## Tempo (s) em que o input horizontal fica travado após o wall-jump.
+@export var wall_jump_lock_time: float = 0.12
+
+@export_group("Habilidades")
+## Tags de exploração (ex.: &"break_blocks"). Portões checam estas tags.
+@export var abilities: Array[StringName] = []

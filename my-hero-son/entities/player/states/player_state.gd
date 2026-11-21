@@ -1,0 +1,36 @@
+class_name PlayerState
+extends State
+
+## Base dos estados do Player: guarda a referência ao Player e oferece
+## atalhos usados por vários estados.
+
+const IDLE: StringName = &"Idle"
+const RUN: StringName = &"Run"
+const JUMP: StringName = &"Jump"
+const FALL: StringName = &"Fall"
+const DASH: StringName = &"Dash"
+const WALL_SLIDE: StringName = &"WallSlide"
+const WALL_JUMP: StringName = &"WallJump"
+
+## Preenchido pelo Player no _ready.
+var player: Player
+
+
+func change_state(next_state: StringName, data: Dictionary = {}) -> void:
+	finished.emit(next_state, data)
+
+
+## Estado certo ao tocar o chão: correndo se houver input, parado se não.
+func get_ground_state() -> StringName:
+	return RUN if player.get_input_direction() != 0 else IDLE
+
+
+## Ações comuns no ar (wall-jump e dash aéreo). Retorna true se trocou de estado.
+func try_air_actions() -> bool:
+	if player.wants_jump() and player.form.can_wall_jump and player.get_adjacent_wall() != 0:
+		change_state(WALL_JUMP)
+		return true
+	if Input.is_action_just_pressed(&"dash") and player.air_dashes_left > 0:
+		change_state(DASH)
+		return true
+	return false

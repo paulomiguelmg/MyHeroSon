@@ -1,0 +1,189 @@
+class_name Player
+extends CharacterBody2D
+
+## Jogador. Cuida do input "guardado" (jump buffer), do coyote time e da
+## Forma atual. A lógica de cada movimento fica nos estados (pasta states/).
+##
+## Ordem de cada frame de física:
+##   1. guarda o aperto de pulo (buffer)
+##   2. o estado atual decide a velocidade (ou troca de estado)
+##   3. move_and_slide()
+##   4. atualiza chão/coyote com o resultado do movimento
+
+## Distância (px) usada para detectar parede ao lado.
+const WALL_CHECK_DISTANCE: float = 4.0
+## Quanto o "olho" do greybox se desloca para indicar a direção.
+const EYE_OFFSET: float = 3.0
+const EYE_HEIGHT: float = 6.0
+## Qual animação do SpriteFrames toca em cada estado.
+const STATE_ANIMATIONS: Dictionary[StringName, StringName] = {
+	&"Idle": &"idle",
+	&"Run": &"run",
+	&"Jump": &"jump",
+	&"Fall": &"fall",
+	&"Dash": &"dash",
+	&"WallSlide": &"wall_slide",
+	&"WallJump": &"jump",
+}
+
+@export var form: FormData
+
+@export_group("Tolerâncias")
+## Tempo (s) em que ainda dá para pular depois de sair da borda.
+@export var coyote_time: float = 0.1
+## Tempo (s) em que um aperto de pulo antecipado fica guardado.
+@export var jump_buffer_time: float = 0.12
+
+## 1 = olhando para a direita, -1 = para a esquerda.
+var facing: int = 1
+var air_dashes_left: int = 0
+## Verdadeiro durante um dash-jump: no ar, anda na velocidade do dash.
+var is_dash_jumping: bool = false
+
+var _coyote_timer: float = 0.0
+var _jump_buffer_timer: float = 0.0
+var _can_cut_jump: bool = false
+
+@onready var _collision_shape: CollisionShape2D = $CollisionShape2D
+@onready var _body: ColorRect = $Body
+@onready var _eye: ColorRect = $Body/Eye
+@onready var _sprite: AnimatedSprite2D = $Sprite
+@onready var _state_label: Label = $StateLabel
+@onready var _state_machine: StateMachine = $StateMachine
+
+
+func _ready() -> void:
+	apply_form(form)
+	for child: Node in _state_machine.get_children():
+		var state: PlayerState = child as PlayerState
+		if state:
+			state.player = self
+	_state_machine.state_changed.connect(_on_state_changed)
+	_state_machine.start()
+
+
+func _physics_process(delta: float) -> void:
+	_update_jump_buffer(delta)
+	_state_machine.physics_update(delta)
+	move_and_slide()
+	_update_ground_status(delta)
+
+
+## Aplica uma Forma: tamanho da colisão, visual e atributos.
+func apply_form(new_form: FormData) -> void:
+	form = new_form
+	var shape: RectangleShape2D = RectangleShape2D.new()
+	shape.size = form.body_size
+	_collision_shape.shape = shape
+	_collision_shape.position = Vector2(0.0, -form.body_size.y / 2.0)
+	_body.size = form.body_size
+	_body.position = Vector2(-form.body_size.x / 2.0, -form.body_size.y)
+	_body.color = form.placeholder_color
+	# Com arte: mostra o sprite. Sem arte: mostra o retângulo greybox.
+	var has_art: bool = form.sprite_frames != null
+	_sprite.visible = has_art
+	_body.visible = not has_art
+	if has_art:
+		_sprite.sprite_frames = form.sprite_frames
+	air_dashes_left = form.max_air_dashes
+	_update_facing_visual()
+
+
+## Direção do input horizontal: -1, 0 ou 1 (sem meio-termo, para ser "snappy").
+func get_input_direction() -> int:
+	return int(signf(Input.get_axis(&"move_left", &"move_right")))
+
+
+func set_facing(direction: int) -> void:
+	if direction != 0 and direction != facing:
+		facing = direction
+		_update_facing_visual()
+
+
+func move_horizontally(direction: int, speed: float) -> void:
+	velocity.x = direction * speed
+	set_facing(direction)
+
+
+## Velocidade horizontal no ar: a do dash se estiver num dash-jump.
+func get_air_speed() -> float:
+	return form.dash_speed if is_dash_jumping else form.run_speed
+
+
+func apply_gravity(delta: float, max_fall_speed: float = -1.0) -> void:
+	var limit: float = form.max_fall_speed if max_fall_speed < 0.0 else max_fall_speed
+	velocity.y = minf(velocity.y + form.gravity * delta, limit)
+
+
+## Existe um aperto de pulo guardado no buffer?
+func wants_jump() -> bool:
+	return _jump_buffer_timer > 0.0
+
+
+func has_coyote_time() -> bool:
+	return _coyote_timer > 0.0
+
+
+## Começa um pulo: aplica a velocidade e consome buffer e coyote time.
+func start_jump(vertical_speed: float) -> void:
+	velocity.y = -vertical_speed
+	_jump_buffer_timer = 0.0
+	_coyote_timer = 0.0
+	_can_cut_jump = true
+
+
+## Pulo de altura variável: soltar o botão corta a subida (uma vez por pulo).
+func apply_jump_cut() -> void:
+	if _can_cut_jump and velocity.y < 0.0 and not Input.is_action_pressed(&"jump"):
+		velocity.y *= form.jump_cut_multiplier
+		_can_cut_jump = false
+
+
+## Tem parede encostada do lado `side` (-1 esquerda, 1 direita)?
+func is_touching_wall(side: int) -> bool:
+	return test_move(global_transform, Vector2(side * WALL_CHECK_DISTANCE, 0.0))
+
+
+## Lado da parede encostada (-1, 1) ou 0. Prioriza o lado do input.
+func get_adjacent_wall() -> int:
+	var direction: int = get_input_direction()
+	if direction != 0 and is_touching_wall(direction):
+		return direction
+	if is_touching_wall(facing):
+		return facing
+	if is_touching_wall(-facing):
+		return -facing
+	return 0
+
+
+func _update_jump_buffer(delta: float) -> void:
+	if Input.is_action_just_pressed(&"jump"):
+		_jump_buffer_timer = jump_buffer_time
+	else:
+		_jump_buffer_timer = maxf(_jump_buffer_timer - delta, 0.0)
+
+
+func _update_ground_status(delta: float) -> void:
+	if is_on_floor():
+		_coyote_timer = coyote_time
+		air_dashes_left = form.max_air_dashes
+		is_dash_jumping = false
+		_can_cut_jump = false
+	else:
+		_coyote_timer = maxf(_coyote_timer - delta, 0.0)
+
+
+## Vira o sprite (a arte olha para a direita) e move o "olho" do greybox.
+func _update_facing_visual() -> void:
+	_sprite.flip_h = facing < 0
+	_eye.position = Vector2(
+		(_body.size.x - _eye.size.x) / 2.0 + facing * EYE_OFFSET,
+		EYE_HEIGHT
+	)
+
+
+func _on_state_changed(state_name: StringName) -> void:
+	_state_label.text = String(state_name)
+	var animation: StringName = STATE_ANIMATIONS.get(state_name, &"idle")
+	if _sprite.sprite_frames and _sprite.sprite_frames.has_animation(animation):
+		_sprite.play(animation)

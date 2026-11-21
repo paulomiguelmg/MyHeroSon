@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/player/player.gd" id="1_player"]
+[ext_resource type="Resource" path="res://data/forms/base_form.tres" id="2_form"]
+[ext_resource type="Script" path="res://components/state_machine.gd" id="3_sm"]
+[ext_resource type="Script" path="res://entities/player/states/idle.gd" id="4_idle"]
+[ext_resource type="Script" path="res://entities/player/states/run.gd" id="5_run"]
+[ext_resource type="Script" path="res://entities/player/states/jump.gd" id="6_jump"]
+[ext_resource type="Script" path="res://entities/player/states/fall.gd" id="7_fall"]
+[ext_resource type="Script" path="res://entities/player/states/dash.gd" id="8_dash"]
+[ext_resource type="Script" path="res://entities/player/states/wall_slide.gd" id="9_wall_slide"]
+[ext_resource type="Script" path="res://entities/player/states/wall_jump.gd" id="10_wall_jump"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(14, 30)
+
+[node name="Player" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_player")
+form = ExtResource("2_form")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -15)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Body" type="ColorRect" parent="."]
+offset_left = -7.0
+offset_top = -30.0
+offset_right = 7.0
+mouse_filter = 2
+color = Color(0.25, 0.55, 0.95, 1)
+
+[node name="Eye" type="ColorRect" parent="Body"]
+offset_left = 8.0
+offset_top = 6.0
+offset_right = 12.0
+offset_bottom = 10.0
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+visible = false
+offset = Vector2(0, -32)
+
+[node name="StateLabel" type="Label" parent="."]
+offset_left = -40.0
+offset_top = -76.0
+offset_right = 40.0
+offset_bottom = -65.0
+theme_override_font_sizes/font_size = 8
+text = "Idle"
+horizontal_alignment = 1
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("3_sm")
+initial_state = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("4_idle")
+
+[node name="Run" type="Node" parent="StateMachine"]
+script = ExtResource("5_run")
+
+[node name="Jump" type="Node" parent="StateMachine"]
+script = ExtResource("6_jump")
+
+[node name="Fall" type="Node" parent="StateMachine"]
+script = ExtResource("7_fall")
+
+[node name="Dash" type="Node" parent="StateMachine"]
+script = ExtResource("8_dash")
+
+[node name="WallSlide" type="Node" parent="StateMachine"]
+script = ExtResource("9_wall_slide")
+
+[node name="WallJump" type="Node" parent="StateMachine"]
+script = ExtResource("10_wall_jump")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(0, -24)
