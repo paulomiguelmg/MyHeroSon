@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FormData" format=3]
+
+[ext_resource type="Script" path="res://resources/form_data.gd" id="1_form"]
+
+[resource]
+script = ExtResource("1_form")
+id = &"tiger"
+display_name = "Tigre"
+placeholder_color = Color(0.95, 0.55, 0.15, 1)
+body_size = Vector2(20, 54)
+hurtbox_size = Vector2(18, 50)
+run_speed = 180.0
+jump_velocity = 420.0
+gravity = 1500.0
+max_fall_speed = 560.0
+jump_cut_multiplier = 0.3
+dash_speed = 345.0
+dash_duration = 0.4
+max_air_dashes = 0
+can_wall_jump = true
+wall_slide_speed = 160.0
+wall_jump_velocity = Vector2(240, 420)
+wall_jump_lock_time = 0.12
+abilities = Array[StringName]([&"break_blocks"])

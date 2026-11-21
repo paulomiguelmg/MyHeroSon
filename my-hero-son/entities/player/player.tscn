@@ -10,6 +10,9 @@
 [ext_resource type="Script" path="res://entities/player/states/dash.gd" id="8_dash"]
 [ext_resource type="Script" path="res://entities/player/states/wall_slide.gd" id="9_wall_slide"]
 [ext_resource type="Script" path="res://entities/player/states/wall_jump.gd" id="10_wall_jump"]
+[ext_resource type="Resource" path="res://data/forms/tiger_form.tres" id="11_tiger"]
+[ext_resource type="Script" path="res://entities/player/form_component.gd" id="12_form_component"]
+[ext_resource type="Script" path="res://resources/form_data.gd" id="13_form_data"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(14, 30)
@@ -18,7 +21,6 @@ size = Vector2(14, 30)
 collision_layer = 2
 collision_mask = 1
 script = ExtResource("1_player")
-form = ExtResource("2_form")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -15)
@@ -79,3 +81,8 @@ script = ExtResource("10_wall_jump")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(0, -24)
+
+[node name="FormComponent" type="Node" parent="." node_paths=PackedStringArray("body")]
+script = ExtResource("12_form_component")
+body = NodePath("..")
+forms = Array[ExtResource("13_form_data")]([ExtResource("2_form"), ExtResource("11_tiger")])

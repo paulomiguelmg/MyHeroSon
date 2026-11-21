@@ -16,7 +16,7 @@ color = Color(0.09, 0.1, 0.16, 1)
 
 [node name="Layout" type="StaticBody2D" parent="."]
 script = ExtResource("1_layout")
-blocks = Array[Rect2]([Rect2(-24, -600, 24, 1080), Rect2(0, 360, 600, 120), Rect2(600, 432, 96, 48), Rect2(696, 360, 408, 120), Rect2(840, 312, 48, 48), Rect2(168, 294, 96, 12), Rect2(312, 240, 96, 12), Rect2(456, 186, 72, 12), Rect2(1104, -240, 24, 528), Rect2(1104, 360, 336, 120), Rect2(1416, -600, 24, 960), Rect2(1224, -150, 96, 12)])
+blocks = Array[Rect2]([Rect2(-24, -600, 24, 1080), Rect2(0, 360, 600, 120), Rect2(600, 432, 96, 48), Rect2(696, 360, 408, 120), Rect2(840, 312, 48, 48), Rect2(168, 294, 96, 12), Rect2(312, 240, 96, 12), Rect2(456, 186, 72, 12), Rect2(1104, -240, 24, 528), Rect2(1104, 360, 336, 120), Rect2(1416, -600, 24, 960), Rect2(1224, -150, 96, 12), Rect2(912, 258, 144, 51)])
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector2(72, 360)
@@ -29,4 +29,4 @@ offset_top = 2.0
 offset_right = 476.0
 offset_bottom = 14.0
 theme_override_font_sizes/font_size = 8
-text = "Setas/WASD: mover  |  Z/Espaco: pular  |  X/Shift: dash"
+text = "Setas/WASD: mover  |  Z/Espaco: pular  |  X/Shift: dash  |  C/Q: trocar Forma"

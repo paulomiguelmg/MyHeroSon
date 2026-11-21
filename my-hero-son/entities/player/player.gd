@@ -26,7 +26,9 @@ const STATE_ANIMATIONS: Dictionary[StringName, StringName] = {
 	&"WallJump": &"jump",
 }
 
-@export var form: FormData
+## Cor do "piscar" quando a troca de Forma é negada.
+const DENIED_FLASH_COLOR: Color = Color(1.0, 0.25, 0.25)
+const DENIED_FLASH_TIME: float = 0.25
 
 @export_group("Tolerâncias")
 ## Tempo (s) em que ainda dá para pular depois de sair da borda.
@@ -34,6 +36,8 @@ const STATE_ANIMATIONS: Dictionary[StringName, StringName] = {
 ## Tempo (s) em que um aperto de pulo antecipado fica guardado.
 @export var jump_buffer_time: float = 0.12
 
+## Forma atual (quem decide é o FormComponent; o Player só aplica).
+var form: FormData
 ## 1 = olhando para a direita, -1 = para a esquerda.
 var facing: int = 1
 var air_dashes_left: int = 0
@@ -43,6 +47,7 @@ var is_dash_jumping: bool = false
 var _coyote_timer: float = 0.0
 var _jump_buffer_timer: float = 0.0
 var _can_cut_jump: bool = false
+var _current_state_name: StringName = &""
 
 @onready var _collision_shape: CollisionShape2D = $CollisionShape2D
 @onready var _body: ColorRect = $Body
@@ -50,10 +55,14 @@ var _can_cut_jump: bool = false
 @onready var _sprite: AnimatedSprite2D = $Sprite
 @onready var _state_label: Label = $StateLabel
 @onready var _state_machine: StateMachine = $StateMachine
+@onready var _form_component: FormComponent = $FormComponent
 
 
 func _ready() -> void:
-	apply_form(form)
+	apply_form(_form_component.get_current_form())
+	air_dashes_left = form.max_air_dashes
+	_form_component.form_changed.connect(apply_form)
+	_form_component.form_change_denied.connect(_on_form_change_denied)
 	for child: Node in _state_machine.get_children():
 		var state: PlayerState = child as PlayerState
 		if state:
@@ -64,6 +73,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_update_jump_buffer(delta)
+	_handle_form_input()
 	_state_machine.physics_update(delta)
 	move_and_slide()
 	_update_ground_status(delta)
@@ -85,8 +95,10 @@ func apply_form(new_form: FormData) -> void:
 	_body.visible = not has_art
 	if has_art:
 		_sprite.sprite_frames = form.sprite_frames
-	air_dashes_left = form.max_air_dashes
+	# Trocar de Forma nunca recarrega o dash aéreo (só limita ao novo máximo).
+	air_dashes_left = mini(air_dashes_left, form.max_air_dashes)
 	_update_facing_visual()
+	_play_state_animation()
 
 
 ## Direção do input horizontal: -1, 0 ou 1 (sem meio-termo, para ser "snappy").
@@ -182,8 +194,27 @@ func _update_facing_visual() -> void:
 	)
 
 
-func _on_state_changed(state_name: StringName) -> void:
-	_state_label.text = String(state_name)
-	var animation: StringName = STATE_ANIMATIONS.get(state_name, &"idle")
-	if _sprite.sprite_frames and _sprite.sprite_frames.has_animation(animation):
+func _handle_form_input() -> void:
+	if Input.is_action_just_pressed(&"form_next"):
+		_form_component.cycle(1)
+	elif Input.is_action_just_pressed(&"form_prev"):
+		_form_component.cycle(-1)
+
+
+func _play_state_animation() -> void:
+	var animation: StringName = STATE_ANIMATIONS.get(_current_state_name, &"idle")
+	if _sprite.visible and _sprite.sprite_frames and _sprite.sprite_frames.has_animation(animation):
 		_sprite.play(animation)
+
+
+func _on_state_changed(state_name: StringName) -> void:
+	_current_state_name = state_name
+	_state_label.text = String(state_name)
+	_play_state_animation()
+
+
+## Feedback de troca negada: o personagem pisca em vermelho.
+func _on_form_change_denied(_form: FormData) -> void:
+	modulate = DENIED_FLASH_COLOR
+	var tween: Tween = create_tween()
+	tween.tween_property(self, "modulate", Color.WHITE, DENIED_FLASH_TIME)
