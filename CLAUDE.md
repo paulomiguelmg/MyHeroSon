@@ -13,6 +13,10 @@ Fonte da verdade do projeto: premissas de design, arquitetura, padrões de GDScr
 
 Jogo 2D de ação e plataforma em pixel art retrô, com estrutura de **metroidvania**. O protagonista é inspirado no filho do autor.
 
+**História:** um cientista perde a esposa e o filho em um atentado. Com tudo o que sabe, reconstrói o filho como um robô, e os dois partem para fazer justiça contra quem destruiu a família. (O conceito #33 em `my-hero-son/Images/`, o menino meio ciborgue, combina com essa premissa.)
+
+**Protótipo anterior:** a branch `prototipo-toque` no GitHub guarda uma versão antiga e pequena do jogo (fase em texto, inimigo andador, torre que mira, tiro com limite de 3, barra de vida, parallax, controles de toque). Serve como **referência de design**, não de código: a arquitetura dela não segue este guia.
+
 As referências (Mega Man X5, Mega Man ZX) servem para a **sensação de jogo** (controles, ritmo, estrutura). Personagens, nomes, arte, música e fases são **originais**. Não copie assets, nomes nem design de fases desses jogos.
 
 ### 1.1 Movimentação (pilar nº 1: controles "snappy")
@@ -200,6 +204,7 @@ reference/         arte conceitual (não usada no jogo)
 ---
 
 ## 5. Decisões tomadas
+- Git: repositório `paulomiguelmg/MyHeroSon` no GitHub. O trabalho do dia a dia vai para a branch **`dev`**; a **`main`** só recebe versões finais, quando o dono pedir. Nunca enviar direto para `main`.
 - Resolução 480×270, janela padrão 1440×810, escala inteira, filtro Nearest (já configurado no `project.godot`).
 - Input: setas/WASD mover, Z/Espaço pular, X/Shift dash; controle: A pula, B/RB dash.
 - Sprites do herói: canvas 64×64 (PixelLab), personagem ~60 px de altura, pés na última linha do quadro. Colisão da Forma base 16×48. Física e sala de teste foram escaladas 1,5× em relação ao greybox inicial (mesmo "tempo" de pulo/dash).
