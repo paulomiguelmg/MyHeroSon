@@ -13,7 +13,7 @@ Fonte da verdade do projeto: premissas de design, arquitetura, padrões de GDScr
 
 Jogo 2D de ação e plataforma em pixel art retrô, com estrutura de **metroidvania**. O protagonista é inspirado no filho do autor.
 
-**História:** um cientista perde a esposa e o filho em um atentado. Com tudo o que sabe, reconstrói o filho como um robô, e os dois partem para fazer justiça contra quem destruiu a família. (O conceito #33 em `my-hero-son/Images/`, o menino meio ciborgue, combina com essa premissa.)
+**História:** um cientista perde a esposa e o filho em um atentado. Com tudo o que sabe, reconstrói o filho como um robô, e os dois partem para fazer justiça contra quem destruiu a família. (O conceito em `my-hero-son/reference/rival/`, o menino meio ciborgue, combina com essa premissa.)
 
 **Protótipo anterior:** a branch `prototipo-toque` no GitHub guarda uma versão antiga e pequena do jogo (fase em texto, inimigo andador, torre que mira, tiro com limite de 3, barra de vida, parallax, controles de toque). Serve como **referência de design**, não de código: a arquitetura dela não segue este guia.
 
@@ -54,7 +54,49 @@ As referências (Mega Man X5, Mega Man ZX) servem para a **sensação de jogo** 
   - `display/window/stretch/mode="viewport"`, `stretch/scale_mode="integer"`
   - `rendering/textures/canvas_textures/default_texture_filter=0` (Nearest)
   - `rendering/2d/snap/snap_2d_transforms_to_pixel=true`
-- Arte de referência (pixel arts do autor e artes de conceito) fica em `Miguel Images/` e `my-hero-son/Images/`. É **material de referência**, não sprite final.
+- Arte de referência (pixel arts do autor e artes de conceito) fica em `my-hero-son/reference/<personagem>/`. É **material de referência**, não sprite final. A pasta tem `.gdignore`, então o Godot não importa nada dela.
+
+### 1.5 Guia de sprites (PixelLab)
+Trabalhamos **personagem por personagem**: um personagem só avança para o próximo quando estiver completo e testado no jogo.
+
+**Padrão visual (vale para todos):**
+- Visão **lateral**, olhando para a **direita** (o jogo espelha para a esquerda).
+- **Pés na última linha** do quadro e corpo centralizado na horizontal. Assim a origem fica nos pés, como o código espera.
+- Contorno preto de uma cor só, shading *basic/medium*, detail *medium*. Sem anti-aliasing, fundo transparente.
+- Paleta limitada e fixa por personagem. Nada de preto puro na armadura: usar cinza-grafite, para destacar no fundo escuro.
+
+**Tamanho do canvas:**
+| Tipo | Canvas | Altura aproximada do personagem |
+|---|---|---|
+| Herói e Formas | 64×64 | ~58–62 px |
+| Inimigos comuns | 64×64 | 24–48 px |
+| Chefes | 128×128 | 80–120 px |
+
+**Animações por tipo** (quadros sugeridos; os marcados com * vêm depois):
+| Herói / Forma | Quadros | | Inimigo comum | Quadros | | Chefe | Quadros |
+|---|---|---|---|---|---|---|---|
+| idle | 4 | | idle | 2–4 | | idle | 4 |
+| run | 8 | | move | 4–6 | | move | 6 |
+| jump (subindo) | 2 | | attack | 3–4 | | ataque 1, 2, 3 | 4–6 cada |
+| fall | 2 | | hurt | 1–2 | | hurt | 2 |
+| dash | 2–3 | | death | 4–6 | | death | 6 |
+| wall_slide | 2 | | | | | intro | 4 |
+| wall_jump | 2 | | | | | | |
+| hurt | 2 | | | | | | |
+| shoot* (parado/correndo/no ar) | 2–8 | | | | | | |
+| transform* | 4–6 | | | | | | |
+
+**Arquivos:**
+- Um PNG por animação: `assets/sprites/<personagem>/<personagem>_<animação>.png` (ex.: `hero/hero_run.png`, `tiger/tiger_idle.png`).
+- Quadros do mesmo tamanho, em **faixa horizontal** ou em grade. Se vier em grade, avisar quantas linhas e colunas.
+- Nome de pasta = id do personagem em inglês `snake_case` (o mesmo usado em `reference/`).
+
+**Fluxo de cada personagem:**
+1. Gerar o personagem base no PixelLab a partir da referência em `reference/<personagem>/`.
+2. Aprovar a pose base (o Claude avalia tamanho, contraste e identidade).
+3. Gerar as animações da tabela a partir da pose base.
+4. Salvar os PNGs em `assets/sprites/<personagem>/`.
+5. O Claude monta o `SpriteFrames` (`data/forms/<forma>_frames.tres` ou junto da cena do inimigo/chefe), liga as animações aos estados e testa.
 
 ---
 
@@ -137,7 +179,6 @@ Os nomes devem ser configurados em `project.godot` (`layer_names/2d_physics`) qu
 Jogo Antigravit/
 ├── CLAUDE.md
 ├── Godot_v4.6.1-stable_win64.exe/   # engine (pasta com o .exe)
-├── Miguel Images/                   # pixel arts do autor inspiradas no filho (referência do herói)
 └── my-hero-son/                     # projeto Godot
     ├── project.godot                # main scene: levels/rooms/room_test_01.tscn
     ├── autoload/event_bus.gd        # EventBus (autoload): form_changed
@@ -145,7 +186,7 @@ Jogo Antigravit/
     │   ├── state.gd                 # State (base genérica)
     │   └── state_machine.gd         # StateMachine (o dono chama start/physics_update)
     ├── resources/form_data.gd       # FormData
-    ├── assets/sprites/player/base_v2.png  # sprite sheet PixelLab v2 (4×4 quadros de 64×64, olhando p/ direita)
+    ├── assets/sprites/hero/hero_sheet_v2.png  # sprite sheet PixelLab v2 (4×4 quadros de 64×64, olhando p/ direita)
     ├── data/forms/base_form.tres    # Forma base (valores de física ajustáveis)
     ├── data/forms/base_frames.tres  # SpriteFrames da Forma base (idle, run, jump, fall, dash, wall_slide)
     ├── data/forms/tiger_form.tres   # Forma Tigre de teste (greybox laranja, 20×54, sem dash aéreo)
@@ -156,10 +197,17 @@ Jogo Antigravit/
     ├── levels/
     │   ├── greybox_layout.gd        # GreyboxLayout: blocos sólidos a partir de Array[Rect2]
     │   └── rooms/room_test_01.tscn  # sala de teste de movimentação
-    ├── node_2d.tscn                 # legado: primeiro teste (não é mais a main scene)
-    ├── new_script.gd                # legado: PlayerBody antigo (enum renomeado p/ MoveState)
-    └── Images/                      # sprite sheet antiga + 43 artes de conceito (chefes/inimigos)
+    └── reference/                   # .gdignore: o Godot ignora; só referência visual
+        ├── hero/                    # pixel arts do autor (hero_pixelart_*) + conceitos do herói
+        ├── rival/                   # menino meio ciborgue
+        ├── bosses/<animal>/         # 19 temas: bat, bee, butterfly, capybara, cobra, eagle, fish, fox,
+        │                            #   giraffe, lion, mantis, mermaid, polar_bear, rat, rhino,
+        │                            #   samurai_pig, spider, tiger, wolf
+        ├── enemies/soldier_robots/  # soldados robôs (inimigos comuns)
+        ├── allies/dogs/             # cachorros (possíveis aliados/ajudantes)
+        └── legacy_prototype/        # primeiro teste: node_2d.tscn, new_script.gd, sprite sheet antiga
 ```
+A classificação das artes de conceito por pasta é uma sugestão inicial; mover à vontade.
 
 ### 3.2 Estrutura alvo (dentro de `my-hero-son/`)
 ```
@@ -176,8 +224,8 @@ levels/
   tilesets/
 ui/                hud/, menus/, map/
 assets/
-  sprites/  tilesets/  audio/sfx/  audio/music/  fonts/
-reference/         arte conceitual (não usada no jogo)
+  sprites/<personagem>/  tilesets/  audio/sfx/  audio/music/  fonts/
+reference/<personagem>/  arte conceitual (não usada no jogo, .gdignore)
 ```
 **Atualize a seção 3.1 sempre que criar, mover ou remover pastas.**
 
@@ -213,6 +261,6 @@ reference/         arte conceitual (não usada no jogo)
 - Ordem do frame do Player: buffer de pulo → estado decide velocidade → `move_and_slide()` → atualiza chão/coyote. A `StateMachine` não se processa sozinha; o dono chama `physics_update`.
 
 ## 6. Decisões em aberto
-- Tamanho do tile (16×16 sugerido) e do sprite do protagonista na forma base (~32 px de altura sugerido).
+- Tamanho do tile (16×16 sugerido; com o herói de ~60 px, 24×24 ou 32×32 pode combinar melhor).
 - Lista de chefes e Formas, com a habilidade de exploração de cada uma.
 - Renderizador: o projeto está em *Forward Plus*. Para 2D pixel art, *Compatibility* é mais leve e roda em mais máquinas.
