@@ -54,7 +54,7 @@ As referências (Mega Man X5, Mega Man ZX) servem para a **sensação de jogo** 
   - `display/window/stretch/mode="viewport"`, `stretch/scale_mode="integer"`
   - `rendering/textures/canvas_textures/default_texture_filter=0` (Nearest)
   - `rendering/2d/snap/snap_2d_transforms_to_pixel=true`
-- Arte de referência (fotos e desenhos do protagonista) fica em `Miguel Images/` e `my-hero-son/Images/`. É **material de referência**, não sprite final.
+- Arte de referência (pixel arts do autor e artes de conceito) fica em `Miguel Images/` e `my-hero-son/Images/`. É **material de referência**, não sprite final.
 
 ---
 
@@ -137,7 +137,7 @@ Os nomes devem ser configurados em `project.godot` (`layer_names/2d_physics`) qu
 Jogo Antigravit/
 ├── CLAUDE.md
 ├── Godot_v4.6.1-stable_win64.exe/   # engine (pasta com o .exe)
-├── Miguel Images/                   # fotos/referências do protagonista
+├── Miguel Images/                   # pixel arts do autor inspiradas no filho (referência do herói)
 └── my-hero-son/                     # projeto Godot
     ├── project.godot                # main scene: levels/rooms/room_test_01.tscn
     ├── autoload/event_bus.gd        # EventBus (autoload): form_changed
