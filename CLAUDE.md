@@ -65,6 +65,7 @@ Trabalhamos **personagem por personagem**: um personagem só avança para o pró
 - Contorno preto de uma cor só, shading *basic/medium*, detail *medium*. Sem anti-aliasing, fundo transparente.
 - Paleta limitada e fixa por personagem. Nada de preto puro na armadura: usar cinza-grafite, para destacar no fundo escuro.
 - Herói: paleta em `reference/hero/hero_palette.png` (16 cores) e prompts, quadros e FPS de cada animação em `reference/hero/PIXELLAB_PROMPTS.md`. Esse guia é a fonte da verdade para o herói (versão mais fluida, 39 quadros no total).
+- O PixelLab tende a gerar a armadura quase preta, mesmo pedindo cinza. Correção: `python tools/recolor_armor.py entrada.png saida.png previa.png` (mantém cabeça, passa a armadura para grafite e realça o vermelho). Sempre conferir a prévia.
 - O PixelLab **não tem campo de negative prompt**: tudo vai num prompt só, e o que evitar entra no fim ("no helmet", "not pure black"...).
 
 **Tamanho do canvas:**
@@ -180,6 +181,7 @@ Os nomes devem ser configurados em `project.godot` (`layer_names/2d_physics`) qu
 ```
 Jogo Antigravit/
 ├── CLAUDE.md
+├── tools/recolor_armor.py           # clareia armadura escura dos sprites do PixelLab (Python + Pillow)
 ├── Godot_v4.6.1-stable_win64.exe/   # engine (pasta com o .exe)
 └── my-hero-son/                     # projeto Godot
     ├── project.godot                # main scene: levels/rooms/room_test_01.tscn
@@ -188,7 +190,8 @@ Jogo Antigravit/
     │   ├── state.gd                 # State (base genérica)
     │   └── state_machine.gd         # StateMachine (o dono chama start/physics_update)
     ├── resources/form_data.gd       # FormData
-    ├── assets/sprites/hero/hero_sheet_v2.png  # sprite sheet PixelLab v2 (4×4 quadros de 64×64, olhando p/ direita)
+    ├── assets/sprites/hero/hero_sheet_v2.png  # sprite sheet PixelLab v2 original (4×4 quadros de 64×64, olhando p/ direita)
+    ├── assets/sprites/hero/hero_sheet_v3.png  # v2 com armadura recolorida em grafite (é a usada no jogo)
     ├── data/forms/base_form.tres    # Forma base (valores de física ajustáveis)
     ├── data/forms/base_frames.tres  # SpriteFrames da Forma base (idle, run, jump, fall, dash, wall_slide)
     ├── data/forms/tiger_form.tres   # Forma Tigre de teste (greybox laranja, 20×54, sem dash aéreo)
@@ -260,6 +263,7 @@ reference/<personagem>/  arte conceitual (não usada no jogo, .gdignore)
 - Sprites do herói: canvas 64×64 (PixelLab), personagem ~60 px de altura, pés na última linha do quadro. Colisão da Forma base 16×48. Física e sala de teste foram escaladas 1,5× em relação ao greybox inicial (mesmo "tempo" de pulo/dash).
 - Troca de Forma: `FormComponent.cycle()` testa o espaço com `intersect_shape` (pés fixos, 1 px de folga do chão); se não couber, tenta empurrar para os lados; senão nega (sinal `form_change_denied`, Player pisca vermelho). Trocar de Forma nunca recarrega o dash aéreo. Input: C/E/botão Y = próxima, Q/LB = anterior.
 - Testes automáticos: scripts com `extends SceneTree` (`--script`) **não** enxergam autoloads como `EventBus`. Rodar testes como cena temporária dentro do projeto (`godot --headless --path my-hero-son res://_tmp_test/x.tscn`) e apagar a pasta depois.
+- Validação na nuvem (sessões no tablet): baixar o Godot 4.6.1 para Linux e rodar `--headless --path my-hero-son --import`. Para ver uma imagem do jogo: `xvfb-run` com `--rendering-method gl_compatibility --write-movie`.
 - Ordem do frame do Player: buffer de pulo → estado decide velocidade → `move_and_slide()` → atualiza chão/coyote. A `StateMachine` não se processa sozinha; o dono chama `physics_update`.
 
 ## 6. Decisões em aberto
