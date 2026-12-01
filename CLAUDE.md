@@ -192,6 +192,7 @@ Jogo Antigravit/
     ├── resources/form_data.gd       # FormData
     ├── assets/sprites/hero/hero_sheet_v2.png  # sprite sheet PixelLab v2 original (4×4 quadros de 64×64, olhando p/ direita)
     ├── assets/sprites/hero/hero_sheet_v3.png  # v2 com armadura recolorida em grafite (é a usada no jogo)
+    ├── assets/sprites/hero/hero_idle.png      # idle de respiração (2 quadros: pose base e corpo acima do quadril 1 px abaixo)
     ├── data/forms/base_form.tres    # Forma base (valores de física ajustáveis)
     ├── data/forms/base_frames.tres  # SpriteFrames da Forma base (idle, run, jump, fall, dash, wall_slide)
     ├── data/forms/tiger_form.tres   # Forma Tigre de teste (greybox laranja, 20×54, sem dash aéreo)
@@ -257,7 +258,7 @@ reference/<personagem>/  arte conceitual (não usada no jogo, .gdignore)
 ---
 
 ## 5. Decisões tomadas
-- Git: repositório `paulomiguelmg/MyHeroSon` no GitHub. O trabalho do dia a dia vai para a branch **`dev`**; a **`main`** só recebe versões finais, quando o dono pedir. Nunca enviar direto para `main`.
+- Git: repositório `paulomiguelmg/MyHeroSon` no GitHub. O trabalho do dia a dia vai para a branch **`Dev`** (com D maiúsculo, como está no GitHub); a **`main`** só recebe a versão fechada, quando o dono pedir explicitamente. Nunca enviar nem fazer merge para `main` sem esse pedido.
 - Resolução 480×270, janela padrão 1440×810, escala inteira, filtro Nearest (já configurado no `project.godot`).
 - Input: setas/WASD mover, Z/Espaço pular, X/Shift dash; controle: A pula, B/RB dash.
 - Sprites do herói: canvas 64×64 (PixelLab), personagem ~60 px de altura, pés na última linha do quadro. Colisão da Forma base 16×48. Física e sala de teste foram escaladas 1,5× em relação ao greybox inicial (mesmo "tempo" de pulo/dash).
@@ -268,6 +269,7 @@ reference/<personagem>/  arte conceitual (não usada no jogo, .gdignore)
 - Ordem do frame do Player: buffer de pulo → estado decide velocidade → `move_and_slide()` → atualiza chão/coyote. A `StateMachine` não se processa sozinha; o dono chama `physics_update`.
 
 ## 6. Decisões em aberto
+- **Idle do herói (provisório):** respiração feita a partir de 1 quadro (pose base + corpo acima do quadril descido 1 px, 2 quadros a 2,2 FPS). Regra para animações: rosto/cabeça idênticos entre quadros (só deslocados), o movimento fica no corpo. Depois dá para enriquecer com idle do PixelLab (cabelo balançando, brilho do circuito), conferindo quadro a quadro.
 - Tamanho do tile (16×16 sugerido; com o herói de ~60 px, 24×24 ou 32×32 pode combinar melhor).
 - Lista de chefes e Formas, com a habilidade de exploração de cada uma.
 - Renderizador: o projeto está em *Forward Plus*. Para 2D pixel art, *Compatibility* é mais leve e roda em mais máquinas.
