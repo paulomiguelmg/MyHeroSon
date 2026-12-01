@@ -30,3 +30,13 @@ offset_right = 476.0
 offset_bottom = 14.0
 theme_override_font_sizes/font_size = 8
 text = "Setas/WASD: mover  |  Z/Espaco: pular  |  X/Shift: dash  |  C/Q: trocar Forma"
+
+[node name="TestLabel" type="Label" parent="Hud"]
+offset_left = 4.0
+offset_top = 16.0
+offset_right = 476.0
+offset_bottom = 40.0
+theme_override_colors/font_color = Color(1, 0.32, 0.28, 1)
+theme_override_font_sizes/font_size = 16
+text = "MIGUEL"
+horizontal_alignment = 1
