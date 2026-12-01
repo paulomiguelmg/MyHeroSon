@@ -1,0 +1,27 @@
+class_name PlayerRunState
+extends PlayerState
+
+## Correndo no chão, com velocidade constante (sem aceleração).
+
+
+func enter(_previous_state: StringName, _data: Dictionary) -> void:
+	player.move_horizontally(player.get_input_direction(), player.form.run_speed)
+
+
+func physics_update(delta: float) -> void:
+	if not player.is_on_floor():
+		change_state(FALL)
+		return
+	if player.wants_jump():
+		change_state(JUMP)
+		return
+	if Input.is_action_just_pressed(&"dash"):
+		change_state(DASH)
+		return
+	var direction: int = player.get_input_direction()
+	if direction == 0:
+		change_state(IDLE)
+		return
+
+	player.move_horizontally(direction, player.form.run_speed)
+	player.apply_gravity(delta)

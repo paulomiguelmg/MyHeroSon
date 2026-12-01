@@ -1,0 +1,273 @@
+# MyHeroSon — Guia do Projeto
+
+Fonte da verdade do projeto: premissas de design, arquitetura, padrões de GDScript e regras de trabalho. Leia antes de qualquer tarefa e mantenha atualizado.
+
+- **Projeto Godot:** `my-hero-son/` (abrir `my-hero-son/project.godot`)
+- **Engine:** Godot **4.6.1** com GDScript. O executável fica em `Godot_v4.6.1-stable_win64.exe/` (é uma pasta).
+- **Idioma:** conversa, documentação e comentários de código em **português (PT-BR)**. Identificadores (variáveis, funções, classes, nós, arquivos) em **inglês**.
+- **Perfil do dono:** iniciante/intermediário em programação. Explique as decisões de forma curta e didática, sem jargão desnecessário.
+
+---
+
+## 1. Visão do jogo
+
+Jogo 2D de ação e plataforma em pixel art retrô, com estrutura de **metroidvania**. O protagonista é inspirado no filho do autor.
+
+**História:** um cientista perde a esposa e o filho em um atentado. Com tudo o que sabe, reconstrói o filho como um robô, e os dois partem para fazer justiça contra quem destruiu a família. (O conceito em `my-hero-son/reference/rival/`, o menino meio ciborgue, combina com essa premissa.)
+
+**Protótipo anterior:** a branch `prototipo-toque` no GitHub guarda uma versão antiga e pequena do jogo (fase em texto, inimigo andador, torre que mira, tiro com limite de 3, barra de vida, parallax, controles de toque). Serve como **referência de design**, não de código: a arquitetura dela não segue este guia.
+
+As referências (Mega Man X5, Mega Man ZX) servem para a **sensação de jogo** (controles, ritmo, estrutura). Personagens, nomes, arte, música e fases são **originais**. Não copie assets, nomes nem design de fases desses jogos.
+
+### 1.1 Movimentação (pilar nº 1: controles "snappy")
+- Resposta imediata: aceleração e desaceleração quase instantâneas no chão, sem inércia exagerada.
+- **Corrida** com velocidade constante.
+- **Pulo com altura variável:** soltar o botão corta a velocidade vertical (ex.: `velocity.y *= jump_cut_multiplier`).
+- **Dash** no chão e no ar, com duração e distância fixas. O dash aéreo tem limite de usos por pulo.
+- **Dash-jump:** pular durante o dash mantém a velocidade do dash até tocar o chão.
+- **Wall-slide:** queda lenta ao encostar na parede segurando a direção dela.
+- **Wall-jump:** impulso para longe da parede, com um breve bloqueio de input horizontal (alguns frames) para o salto ter leitura.
+- **Tolerâncias obrigatórias:** *coyote time* (pular logo após sair da borda) e *jump buffer* (apertar pulo um pouco antes de tocar o chão).
+- Toda a física roda em `_physics_process` com valores ajustáveis via `@export` ou via `FormData`, nunca com números mágicos espalhados.
+
+### 1.2 Progressão e mapa
+- Mundo interconectado dividido em **salas** (uma cena por sala), com transições entre elas.
+- O mapa é revelado conforme o jogador visita as salas.
+- Caminhos bloqueados exigem **habilidades** obtidas em Formas (ex.: quebrar bloco, escalar, nadar).
+- Portões e obstáculos checam **tags de habilidade** (`StringName`, ex.: `&"break_blocks"`), nunca o nome da Forma. Assim, mais de uma Forma pode abrir o mesmo caminho.
+
+### 1.3 Chefes e Transformações (mecânica central)
+- Derrotar um chefe (ex.: Chefe Tigre) desbloqueia uma **Forma**.
+- Cada Forma altera:
+  1. **Aparência:** um `SpriteFrames` próprio com todas as animações.
+  2. **Proporção e colisão:** tamanho da `CollisionShape2D` e da hurtbox, atualizados em tempo real.
+  3. **Atributos físicos:** velocidade, pulo, gravidade/peso, dash.
+  4. **Habilidades exclusivas:** ataques e utilidades de exploração.
+- **Segurança na troca:** antes de aumentar a colisão, testar se há espaço (`test_move`/`ShapeCast2D`). Sem espaço, a troca é negada com feedback visual/sonoro. A origem do personagem fica **nos pés**, para a troca não afundar nem levantar o corpo.
+- A troca de Forma emite `EventBus.form_changed` (HUD, áudio e efeitos reagem a isso).
+
+### 1.4 Estilo visual
+- Pixel art com animações fluidas.
+- **Resolução base: 480×270** (16:9, escala inteira 4× em 1080p). Decisão revisável no início do projeto; depois de criar fases, não mudar mais.
+- Configuração pixel-perfect:
+  - `display/window/size/viewport_width=480`, `viewport_height=270`
+  - `display/window/stretch/mode="viewport"`, `stretch/scale_mode="integer"`
+  - `rendering/textures/canvas_textures/default_texture_filter=0` (Nearest)
+  - `rendering/2d/snap/snap_2d_transforms_to_pixel=true`
+- Arte de referência (pixel arts do autor e artes de conceito) fica em `my-hero-son/reference/<personagem>/`. É **material de referência**, não sprite final. A pasta tem `.gdignore`, então o Godot não importa nada dela.
+
+### 1.5 Guia de sprites (PixelLab)
+Trabalhamos **personagem por personagem**: um personagem só avança para o próximo quando estiver completo e testado no jogo.
+
+**Padrão visual (vale para todos):**
+- Visão **lateral**, olhando para a **direita** (o jogo espelha para a esquerda).
+- **Pés na última linha** do quadro e corpo centralizado na horizontal. Assim a origem fica nos pés, como o código espera.
+- Contorno preto de uma cor só, shading *basic/medium*, detail *medium*. Sem anti-aliasing, fundo transparente.
+- Paleta limitada e fixa por personagem. Nada de preto puro na armadura: usar cinza-grafite, para destacar no fundo escuro.
+- Herói: paleta em `reference/hero/hero_palette.png` (16 cores) e prompts, quadros e FPS de cada animação em `reference/hero/PIXELLAB_PROMPTS.md`. Esse guia é a fonte da verdade para o herói (versão mais fluida, 39 quadros no total).
+- O PixelLab tende a gerar a armadura quase preta, mesmo pedindo cinza. Correção: `python tools/recolor_armor.py entrada.png saida.png previa.png` (mantém cabeça, passa a armadura para grafite e realça o vermelho). Sempre conferir a prévia.
+- O PixelLab **não tem campo de negative prompt**: tudo vai num prompt só, e o que evitar entra no fim ("no helmet", "not pure black"...).
+
+**Tamanho do canvas:**
+| Tipo | Canvas | Altura aproximada do personagem |
+|---|---|---|
+| Herói e Formas | 64×64 | ~58–62 px |
+| Inimigos comuns | 64×64 | 24–48 px |
+| Chefes | 128×128 | 80–120 px |
+
+**Animações por tipo** (quadros sugeridos; os marcados com * vêm depois):
+| Herói / Forma | Quadros | | Inimigo comum | Quadros | | Chefe | Quadros |
+|---|---|---|---|---|---|---|---|
+| idle | 4 | | idle | 2–4 | | idle | 4 |
+| run | 8 | | move | 4–6 | | move | 6 |
+| jump (subindo) | 2 | | attack | 3–4 | | ataque 1, 2, 3 | 4–6 cada |
+| fall | 2 | | hurt | 1–2 | | hurt | 2 |
+| dash | 2–3 | | death | 4–6 | | death | 6 |
+| wall_slide | 2 | | | | | intro | 4 |
+| wall_jump | 2 | | | | | | |
+| hurt | 2 | | | | | | |
+| shoot* (parado/correndo/no ar) | 2–8 | | | | | | |
+| transform* | 4–6 | | | | | | |
+
+**Arquivos:**
+- Um PNG por animação: `assets/sprites/<personagem>/<personagem>_<animação>.png` (ex.: `hero/hero_run.png`, `tiger/tiger_idle.png`).
+- Quadros do mesmo tamanho, em **faixa horizontal** ou em grade. Se vier em grade, avisar quantas linhas e colunas.
+- Nome de pasta = id do personagem em inglês `snake_case` (o mesmo usado em `reference/`).
+
+**Fluxo de cada personagem:**
+1. Gerar o personagem base no PixelLab a partir da referência em `reference/<personagem>/`.
+2. Aprovar a pose base (o Claude avalia tamanho, contraste e identidade).
+3. Gerar as animações da tabela a partir da pose base.
+4. Salvar os PNGs em `assets/sprites/<personagem>/`.
+5. O Claude monta o `SpriteFrames` (`data/forms/<forma>_frames.tres` ou junto da cena do inimigo/chefe), liga as animações aos estados e testa.
+
+---
+
+## 2. Padrões técnicos (obrigatórios)
+
+### 2.1 GDScript
+- **Tipagem estática estrita** em variáveis, parâmetros e retornos:
+  ```gdscript
+  var speed: float = 200.0
+  func jump() -> void:
+  func get_form() -> FormData:
+  ```
+  Use `:=` apenas quando o tipo for óbvio pela expressão (`var dir := Vector2.ZERO`).
+- `class_name` em todo script reutilizável (componentes, resources, estados).
+- `@onready var` com tipo para referenciar nós. Evite `get_node()` com string fora do `@onready`.
+- Ordem dentro do script: `class_name`/`extends` → signals → enums/consts → `@export` → variáveis públicas → variáveis privadas (`_prefixo`) → `@onready` → funções do Godot (`_ready`, `_physics_process`...) → funções públicas → funções privadas.
+- Nada de números mágicos: constantes nomeadas, `@export` ou dados em `Resource`.
+
+### 2.2 Nomenclatura
+| Item | Padrão | Exemplo |
+|---|---|---|
+| Arquivos e pastas | `snake_case` | `health_component.gd`, `boss_tiger.tscn` |
+| Variáveis e funções | `snake_case` | `max_health`, `apply_form()` |
+| Privados | `_snake_case` | `_dash_timer` |
+| Constantes | `UPPER_SNAKE_CASE` | `MAX_AIR_DASHES` |
+| Classes (`class_name`) | `PascalCase` | `HealthComponent`, `FormData` |
+| Nós na árvore | `PascalCase` | `Hurtbox`, `StateMachine` |
+| Signals | passado/evento, `snake_case` | `health_changed`, `died` |
+| Ações de input | `snake_case` | `jump`, `dash` |
+
+### 2.3 Composição sobre herança
+- O `Player` é um orquestrador fino. A lógica fica em componentes (nós filhos):
+  - `HealthComponent`: vida, dano, morte, invencibilidade.
+  - `HitboxComponent` (`Area2D`): **causa** dano.
+  - `HurtboxComponent` (`Area2D`): **recebe** dano e repassa ao `HealthComponent`.
+  - `StateMachine` + estados (`Idle`, `Run`, `Jump`, `Fall`, `Dash`, `WallSlide`, `WallJump`, `Hurt`, `Transform`...), um script por estado.
+  - `FormComponent`: guarda a `FormData` atual e aplica a troca.
+- Inimigos e chefes reaproveitam os mesmos componentes.
+
+### 2.4 Formas orientadas a dados
+- `FormData` (`extends Resource`, `class_name FormData`) define cada Forma:
+  - `id: StringName`, `display_name: String`
+  - `sprite_frames: SpriteFrames`
+  - `body_size: Vector2` (colisão) e `hurtbox_size: Vector2`
+  - parâmetros de física: `run_speed`, `jump_velocity`, `gravity_scale`, `dash_speed`, `dash_duration`, `max_air_dashes`, `can_wall_jump`...
+  - `abilities: Array[StringName]` (tags de exploração) e `attacks: Array[PackedScene]` (ou recursos de ataque)
+- Cada Forma é um arquivo `.tres` em `data/forms/`.
+- Trocar de Forma = `form_component.apply(form_data)`. Componentes e estados **leem os valores da Forma atual**. Proibido `if form == "tiger"` ou `match` por Forma no Player.
+
+### 2.5 Comunicação
+- **Filho → pai:** signals.
+- **Pai → filho:** chamada direta de método.
+- **Global:** `EventBus` (autoload) apenas para eventos que cruzam sistemas: HUD, troca de Forma, desbloqueio de área, chefe derrotado, sala visitada. Não usar o EventBus como atalho para comunicação local.
+- **Estado persistente:** `GameState` (autoload) guarda Formas desbloqueadas, salas visitadas, itens e flags. O save vai em `user://`.
+
+### 2.6 Input
+- Nunca usar `ui_*` para gameplay. Ações próprias: `move_left`, `move_right`, `move_up`, `move_down`, `jump`, `dash`, `attack`, `special`, `form_next`, `form_prev`, `pause`.
+- Suportar teclado e controle desde o começo.
+
+### 2.7 Camadas de física (Layers)
+| # | Nome | Uso |
+|---|---|---|
+| 1 | `world` | Tilemap, paredes, plataformas |
+| 2 | `player` | Corpo do jogador |
+| 3 | `enemy` | Corpos de inimigos |
+| 4 | `player_hitbox` | Ataques do jogador |
+| 5 | `enemy_hitbox` | Ataques de inimigos e perigos |
+| 6 | `player_hurtbox` | Área que recebe dano no jogador |
+| 7 | `enemy_hurtbox` | Área que recebe dano nos inimigos |
+| 8 | `trigger` | Transições de sala, portões, coletáveis |
+
+Os nomes devem ser configurados em `project.godot` (`layer_names/2d_physics`) quando o projeto for organizado.
+
+---
+
+## 3. Estrutura de pastas
+
+### 3.1 Estado atual
+```
+Jogo Antigravit/
+├── CLAUDE.md
+├── tools/recolor_armor.py           # clareia armadura escura dos sprites do PixelLab (Python + Pillow)
+├── Godot_v4.6.1-stable_win64.exe/   # engine (pasta com o .exe)
+└── my-hero-son/                     # projeto Godot
+    ├── project.godot                # main scene: levels/rooms/room_test_01.tscn
+    ├── autoload/event_bus.gd        # EventBus (autoload): form_changed
+    ├── components/
+    │   ├── state.gd                 # State (base genérica)
+    │   └── state_machine.gd         # StateMachine (o dono chama start/physics_update)
+    ├── resources/form_data.gd       # FormData
+    ├── assets/sprites/hero/hero_sheet_v2.png  # sprite sheet PixelLab v2 original (4×4 quadros de 64×64, olhando p/ direita)
+    ├── assets/sprites/hero/hero_sheet_v3.png  # v2 com armadura recolorida em grafite (é a usada no jogo)
+    ├── data/forms/base_form.tres    # Forma base (valores de física ajustáveis)
+    ├── data/forms/base_frames.tres  # SpriteFrames da Forma base (idle, run, jump, fall, dash, wall_slide)
+    ├── data/forms/tiger_form.tres   # Forma Tigre de teste (greybox laranja, 20×54, sem dash aéreo)
+    ├── entities/player/
+    │   ├── player.gd / player.tscn  # Player (sprite se a Forma tiver arte, senão retângulo greybox)
+    │   ├── form_component.gd        # FormComponent: lista de Formas, ciclo C/Q, checagem de espaço
+    │   └── states/                  # player_state.gd + idle, run, jump, fall, dash, wall_slide, wall_jump
+    ├── levels/
+    │   ├── greybox_layout.gd        # GreyboxLayout: blocos sólidos a partir de Array[Rect2]
+    │   └── rooms/room_test_01.tscn  # sala de teste de movimentação
+    └── reference/                   # .gdignore: o Godot ignora; só referência visual
+        ├── hero/                    # pixel arts do autor (hero_pixelart_*), conceitos, hero_palette.png, PIXELLAB_PROMPTS.md
+        ├── rival/                   # menino meio ciborgue
+        ├── bosses/<animal>/         # 19 temas: bat, bee, butterfly, capybara, cobra, eagle, fish, fox,
+        │                            #   giraffe, lion, mantis, mermaid, polar_bear, rat, rhino,
+        │                            #   samurai_pig, spider, tiger, wolf
+        ├── enemies/soldier_robots/  # soldados robôs (inimigos comuns)
+        ├── allies/dogs/             # cachorros (possíveis aliados/ajudantes)
+        └── legacy_prototype/        # primeiro teste: node_2d.tscn, new_script.gd, sprite sheet antiga
+```
+A classificação das artes de conceito por pasta é uma sugestão inicial; mover à vontade.
+
+### 3.2 Estrutura alvo (dentro de `my-hero-son/`)
+```
+autoload/          event_bus.gd, game_state.gd
+components/        health_component.gd, hitbox_component.gd, hurtbox_component.gd, state_machine.gd, state.gd
+entities/
+  player/          player.tscn, player.gd, form_component.gd, states/
+  enemies/<nome>/
+  bosses/<nome>/
+resources/         form_data.gd (classes de Resource customizadas)
+data/forms/        base_form.tres, tiger_form.tres...
+levels/
+  rooms/           room_<area>_<nn>.tscn
+  tilesets/
+ui/                hud/, menus/, map/
+assets/
+  sprites/<personagem>/  tilesets/  audio/sfx/  audio/music/  fonts/
+reference/<personagem>/  arte conceitual (não usada no jogo, .gdignore)
+```
+**Atualize a seção 3.1 sempre que criar, mover ou remover pastas.**
+
+---
+
+## 4. Regras de trabalho para o Claude
+
+1. **Planejar antes de codar.** Para feature nova ou mudança estrutural, apresentar primeiro: arquivos a criar ou alterar, árvore de nós da cena e signals envolvidos. Só implementar após aprovação. Correções pequenas e pontuais podem ser feitas direto, explicando o que mudou.
+2. **Arquivos `.tscn`, `.tres` e `project.godot`:**
+   - Pode criar cenas e resources **novos e simples** em texto.
+   - Não editar à mão cenas complexas já montadas no editor. Nesse caso, escrever o script e dar o passo a passo da montagem no editor.
+   - Nunca inventar `uid://`. Em `ext_resource`, referenciar por `path` e deixar o Godot gerar o UID ao abrir.
+   - Nunca editar nada dentro de `.godot/` (é cache).
+   - Antes de alterar `project.godot`, listar exatamente o que vai mudar.
+3. **Incremental e jogável:** primeiro o protótipo greybox (retângulos/placeholders) da física e da troca de Forma. Arte, áudio e polimento vêm depois.
+4. **Validar o que escreveu:** depois de mudar scripts, rodar o Godot em modo headless para pegar erros de parse/import:
+   ```
+   "Godot_v4.6.1-stable_win64.exe/Godot_v4.6.1-stable_win64_console.exe" --headless --path my-hero-son --import
+   ```
+   Se não for possível validar, dizer isso claramente. Sensação de jogo (feel) só o dono testa jogando: no fim de cada feature, dizer **o que testar** no jogo.
+5. **Explicar de forma didática:** ao entregar, resumir em poucas linhas o que foi feito e por quê, e qualquer passo manual no editor.
+6. **Manter este arquivo vivo:** registrar aqui decisões novas de design ou arquitetura (ex.: resolução final, tamanho de tiles, lista de Formas) e atualizar a estrutura de pastas.
+
+---
+
+## 5. Decisões tomadas
+- Git: repositório `paulomiguelmg/MyHeroSon` no GitHub. O trabalho do dia a dia vai para a branch **`dev`**; a **`main`** só recebe versões finais, quando o dono pedir. Nunca enviar direto para `main`.
+- Resolução 480×270, janela padrão 1440×810, escala inteira, filtro Nearest (já configurado no `project.godot`).
+- Input: setas/WASD mover, Z/Espaço pular, X/Shift dash; controle: A pula, B/RB dash.
+- Sprites do herói: canvas 64×64 (PixelLab), personagem ~60 px de altura, pés na última linha do quadro. Colisão da Forma base 16×48. Física e sala de teste foram escaladas 1,5× em relação ao greybox inicial (mesmo "tempo" de pulo/dash).
+- Troca de Forma: `FormComponent.cycle()` testa o espaço com `intersect_shape` (pés fixos, 1 px de folga do chão); se não couber, tenta empurrar para os lados; senão nega (sinal `form_change_denied`, Player pisca vermelho). Trocar de Forma nunca recarrega o dash aéreo. Input: C/E/botão Y = próxima, Q/LB = anterior.
+- Testes automáticos: scripts com `extends SceneTree` (`--script`) **não** enxergam autoloads como `EventBus`. Rodar testes como cena temporária dentro do projeto (`godot --headless --path my-hero-son res://_tmp_test/x.tscn`) e apagar a pasta depois.
+- Validação na nuvem (sessões no tablet): baixar o Godot 4.6.1 para Linux e rodar `--headless --path my-hero-son --import`. Para ver uma imagem do jogo: `xvfb-run` com `--rendering-method gl_compatibility --write-movie`.
+- Versão web (para jogar no navegador do tablet): preset `Web` em `my-hero-son/export_presets.cfg` (sem threads, não precisa de cabeçalhos especiais no servidor). Exportar com `--headless --path my-hero-son --export-release "Web" ../build/web/index.html`; a pasta `build/` não vai para o git. O zip da pasta é enviado ao itch.io como projeto HTML em rascunho (privado).
+- Ordem do frame do Player: buffer de pulo → estado decide velocidade → `move_and_slide()` → atualiza chão/coyote. A `StateMachine` não se processa sozinha; o dono chama `physics_update`.
+
+## 6. Decisões em aberto
+- Tamanho do tile (16×16 sugerido; com o herói de ~60 px, 24×24 ou 32×32 pode combinar melhor).
+- Lista de chefes e Formas, com a habilidade de exploração de cada uma.
+- Renderizador: o projeto está em *Forward Plus*. Para 2D pixel art, *Compatibility* é mais leve e roda em mais máquinas.

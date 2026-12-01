@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/greybox_layout.gd" id="1_layout"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="2_player"]
+
+[node name="RoomTest01" type="Node2D"]
+
+[node name="Background" type="ColorRect" parent="."]
+z_index = -10
+offset_left = -720.0
+offset_top = -720.0
+offset_right = 2160.0
+offset_bottom = 900.0
+mouse_filter = 2
+color = Color(0.09, 0.1, 0.16, 1)
+
+[node name="Layout" type="StaticBody2D" parent="."]
+script = ExtResource("1_layout")
+blocks = Array[Rect2]([Rect2(-24, -600, 24, 1080), Rect2(0, 360, 600, 120), Rect2(600, 432, 96, 48), Rect2(696, 360, 408, 120), Rect2(840, 312, 48, 48), Rect2(168, 294, 96, 12), Rect2(312, 240, 96, 12), Rect2(456, 186, 72, 12), Rect2(1104, -240, 24, 528), Rect2(1104, 360, 336, 120), Rect2(1416, -600, 24, 960), Rect2(1224, -150, 96, 12), Rect2(912, 258, 144, 51)])
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(72, 360)
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="ControlsLabel" type="Label" parent="Hud"]
+offset_left = 4.0
+offset_top = 2.0
+offset_right = 476.0
+offset_bottom = 14.0
+theme_override_font_sizes/font_size = 8
+text = "Setas/WASD: mover  |  Z/Espaco: pular  |  X/Shift: dash  |  C/Q: trocar Forma"

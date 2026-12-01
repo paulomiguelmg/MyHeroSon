@@ -1,4 +1,8 @@
-.godot/
-.import/
-export/
-*.tmp
+# Engine (executável grande, não versionar)
+Godot_v4.6.1-stable_win64.exe/
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+/build/
