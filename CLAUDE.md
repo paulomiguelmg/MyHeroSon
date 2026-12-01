@@ -266,6 +266,7 @@ reference/<personagem>/  arte conceitual (não usada no jogo, .gdignore)
 - Testes automáticos: scripts com `extends SceneTree` (`--script`) **não** enxergam autoloads como `EventBus`. Rodar testes como cena temporária dentro do projeto (`godot --headless --path my-hero-son res://_tmp_test/x.tscn`) e apagar a pasta depois.
 - Validação na nuvem (sessões no tablet): baixar o Godot 4.6.1 para Linux e rodar `--headless --path my-hero-son --import`. Para ver uma imagem do jogo: `xvfb-run` com `--rendering-method gl_compatibility --write-movie`.
 - Versão web (para jogar no navegador do tablet): preset `Web` em `my-hero-son/export_presets.cfg` (sem threads, não precisa de cabeçalhos especiais no servidor). Exportar com `--headless --path my-hero-son --export-release "Web" ../build/web/index.html`; a pasta `build/` não vai para o git. O zip da pasta é enviado ao itch.io como projeto HTML em rascunho (privado).
+- Testar no iPad (Xogot): o Xogot gratuito só **clona** o repositório (pega a branch padrão do GitHub) e não atualiza sozinho. Para testar uma versão nova: apagar o projeto no Xogot e clonar de novo. A branch padrão do GitHub deve ser a `Dev`, para não precisar de merge na `main` só para testar.
 - Ordem do frame do Player: buffer de pulo → estado decide velocidade → `move_and_slide()` → atualiza chão/coyote. A `StateMachine` não se processa sozinha; o dono chama `physics_update`.
 
 ## 6. Decisões em aberto
