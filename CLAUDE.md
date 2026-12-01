@@ -268,6 +268,7 @@ reference/<personagem>/  arte conceitual (não usada no jogo, .gdignore)
 - Ordem do frame do Player: buffer de pulo → estado decide velocidade → `move_and_slide()` → atualiza chão/coyote. A `StateMachine` não se processa sozinha; o dono chama `physics_update`.
 
 ## 6. Decisões em aberto
+- **Idle do herói está fraco:** hoje usa 2 quadros (`r0c0` e `r0c1` do sheet) que são variações diferentes do PixelLab, então o rosto "pula" entre eles. Regra para animações: o rosto/cabeça deve ser idêntico entre quadros (só deslocado), o movimento fica no corpo. Opções: idle de 1 quadro por enquanto, respiração feita a partir de 1 quadro (tronco desce 1 px), ou idle novo no PixelLab partindo da pose base.
 - Tamanho do tile (16×16 sugerido; com o herói de ~60 px, 24×24 ou 32×32 pode combinar melhor).
 - Lista de chefes e Formas, com a habilidade de exploração de cada uma.
 - Renderizador: o projeto está em *Forward Plus*. Para 2D pixel art, *Compatibility* é mais leve e roda em mais máquinas.
