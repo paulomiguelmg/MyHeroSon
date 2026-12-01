@@ -192,6 +192,7 @@ Jogo Antigravit/
     ├── resources/form_data.gd       # FormData
     ├── assets/sprites/hero/hero_sheet_v2.png  # sprite sheet PixelLab v2 original (4×4 quadros de 64×64, olhando p/ direita)
     ├── assets/sprites/hero/hero_sheet_v3.png  # v2 com armadura recolorida em grafite (é a usada no jogo)
+    ├── assets/sprites/hero/hero_idle.png      # idle de respiração (2 quadros: pose base e corpo acima do quadril 1 px abaixo)
     ├── data/forms/base_form.tres    # Forma base (valores de física ajustáveis)
     ├── data/forms/base_frames.tres  # SpriteFrames da Forma base (idle, run, jump, fall, dash, wall_slide)
     ├── data/forms/tiger_form.tres   # Forma Tigre de teste (greybox laranja, 20×54, sem dash aéreo)
@@ -268,7 +269,7 @@ reference/<personagem>/  arte conceitual (não usada no jogo, .gdignore)
 - Ordem do frame do Player: buffer de pulo → estado decide velocidade → `move_and_slide()` → atualiza chão/coyote. A `StateMachine` não se processa sozinha; o dono chama `physics_update`.
 
 ## 6. Decisões em aberto
-- **Idle do herói está fraco:** hoje usa 2 quadros (`r0c0` e `r0c1` do sheet) que são variações diferentes do PixelLab, então o rosto "pula" entre eles. Regra para animações: o rosto/cabeça deve ser idêntico entre quadros (só deslocado), o movimento fica no corpo. Opções: idle de 1 quadro por enquanto, respiração feita a partir de 1 quadro (tronco desce 1 px), ou idle novo no PixelLab partindo da pose base.
+- **Idle do herói (provisório):** respiração feita a partir de 1 quadro (pose base + corpo acima do quadril descido 1 px, 2 quadros a 2,2 FPS). Regra para animações: rosto/cabeça idênticos entre quadros (só deslocados), o movimento fica no corpo. Depois dá para enriquecer com idle do PixelLab (cabelo balançando, brilho do circuito), conferindo quadro a quadro.
 - Tamanho do tile (16×16 sugerido; com o herói de ~60 px, 24×24 ou 32×32 pode combinar melhor).
 - Lista de chefes e Formas, com a habilidade de exploração de cada uma.
 - Renderizador: o projeto está em *Forward Plus*. Para 2D pixel art, *Compatibility* é mais leve e roda em mais máquinas.

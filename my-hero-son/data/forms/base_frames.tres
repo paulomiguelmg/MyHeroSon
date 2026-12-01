@@ -1,14 +1,7 @@
 [gd_resource type="SpriteFrames" format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_sheet_v3.png" id="1_sheet"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_r0c0"]
-atlas = ExtResource("1_sheet")
-region = Rect2(0, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_r0c1"]
-atlas = ExtResource("1_sheet")
-region = Rect2(64, 0, 64, 64)
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_idle.png" id="2_idle"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_r2c0"]
 atlas = ExtResource("1_sheet")
@@ -42,18 +35,26 @@ region = Rect2(192, 192, 64, 64)
 atlas = ExtResource("1_sheet")
 region = Rect2(128, 0, 64, 64)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle0"]
+atlas = ExtResource("2_idle")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle1"]
+atlas = ExtResource("2_idle")
+region = Rect2(64, 0, 64, 64)
+
 [resource]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_r0c0")
+"texture": SubResource("AtlasTexture_idle0")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_r0c1")
+"texture": SubResource("AtlasTexture_idle1")
 }],
 "loop": true,
 "name": &"idle",
-"speed": 2.0
+"speed": 2.2
 }, {
 "frames": [{
 "duration": 1.0,
