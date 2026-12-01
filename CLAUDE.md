@@ -64,6 +64,7 @@ Trabalhamos **personagem por personagem**: um personagem só avança para o pró
 - **Pés na última linha** do quadro e corpo centralizado na horizontal. Assim a origem fica nos pés, como o código espera.
 - Contorno preto de uma cor só, shading *basic/medium*, detail *medium*. Sem anti-aliasing, fundo transparente.
 - Paleta limitada e fixa por personagem. Nada de preto puro na armadura: usar cinza-grafite, para destacar no fundo escuro.
+- Herói: paleta em `reference/hero/hero_palette.png` (16 cores) e prompts, quadros e FPS de cada animação em `reference/hero/PIXELLAB_PROMPTS.md`. Esse guia é a fonte da verdade para o herói (versão mais fluida, 39 quadros no total).
 
 **Tamanho do canvas:**
 | Tipo | Canvas | Altura aproximada do personagem |
@@ -198,7 +199,7 @@ Jogo Antigravit/
     │   ├── greybox_layout.gd        # GreyboxLayout: blocos sólidos a partir de Array[Rect2]
     │   └── rooms/room_test_01.tscn  # sala de teste de movimentação
     └── reference/                   # .gdignore: o Godot ignora; só referência visual
-        ├── hero/                    # pixel arts do autor (hero_pixelart_*) + conceitos do herói
+        ├── hero/                    # pixel arts do autor (hero_pixelart_*), conceitos, hero_palette.png, PIXELLAB_PROMPTS.md
         ├── rival/                   # menino meio ciborgue
         ├── bosses/<animal>/         # 19 temas: bat, bee, butterfly, capybara, cobra, eagle, fish, fox,
         │                            #   giraffe, lion, mantis, mermaid, polar_bear, rat, rhino,
