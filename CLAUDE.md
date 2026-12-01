@@ -65,6 +65,7 @@ Trabalhamos **personagem por personagem**: um personagem só avança para o pró
 - Contorno preto de uma cor só, shading *basic/medium*, detail *medium*. Sem anti-aliasing, fundo transparente.
 - Paleta limitada e fixa por personagem. Nada de preto puro na armadura: usar cinza-grafite, para destacar no fundo escuro.
 - Herói: paleta em `reference/hero/hero_palette.png` (16 cores) e prompts, quadros e FPS de cada animação em `reference/hero/PIXELLAB_PROMPTS.md`. Esse guia é a fonte da verdade para o herói (versão mais fluida, 39 quadros no total).
+- O PixelLab **não tem campo de negative prompt**: tudo vai num prompt só, e o que evitar entra no fim ("no helmet", "not pure black"...).
 
 **Tamanho do canvas:**
 | Tipo | Canvas | Altura aproximada do personagem |

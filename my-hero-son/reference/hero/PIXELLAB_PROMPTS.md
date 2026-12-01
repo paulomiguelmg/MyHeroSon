@@ -35,33 +35,23 @@ Guia para gerar os sprites do herói com cuidado e consistência. Siga **na orde
 
 ## 3. Pose base (etapa 1)
 
-**Prompt:**
-```
-side view pixel art chibi boy cyborg hero, facing right, neutral standing pose,
-messy spiky brown hair, big dark eyes, light skin, X-shaped scar on the cheek,
-sleek form-fitting robotic armor suit in graphite gray, glowing red circuit lines
-along arms, chest and legs, small white X emblem on the chest, round mechanical
-shoulder joints, segmented armored forearms and fists, armored boots,
-full body, feet touching the bottom edge, single color black outline,
-medium shading, medium detail, transparent background
-```
+> **O PixelLab não tem campo de negative prompt.** Tudo vai num prompt só, e o que deve ser evitado entra no fim, em frases afirmativas ou com "no ...".
 
-**Negative prompt:**
+**Prompt (único campo):**
 ```
-pure black armor, bulky armor, helmet, weapon, cape, front view, looking at camera,
-anti-aliasing, blur, soft edges, gradient background, text, watermark,
-cropped feet, cropped head, extra limbs
+side view pixel art chibi boy cyborg hero, facing right, neutral standing pose, messy spiky brown hair, big dark eyes, light skin, X-shaped scar on the cheek, bare head with no helmet, sleek slim form-fitting robotic armor suit in graphite gray (not pure black), glowing red circuit lines along arms, chest and legs, small white X emblem on the chest, round mechanical shoulder joints, segmented armored forearms and empty fists, armored boots, full body visible from head to feet, feet touching the bottom edge, single color black outline, crisp hard pixels, medium shading, medium detail, plain transparent background, no weapon, no cape, no text
 ```
 
 Gere de 4 a 8 variações e me mande as melhores. Eu avalio tamanho, contraste e identidade. **Só siga para as animações com a pose base aprovada.**
 
 ## 4. Animações (etapa 2)
 
-Use a **pose base aprovada** como referência em todas (*animate from reference / init image*). A primeira linha de cada prompt é sempre esta, para manter a consistência:
+Use a **pose base aprovada** como referência em todas (*animate from reference / init image*). A primeira linha de cada prompt é sempre esta, para manter a consistência (lembrando: sem negative prompt, tudo num campo só):
 
 ```
 same character as reference, side view facing right, keep exact proportions,
-colors and outline, feet on the bottom edge, transparent background,
+colors and outline, graphite gray armor not pure black, no helmet, no weapon,
+feet on the bottom edge, crisp hard pixels, transparent background,
 ```
 
 Depois dela, acrescente a descrição do movimento abaixo.
