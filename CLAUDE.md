@@ -258,7 +258,7 @@ reference/<personagem>/  arte conceitual (não usada no jogo, .gdignore)
 ---
 
 ## 5. Decisões tomadas
-- Git: repositório `paulomiguelmg/MyHeroSon` no GitHub. O trabalho do dia a dia vai para a branch **`dev`**; a **`main`** só recebe versões finais, quando o dono pedir. Nunca enviar direto para `main`.
+- Git: repositório `paulomiguelmg/MyHeroSon` no GitHub. O trabalho do dia a dia vai para a branch **`Dev`** (com D maiúsculo, como está no GitHub); a **`main`** só recebe a versão fechada, quando o dono pedir explicitamente. Nunca enviar nem fazer merge para `main` sem esse pedido.
 - Resolução 480×270, janela padrão 1440×810, escala inteira, filtro Nearest (já configurado no `project.godot`).
 - Input: setas/WASD mover, Z/Espaço pular, X/Shift dash; controle: A pula, B/RB dash.
 - Sprites do herói: canvas 64×64 (PixelLab), personagem ~60 px de altura, pés na última linha do quadro. Colisão da Forma base 16×48. Física e sala de teste foram escaladas 1,5× em relação ao greybox inicial (mesmo "tempo" de pulo/dash).
