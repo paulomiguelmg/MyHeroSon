@@ -1,0 +1,175 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/tiger/boss_tiger.gd" id="1_boss"]
+[ext_resource type="Resource" path="res://data/forms/tiger_form.tres" id="2_reward"]
+[ext_resource type="PackedScene" path="res://entities/projectiles/shockwave.tscn" id="3_wave"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="4_health"]
+[ext_resource type="Script" path="res://components/hurtbox_component.gd" id="5_hurtbox"]
+[ext_resource type="Script" path="res://components/hitbox_component.gd" id="6_hitbox"]
+[ext_resource type="Script" path="res://components/state_machine.gd" id="7_sm"]
+[ext_resource type="Script" path="res://entities/bosses/tiger/states/intro.gd" id="8_intro"]
+[ext_resource type="Script" path="res://entities/bosses/tiger/states/idle.gd" id="9_idle"]
+[ext_resource type="Script" path="res://entities/bosses/tiger/states/dash.gd" id="10_dash"]
+[ext_resource type="Script" path="res://entities/bosses/tiger/states/pounce.gd" id="11_pounce"]
+[ext_resource type="Script" path="res://entities/bosses/tiger/states/claw.gd" id="12_claw"]
+[ext_resource type="Script" path="res://entities/bosses/tiger/states/stunned.gd" id="13_stunned"]
+[ext_resource type="Script" path="res://entities/bosses/tiger/states/dead.gd" id="14_dead"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(44, 34)
+
+[sub_resource type="RectangleShape2D" id="Shape_contact"]
+size = Vector2(40, 30)
+
+[sub_resource type="RectangleShape2D" id="Shape_claw"]
+size = Vector2(30, 30)
+
+[node name="BossTiger" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_boss")
+reward_form = ExtResource("2_reward")
+shockwave_scene = ExtResource("3_wave")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -17)
+shape = SubResource("Shape_body")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Tail" type="ColorRect" parent="Visual"]
+offset_left = -32.0
+offset_top = -32.0
+offset_right = -22.0
+offset_bottom = -28.0
+mouse_filter = 2
+color = Color(0.95, 0.55, 0.15, 1)
+
+[node name="Body" type="ColorRect" parent="Visual"]
+offset_left = -24.0
+offset_top = -30.0
+offset_right = 18.0
+mouse_filter = 2
+color = Color(0.95, 0.55, 0.15, 1)
+
+[node name="Stripe1" type="ColorRect" parent="Visual/Body"]
+offset_left = 6.0
+offset_right = 10.0
+offset_bottom = 14.0
+mouse_filter = 2
+color = Color(0.2, 0.1, 0.05, 1)
+
+[node name="Stripe2" type="ColorRect" parent="Visual/Body"]
+offset_left = 16.0
+offset_right = 20.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.2, 0.1, 0.05, 1)
+
+[node name="Stripe3" type="ColorRect" parent="Visual/Body"]
+offset_left = 26.0
+offset_right = 30.0
+offset_bottom = 14.0
+mouse_filter = 2
+color = Color(0.2, 0.1, 0.05, 1)
+
+[node name="Head" type="ColorRect" parent="Visual"]
+offset_left = 12.0
+offset_top = -40.0
+offset_right = 32.0
+offset_bottom = -20.0
+mouse_filter = 2
+color = Color(0.98, 0.62, 0.2, 1)
+
+[node name="Eye" type="ColorRect" parent="Visual/Head"]
+offset_left = 12.0
+offset_top = 5.0
+offset_right = 16.0
+offset_bottom = 9.0
+mouse_filter = 2
+color = Color(1, 0.95, 0.3, 1)
+
+[node name="Ear" type="ColorRect" parent="Visual/Head"]
+offset_left = 2.0
+offset_top = -4.0
+offset_right = 7.0
+mouse_filter = 2
+color = Color(0.98, 0.62, 0.2, 1)
+
+[node name="Claw" type="ColorRect" parent="Visual"]
+offset_left = 22.0
+offset_top = -32.0
+offset_right = 52.0
+offset_bottom = -2.0
+mouse_filter = 2
+color = Color(1, 0.9, 0.9, 0.7)
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("4_health")
+max_health = 32
+invincibility_time = 0.06
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("5_hurtbox")
+health = NodePath("../HealthComponent")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -20)
+shape = SubResource("Shape_body")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("6_hitbox")
+damage = 2
+continuous = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+position = Vector2(0, -17)
+shape = SubResource("Shape_contact")
+
+[node name="ClawHitbox" type="Area2D" parent="."]
+position = Vector2(37, -17)
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("6_hitbox")
+damage = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ClawHitbox"]
+shape = SubResource("Shape_claw")
+
+[node name="StateLabel" type="Label" parent="."]
+offset_left = -40.0
+offset_top = -58.0
+offset_right = 40.0
+offset_bottom = -47.0
+theme_override_font_sizes/font_size = 8
+text = "Intro"
+horizontal_alignment = 1
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("7_sm")
+initial_state = NodePath("Intro")
+
+[node name="Intro" type="Node" parent="StateMachine"]
+script = ExtResource("8_intro")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("9_idle")
+
+[node name="Dash" type="Node" parent="StateMachine"]
+script = ExtResource("10_dash")
+
+[node name="Pounce" type="Node" parent="StateMachine"]
+script = ExtResource("11_pounce")
+
+[node name="Claw" type="Node" parent="StateMachine"]
+script = ExtResource("12_claw")
+
+[node name="Stunned" type="Node" parent="StateMachine"]
+script = ExtResource("13_stunned")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("14_dead")

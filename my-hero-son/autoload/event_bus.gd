@@ -7,3 +7,25 @@ extends Node
 ## O herói trocou de Forma.
 @warning_ignore("unused_signal")
 signal form_changed(form: FormData)
+## Uma Forma nova foi desbloqueada (ex.: chefe derrotado).
+@warning_ignore("unused_signal")
+signal form_unlocked(form: FormData)
+
+## Vida do herói mudou (a HUD escuta).
+@warning_ignore("unused_signal")
+signal player_health_changed(current: int, maximum: int)
+## O herói morreu (a sala decide o que fazer: recomeçar, checkpoint...).
+@warning_ignore("unused_signal")
+signal player_died
+
+## Luta contra chefe começou (a HUD mostra a barra do chefe).
+@warning_ignore("unused_signal")
+signal boss_fight_started(display_name: String, max_health: int)
+@warning_ignore("unused_signal")
+signal boss_health_changed(current: int, maximum: int)
+@warning_ignore("unused_signal")
+signal boss_defeated(boss_id: StringName)
+
+## Mensagem curta no centro da tela (avisos, Forma obtida...).
+@warning_ignore("unused_signal")
+signal hud_message(text: String)
