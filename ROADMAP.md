@@ -1,0 +1,64 @@
+# Roteiro de desenvolvimento
+
+Lista de tarefas **em ordem**. O Claude pega a primeira tarefa `[ ]` que não estiver bloqueada, implementa na `Dev`, valida e marca `[x]`, anotando a data e o que testar.
+
+- Visão e escopo: `design/GAME_BRIEF.md`. Regras técnicas: `CLAUDE.md`.
+- **Pronto** = segue a "Definição de pronto" do `CLAUDE.md` (seção 4).
+- 🎨 = depende de arte do dono (PixelLab). Enquanto ela não chega, usar placeholder e seguir.
+- 🎮 = o dono precisa jogar e dar opinião antes de fechar de vez (o Claude segue para a próxima tarefa e volta depois).
+
+---
+
+## Marco 1: protótipo de movimento (quase pronto)
+- [x] Física do herói: corrida, pulo variável, dash (chão e ar), dash-jump, wall-slide, wall-jump, coyote time e jump buffer.
+- [x] Troca de Forma com checagem de espaço (Forma Tigre greybox).
+- [x] Sprite do herói com armadura grafite e idle de respiração.
+- [ ] **1.1 Organizar o projeto:** nomes das camadas de física no `project.godot` (seção 2.7 do `CLAUDE.md`), ações de input `shoot`, `melee`, `special` e `pause` (teclado e controle), renderizador *Compatibility* (o mesmo do navegador e do iPad).
+  - Pronto quando: o projeto importa sem erro, as camadas aparecem com nome no editor e as ações novas existem.
+- [ ] **1.2 Testes automáticos de movimento:** cena de teste headless que simula input e confere pulo, dash e wall-jump (alturas e distâncias dentro do esperado).
+  - Pronto quando: um comando roda os testes e mostra passou/falhou. Fica documentado no `CLAUDE.md`.
+
+## Marco 2: fatia vertical ("jogo em miniatura")
+Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma Tigre e um caminho que só ela abre.
+
+### Combate básico
+- [ ] **2.1 Componentes de vida e dano:** `HealthComponent`, `HitboxComponent`, `HurtboxComponent` (seção 2.3), invencibilidade após dano, estado `Hurt` no herói (empurrão para trás).
+  - Pronto quando: um bloco de espinhos de teste tira vida do herói, ele pisca e é empurrado; com vida 0 a sala reinicia.
+- [ ] **2.2 HUD de vida:** barra de vida do herói (reage a `EventBus`).
+- [ ] **2.3 Tiro do braço:** tiro normal (limite de tiros na tela) e **tiro carregado** (segurar para carregar, com brilho de aviso). Funciona parado, correndo, no ar e na parede. 🎮
+- [ ] **2.4 Golpe corpo a corpo:** golpe curto à frente, com hitbox ativa por poucos quadros e pequena trava. 🎮
+- [ ] **2.5 Inimigo andador (soldado robô):** anda, vira na borda e na parede, causa dano ao encostar, morre com tiro ou golpe e mostra efeito de explosão. 🎨
+- [ ] **2.6 Inimigo atirador (torre):** mira no herói e atira em intervalos. 🎨
+
+### Mundo
+- [ ] **2.7 Tiles e salas:** decidir o tamanho do tile (aberto na seção 6 do `CLAUDE.md`), criar um TileSet greybox e converter a sala de teste. 🎨
+- [ ] **2.8 Transição entre salas:** portas ou bordas levam para outra cena de sala, com o herói entrando na posição certa e câmera presa aos limites da sala.
+- [ ] **2.9 `GameState` e checkpoint:** autoload com salas visitadas, Formas desbloqueadas e último checkpoint. Morrer volta ao checkpoint.
+- [ ] **2.10 Portão de habilidade:** bloco quebrável que só abre com a tag `break_blocks` (Forma Tigre).
+- [ ] **2.11 Área do Tigre (greybox):** 5 a 8 salas com plataformas, inimigos, um segredo e a sala do chefe. 🎮
+
+### Chefe
+- [ ] **2.12 Chefe Tigre:** vida própria, barra de vida, 2 a 3 ataques (investida, garras, salto), padrões legíveis, intro e morte. 🎨🎮
+- [ ] **2.13 Ganhar a Forma Tigre:** ao vencer, a Forma é desbloqueada (`GameState`), com aviso na tela. A Forma Tigre ganha a investida que quebra blocos.
+
+### Controles e acesso
+- [ ] **2.14 Botões de toque na tela:** direcional, pulo, dash, tiro, golpe e troca de Forma. Aparecem só em telas de toque. 🎮
+- [ ] **2.15 Pausa simples:** pausar, continuar e reiniciar a sala.
+
+### Fechamento do marco
+- [ ] **2.16 Revisão da fatia vertical:** o dono joga do começo ao chefe e anota as impressões. O Claude transforma as notas em tarefas. 🎮
+
+## Marco 3: rumo à 1.0 (detalhar ao fim do Marco 2)
+- Laboratório do pai (base: save, conversas, upgrades).
+- Áreas e chefes: Águia, Rinoceronte, Morcego. Área final e chefe vilão.
+- Rival (mini-chefe recorrente).
+- Mapa, menus, salvar e carregar.
+- Som e música.
+- Arte final das áreas (tilesets) e de todos os personagens.
+
+---
+
+## Registro de entregas
+| Data | Tarefa | O que testar |
+|---|---|---|
+| 2026-12-01 | Armadura grafite + idle de respiração | Herói legível no fundo escuro; respiração com rosto fixo |

@@ -1,6 +1,11 @@
 # MyHeroSon — Guia do Projeto
 
-Fonte da verdade do projeto: premissas de design, arquitetura, padrões de GDScript e regras de trabalho. Leia antes de qualquer tarefa e mantenha atualizado.
+Fonte da verdade do projeto: arquitetura, padrões de GDScript e regras de trabalho. Leia antes de qualquer tarefa e mantenha atualizado.
+
+**Documentos irmãos:**
+- `design/GAME_BRIEF.md`: **o que** é o jogo (história, herói Max, chefes e Formas, escopo da 1.0). Decisões de design vivem lá.
+- `ROADMAP.md`: **em que ordem** fazer. Lista de tarefas com critério de pronto.
+- `docs/godot/`: referência do Godot 4.4 a 4.6 (mudanças de API, boas práticas). Consulte antes de usar uma API de que não tenha certeza.
 
 - **Projeto Godot:** `my-hero-son/` (abrir `my-hero-son/project.godot`)
 - **Engine:** Godot **4.6.1** com GDScript. O executável fica em `Godot_v4.6.1-stable_win64.exe/` (é uma pasta).
@@ -11,7 +16,7 @@ Fonte da verdade do projeto: premissas de design, arquitetura, padrões de GDScr
 
 ## 1. Visão do jogo
 
-Jogo 2D de ação e plataforma em pixel art retrô, com estrutura de **metroidvania**. O protagonista é inspirado no filho do autor.
+Jogo 2D de ação e plataforma em pixel art retrô, com estrutura de **metroidvania**. O protagonista, **Max**, é inspirado no filho do autor. Resumo abaixo; detalhes e decisões em `design/GAME_BRIEF.md`.
 
 **História:** um cientista perde a esposa e o filho em um atentado. Com tudo o que sabe, reconstrói o filho como um robô, e os dois partem para fazer justiça contra quem destruiu a família. (O conceito em `my-hero-son/reference/rival/`, o menino meio ciborgue, combina com essa premissa.)
 
@@ -156,8 +161,8 @@ Trabalhamos **personagem por personagem**: um personagem só avança para o pró
 - **Estado persistente:** `GameState` (autoload) guarda Formas desbloqueadas, salas visitadas, itens e flags. O save vai em `user://`.
 
 ### 2.6 Input
-- Nunca usar `ui_*` para gameplay. Ações próprias: `move_left`, `move_right`, `move_up`, `move_down`, `jump`, `dash`, `attack`, `special`, `form_next`, `form_prev`, `pause`.
-- Suportar teclado e controle desde o começo.
+- Nunca usar `ui_*` para gameplay. Ações próprias: `move_left`, `move_right`, `move_up`, `move_down`, `jump`, `dash`, `shoot` (tiro do braço; segurar carrega), `melee` (golpe corpo a corpo), `special`, `form_next`, `form_prev`, `pause`.
+- Suportar teclado, controle e **toque na tela** (botões virtuais que disparam as mesmas ações).
 
 ### 2.7 Camadas de física (Layers)
 | # | Nome | Uso |
@@ -181,6 +186,9 @@ Os nomes devem ser configurados em `project.godot` (`layer_names/2d_physics`) qu
 ```
 Jogo Antigravit/
 ├── CLAUDE.md
+├── ROADMAP.md                       # tarefas em ordem + registro de entregas
+├── design/GAME_BRIEF.md             # visão, história, chefes/Formas, escopo da 1.0
+├── docs/godot/                      # referência de APIs do Godot 4.4–4.6 (adaptada, MIT)
 ├── tools/recolor_armor.py           # clareia armadura escura dos sprites do PixelLab (Python + Pillow)
 ├── Godot_v4.6.1-stable_win64.exe/   # engine (pasta com o .exe)
 └── my-hero-son/                     # projeto Godot
@@ -239,28 +247,40 @@ reference/<personagem>/  arte conceitual (não usada no jogo, .gdignore)
 
 ## 4. Regras de trabalho para o Claude
 
-1. **Planejar antes de codar.** Para feature nova ou mudança estrutural, apresentar primeiro: arquivos a criar ou alterar, árvore de nós da cena e signals envolvidos. Só implementar após aprovação. Correções pequenas e pontuais podem ser feitas direto, explicando o que mudou.
-2. **Arquivos `.tscn`, `.tres` e `project.godot`:**
-   - Pode criar cenas e resources **novos e simples** em texto.
-   - Não editar à mão cenas complexas já montadas no editor. Nesse caso, escrever o script e dar o passo a passo da montagem no editor.
+O dono tem pouco tempo. O Claude trabalha de forma **autônoma** pelo `ROADMAP.md` e só para quando precisa de uma decisão que é do dono.
+
+1. **Fluxo autônomo:**
+   - Pegue a próxima tarefa `[ ]` do `ROADMAP.md` (pule as bloqueadas, como 🎨 sem arte, usando placeholder).
+   - Implemente direto na `Dev`, em commits pequenos, valide (item 4), marque `[x]` e registre na tabela "Registro de entregas" o que o dono deve testar.
+   - Siga para a próxima tarefa sem esperar, se o dono pediu para continuar o roteiro.
+2. **Quando parar e perguntar** (só nesses casos):
+   - Decisão de **design ou história** que não está no `GAME_BRIEF.md` (nomes, novos chefes, mudar mecânica central).
+   - **Mudança estrutural grande** (trocar arquitetura, renomear pastas inteiras, apagar trabalho existente).
+   - Algo que **contradiz** o `GAME_BRIEF.md` ou este arquivo.
+   - Na dúvida pequena, escolha o padrão mais simples, siga e **anote a decisão** na seção 5.
+3. **Arquivos `.tscn`, `.tres` e `project.godot`:**
+   - Pode criar e editar cenas e resources em texto, com cuidado de manter o formato do Godot.
    - Nunca inventar `uid://`. Em `ext_resource`, referenciar por `path` e deixar o Godot gerar o UID ao abrir.
    - Nunca editar nada dentro de `.godot/` (é cache).
-   - Antes de alterar `project.godot`, listar exatamente o que vai mudar.
-3. **Incremental e jogável:** primeiro o protótipo greybox (retângulos/placeholders) da física e da troca de Forma. Arte, áudio e polimento vêm depois.
-4. **Validar o que escreveu:** depois de mudar scripts, rodar o Godot em modo headless para pegar erros de parse/import:
-   ```
-   "Godot_v4.6.1-stable_win64.exe/Godot_v4.6.1-stable_win64_console.exe" --headless --path my-hero-son --import
-   ```
-   Se não for possível validar, dizer isso claramente. Sensação de jogo (feel) só o dono testa jogando: no fim de cada feature, dizer **o que testar** no jogo.
-5. **Explicar de forma didática:** ao entregar, resumir em poucas linhas o que foi feito e por quê, e qualquer passo manual no editor.
-6. **Manter este arquivo vivo:** registrar aqui decisões novas de design ou arquitetura (ex.: resolução final, tamanho de tiles, lista de Formas) e atualizar a estrutura de pastas.
+   - Ao mudar o `project.godot`, dizer no resumo o que mudou.
+4. **Definição de pronto** (vale para toda tarefa):
+   - O projeto importa sem erro: `godot --headless --path my-hero-son --import` (no Windows: `"Godot_v4.6.1-stable_win64.exe/Godot_v4.6.1-stable_win64_console.exe"`; na nuvem: ver seção 5).
+   - O jogo roda alguns segundos sem erro (`--headless --quit-after 120`).
+   - Quando der, há **teste automático** (cena de teste headless) que confere o comportamento.
+   - Quando for visual, uma imagem do jogo foi conferida (`--write-movie`).
+   - O `ROADMAP.md` foi atualizado e o `CLAUDE.md` também, se a estrutura ou uma decisão mudou.
+   - Se algo não pôde ser validado, dizer claramente.
+5. **Incremental e jogável:** placeholder (retângulos) primeiro, arte depois. O jogo deve continuar jogável a cada commit.
+6. **Sensação de jogo é do dono:** ajuste fino de pulo, dash, tiro e dificuldade fica marcado com 🎮 no roteiro. O Claude implementa com valores razoáveis e expostos em `@export`/`FormData`, e lista o que testar.
+7. **Explicar de forma didática:** ao entregar, resumir em poucas linhas o que foi feito, por quê e o que testar.
+8. **Manter os documentos vivos:** decisões novas na seção 5, estrutura de pastas na seção 3.1, progresso no `ROADMAP.md`.
 
 ---
 
 ## 5. Decisões tomadas
 - Git: repositório `paulomiguelmg/MyHeroSon` no GitHub. O trabalho do dia a dia vai para a branch **`Dev`** (com D maiúsculo, como está no GitHub); a **`main`** só recebe a versão fechada, quando o dono pedir explicitamente. Nunca enviar nem fazer merge para `main` sem esse pedido.
 - Resolução 480×270, janela padrão 1440×810, escala inteira, filtro Nearest (já configurado no `project.godot`).
-- Input: setas/WASD mover, Z/Espaço pular, X/Shift dash; controle: A pula, B/RB dash.
+- Input: setas/WASD mover, Z/Espaço pular, X/Shift dash; controle: A pula, B/RB dash. (Tiro, golpe e pausa: definidos na tarefa 1.1 do roteiro.)
 - Sprites do herói: canvas 64×64 (PixelLab), personagem ~60 px de altura, pés na última linha do quadro. Colisão da Forma base 16×48. Física e sala de teste foram escaladas 1,5× em relação ao greybox inicial (mesmo "tempo" de pulo/dash).
 - Troca de Forma: `FormComponent.cycle()` testa o espaço com `intersect_shape` (pés fixos, 1 px de folga do chão); se não couber, tenta empurrar para os lados; senão nega (sinal `form_change_denied`, Player pisca vermelho). Trocar de Forma nunca recarrega o dash aéreo. Input: C/E/botão Y = próxima, Q/LB = anterior.
 - Testes automáticos: scripts com `extends SceneTree` (`--script`) **não** enxergam autoloads como `EventBus`. Rodar testes como cena temporária dentro do projeto (`godot --headless --path my-hero-son res://_tmp_test/x.tscn`) e apagar a pasta depois.
