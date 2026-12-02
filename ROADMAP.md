@@ -15,6 +15,7 @@ Lista de tarefas **em ordem**. O Claude pega a primeira tarefa `[ ]` que não es
 - [x] Sprite do herói com armadura grafite e idle de respiração.
 - [ ] **1.1 Organizar o projeto:** nomes das camadas de física no `project.godot` (seção 2.7 do `CLAUDE.md`), ações de input `shoot`, `melee`, `special` e `pause` (teclado e controle), renderizador *Compatibility* (o mesmo do navegador e do iPad).
   - Pronto quando: o projeto importa sem erro, as camadas aparecem com nome no editor e as ações novas existem.
+  - Parcial: camadas com nome e ações `shoot`, `melee` e `pause` já existem. Faltam `special` e o renderizador.
 - [ ] **1.2 Testes automáticos de movimento:** cena de teste headless que simula input e confere pulo, dash e wall-jump (alturas e distâncias dentro do esperado).
   - Pronto quando: um comando roda os testes e mostra passou/falhou. Fica documentado no `CLAUDE.md`.
 
@@ -22,11 +23,12 @@ Lista de tarefas **em ordem**. O Claude pega a primeira tarefa `[ ]` que não es
 Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma Tigre e um caminho que só ela abre.
 
 ### Combate básico
-- [ ] **2.1 Componentes de vida e dano:** `HealthComponent`, `HitboxComponent`, `HurtboxComponent` (seção 2.3), invencibilidade após dano, estado `Hurt` no herói (empurrão para trás).
+- [x] **2.1 Componentes de vida e dano:** `HealthComponent`, `HitboxComponent`, `HurtboxComponent` (seção 2.3), invencibilidade após dano, estado `Hurt` no herói (empurrão para trás).
   - Pronto quando: um bloco de espinhos de teste tira vida do herói, ele pisca e é empurrado; com vida 0 a sala reinicia.
-- [ ] **2.2 HUD de vida:** barra de vida do herói (reage a `EventBus`).
-- [ ] **2.3 Tiro do braço:** tiro normal (limite de tiros na tela) e **tiro carregado** (segurar para carregar, com brilho de aviso). Funciona parado, correndo, no ar e na parede. 🎮
-- [ ] **2.4 Golpe corpo a corpo:** golpe curto à frente, com hitbox ativa por poucos quadros e pequena trava. 🎮
+  - Feito no protótipo do Tigre (o chefe faz o papel dos espinhos). Falta o bloco de espinhos, que entra com os tiles (2.7).
+- [x] **2.2 HUD de vida:** barra de vida do herói (reage a `EventBus`).
+- [x] **2.3 Tiro do braço:** tiro normal (limite de tiros na tela) e **tiro carregado** (segurar para carregar, com brilho de aviso). Funciona parado, correndo, no ar e na parede. 🎮
+- [x] **2.4 Golpe corpo a corpo:** golpe curto à frente, com hitbox ativa por poucos quadros e pequena trava. 🎮
 - [ ] **2.5 Inimigo andador (soldado robô):** anda, vira na borda e na parede, causa dano ao encostar, morre com tiro ou golpe e mostra efeito de explosão. 🎨
 - [ ] **2.6 Inimigo atirador (torre):** mira no herói e atira em intervalos. 🎨
 
@@ -34,12 +36,13 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 - [ ] **2.7 Tiles e salas:** decidir o tamanho do tile (aberto na seção 6 do `CLAUDE.md`), criar um TileSet greybox e converter a sala de teste. 🎨
 - [ ] **2.8 Transição entre salas:** portas ou bordas levam para outra cena de sala, com o herói entrando na posição certa e câmera presa aos limites da sala.
 - [ ] **2.9 `GameState` e checkpoint:** autoload com salas visitadas, Formas desbloqueadas e último checkpoint. Morrer volta ao checkpoint.
-- [ ] **2.10 Portão de habilidade:** bloco quebrável que só abre com a tag `break_blocks` (Forma Tigre).
+  - Parcial: o `GameState` já guarda Formas desbloqueadas e chefes vencidos (só na memória). Faltam salas visitadas, checkpoint e save.
+- [x] **2.10 Portão de habilidade:** bloco quebrável que só abre com a tag `break_blocks` (Forma Tigre).
 - [ ] **2.11 Área do Tigre (greybox):** 5 a 8 salas com plataformas, inimigos, um segredo e a sala do chefe. 🎮
 
 ### Chefe
-- [ ] **2.12 Chefe Tigre:** vida própria, barra de vida, 2 a 3 ataques (investida, garras, salto), padrões legíveis, intro e morte. 🎨🎮
-- [ ] **2.13 Ganhar a Forma Tigre:** ao vencer, a Forma é desbloqueada (`GameState`), com aviso na tela. A Forma Tigre ganha a investida que quebra blocos.
+- [x] **2.12 Chefe Tigre:** vida própria, barra de vida, 2 a 3 ataques (investida, garras, salto), padrões legíveis, intro e morte. 🎨🎮
+- [x] **2.13 Ganhar a Forma Tigre:** ao vencer, a Forma é desbloqueada (`GameState`), com aviso na tela. A Forma Tigre ganha a investida que quebra blocos.
 
 ### Controles e acesso
 - [ ] **2.14 Botões de toque na tela:** direcional, pulo, dash, tiro, golpe e troca de Forma. Aparecem só em telas de toque. 🎮
@@ -62,3 +65,4 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 | Data | Tarefa | O que testar |
 |---|---|---|
 | 2026-12-01 | Armadura grafite + idle de respiração | Herói legível no fundo escuro; respiração com rosto fixo |
+| 2026-12-02 | Protótipo do chefe Tigre (2.1–2.4, 2.10, 2.12, 2.13 em greybox) | Vencer o Tigre com tiro (J, segure para carregar) e golpe (K); ver a Forma Tigre ser liberada; trocar com C e quebrar o bloco rachado com dash (X). Opinar sobre dificuldade, dano e tempos dos ataques 🎮 |

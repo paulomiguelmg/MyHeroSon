@@ -1,10 +1,13 @@
 class_name FormComponent
 extends Node
 
-## Guarda as Formas disponíveis e faz a troca entre elas.
+## Guarda as Formas do herói e faz a troca entre elas.
 ## Antes de trocar, testa se o novo corpo cabe no lugar (com os pés fixos).
 ## Se encostar numa parede só por ficar mais largo, tenta empurrar o corpo
 ## um pouco para o lado. Se mesmo assim não couber, a troca é negada.
+##
+## Com `require_unlocks`, só a primeira Forma vem liberada; as outras
+## aparecem quando o GameState as desbloqueia (ex.: chefe derrotado).
 
 ## A troca foi feita. Quem ouve (o Player) aplica a nova Forma.
 signal form_changed(form: FormData)
@@ -16,31 +19,51 @@ const FLOOR_MARGIN: float = 1.0
 
 ## Corpo usado no teste de espaço (normalmente o Player).
 @export var body: CharacterBody2D
-## Formas disponíveis, na ordem do ciclo. A primeira é a inicial.
+## Todas as Formas possíveis, na ordem do ciclo. A primeira é a inicial.
 @export var forms: Array[FormData] = []
+## Se verdadeiro, só usa Formas desbloqueadas no GameState (e a primeira).
+@export var require_unlocks: bool = false
 
-var current_index: int = 0
+var _current_form: FormData
+
+
+func _ready() -> void:
+	_current_form = forms[0]
 
 
 func get_current_form() -> FormData:
-	return forms[current_index]
+	return _current_form
+
+
+## Formas que podem ser usadas agora, na ordem do ciclo.
+func get_available_forms() -> Array[FormData]:
+	var available: Array[FormData] = []
+	for form: FormData in forms:
+		if not require_unlocks or form == forms[0] or GameState.is_form_unlocked(form):
+			available.append(form)
+	return available
 
 
 ## Troca para a Forma seguinte (step = 1) ou anterior (step = -1).
 ## Retorna true se trocou.
 func cycle(step: int) -> bool:
-	if forms.size() < 2:
+	var available: Array[FormData] = get_available_forms()
+	if available.size() < 2:
 		return false
-	var next_index: int = wrapi(current_index + step, 0, forms.size())
-	var next_form: FormData = forms[next_index]
-	var current_form: FormData = get_current_form()
+	var index: int = maxi(available.find(_current_form), 0)
+	return switch_to(available[wrapi(index + step, 0, available.size())])
 
-	var push: float = maxf(next_form.body_size.x - current_form.body_size.x, 0.0) / 2.0 + 1.0
+
+## Tenta trocar para uma Forma específica. Retorna true se trocou.
+func switch_to(next_form: FormData) -> bool:
+	if next_form == _current_form:
+		return false
+	var push: float = maxf(next_form.body_size.x - _current_form.body_size.x, 0.0) / 2.0 + 1.0
 	var candidates: Array[Vector2] = [Vector2.ZERO, Vector2(push, 0.0), Vector2(-push, 0.0)]
 	for offset: Vector2 in candidates:
 		if _fits(next_form, body.global_position + offset):
 			body.global_position += offset
-			current_index = next_index
+			_current_form = next_form
 			form_changed.emit(next_form)
 			EventBus.form_changed.emit(next_form)
 			return true

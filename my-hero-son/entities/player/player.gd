@@ -24,17 +24,27 @@ const STATE_ANIMATIONS: Dictionary[StringName, StringName] = {
 	&"Dash": &"dash",
 	&"WallSlide": &"wall_slide",
 	&"WallJump": &"jump",
+	&"Hurt": &"fall",
 }
 
 ## Cor do "piscar" quando a troca de Forma é negada.
 const DENIED_FLASH_COLOR: Color = Color(1.0, 0.25, 0.25)
 const DENIED_FLASH_TIME: float = 0.25
+## Pisca (s) enquanto está invencível depois de apanhar.
+const INVINCIBLE_BLINK_TIME: float = 0.12
+const INVINCIBLE_ALPHA: float = 0.3
+## Tolerância (s) em que o dash ainda "conta" depois de acabar (ex.: para
+## quebrar um bloco logo que o dash termina encostado nele).
+const DASH_IMPACT_GRACE: float = 0.1
 
 @export_group("Tolerâncias")
 ## Tempo (s) em que ainda dá para pular depois de sair da borda.
 @export var coyote_time: float = 0.1
 ## Tempo (s) em que um aperto de pulo antecipado fica guardado.
 @export var jump_buffer_time: float = 0.12
+@export_group("")
+## Só a primeira Forma vem liberada; as outras dependem do GameState.
+@export var require_form_unlocks: bool = false
 
 ## Forma atual (quem decide é o FormComponent; o Player só aplica).
 var form: FormData
@@ -48,6 +58,8 @@ var _coyote_timer: float = 0.0
 var _jump_buffer_timer: float = 0.0
 var _can_cut_jump: bool = false
 var _current_state_name: StringName = &""
+var _blink_timer: float = 0.0
+var _dash_impact_timer: float = 0.0
 
 @onready var _collision_shape: CollisionShape2D = $CollisionShape2D
 @onready var _body: ColorRect = $Body
@@ -56,9 +68,12 @@ var _current_state_name: StringName = &""
 @onready var _state_label: Label = $StateLabel
 @onready var _state_machine: StateMachine = $StateMachine
 @onready var _form_component: FormComponent = $FormComponent
+@onready var _health: HealthComponent = $HealthComponent
+@onready var _hurtbox_shape: CollisionShape2D = $Hurtbox/CollisionShape2D
 
 
 func _ready() -> void:
+	_form_component.require_unlocks = require_form_unlocks
 	apply_form(_form_component.get_current_form())
 	air_dashes_left = form.max_air_dashes
 	_form_component.form_changed.connect(apply_form)
@@ -69,13 +84,24 @@ func _ready() -> void:
 			state.player = self
 	_state_machine.state_changed.connect(_on_state_changed)
 	_state_machine.start()
+	_health.damaged.connect(_on_damaged)
+	_health.died.connect(_on_died)
+	_health.health_changed.connect(_on_health_changed)
+	EventBus.player_health_changed.emit.call_deferred(_health.current_health, _health.max_health)
 
 
 func _physics_process(delta: float) -> void:
+	_update_invincibility_blink(delta)
+	if _health.is_dead():
+		return
 	_update_jump_buffer(delta)
 	_handle_form_input()
 	_state_machine.physics_update(delta)
 	move_and_slide()
+	if is_dashing():
+		_dash_impact_timer = DASH_IMPACT_GRACE
+	else:
+		_dash_impact_timer = maxf(_dash_impact_timer - delta, 0.0)
 	_update_ground_status(delta)
 
 
@@ -89,6 +115,10 @@ func apply_form(new_form: FormData) -> void:
 	_body.size = form.body_size
 	_body.position = Vector2(-form.body_size.x / 2.0, -form.body_size.y)
 	_body.color = form.placeholder_color
+	var hurt_shape: RectangleShape2D = RectangleShape2D.new()
+	hurt_shape.size = form.hurtbox_size
+	_hurtbox_shape.shape = hurt_shape
+	_hurtbox_shape.position = Vector2(0.0, -form.hurtbox_size.y / 2.0)
 	# Com arte: mostra o sprite. Sem arte: mostra o retângulo greybox.
 	var has_art: bool = form.sprite_frames != null
 	_sprite.visible = has_art
@@ -99,6 +129,34 @@ func apply_form(new_form: FormData) -> void:
 	air_dashes_left = mini(air_dashes_left, form.max_air_dashes)
 	_update_facing_visual()
 	_play_state_animation()
+
+
+## Pode atirar ou golpear agora? (vivo e sem estar tomando dano)
+func can_attack() -> bool:
+	return not _health.is_dead() and _current_state_name != PlayerState.HURT
+
+
+func is_dashing() -> bool:
+	return _current_state_name == PlayerState.DASH
+
+
+## Está dando dash agora ou acabou de dar (com uma pequena tolerância)?
+## Usado por obstáculos que reagem ao impacto do dash.
+func is_dash_impact() -> bool:
+	return is_dashing() or _dash_impact_timer > 0.0
+
+
+## A Forma atual tem a habilidade (tag) pedida? Portões usam isto.
+func has_ability(tag: StringName) -> bool:
+	return form != null and form.abilities.has(tag)
+
+
+func get_health() -> HealthComponent:
+	return _health
+
+
+func get_form_component() -> FormComponent:
+	return _form_component
 
 
 ## Direção do input horizontal: -1, 0 ou 1 (sem meio-termo, para ser "snappy").
@@ -218,3 +276,32 @@ func _on_form_change_denied(_form: FormData) -> void:
 	modulate = DENIED_FLASH_COLOR
 	var tween: Tween = create_tween()
 	tween.tween_property(self, "modulate", Color.WHITE, DENIED_FLASH_TIME)
+
+
+func _on_damaged(_amount: int, from_position: Vector2) -> void:
+	if not _health.is_dead():
+		_state_machine.transition_to(PlayerState.HURT, {"from_position": from_position})
+
+
+func _on_died() -> void:
+	velocity = Vector2.ZERO
+	_body.visible = false
+	_sprite.visible = false
+	_state_label.visible = false
+	EventBus.player_died.emit()
+
+
+func _on_health_changed(current: int, maximum: int) -> void:
+	EventBus.player_health_changed.emit(current, maximum)
+
+
+## Enquanto invencível, o herói fica piscando (meio transparente).
+func _update_invincibility_blink(delta: float) -> void:
+	var alpha: float = 1.0
+	if _health.is_invincible() and not _health.is_dead():
+		_blink_timer -= delta
+		if _blink_timer <= 0.0:
+			_blink_timer = INVINCIBLE_BLINK_TIME
+		alpha = INVINCIBLE_ALPHA if _blink_timer > INVINCIBLE_BLINK_TIME / 2.0 else 1.0
+	_body.modulate.a = alpha
+	_sprite.modulate.a = alpha

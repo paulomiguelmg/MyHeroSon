@@ -11,6 +11,7 @@ const FALL: StringName = &"Fall"
 const DASH: StringName = &"Dash"
 const WALL_SLIDE: StringName = &"WallSlide"
 const WALL_JUMP: StringName = &"WallJump"
+const HURT: StringName = &"Hurt"
 
 ## Preenchido pelo Player no _ready.
 var player: Player

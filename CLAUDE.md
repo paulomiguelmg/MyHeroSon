@@ -192,11 +192,16 @@ Jogo Antigravit/
 ├── tools/recolor_armor.py           # clareia armadura escura dos sprites do PixelLab (Python + Pillow)
 ├── Godot_v4.6.1-stable_win64.exe/   # engine (pasta com o .exe)
 └── my-hero-son/                     # projeto Godot
-    ├── project.godot                # main scene: levels/rooms/room_test_01.tscn
-    ├── autoload/event_bus.gd        # EventBus (autoload): form_changed
+    ├── project.godot                # main scene: levels/rooms/room_boss_tiger.tscn
+    ├── autoload/
+    │   ├── event_bus.gd             # EventBus: Forma, vida do herói, chefe, mensagens da HUD
+    │   └── game_state.gd            # GameState: Formas desbloqueadas e chefes vencidos (só memória, sem save)
     ├── components/
     │   ├── state.gd                 # State (base genérica)
-    │   └── state_machine.gd         # StateMachine (o dono chama start/physics_update)
+    │   ├── state_machine.gd         # StateMachine (o dono chama start/physics_update)
+    │   ├── health_component.gd      # vida, dano, invencibilidade, morte
+    │   ├── hitbox_component.gd      # causa dano (Area2D)
+    │   └── hurtbox_component.gd     # recebe dano e repassa ao HealthComponent
     ├── resources/form_data.gd       # FormData
     ├── assets/sprites/hero/hero_sheet_v2.png  # sprite sheet PixelLab v2 original (4×4 quadros de 64×64, olhando p/ direita)
     ├── assets/sprites/hero/hero_sheet_v3.png  # v2 com armadura recolorida em grafite (é a usada no jogo)
@@ -206,11 +211,19 @@ Jogo Antigravit/
     ├── data/forms/tiger_form.tres   # Forma Tigre de teste (greybox laranja, 20×54, sem dash aéreo)
     ├── entities/player/
     │   ├── player.gd / player.tscn  # Player (sprite se a Forma tiver arte, senão retângulo greybox)
-    │   ├── form_component.gd        # FormComponent: lista de Formas, ciclo C/Q, checagem de espaço
-    │   └── states/                  # player_state.gd + idle, run, jump, fall, dash, wall_slide, wall_jump
+    │   ├── form_component.gd        # FormComponent: Formas liberadas, ciclo C/Q, checagem de espaço
+    │   ├── buster_component.gd      # tiro do braço (normal, limite 3 na tela; carregado em 2 níveis)
+    │   ├── melee_component.gd       # golpe corpo a corpo
+    │   └── states/                  # player_state.gd + idle, run, jump, fall, dash, wall_slide, wall_jump, hurt
+    ├── entities/projectiles/        # projectile.gd, buster_shot.tscn, shockwave.tscn
+    ├── entities/bosses/tiger/       # boss_tiger.gd/.tscn (greybox) + states/ (intro, idle, dash, pounce, claw, stunned, dead)
     ├── levels/
     │   ├── greybox_layout.gd        # GreyboxLayout: blocos sólidos a partir de Array[Rect2]
-    │   └── rooms/room_test_01.tscn  # sala de teste de movimentação
+    │   ├── boss_arena.gd            # BossArena: câmera, saída aberta ao vencer, reinício ao morrer
+    │   ├── props/breakable_block.*  # bloco rachado: quebra com dash + tag de habilidade (break_blocks)
+    │   └── rooms/                   # room_test_01 (movimento), room_boss_tiger (protótipo do chefe)
+    ├── ui/hud/                      # hud.gd/.tscn, segment_bar.gd (barras de vida)
+    ├── tests/test_boss_tiger.*      # teste automático do protótipo do Tigre
     └── reference/                   # .gdignore: o Godot ignora; só referência visual
         ├── hero/                    # pixel arts do autor (hero_pixelart_*), conceitos, hero_palette.png, PIXELLAB_PROMPTS.md
         ├── rival/                   # menino meio ciborgue
@@ -283,10 +296,13 @@ O dono tem pouco tempo. O Claude trabalha de forma **autônoma** pelo `ROADMAP.m
 - Input: setas/WASD mover, Z/Espaço pular, X/Shift dash; controle: A pula, B/RB dash. (Tiro, golpe e pausa: definidos na tarefa 1.1 do roteiro.)
 - Sprites do herói: canvas 64×64 (PixelLab), personagem ~60 px de altura, pés na última linha do quadro. Colisão da Forma base 16×48. Física e sala de teste foram escaladas 1,5× em relação ao greybox inicial (mesmo "tempo" de pulo/dash).
 - Troca de Forma: `FormComponent.cycle()` testa o espaço com `intersect_shape` (pés fixos, 1 px de folga do chão); se não couber, tenta empurrar para os lados; senão nega (sinal `form_change_denied`, Player pisca vermelho). Trocar de Forma nunca recarrega o dash aéreo. Input: C/E/botão Y = próxima, Q/LB = anterior.
-- Testes automáticos: scripts com `extends SceneTree` (`--script`) **não** enxergam autoloads como `EventBus`. Rodar testes como cena temporária dentro do projeto (`godot --headless --path my-hero-son res://_tmp_test/x.tscn`) e apagar a pasta depois.
+- Testes automáticos: scripts com `extends SceneTree` (`--script`) **não** enxergam autoloads como `EventBus`. Rodar testes como cena dentro do projeto (`godot --headless --path my-hero-son res://tests/x.tscn`).
 - Validação na nuvem (sessões no tablet): usar o ambiente de nuvem **MyHeroSon**, cujo script de setup instala o Godot 4.6.1 em `/opt/godot` com o comando `godot` no PATH. Se `godot` não existir (outro ambiente), baixar o zip Linux da release 4.6.1 no GitHub. Validar com `godot --headless --path my-hero-son --import`. Para ver uma imagem do jogo: `xvfb-run` com `--rendering-method gl_compatibility --write-movie`.
 - Versão web (para jogar no navegador do tablet): preset `Web` em `my-hero-son/export_presets.cfg` (sem threads, não precisa de cabeçalhos especiais no servidor). Exportar com `--headless --path my-hero-son --export-release "Web" ../build/web/index.html`; a pasta `build/` não vai para o git. O zip da pasta é enviado ao itch.io como projeto HTML em rascunho (privado).
 - Testar no iPad (Xogot): o Xogot gratuito só **clona** o repositório (pega a branch padrão do GitHub) e não atualiza sozinho. Para testar uma versão nova: apagar o projeto no Xogot e clonar de novo. A branch padrão do GitHub deve ser a `Dev`, para não precisar de merge na `main` só para testar.
+- Protótipo do chefe Tigre (dez/2026): a cena principal é `room_boss_tiger.tscn`. Teclas: J/V tiro (segurar carrega), K/F golpe, Esc/P pausa (ação criada, sem menu ainda). No controle: X tiro, RT golpe, Start pausa.
+- Teste automático do chefe: `godot --headless --path my-hero-son res://tests/test_boss_tiger.tscn` (imprime PASSOU/FALHOU; sai com código 1 se falhar). Os testes ficam em `tests/` de forma permanente.
+- Bloco quebrável: quebra se o herói tem a tag e está em dash ou acabou de sair dele (0,1 s de tolerância, `is_dash_impact()`).
 - Ordem do frame do Player: buffer de pulo → estado decide velocidade → `move_and_slide()` → atualiza chão/coyote. A `StateMachine` não se processa sozinha; o dono chama `physics_update`.
 
 ## 6. Decisões em aberto
