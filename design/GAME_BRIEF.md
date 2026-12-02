@@ -1,0 +1,58 @@
+# My Hero Son: visão do jogo
+
+> Documento curto que define **o que** é o jogo e **até onde** ele vai. O `CLAUDE.md` diz **como** construir. O `ROADMAP.md` diz **em que ordem**.
+> Itens marcados com ❓ ainda dependem de uma decisão do dono. O resto já foi decidido (dez/2026).
+
+## 1. Em uma frase
+Um metroidvania 2D em pixel art em que um menino reconstruído como robô pelo pai cientista enfrenta chefes animais e ganha as Formas deles para buscar justiça pela família.
+
+## 2. História (base)
+- Um cientista perde a esposa e o filho num atentado.
+- Ele reconstrói o filho como um **robô ciborgue**. O filho é o herói jogável.
+- Pai e filho partem atrás dos responsáveis.
+- **Vilão: uma organização terrorista** que lucra com exércitos privados, drogas sintéticas e jogos de azar. Os soldados robôs e os chefes animais (híbridos de máquina) são produtos dela. ❓ Nome da organização e do líder (o chefe final).
+- **Rival: rival que vira aliado.** Outro menino meio ciborgue, criado pela organização. Enfrenta o Max como mini-chefe recorrente e, no fim, muda de lado. Espelho do Max: o que ele seria sem o pai.
+- **Pai: base + upgrades.** O laboratório do pai é a base: conversas, save e upgrades (vida, armas). É onde o pilar pai e filho vive no jogo.
+- **Tom: sério e dramático.** Perda, vingança contra justiça, o que restou de humano no Max. Sem violência gráfica: a carga vem da história, não do sangue (pixel art, robôs).
+
+## 3. Pilares (o que nunca pode faltar)
+1. **Controles precisos e rápidos:** correr, pular, dash e parede no estilo dos clássicos de ação.
+2. **Transformações:** cada chefe derrotado vira uma Forma com visual, física e habilidades próprias.
+3. **Exploração:** um mundo conectado em que as Formas abrem caminhos novos.
+4. **Coração:** a relação pai e filho. O jogo é uma homenagem.
+
+## 4. Herói
+- **Nome: Max.**
+- **Ataque: os dois.** Tiro do braço (com tiro carregado) para distância e golpe corpo a corpo para perto. Cada Forma pode trocar ou turbinar esses ataques.
+- Movimentos base: correr, pular (altura variável), dash (chão e ar), wall-slide, wall-jump.
+
+## 5. Chefes e Formas
+Há conceitos de 19 temas em `reference/bosses/`: morcego, abelha, borboleta, capivara, cobra, águia, peixe, raposa, girafa, leão, louva-a-deus, sereia, urso-polar, rato, rinoceronte, porco samurai, aranha, tigre e lobo.
+
+- **Versão 1.0: 4 chefes / 4 Formas** (jogo pequeno, ~1–2 h). Os outros conceitos ficam guardados para expansões ou inimigos especiais.
+- **Chefes da 1.0: Tigre, Águia, Rinoceronte e Morcego.** Cada Forma tem uma habilidade de exploração:
+
+| Chefe | Forma | Habilidade de exploração (tag) | Ideia de combate |
+|---|---|---|---|
+| Tigre | Tigre | `break_blocks` (investida que quebra blocos) | garras, investida rápida |
+| Águia | Águia | `glide` (planar) | ataque em mergulho |
+| Rinoceronte | Rinoceronte | `heavy` (afunda em plataformas frágeis, ativa placas de pressão, resiste a empurrões) | chifrada, onda de choque ao pousar |
+| Morcego | Morcego | `echo` (revela paredes falsas e caminhos escondidos) | onda sonora que atravessa escudos |
+
+A ordem dos chefes é livre (estilo Mega Man), mas o mapa deve ter caminhos que sugerem uma ordem natural.
+
+## 6. Mundo
+- Salas conectadas (uma cena por sala), mapa revelado ao visitar.
+- **Áreas:** 1 área inicial (tutorial) + 4 áreas (uma por chefe) + 1 área final (vilão). Total: 6.
+- Inimigos comuns: soldados robôs (`reference/enemies/`).
+- Cachorros (`reference/allies/`): **fora da 1.0**, guardados para depois.
+
+## 7. Escopo
+- **Duração da 1.0: ~1–2 h.**
+- Plataformas: PC (Windows), navegador e iPad (Xogot).
+- Controles: teclado, controle e **toque na tela** (botões virtuais, para jogar no iPad sem teclado).
+
+## 8. Marcos
+1. **Protótipo de movimento:** herói com física completa e sala de teste. *(quase pronto)*
+2. **Fatia vertical:** uma área curta com inimigos, vida e dano, um chefe (Tigre), ganho da Forma e um caminho que só ela abre. É o "jogo em miniatura" para validar a diversão.
+3. **Versão 1.0:** todas as áreas, chefes, mapa, save, menus, som e música.
