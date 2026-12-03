@@ -21,7 +21,11 @@
 [ext_resource type="Script" path="res://entities/player/melee_component.gd" id="19_melee"]
 [ext_resource type="PackedScene" path="res://entities/projectiles/buster_shot.tscn" id="20_shot"]
 [ext_resource type="PackedScene" path="res://entities/effects/muzzle_flash.tscn" id="21_flash"]
-[ext_resource type="PackedScene" path="res://entities/effects/slash_arc.tscn" id="22_slash"]
+[ext_resource type="Script" path="res://resources/melee_attack_data.gd" id="22_attack_data"]
+[ext_resource type="Resource" path="res://data/attacks/slash_1.tres" id="23_slash_1"]
+[ext_resource type="Resource" path="res://data/attacks/slash_2.tres" id="24_slash_2"]
+[ext_resource type="Resource" path="res://data/attacks/slash_3.tres" id="25_slash_3"]
+[ext_resource type="Resource" path="res://data/attacks/slash_air.tres" id="26_slash_air"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(14, 30)
@@ -130,7 +134,8 @@ muzzle_flash_scene = ExtResource("21_flash")
 script = ExtResource("19_melee")
 player = NodePath("..")
 hitbox = NodePath("Hitbox")
-slash_effect_scene = ExtResource("22_slash")
+ground_combo = Array[ExtResource("22_attack_data")]([ExtResource("23_slash_1"), ExtResource("24_slash_2"), ExtResource("25_slash_3")])
+air_attack = ExtResource("26_slash_air")
 
 [node name="Hitbox" type="Area2D" parent="Melee"]
 position = Vector2(30, -42)

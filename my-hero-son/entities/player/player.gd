@@ -36,7 +36,6 @@ const SHOOT_ANIMATIONS: Dictionary[StringName, StringName] = {
 	&"WallSlide": &"shoot_wall",
 	&"WallJump": &"shoot_air",
 }
-const SLASH_ANIMATION: StringName = &"slash"
 
 ## Cor do "piscar" quando a troca de Forma é negada.
 const DENIED_FLASH_COLOR: Color = Color(1.0, 0.25, 0.25)
@@ -56,8 +55,6 @@ const DASH_IMPACT_GRACE: float = 0.1
 @export_group("Poses de ataque")
 ## Quanto tempo (s) a pose de tiro fica depois de cada tiro.
 @export var shoot_pose_time: float = 0.3
-## Quanto tempo (s) a pose do golpe fica depois de golpear.
-@export var slash_pose_time: float = 0.47
 @export_group("")
 ## Só a primeira Forma vem liberada; as outras dependem do GameState.
 @export var require_form_unlocks: bool = false
@@ -78,6 +75,8 @@ var _blink_timer: float = 0.0
 var _dash_impact_timer: float = 0.0
 var _shoot_pose_timer: float = 0.0
 var _slash_pose_timer: float = 0.0
+## Animação do golpe atual (vem do MeleeAttackData).
+var _slash_animation: StringName = &""
 
 @onready var _collision_shape: CollisionShape2D = $CollisionShape2D
 @onready var _body: ColorRect = $Body
@@ -109,6 +108,7 @@ func _ready() -> void:
 	_health.health_changed.connect(_on_health_changed)
 	_buster.fired.connect(_on_fired)
 	_melee.swung.connect(_on_swung)
+	_melee.cancelled.connect(_on_swing_cancelled)
 	EventBus.player_health_changed.emit.call_deferred(_health.current_health, _health.max_health)
 
 
@@ -119,6 +119,7 @@ func _physics_process(delta: float) -> void:
 	_update_jump_buffer(delta)
 	_handle_form_input()
 	_state_machine.physics_update(delta)
+	_apply_melee_lock()
 	move_and_slide()
 	if is_dashing():
 		_dash_impact_timer = DASH_IMPACT_GRACE
@@ -182,6 +183,11 @@ func get_health() -> HealthComponent:
 
 func get_form_component() -> FormComponent:
 	return _form_component
+
+
+## Nome do estado atual (Idle, Run, Jump...).
+func get_state_name() -> StringName:
+	return _current_state_name
 
 
 ## Pose de tiro do estado atual (usada para achar a boca do canhão).
@@ -300,8 +306,8 @@ func _handle_form_input() -> void:
 func _pick_animation() -> StringName:
 	var frames: SpriteFrames = _sprite.sprite_frames
 	if _current_state_name != PlayerState.HURT:
-		if _slash_pose_timer > 0.0 and frames.has_animation(SLASH_ANIMATION):
-			return SLASH_ANIMATION
+		if _slash_pose_timer > 0.0 and frames.has_animation(_slash_animation):
+			return _slash_animation
 		var shoot_animation: StringName = SHOOT_ANIMATIONS.get(_current_state_name, &"")
 		if _shoot_pose_timer > 0.0 and frames.has_animation(shoot_animation):
 			return shoot_animation
@@ -342,9 +348,25 @@ func _on_fired(_level: int) -> void:
 	_update_animation()
 
 
-func _on_swung() -> void:
-	_slash_pose_timer = slash_pose_time
+func _on_swung(animation: StringName, duration: float) -> void:
+	_slash_animation = animation
+	_slash_pose_timer = duration
 	_update_animation(true)
+
+
+func _on_swing_cancelled() -> void:
+	_slash_pose_timer = 0.0
+	_update_animation()
+
+
+## Golpe no chão: o herói não anda nem vira (só o passinho do golpe).
+func _apply_melee_lock() -> void:
+	if not _melee.is_locking_ground() or not is_on_floor():
+		return
+	if _current_state_name != PlayerState.IDLE and _current_state_name != PlayerState.RUN:
+		return
+	velocity.x = _melee.get_ground_velocity()
+	set_facing(_melee.get_attack_facing())
 
 
 ## Feedback de troca negada: o personagem pisca em vermelho.

@@ -13,7 +13,10 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_shoot_run.png" id="9_shoot_run"]
 [ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_shoot_air.png" id="10_shoot_air"]
 [ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_shoot_wall.png" id="11_shoot_wall"]
-[ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_slash.png" id="12_slash"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_slash_1.png" id="12_slash_1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_slash_2.png" id="13_slash_2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_slash_3.png" id="14_slash_3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_slash_air.png" id="15_slash_air"]
 [sub_resource type="AtlasTexture" id="AtlasTexture_wall_slide0"]
 atlas = ExtResource("0_wall_slide")
 region = Rect2(0, 0, 64, 64)
@@ -140,33 +143,57 @@ region = Rect2(0, 0, 64, 64)
 atlas = ExtResource("11_shoot_wall")
 region = Rect2(0, 0, 96, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_slash0"]
-atlas = ExtResource("12_slash")
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_1_0"]
+atlas = ExtResource("12_slash_1")
 region = Rect2(0, 0, 128, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_slash1"]
-atlas = ExtResource("12_slash")
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_1_1"]
+atlas = ExtResource("12_slash_1")
 region = Rect2(128, 0, 128, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_slash2"]
-atlas = ExtResource("12_slash")
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_1_2"]
+atlas = ExtResource("12_slash_1")
 region = Rect2(256, 0, 128, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_slash3"]
-atlas = ExtResource("12_slash")
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_2_0"]
+atlas = ExtResource("13_slash_2")
+region = Rect2(0, 0, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_2_1"]
+atlas = ExtResource("13_slash_2")
+region = Rect2(128, 0, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_3_0"]
+atlas = ExtResource("14_slash_3")
+region = Rect2(0, 0, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_3_1"]
+atlas = ExtResource("14_slash_3")
+region = Rect2(128, 0, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_3_2"]
+atlas = ExtResource("14_slash_3")
+region = Rect2(256, 0, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_3_3"]
+atlas = ExtResource("14_slash_3")
 region = Rect2(384, 0, 128, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_slash4"]
-atlas = ExtResource("12_slash")
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_3_4"]
+atlas = ExtResource("14_slash_3")
 region = Rect2(512, 0, 128, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_slash5"]
-atlas = ExtResource("12_slash")
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_3_5"]
+atlas = ExtResource("14_slash_3")
 region = Rect2(640, 0, 128, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_slash6"]
-atlas = ExtResource("12_slash")
-region = Rect2(768, 0, 128, 64)
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_air_0"]
+atlas = ExtResource("15_slash_air")
+region = Rect2(0, 0, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_air_1"]
+atlas = ExtResource("15_slash_air")
+region = Rect2(128, 0, 128, 64)
 
 [resource]
 animations = [{
@@ -325,27 +352,60 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_slash0")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_slash1")
+"texture": SubResource("AtlasTexture_slash_1_0")
 }, {
 "duration": 2.0,
-"texture": SubResource("AtlasTexture_slash2")
+"texture": SubResource("AtlasTexture_slash_1_1")
 }, {
 "duration": 5.0,
-"texture": SubResource("AtlasTexture_slash3")
-}, {
-"duration": 2.0,
-"texture": SubResource("AtlasTexture_slash4")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_slash5")
-}, {
-"duration": 2.0,
-"texture": SubResource("AtlasTexture_slash6")
+"texture": SubResource("AtlasTexture_slash_1_2")
 }],
 "loop": false,
-"name": &"slash",
+"name": &"slash_1",
 "speed": 30.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_2_0")
+}, {
+"duration": 8.0,
+"texture": SubResource("AtlasTexture_slash_2_1")
+}],
+"loop": false,
+"name": &"slash_2",
+"speed": 30.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_3_0")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_slash_3_1")
+}, {
+"duration": 5.0,
+"texture": SubResource("AtlasTexture_slash_3_2")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_slash_3_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_3_4")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_slash_3_5")
+}],
+"loop": false,
+"name": &"slash_3",
+"speed": 30.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_air_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_air_1")
+}],
+"loop": true,
+"name": &"slash_air",
+"speed": 15.0
 }]

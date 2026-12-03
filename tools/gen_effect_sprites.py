@@ -115,48 +115,73 @@ def hit_spark() -> None:
     strip(frames).save(os.path.join(OUT, 'hit_spark.png'))
 
 
-def slash_arc() -> None:
-    """Arco grande do corte (olhando para a direita), 128x128.
+def sweep_frames(size: int, radius: float, start: float, end: float, thick: float) -> list:
+    """Quadros de um arco de lâmina varrendo de `start` até `end` (graus).
 
-    O centro do quadro fica no ombro do herói. O arco começa no alto, atrás
-    da cabeça, passa por cima e termina reto à frente, onde a lâmina para
-    na estocada.
+    0° = à frente (direita), 90° = para baixo, -90° = para cima. O centro do
+    quadro fica no ombro do herói. A ponta que avança (onde está a lâmina) é
+    a mais grossa e clara; o rastro afina e esfria.
     """
-    size = 128
-    c = (63.5, 63.5)
-    radius = 56.0
-
-    def arc(a0: float, a1: float, thick: float, layers: list) -> Image.Image:
+    c = (size / 2 - 0.5, size / 2 - 0.5)
+    span = end - start
+    sign = 1.0 if span >= 0 else -1.0
+    total = abs(span)
+    hot = [(0.25, WHITE), (0.55, PINK), (0.85, RED), (1.0, DARK_RED)]
+    warm = [(0.2, PINK), (0.6, RED), (1.0, DARK_RED)]
+    cool = [(0.5, RED), (1.0, DARK_RED)]
+    dark = [(1.0, DARK_RED)]
+    # (posição da ponta, posição do fim do rastro, cores, grossura) em fração da varredura
+    steps = [
+        (0.3, 0.0, hot, 1.0),
+        (0.65, 0.0, hot, 1.0),
+        (1.0, 0.05, hot, 1.0),
+        (1.0, 0.4, warm, 0.85),
+        (1.0, 0.7, cool, 0.6),
+        (1.0, 0.88, dark, 0.35),
+    ]
+    frames = []
+    for head, tail, layers, k_thick in steps:
         im = Image.new('RGBA', (size, size))
         for y in range(size):
             for x in range(size):
                 dx, dy = x - c[0], y - c[1]
                 r = math.hypot(dx, dy)
-                a = math.degrees(math.atan2(dy, dx))
-                if not (a0 <= a <= a1):
+                if r > radius or r < radius - thick - 1:
                     continue
-                # a ponta da frente (fim do arco) é a mais grossa: é onde a lâmina está
-                k = (a - a0) / (a1 - a0)
-                t = thick * (0.2 + 0.8 * math.sin(math.pi * 0.5 * k) ** 2)
-                inner = radius - t
-                if inner <= r <= radius:
-                    u = (radius - r) / max(t, 0.01)  # 0 = borda de fora
-                    for limit, color in layers:
-                        if u <= limit:
-                            im.putpixel((x, y), color)
-                            break
-        return im
+                a = math.degrees(math.atan2(dy, dx))
+                rel = ((a - start) * sign) % 360.0  # quanto já varreu até este ângulo
+                if total >= 360.0 and rel == 0.0:
+                    rel = 360.0
+                f = rel / total
+                if not (tail <= f <= head):
+                    continue
+                k = (f - tail) / max(head - tail, 0.001)  # 0 = rastro, 1 = ponta
+                t = thick * k_thick * (0.2 + 0.8 * math.sin(math.pi * 0.5 * k) ** 2)
+                if r < radius - t:
+                    continue
+                u = (radius - r) / max(t, 0.01)  # 0 = borda de fora
+                for limit, color in layers:
+                    if u <= limit:
+                        im.putpixel((x, y), color)
+                        break
+        frames.append(im)
+    return frames
 
-    hot = [(0.25, WHITE), (0.55, PINK), (0.85, RED), (1.0, DARK_RED)]
-    frames = [
-        arc(-125, -80, 8.0, hot),
-        arc(-125, -35, 12.0, hot),
-        arc(-120, 4, 14.0, hot),
-        arc(-90, 6, 12.0, [(0.2, PINK), (0.6, RED), (1.0, DARK_RED)]),
-        arc(-40, 6, 8.0, [(0.5, RED), (1.0, DARK_RED)]),
-        arc(-12, 6, 4.0, [(1.0, DARK_RED)]),
-    ]
-    strip(frames).save(os.path.join(OUT, 'slash_arc.png'))
+
+def slash_arcs() -> None:
+    """Arcos dos golpes do Max (128x128, olhando para a direita)."""
+    arcs = {
+        # golpe 1: corte descendo, do alto-frente até baixo-frente
+        'slash_arc_down.png': (50.0, -75.0, 70.0, 12.0),
+        # golpe 2: corte subindo, de baixo-frente até o alto
+        'slash_arc_up.png': (50.0, 70.0, -85.0, 12.0),
+        # golpe 3 (final): do alto, por cima, até reto à frente (estocada)
+        'slash_arc.png': (56.0, -120.0, 4.0, 14.0),
+        # giro no ar: volta inteira em volta do herói
+        'slash_arc_spin.png': (44.0, -90.0, 270.0, 10.0),
+    }
+    for name, (radius, start, end, thick) in arcs.items():
+        strip(sweep_frames(128, radius, start, end, thick)).save(os.path.join(OUT, name))
 
 
 if __name__ == '__main__':
@@ -164,5 +189,5 @@ if __name__ == '__main__':
     shots()
     muzzle_flash()
     hit_spark()
-    slash_arc()
+    slash_arcs()
     print('efeitos gerados em', os.path.normpath(OUT))

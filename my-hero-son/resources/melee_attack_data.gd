@@ -1,0 +1,36 @@
+class_name MeleeAttackData
+extends Resource
+
+## Um golpe da lâmina (um passo do combo ou o golpe no ar). Cada golpe é um
+## arquivo .tres em data/attacks/, então dá para ajustar tempo, dano e
+## alcance no Inspetor sem mexer no código.
+##
+## Linha do tempo de um golpe (em segundos, desde o aperto):
+##   0 ──startup──▶ corte (dano ligado por active_time) ──▶ ... ──▶ duration
+##   O próximo golpe do combo pode começar depois do corte (startup + active).
+##   Depois de `duration`, ainda há `combo_window` para apertar e continuar.
+
+## Animação do herói (no SpriteFrames da Forma).
+@export var animation: StringName = &"slash_1"
+## Arco do corte (efeito que some sozinho).
+@export var effect_scene: PackedScene
+## Centro do arco em relação aos pés (olhando para a direita).
+@export var effect_offset: Vector2 = Vector2(0.0, -32.0)
+@export var damage: int = 2
+@export_group("Área de dano (olhando para a direita, em relação aos pés)")
+@export var hitbox_size: Vector2 = Vector2(56.0, 60.0)
+@export var hitbox_offset: Vector2 = Vector2(26.0, -34.0)
+@export_group("Tempo (s)")
+## Preparação antes de causar dano.
+@export var startup_time: float = 0.033
+## Quanto tempo o corte causa dano.
+@export var active_time: float = 0.12
+## Duração total do golpe (pose na tela; no chão, o herói fica parado).
+@export var duration: float = 0.27
+## Tempo extra depois do golpe para apertar e continuar o combo.
+@export var combo_window: float = 0.2
+@export_group("Passo à frente (só no chão)")
+## Velocidade (px/s) do passinho à frente no começo do golpe.
+@export var step_speed: float = 90.0
+## Quanto tempo (s) dura o passinho.
+@export var step_time: float = 0.1

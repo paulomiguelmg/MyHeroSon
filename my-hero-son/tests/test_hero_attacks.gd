@@ -116,22 +116,56 @@ func _run() -> void:
 	await _frames(2)
 	_check(_sprite.self_modulate == Color.WHITE, "soltar o tiro volta a cor normal")
 
-	# 7. Golpe: pose slash e arco da lâmina.
+	# 7. Combo no chão: 3 golpes encadeados, cada um com sua pose e arco.
 	await _place(Vector2(200, FLOOR_Y))
-	await _frames(20)
+	var melee: MeleeComponent = _player.get_node("Melee") as MeleeComponent
+	var combo_animations: Array[StringName] = [&"slash_1", &"slash_2", &"slash_3"]
+	for step: int in combo_animations.size():
+		await _tap(&"melee")
+		_check(_sprite.animation == combo_animations[step],
+			"golpe %d do combo usa %s (%s)" % [step + 1, combo_animations[step], _sprite.animation])
+		await _frames(4)
+		_check(melee.get_children().any(func(n: Node) -> bool: return n is OneShotEffect),
+			"golpe %d mostra o arco da lâmina" % (step + 1))
+		# espera o corte acabar para poder encadear
+		var attack: MeleeAttackData = melee.ground_combo[step]
+		await _frames(int((attack.startup_time + attack.active_time) * 60.0))
+	# Alcance da estocada final.
+	var finisher: MeleeAttackData = melee.ground_combo[2]
+	var reach: float = finisher.hitbox_offset.x + finisher.hitbox_size.x / 2.0
+	_check(reach >= 60.0, "estocada final alcança %.0f px à frente" % reach)
+	await _frames(int(finisher.duration * 60.0) + 10)
+	_check(_sprite.animation == &"idle", "depois do combo volta ao idle (%s)" % _sprite.animation)
+
+	# 8. Sem apertar de novo, o combo recomeça do primeiro golpe.
+	await _place(Vector2(200, FLOOR_Y))
 	await _tap(&"melee")
-	_check(_sprite.animation == &"slash", "golpe usa a pose slash (%s)" % _sprite.animation)
+	var first: MeleeAttackData = melee.ground_combo[0]
+	await _frames(int((first.duration + first.combo_window) * 60.0) + 6)
+	await _tap(&"melee")
+	_check(_sprite.animation == &"slash_1", "depois de uma pausa o combo recomeça (%s)" % _sprite.animation)
+	await _frames(30)
+
+	# 9. Golpe no chão segura o herói: segurando para a direita, quase não anda.
+	await _place(Vector2(200, FLOOR_Y))
+	Input.action_press(&"move_right")
+	await _frames(6)
+	var x_before: float = _player.global_position.x
+	await _tap(&"melee")
+	await _frames(10)
+	var moved: float = _player.global_position.x - x_before
+	var free_run: float = form.run_speed * 13.0 / 60.0
+	_check(moved < free_run * 0.6, "golpe no chão segura o herói (andou %.0f px, correndo seria %.0f)" % [moved, free_run])
+	Input.action_release(&"move_right")
+	await _frames(30)
+
+	# 10. No ar: giro.
+	await _place(Vector2(200, FLOOR_Y))
+	await _tap(&"jump")
 	await _frames(4)
-	_check(_player.get_node("Melee").get_children().any(func(n: Node) -> bool: return n is OneShotEffect),
-		"golpe mostra o arco da lâmina")
-	# Alcance: a área de dano chega a pelo menos 44 px à frente dos pés.
-	var melee_hitbox: HitboxComponent = _player.get_node("Melee/Hitbox") as HitboxComponent
-	var melee_shape: RectangleShape2D = (melee_hitbox.get_node("CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D
-	var reach: float = melee_hitbox.position.x + melee_shape.size.x / 2.0
-	_check(melee_hitbox.active and reach >= 44.0, "corte ativo alcança %.0f px à frente" % reach)
-	# A pose do golpe termina e volta à pose normal.
-	await _frames(int(_player.slash_pose_time * 60.0) + 4)
-	_check(_sprite.animation == &"idle", "depois do golpe volta ao idle (%s)" % _sprite.animation)
+	await _tap(&"melee")
+	_check(_sprite.animation == &"slash_air", "golpe no ar usa o giro (%s)" % _sprite.animation)
+	await _wait_ground()
 
 
 func _find_shot() -> Projectile:

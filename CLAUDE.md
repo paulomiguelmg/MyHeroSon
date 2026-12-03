@@ -208,12 +208,14 @@ Jogo Antigravit/
     │   ├── hitbox_component.gd      # causa dano (Area2D)
     │   └── hurtbox_component.gd     # recebe dano e repassa ao HealthComponent
     ├── resources/form_data.gd       # FormData
+    ├── resources/melee_attack_data.gd  # MeleeAttackData: um golpe da lâmina (tempo, dano, alcance, passo, animação, arco)
+    ├── data/attacks/                # slash_1, slash_2, slash_3 (combo no chão) e slash_air (giro no ar)
     ├── assets/sprites/hero/hero_sheet_v2.png  # sprite sheet PixelLab v2 original (4×4 quadros de 64×64, olhando p/ direita)
     ├── assets/sprites/hero/hero_sheet_v3.png  # v2 com armadura recolorida em grafite (não é mais usada no jogo; guardada como referência)
     ├── assets/sprites/hero/hero_idle.png      # idle de respiração (2 quadros: pose base e corpo acima do quadril 1 px abaixo)
     ├── assets/sprites/hero/hero_<anim>.png    # run (8), jump, fall, wall_jump, hurt (2 cada), dash e wall_slide (1 cada): API v2 + recolor
-    ├── assets/sprites/hero/hero_shoot*.png    # poses de tiro (braço vira canhão): shoot, shoot_air, shoot_run (8, 96 px), shoot_wall (96 px); hero_slash (7 quadros de 128×64: preparação, lâmina no alto, estocada longa e lâmina recolhendo)
-    ├── assets/sprites/effects/      # shot_small/medium/large, muzzle_flash, hit_spark, slash_arc (gerados por tools/gen_effect_sprites.py)
+    ├── assets/sprites/hero/hero_shoot*.png    # poses de tiro (braço vira canhão): shoot, shoot_air, shoot_run (8, 96 px), shoot_wall (96 px); hero_slash_1/2/3 (combo: corte descendo, corte subindo, estocada longa) e hero_slash_air (giro), quadros de 128×64
+    ├── assets/sprites/effects/      # shot_small/medium/large, muzzle_flash, hit_spark, slash_arc (+ _down, _up, _spin) (gerados por tools/gen_effect_sprites.py)
     ├── assets/sprites/tiger/        # chefe Tigre 128×128: tiger_idle (2 quadros), tiger_crouch, tiger_charge
     ├── assets/sprites/soldier_walker/  # soldado robô 64×64: soldier_walker_walk (6 quadros)
     ├── data/forms/base_form.tres    # Forma base (valores de física ajustáveis)
@@ -223,10 +225,10 @@ Jogo Antigravit/
     │   ├── player.gd / player.tscn  # Player (sprite se a Forma tiver arte, senão retângulo greybox)
     │   ├── form_component.gd        # FormComponent: Formas liberadas, ciclo C/Q, checagem de espaço
     │   ├── buster_component.gd      # tiro do braço (normal, limite 3 na tela; carregado em 2 níveis)
-    │   ├── melee_component.gd       # golpe corpo a corpo
+    │   ├── melee_component.gd       # golpes da lâmina: combo de 3 no chão (para e dá um passinho) e giro no ar
     │   └── states/                  # player_state.gd + idle, run, jump, fall, dash, wall_slide, wall_jump, hurt
     ├── entities/projectiles/        # projectile.gd (impact_scene opcional), buster_shot.tscn + buster_shot_frames.tres, shockwave.tscn, tiger_shot.tscn
-    ├── entities/effects/            # explosion.* (círculos), one_shot_effect.gd (OneShotEffect: toca uma vez e some), muzzle_flash, hit_spark, slash_arc
+    ├── entities/effects/            # explosion.* (círculos), one_shot_effect.gd (OneShotEffect: toca uma vez e some), muzzle_flash, hit_spark, slash_arc(_down, _up, _spin)
     ├── entities/enemies/soldier_walker/  # soldado andador: anda, vira na borda/parede, dano por contato, 3 de vida
     ├── entities/bosses/tiger/       # boss_tiger.gd/.tscn, tiger_frames.tres (sprite) + states/ (intro, idle, cannon, dash, pounce, claw, stunned, dead)
     ├── levels/
@@ -322,6 +324,7 @@ O dono tem pouco tempo. O Claude trabalha de forma **autônoma** pelo `ROADMAP.m
 - Sprite do Tigre (dez/2026): pose A gerada pela API a partir de `reference/bosses/tiger/` com a paleta `tiger_palette.png`. Idle = pose base + corpo acima do quadril (linha 72) descido 1 px. `crouch` (aviso do salto e da investida) e `charge` (investida) vieram do modo esqueleto. Garras e canhão ainda usam a pose parada + brilho/retângulo.
 - Renderizador: *Compatibility* (gl_compatibility) no PC e no mobile, o mesmo do navegador e do iPad (dez/2026).
 - Ataques do Max (dez/2026): o braço vira canhão ao atirar, energia vermelha (carga: vermelho → laranja → branco), golpe com lâmina de energia. Golpe em 3 tempos (`MeleeComponent`): preparação (`startup_time`), corte com dano enquanto o arco grande de 128×128 varre do alto até a frente e a estocada estica a lâmina (~60 px, `active_time`) e volta à pose normal (só visual). O Player mostra a pose de ataque por cima do estado (`SHOOT_ANIMATIONS`, `slash`) por `shoot_pose_time`/`slash_pose_time`. A boca do canhão de cada pose fica em `FormData.muzzle_offsets` (animação → posição). Poses de tiro com o canhão longo usam quadros de 96×64 (centralizados, os pés não mudam). A `shoot_run` foi montada: tronco da pose de tiro + pernas da corrida (sem gastar geração).
+- Combo da lâmina (dez/2026): no chão, 3 golpes (corte descendo, corte subindo, estocada final com mais dano); apertar de novo depois do corte encadeia (aperto guardado por 0,2 s), e depois de cada golpe ainda há `combo_window` para continuar. Cada golpe no chão para o Max e dá um passinho à frente (o Player aplica `MeleeComponent.get_ground_velocity()` nos estados Idle/Run). No ar, um giro de 360° sem travar o movimento. Pular, dar dash ou tomar dano cancela. Os dados de cada golpe ficam em `data/attacks/*.tres` (`MeleeAttackData`).
 - Ordem do frame do Player: buffer de pulo → estado decide velocidade → `move_and_slide()` → atualiza chão/coyote. A `StateMachine` não se processa sozinha; o dono chama `physics_update`.
 
 ## 6. Decisões em aberto

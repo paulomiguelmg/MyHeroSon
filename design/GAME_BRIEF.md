@@ -27,6 +27,7 @@ Um metroidvania 2D em pixel art em que um menino reconstruído como robô pelo p
   - **Canhão:** ao atirar, a mão direita se recolhe e o antebraço vira um canhão (dez/2026).
   - **Energia vermelha**, combinando com os circuitos da armadura. Carga: vermelho → laranja → branco no nível máximo.
   - **Corpo a corpo: lâmina de energia** vermelha que sai do antebraço e corta num arco.
+  - **Combo de 3 golpes no chão** (corte descendo, corte subindo, estocada final); o Max para e avança um passinho a cada golpe. **No ar: giro** em volta do corpo.
 - Movimentos base: correr, pular (altura variável), dash (chão e ar), wall-slide, wall-jump.
 
 ## 5. Chefes e Formas

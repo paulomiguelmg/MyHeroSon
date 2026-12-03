@@ -59,7 +59,8 @@ func _run() -> void:
 	before = _boss.health.current_health
 	await _tap(&"melee")
 	await _frames(10)
-	_check(_boss.health.current_health == before - 3, "golpe tira 3 de vida")
+	var melee_damage: int = (_player.get_node("Melee") as MeleeComponent).ground_combo[0].damage
+	_check(_boss.health.current_health == before - melee_damage, "golpe tira %d de vida" % melee_damage)
 
 	# 5. Contato com o chefe machuca o herói.
 	_boss.contact_hitbox.active = true

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bm8tt5rk4a7d2"
-path="res://.godot/imported/hero_slash.png-4353b6a4943407fa8357509d16f98cc8.ctex"
+uid="uid://digw8xcg5mk01"
+path="res://.godot/imported/hero_slash_1.png-9f7b98c98f429d2b27f9a939974daaa3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/hero/hero_slash.png"
-dest_files=["res://.godot/imported/hero_slash.png-4353b6a4943407fa8357509d16f98cc8.ctex"]
+source_file="res://assets/sprites/hero/hero_slash_1.png"
+dest_files=["res://.godot/imported/hero_slash_1.png-9f7b98c98f429d2b27f9a939974daaa3.ctex"]
 
 [params]
 
