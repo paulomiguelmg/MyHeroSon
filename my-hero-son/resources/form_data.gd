@@ -13,6 +13,9 @@ extends Resource
 @export var sprite_frames: SpriteFrames
 ## Cor do retângulo provisório (greybox).
 @export var placeholder_color: Color = Color(0.25, 0.55, 0.95)
+## Boca do canhão em cada pose de tiro (animação → posição em relação aos
+## pés, olhando para a direita). Sem entrada, o canhão usa a posição padrão.
+@export var muzzle_offsets: Dictionary[StringName, Vector2] = {}
 
 @export_group("Corpo")
 ## Tamanho da colisão em pixels (largura, altura). A origem fica nos pés.

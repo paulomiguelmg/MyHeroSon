@@ -26,6 +26,17 @@ const STATE_ANIMATIONS: Dictionary[StringName, StringName] = {
 	&"WallJump": &"wall_jump",
 	&"Hurt": &"hurt",
 }
+## Pose de tiro de cada estado (o braço vira canhão). Estados fora daqui
+## (dash, dano) não mudam de pose ao atirar.
+const SHOOT_ANIMATIONS: Dictionary[StringName, StringName] = {
+	&"Idle": &"shoot",
+	&"Run": &"shoot_run",
+	&"Jump": &"shoot_air",
+	&"Fall": &"shoot_air",
+	&"WallSlide": &"shoot_wall",
+	&"WallJump": &"shoot_air",
+}
+const SLASH_ANIMATION: StringName = &"slash"
 
 ## Cor do "piscar" quando a troca de Forma é negada.
 const DENIED_FLASH_COLOR: Color = Color(1.0, 0.25, 0.25)
@@ -42,6 +53,11 @@ const DASH_IMPACT_GRACE: float = 0.1
 @export var coyote_time: float = 0.1
 ## Tempo (s) em que um aperto de pulo antecipado fica guardado.
 @export var jump_buffer_time: float = 0.12
+@export_group("Poses de ataque")
+## Quanto tempo (s) a pose de tiro fica depois de cada tiro.
+@export var shoot_pose_time: float = 0.3
+## Quanto tempo (s) a pose do golpe fica depois de golpear.
+@export var slash_pose_time: float = 0.25
 @export_group("")
 ## Só a primeira Forma vem liberada; as outras dependem do GameState.
 @export var require_form_unlocks: bool = false
@@ -60,6 +76,8 @@ var _can_cut_jump: bool = false
 var _current_state_name: StringName = &""
 var _blink_timer: float = 0.0
 var _dash_impact_timer: float = 0.0
+var _shoot_pose_timer: float = 0.0
+var _slash_pose_timer: float = 0.0
 
 @onready var _collision_shape: CollisionShape2D = $CollisionShape2D
 @onready var _body: ColorRect = $Body
@@ -70,6 +88,8 @@ var _dash_impact_timer: float = 0.0
 @onready var _form_component: FormComponent = $FormComponent
 @onready var _health: HealthComponent = $HealthComponent
 @onready var _hurtbox_shape: CollisionShape2D = $Hurtbox/CollisionShape2D
+@onready var _buster: BusterComponent = $Buster
+@onready var _melee: MeleeComponent = $Melee
 
 
 func _ready() -> void:
@@ -87,6 +107,8 @@ func _ready() -> void:
 	_health.damaged.connect(_on_damaged)
 	_health.died.connect(_on_died)
 	_health.health_changed.connect(_on_health_changed)
+	_buster.fired.connect(_on_fired)
+	_melee.swung.connect(_on_swung)
 	EventBus.player_health_changed.emit.call_deferred(_health.current_health, _health.max_health)
 
 
@@ -103,6 +125,9 @@ func _physics_process(delta: float) -> void:
 	else:
 		_dash_impact_timer = maxf(_dash_impact_timer - delta, 0.0)
 	_update_ground_status(delta)
+	_shoot_pose_timer = maxf(_shoot_pose_timer - delta, 0.0)
+	_slash_pose_timer = maxf(_slash_pose_timer - delta, 0.0)
+	_update_animation()
 
 
 ## Aplica uma Forma: tamanho da colisão, visual e atributos.
@@ -128,7 +153,7 @@ func apply_form(new_form: FormData) -> void:
 	# Trocar de Forma nunca recarrega o dash aéreo (só limita ao novo máximo).
 	air_dashes_left = mini(air_dashes_left, form.max_air_dashes)
 	_update_facing_visual()
-	_play_state_animation()
+	_update_animation()
 
 
 ## Pode atirar ou golpear agora? (vivo e sem estar tomando dano)
@@ -157,6 +182,17 @@ func get_health() -> HealthComponent:
 
 func get_form_component() -> FormComponent:
 	return _form_component
+
+
+## Pose de tiro do estado atual (usada para achar a boca do canhão).
+func get_shoot_animation() -> StringName:
+	return SHOOT_ANIMATIONS.get(_current_state_name, &"shoot")
+
+
+## Tinge o herói (pisca da carga do tiro). Branco = cor normal.
+func set_charge_tint(color: Color) -> void:
+	_sprite.self_modulate = color
+	_body.self_modulate = color
 
 
 ## Direção do input horizontal: -1, 0 ou 1 (sem meio-termo, para ser "snappy").
@@ -259,16 +295,56 @@ func _handle_form_input() -> void:
 		_form_component.cycle(-1)
 
 
-func _play_state_animation() -> void:
-	var animation: StringName = STATE_ANIMATIONS.get(_current_state_name, &"idle")
-	if _sprite.visible and _sprite.sprite_frames and _sprite.sprite_frames.has_animation(animation):
-		_sprite.play(animation)
+## Escolhe a animação: golpe > tiro > a do estado. Se a Forma não tiver a
+## pose de ataque, fica a do estado.
+func _pick_animation() -> StringName:
+	var frames: SpriteFrames = _sprite.sprite_frames
+	if _current_state_name != PlayerState.HURT:
+		if _slash_pose_timer > 0.0 and frames.has_animation(SLASH_ANIMATION):
+			return SLASH_ANIMATION
+		var shoot_animation: StringName = SHOOT_ANIMATIONS.get(_current_state_name, &"")
+		if _shoot_pose_timer > 0.0 and frames.has_animation(shoot_animation):
+			return shoot_animation
+	return STATE_ANIMATIONS.get(_current_state_name, &"idle")
+
+
+## `restart`: recomeça mesmo se já for a animação atual (golpe repetido).
+func _update_animation(restart: bool = false) -> void:
+	if not _sprite.visible or _sprite.sprite_frames == null:
+		return
+	var animation: StringName = _pick_animation()
+	if not _sprite.sprite_frames.has_animation(animation):
+		return
+	if animation == _sprite.animation and not restart:
+		return
+	# Corrida <-> corrida atirando: continua no mesmo passo (mesmo quadro).
+	var frames: SpriteFrames = _sprite.sprite_frames
+	var keep_step: bool = _sprite.is_playing() and frames.has_animation(_sprite.animation) \
+		and frames.get_frame_count(_sprite.animation) == frames.get_frame_count(animation) \
+		and frames.get_animation_loop(animation)
+	var frame: int = _sprite.frame
+	var progress: float = _sprite.frame_progress
+	_sprite.play(animation)
+	if restart:
+		_sprite.frame = 0
+	if keep_step:
+		_sprite.set_frame_and_progress(frame, progress)
 
 
 func _on_state_changed(state_name: StringName) -> void:
 	_current_state_name = state_name
 	_state_label.text = String(state_name)
-	_play_state_animation()
+	_update_animation()
+
+
+func _on_fired(_level: int) -> void:
+	_shoot_pose_timer = shoot_pose_time
+	_update_animation()
+
+
+func _on_swung() -> void:
+	_slash_pose_timer = slash_pose_time
+	_update_animation(true)
 
 
 ## Feedback de troca negada: o personagem pisca em vermelho.

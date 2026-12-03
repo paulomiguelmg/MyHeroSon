@@ -192,6 +192,7 @@ Jogo Antigravit/
 ├── docs/godot/                      # referência de APIs do Godot 4.4–4.6 (adaptada, MIT)
 ├── tools/recolor_armor.py           # clareia armadura escura dos sprites do PixelLab (Python + Pillow)
 ├── tools/pixellab_api.py            # chamadas à API da PixelLab (gerar imagens/animações daqui)
+├── tools/gen_effect_sprites.py      # desenha por código os efeitos do Max (tiros, clarão, faísca, arco do golpe)
 ├── tools/run_tests.sh               # roda todos os testes (tests/test_*.tscn)
 ├── Godot_v4.6.1-stable_win64.exe/   # engine (pasta com o .exe)
 └── my-hero-son/                     # projeto Godot
@@ -211,6 +212,8 @@ Jogo Antigravit/
     ├── assets/sprites/hero/hero_sheet_v3.png  # v2 com armadura recolorida em grafite (não é mais usada no jogo; guardada como referência)
     ├── assets/sprites/hero/hero_idle.png      # idle de respiração (2 quadros: pose base e corpo acima do quadril 1 px abaixo)
     ├── assets/sprites/hero/hero_<anim>.png    # run (8), jump, fall, wall_jump, hurt (2 cada), dash e wall_slide (1 cada): API v2 + recolor
+    ├── assets/sprites/hero/hero_shoot*.png    # poses de tiro (braço vira canhão): shoot, shoot_air, shoot_run (8, 96 px), shoot_wall (96 px); hero_slash (preparação + corte)
+    ├── assets/sprites/effects/      # shot_small/medium/large, muzzle_flash, hit_spark, slash_arc (gerados por tools/gen_effect_sprites.py)
     ├── assets/sprites/tiger/        # chefe Tigre 128×128: tiger_idle (2 quadros), tiger_crouch, tiger_charge
     ├── assets/sprites/soldier_walker/  # soldado robô 64×64: soldier_walker_walk (6 quadros)
     ├── data/forms/base_form.tres    # Forma base (valores de física ajustáveis)
@@ -222,8 +225,8 @@ Jogo Antigravit/
     │   ├── buster_component.gd      # tiro do braço (normal, limite 3 na tela; carregado em 2 níveis)
     │   ├── melee_component.gd       # golpe corpo a corpo
     │   └── states/                  # player_state.gd + idle, run, jump, fall, dash, wall_slide, wall_jump, hurt
-    ├── entities/projectiles/        # projectile.gd, buster_shot.tscn, shockwave.tscn, tiger_shot.tscn
-    ├── entities/effects/explosion.* # explosão (círculos que crescem e somem)
+    ├── entities/projectiles/        # projectile.gd (impact_scene opcional), buster_shot.tscn + buster_shot_frames.tres, shockwave.tscn, tiger_shot.tscn
+    ├── entities/effects/            # explosion.* (círculos), one_shot_effect.gd (OneShotEffect: toca uma vez e some), muzzle_flash, hit_spark, slash_arc
     ├── entities/enemies/soldier_walker/  # soldado andador: anda, vira na borda/parede, dano por contato, 3 de vida
     ├── entities/bosses/tiger/       # boss_tiger.gd/.tscn, tiger_frames.tres (sprite) + states/ (intro, idle, cannon, dash, pounce, claw, stunned, dead)
     ├── levels/
@@ -236,6 +239,7 @@ Jogo Antigravit/
     ├── tests/test_boss_tiger.*      # teste automático do protótipo do Tigre
     ├── tests/test_movement.*        # teste automático de pulo, dash, coyote, buffer e parede
     ├── tests/test_enemy_walker.*    # teste automático do soldado andador
+    ├── tests/test_hero_attacks.*    # teste automático das poses e efeitos de tiro e golpe
     └── reference/                   # .gdignore: o Godot ignora; só referência visual
         ├── hero/                    # pixel arts do autor (hero_pixelart_*), conceitos, hero_palette.png, PIXELLAB_PROMPTS.md
         ├── rival/                   # menino meio ciborgue
@@ -317,6 +321,7 @@ O dono tem pouco tempo. O Claude trabalha de forma **autônoma** pelo `ROADMAP.m
 - Bloco quebrável: quebra se o herói tem a tag e está em dash ou acabou de sair dele (0,1 s de tolerância, `is_dash_impact()`).
 - Sprite do Tigre (dez/2026): pose A gerada pela API a partir de `reference/bosses/tiger/` com a paleta `tiger_palette.png`. Idle = pose base + corpo acima do quadril (linha 72) descido 1 px. `crouch` (aviso do salto e da investida) e `charge` (investida) vieram do modo esqueleto. Garras e canhão ainda usam a pose parada + brilho/retângulo.
 - Renderizador: *Compatibility* (gl_compatibility) no PC e no mobile, o mesmo do navegador e do iPad (dez/2026).
+- Ataques do Max (dez/2026): o braço vira canhão ao atirar, energia vermelha (carga: vermelho → laranja → branco), golpe com lâmina de energia. O Player mostra a pose de ataque por cima do estado (`SHOOT_ANIMATIONS`, `slash`) por `shoot_pose_time`/`slash_pose_time`. A boca do canhão de cada pose fica em `FormData.muzzle_offsets` (animação → posição). Poses de tiro com o canhão longo usam quadros de 96×64 (centralizados, os pés não mudam). A `shoot_run` foi montada: tronco da pose de tiro + pernas da corrida (sem gastar geração).
 - Ordem do frame do Player: buffer de pulo → estado decide velocidade → `move_and_slide()` → atualiza chão/coyote. A `StateMachine` não se processa sozinha; o dono chama `physics_update`.
 
 ## 6. Decisões em aberto

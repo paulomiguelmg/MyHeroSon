@@ -24,6 +24,9 @@ Um metroidvania 2D em pixel art em que um menino reconstruído como robô pelo p
 ## 4. Herói
 - **Nome: Max.**
 - **Ataque: os dois.** Tiro do braço (com tiro carregado) para distância e golpe corpo a corpo para perto. Cada Forma pode trocar ou turbinar esses ataques.
+  - **Canhão:** ao atirar, a mão direita se recolhe e o antebraço vira um canhão (dez/2026).
+  - **Energia vermelha**, combinando com os circuitos da armadura. Carga: vermelho → laranja → branco no nível máximo.
+  - **Corpo a corpo: lâmina de energia** vermelha que sai do antebraço e corta num arco.
 - Movimentos base: correr, pular (altura variável), dash (chão e ar), wall-slide, wall-jump.
 
 ## 5. Chefes e Formas

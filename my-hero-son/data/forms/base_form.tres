@@ -9,6 +9,12 @@ id = &"base"
 display_name = "Base"
 sprite_frames = ExtResource("2_frames")
 placeholder_color = Color(0.25, 0.55, 0.95, 1)
+muzzle_offsets = Dictionary[StringName, Vector2]({
+&"shoot": Vector2(28, -35),
+&"shoot_air": Vector2(28, -36),
+&"shoot_run": Vector2(36, -32),
+&"shoot_wall": Vector2(43, -32)
+})
 body_size = Vector2(16, 48)
 hurtbox_size = Vector2(14, 44)
 run_speed = 135.0

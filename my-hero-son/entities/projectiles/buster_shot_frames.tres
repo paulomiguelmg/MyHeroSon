@@ -1,0 +1,47 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/shot_small.png" id="1_small"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/shot_medium.png" id="2_medium"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/shot_large.png" id="3_large"]
+
+[sub_resource type="AtlasTexture" id="small_0"]
+atlas = ExtResource("1_small")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="small_1"]
+atlas = ExtResource("1_small")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="medium_0"]
+atlas = ExtResource("2_medium")
+region = Rect2(0, 0, 24, 16)
+
+[sub_resource type="AtlasTexture" id="medium_1"]
+atlas = ExtResource("2_medium")
+region = Rect2(24, 0, 24, 16)
+
+[sub_resource type="AtlasTexture" id="large_0"]
+atlas = ExtResource("3_large")
+region = Rect2(0, 0, 40, 24)
+
+[sub_resource type="AtlasTexture" id="large_1"]
+atlas = ExtResource("3_large")
+region = Rect2(40, 0, 40, 24)
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("small_0")}, {"duration": 1.0, "texture": SubResource("small_1")}],
+"loop": true,
+"name": &"small",
+"speed": 15.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("medium_0")}, {"duration": 1.0, "texture": SubResource("medium_1")}],
+"loop": true,
+"name": &"medium",
+"speed": 15.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("large_0")}, {"duration": 1.0, "texture": SubResource("large_1")}],
+"loop": true,
+"name": &"large",
+"speed": 15.0
+}]

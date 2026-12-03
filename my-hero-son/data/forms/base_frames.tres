@@ -9,6 +9,11 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_wall_jump.png" id="6_wall_jump"]
 [ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_hurt.png" id="7_hurt"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_shoot.png" id="8_shoot"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_shoot_run.png" id="9_shoot_run"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_shoot_air.png" id="10_shoot_air"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_shoot_wall.png" id="11_shoot_wall"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_slash.png" id="12_slash"]
 [sub_resource type="AtlasTexture" id="AtlasTexture_wall_slide0"]
 atlas = ExtResource("0_wall_slide")
 region = Rect2(0, 0, 64, 64)
@@ -90,6 +95,58 @@ region = Rect2(0, 0, 64, 64)
 atlas = ExtResource("7_hurt")
 region = Rect2(64, 0, 64, 64)
 
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shoot0"]
+atlas = ExtResource("8_shoot")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shoot_run0"]
+atlas = ExtResource("9_shoot_run")
+region = Rect2(0, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shoot_run1"]
+atlas = ExtResource("9_shoot_run")
+region = Rect2(96, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shoot_run2"]
+atlas = ExtResource("9_shoot_run")
+region = Rect2(192, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shoot_run3"]
+atlas = ExtResource("9_shoot_run")
+region = Rect2(288, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shoot_run4"]
+atlas = ExtResource("9_shoot_run")
+region = Rect2(384, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shoot_run5"]
+atlas = ExtResource("9_shoot_run")
+region = Rect2(480, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shoot_run6"]
+atlas = ExtResource("9_shoot_run")
+region = Rect2(576, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shoot_run7"]
+atlas = ExtResource("9_shoot_run")
+region = Rect2(672, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shoot_air0"]
+atlas = ExtResource("10_shoot_air")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shoot_wall0"]
+atlas = ExtResource("11_shoot_wall")
+region = Rect2(0, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash0"]
+atlas = ExtResource("12_slash")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash1"]
+atlas = ExtResource("12_slash")
+region = Rect2(64, 0, 64, 64)
 
 [resource]
 animations = [{
@@ -192,4 +249,68 @@ animations = [{
 "loop": false,
 "name": &"wall_slide",
 "speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_shoot0")
+}],
+"loop": false,
+"name": &"shoot",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_shoot_run0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_shoot_run1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_shoot_run2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_shoot_run3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_shoot_run4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_shoot_run5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_shoot_run6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_shoot_run7")
+}],
+"loop": true,
+"name": &"shoot_run",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_shoot_air0")
+}],
+"loop": false,
+"name": &"shoot_air",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_shoot_wall0")
+}],
+"loop": false,
+"name": &"shoot_wall",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash0")
+}, {
+"duration": 4.0,
+"texture": SubResource("AtlasTexture_slash1")
+}],
+"loop": false,
+"name": &"slash",
+"speed": 20.0
 }]
