@@ -116,10 +116,14 @@ def hit_spark() -> None:
 
 
 def slash_arc() -> None:
-    """Arco do corte (olhando para a direita), de cima para baixo, 48x48."""
-    size = 48
-    c = (14.0, 24.0)  # centro do arco: perto do corpo
-    radius = 26.0
+    """Arco grande do corte (olhando para a direita), 96x96.
+
+    O centro do quadro fica no ombro do herói. O arco começa no alto, atrás
+    da cabeça, passa por cima e desce na frente (corte de cima para baixo).
+    """
+    size = 96
+    c = (47.5, 47.5)
+    radius = 44.0
 
     def arc(a0: float, a1: float, thick: float, layers: list) -> Image.Image:
         im = Image.new('RGBA', (size, size))
@@ -130,9 +134,9 @@ def slash_arc() -> None:
                 a = math.degrees(math.atan2(dy, dx))
                 if not (a0 <= a <= a1):
                     continue
-                # mais grosso no meio do arco, fino nas pontas
-                k = math.sin(math.pi * (a - a0) / (a1 - a0))
-                t = thick * (0.25 + 0.75 * k)
+                # a ponta da frente (fim do arco) é a mais grossa: é onde a lâmina está
+                k = (a - a0) / (a1 - a0)
+                t = thick * (0.2 + 0.8 * math.sin(math.pi * 0.5 * k) ** 2)
                 inner = radius - t
                 if inner <= r <= radius:
                     u = (radius - r) / max(t, 0.01)  # 0 = borda de fora
@@ -142,11 +146,14 @@ def slash_arc() -> None:
                             break
         return im
 
+    hot = [(0.25, WHITE), (0.55, PINK), (0.85, RED), (1.0, DARK_RED)]
     frames = [
-        arc(-80, -10, 7.0, [(0.3, WHITE), (0.7, PINK), (1.0, RED)]),
-        arc(-85, 75, 9.0, [(0.2, WHITE), (0.5, PINK), (0.8, RED), (1.0, DARK_RED)]),
-        arc(-20, 80, 6.0, [(0.3, PINK), (0.7, RED), (1.0, DARK_RED)]),
-        arc(30, 80, 3.0, [(1.0, DARK_RED)]),
+        arc(-125, -75, 8.0, hot),
+        arc(-125, -20, 11.0, hot),
+        arc(-115, 35, 13.0, hot),
+        arc(-80, 65, 12.0, [(0.2, PINK), (0.6, RED), (1.0, DARK_RED)]),
+        arc(-10, 70, 8.0, [(0.5, RED), (1.0, DARK_RED)]),
+        arc(35, 72, 4.0, [(1.0, DARK_RED)]),
     ]
     strip(frames).save(os.path.join(OUT, 'slash_arc.png'))
 

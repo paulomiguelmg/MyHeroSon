@@ -121,8 +121,17 @@ func _run() -> void:
 	await _frames(20)
 	await _tap(&"melee")
 	_check(_sprite.animation == &"slash", "golpe usa a pose slash (%s)" % _sprite.animation)
+	await _frames(4)
 	_check(_player.get_node("Melee").get_children().any(func(n: Node) -> bool: return n is OneShotEffect),
 		"golpe mostra o arco da lâmina")
+	# Alcance: a área de dano chega a pelo menos 44 px à frente dos pés.
+	var melee_hitbox: HitboxComponent = _player.get_node("Melee/Hitbox") as HitboxComponent
+	var melee_shape: RectangleShape2D = (melee_hitbox.get_node("CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D
+	var reach: float = melee_hitbox.position.x + melee_shape.size.x / 2.0
+	_check(melee_hitbox.active and reach >= 44.0, "corte ativo alcança %.0f px à frente" % reach)
+	# A pose do golpe termina e volta à pose normal.
+	await _frames(int(_player.slash_pose_time * 60.0) + 4)
+	_check(_sprite.animation == &"idle", "depois do golpe volta ao idle (%s)" % _sprite.animation)
 
 
 func _find_shot() -> Projectile:

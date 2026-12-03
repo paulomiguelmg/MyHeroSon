@@ -148,6 +148,30 @@ region = Rect2(0, 0, 64, 64)
 atlas = ExtResource("12_slash")
 region = Rect2(64, 0, 64, 64)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash2"]
+atlas = ExtResource("12_slash")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash3"]
+atlas = ExtResource("12_slash")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash4"]
+atlas = ExtResource("12_slash")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash5"]
+atlas = ExtResource("12_slash")
+region = Rect2(320, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash6"]
+atlas = ExtResource("12_slash")
+region = Rect2(384, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash7"]
+atlas = ExtResource("12_slash")
+region = Rect2(448, 0, 64, 64)
+
 [resource]
 animations = [{
 "frames": [{
@@ -307,10 +331,28 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_slash0")
 }, {
-"duration": 4.0,
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_slash1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash2")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_slash3")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_slash4")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_slash5")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_slash6")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_slash7")
 }],
 "loop": false,
 "name": &"slash",
-"speed": 20.0
+"speed": 30.0
 }]
