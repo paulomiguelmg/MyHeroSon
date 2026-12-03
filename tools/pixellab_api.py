@@ -48,3 +48,33 @@ def post(path: str, body: dict) -> dict:
         return json.load(urllib.request.urlopen(req, timeout=300))
     except urllib.error.HTTPError as e:
         raise RuntimeError(f'PixelLab {e.code}: {e.read()[:500]!r}') from e
+
+
+# ---- API v2 (mais nova; a mesma do site). Muitas rotas são assíncronas:
+# devolvem background_job_id e é preciso esperar com wait_job().
+API2 = 'https://api.pixellab.ai/v2/'
+
+
+def post2(path: str, body: dict) -> dict:
+    req = urllib.request.Request(API2 + path, data=json.dumps(body).encode(),
+                                 headers={'Authorization': 'Bearer ' + TOKEN,
+                                          'Content-Type': 'application/json'})
+    try:
+        return json.load(urllib.request.urlopen(req, timeout=300))
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f'PixelLab {e.code}: {e.read()[:800]!r}') from e
+
+
+def wait_job(job_id: str, timeout_s: float = 400.0) -> dict:
+    import time
+    start = time.time()
+    while time.time() - start < timeout_s:
+        req = urllib.request.Request(API2 + 'background-jobs/' + job_id,
+                                     headers={'Authorization': 'Bearer ' + TOKEN})
+        job = json.load(urllib.request.urlopen(req, timeout=60))
+        if job.get('status') == 'completed':
+            return job
+        if job.get('status') == 'failed':
+            raise RuntimeError(f'job falhou: {str(job)[:500]}')
+        time.sleep(4)
+    raise TimeoutError(job_id)

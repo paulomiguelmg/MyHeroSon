@@ -23,8 +23,8 @@ const STATE_ANIMATIONS: Dictionary[StringName, StringName] = {
 	&"Fall": &"fall",
 	&"Dash": &"dash",
 	&"WallSlide": &"wall_slide",
-	&"WallJump": &"jump",
-	&"Hurt": &"fall",
+	&"WallJump": &"wall_jump",
+	&"Hurt": &"hurt",
 }
 
 ## Cor do "piscar" quando a troca de Forma é negada.

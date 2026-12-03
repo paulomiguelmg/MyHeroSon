@@ -71,7 +71,7 @@ Trabalhamos **personagem por personagem**: um personagem só avança para o pró
 - Paleta limitada e fixa por personagem. Nada de preto puro na armadura: usar cinza-grafite, para destacar no fundo escuro.
 - Herói: paleta em `reference/hero/hero_palette.png` (16 cores) e prompts, quadros e FPS de cada animação em `reference/hero/PIXELLAB_PROMPTS.md`. Esse guia é a fonte da verdade para o herói (versão mais fluida, 39 quadros no total).
 - O PixelLab tende a gerar a armadura quase preta, mesmo pedindo cinza. Correção: `python tools/recolor_armor.py entrada.png saida.png previa.png` (mantém cabeça, passa a armadura para grafite e realça o vermelho). Sempre conferir a prévia.
-- **API da PixelLab:** o Claude gera sprites direto pela API (`tools/pixellab_api.py`). Na nuvem a chave está salva no ambiente MyHeroSon (o proxy injeta; nunca vai para o git). Cada imagem gasta 1 geração da cota do dono: gerar poucas variações e mostrar antes de seguir. Animação por texto só existe em 64×64; para chefes (128×128) usar esqueleto ou montar quadros a partir da pose.
+- **API da PixelLab:** o Claude gera sprites direto pela API (`tools/pixellab_api.py`). Na nuvem a chave está salva no ambiente MyHeroSon (o proxy injeta; nunca vai para o git). Cada imagem gasta 1 geração da cota do dono: gerar poucas variações e mostrar antes de seguir. Usar a **API v2** (`post2`/`wait_job`): `animate-with-text-v3` (até 256 px, 4–16 quadros, `first_frame` + `last_frame` opcional) é bem melhor que a v1 e mantém o rosto. Para ciclos (corrida), passar a mesma pose como primeiro e último quadro. Ela não move o personagem no quadro (pulo fica no chão) e às vezes erra a ação (wall_slide virou braços abertos): conferir sempre e passar o `recolor_armor.py`.
 - O PixelLab **não tem campo de negative prompt**: tudo vai num prompt só, e o que evitar entra no fim ("no helmet", "not pure black"...).
 
 **Tamanho do canvas:**
@@ -208,6 +208,7 @@ Jogo Antigravit/
     ├── assets/sprites/hero/hero_sheet_v2.png  # sprite sheet PixelLab v2 original (4×4 quadros de 64×64, olhando p/ direita)
     ├── assets/sprites/hero/hero_sheet_v3.png  # v2 com armadura recolorida em grafite (é a usada no jogo)
     ├── assets/sprites/hero/hero_idle.png      # idle de respiração (2 quadros: pose base e corpo acima do quadril 1 px abaixo)
+    ├── assets/sprites/hero/hero_<anim>.png    # run (8), jump, fall, dash, wall_jump, hurt (2 cada): API v3 + recolor; wall_slide ainda vem do sheet v3
     ├── assets/sprites/tiger/        # chefe Tigre 128×128: tiger_idle (2 quadros), tiger_crouch, tiger_charge
     ├── data/forms/base_form.tres    # Forma base (valores de física ajustáveis)
     ├── data/forms/base_frames.tres  # SpriteFrames da Forma base (idle, run, jump, fall, dash, wall_slide)
