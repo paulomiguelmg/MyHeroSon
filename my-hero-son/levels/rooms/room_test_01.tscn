@@ -2,8 +2,12 @@
 
 [ext_resource type="Script" path="res://levels/greybox_layout.gd" id="1_layout"]
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://levels/room.gd" id="3_room"]
+[ext_resource type="PackedScene" path="res://entities/enemies/soldier_walker/soldier_walker.tscn" id="4_walker"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="5_hud"]
 
 [node name="RoomTest01" type="Node2D"]
+script = ExtResource("3_room")
 
 [node name="Background" type="ColorRect" parent="."]
 z_index = -10
@@ -21,12 +25,11 @@ blocks = Array[Rect2]([Rect2(-24, -600, 24, 1080), Rect2(0, 360, 600, 120), Rect
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector2(72, 360)
 
-[node name="Hud" type="CanvasLayer" parent="."]
+[node name="SoldierWalker" parent="." instance=ExtResource("4_walker")]
+position = Vector2(420, 360)
 
-[node name="ControlsLabel" type="Label" parent="Hud"]
-offset_left = 4.0
-offset_top = 2.0
-offset_right = 476.0
-offset_bottom = 14.0
-theme_override_font_sizes/font_size = 8
-text = "Setas/WASD: mover  |  Z/Espaco: pular  |  X/Shift: dash  |  C/Q: trocar Forma"
+[node name="SoldierWalker2" parent="." instance=ExtResource("4_walker")]
+position = Vector2(1000, 360)
+start_direction = 1
+
+[node name="Hud" parent="." instance=ExtResource("5_hud")]

@@ -29,7 +29,7 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 - [x] **2.2 HUD de vida:** barra de vida do herói (reage a `EventBus`).
 - [x] **2.3 Tiro do braço:** tiro normal (limite de tiros na tela) e **tiro carregado** (segurar para carregar, com brilho de aviso). Funciona parado, correndo, no ar e na parede. 🎮
 - [x] **2.4 Golpe corpo a corpo:** golpe curto à frente, com hitbox ativa por poucos quadros e pequena trava. 🎮
-- [ ] **2.5 Inimigo andador (soldado robô):** anda, vira na borda e na parede, causa dano ao encostar, morre com tiro ou golpe e mostra efeito de explosão. 🎨
+- [x] **2.5 Inimigo andador (soldado robô):** anda, vira na borda e na parede, causa dano ao encostar, morre com tiro ou golpe e mostra efeito de explosão. 🎨
 - [ ] **2.6 Inimigo atirador (torre):** mira no herói e atira em intervalos. 🎨
 
 ### Mundo
@@ -73,3 +73,4 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 | 2026-12-03 | Novo dash do Max (pose rasteira com rastros vermelhos, feita por edição de pose) | Dar dash no chão e no ar: parece rápido? Os rastros vermelhos agradam? |
 | 2026-12-03 | Plugin "Atualizar do GitHub (Dev)" para o Xogot (sem precisar clonar de novo) | Clonar uma última vez; depois usar Projeto > Ferramentas > Atualizar do GitHub (Dev) e recarregar o projeto |
 | 2026-12-03 | 1.1 (ação `special` L/G/LT, renderizador Compatibility) e 1.2 (teste de movimento: 14 itens) | Nada novo para jogar; conferir se o jogo roda igual no Xogot e no PC com o renderizador novo |
+| 2026-12-03 | 2.5 Soldado robô andador (sprite PixelLab com caminhada), explosão, sala de teste com HUD e reinício ao morrer | Na sala de teste (`room_test_01`): o soldado vira na borda e na parede? Encostar tira vida? 3 tiros destroem com explosão? |

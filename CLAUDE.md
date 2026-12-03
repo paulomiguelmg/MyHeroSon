@@ -212,6 +212,7 @@ Jogo Antigravit/
     ├── assets/sprites/hero/hero_idle.png      # idle de respiração (2 quadros: pose base e corpo acima do quadril 1 px abaixo)
     ├── assets/sprites/hero/hero_<anim>.png    # run (8), jump, fall, wall_jump, hurt (2 cada), dash e wall_slide (1 cada): API v2 + recolor
     ├── assets/sprites/tiger/        # chefe Tigre 128×128: tiger_idle (2 quadros), tiger_crouch, tiger_charge
+    ├── assets/sprites/soldier_walker/  # soldado robô 64×64: soldier_walker_walk (6 quadros)
     ├── data/forms/base_form.tres    # Forma base (valores de física ajustáveis)
     ├── data/forms/base_frames.tres  # SpriteFrames da Forma base (idle, run, jump, fall, dash, wall_slide)
     ├── data/forms/tiger_form.tres   # Forma Tigre de teste (greybox laranja, 20×54, sem dash aéreo)
@@ -222,15 +223,19 @@ Jogo Antigravit/
     │   ├── melee_component.gd       # golpe corpo a corpo
     │   └── states/                  # player_state.gd + idle, run, jump, fall, dash, wall_slide, wall_jump, hurt
     ├── entities/projectiles/        # projectile.gd, buster_shot.tscn, shockwave.tscn, tiger_shot.tscn
+    ├── entities/effects/explosion.* # explosão (círculos que crescem e somem)
+    ├── entities/enemies/soldier_walker/  # soldado andador: anda, vira na borda/parede, dano por contato, 3 de vida
     ├── entities/bosses/tiger/       # boss_tiger.gd/.tscn, tiger_frames.tres (sprite) + states/ (intro, idle, cannon, dash, pounce, claw, stunned, dead)
     ├── levels/
     │   ├── greybox_layout.gd        # GreyboxLayout: blocos sólidos a partir de Array[Rect2]
     │   ├── boss_arena.gd            # BossArena: câmera, saída aberta ao vencer, reinício ao morrer
+    │   ├── room.gd                  # Room: sala comum, recomeça quando o herói morre
     │   ├── props/breakable_block.*  # bloco rachado: quebra com dash + tag de habilidade (break_blocks)
     │   └── rooms/                   # room_test_01 (movimento), room_boss_tiger (protótipo do chefe)
     ├── ui/hud/                      # hud.gd/.tscn, segment_bar.gd (barras de vida)
     ├── tests/test_boss_tiger.*      # teste automático do protótipo do Tigre
     ├── tests/test_movement.*        # teste automático de pulo, dash, coyote, buffer e parede
+    ├── tests/test_enemy_walker.*    # teste automático do soldado andador
     └── reference/                   # .gdignore: o Godot ignora; só referência visual
         ├── hero/                    # pixel arts do autor (hero_pixelart_*), conceitos, hero_palette.png, PIXELLAB_PROMPTS.md
         ├── rival/                   # menino meio ciborgue
