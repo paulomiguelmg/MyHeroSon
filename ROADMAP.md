@@ -13,9 +13,9 @@ Lista de tarefas **em ordem**. O Claude pega a primeira tarefa `[ ]` que não es
 - [x] Física do herói: corrida, pulo variável, dash (chão e ar), dash-jump, wall-slide, wall-jump, coyote time e jump buffer.
 - [x] Troca de Forma com checagem de espaço (Forma Tigre greybox).
 - [x] Sprite do herói com armadura grafite e idle de respiração.
-- [ ] **1.1 Organizar o projeto:** nomes das camadas de física no `project.godot` (seção 2.7 do `CLAUDE.md`), ações de input `shoot`, `melee`, `special` e `pause` (teclado e controle), renderizador *Compatibility* (o mesmo do navegador e do iPad).
+- [x] **1.1 Organizar o projeto:** nomes das camadas de física no `project.godot` (seção 2.7 do `CLAUDE.md`), ações de input `shoot`, `melee`, `special` e `pause` (teclado e controle), renderizador *Compatibility* (o mesmo do navegador e do iPad).
   - Pronto quando: o projeto importa sem erro, as camadas aparecem com nome no editor e as ações novas existem.
-  - Parcial: camadas com nome e ações `shoot`, `melee` e `pause` já existem. Faltam `special` e o renderizador.
+  - Feito: camadas com nome, ações `shoot`, `melee`, `special` (L/G, LT) e `pause`; renderizador *Compatibility*.
 - [ ] **1.2 Testes automáticos de movimento:** cena de teste headless que simula input e confere pulo, dash e wall-jump (alturas e distâncias dentro do esperado).
   - Pronto quando: um comando roda os testes e mostra passou/falhou. Fica documentado no `CLAUDE.md`.
 
