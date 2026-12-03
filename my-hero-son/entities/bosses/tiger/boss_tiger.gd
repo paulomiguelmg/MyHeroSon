@@ -16,10 +16,11 @@ signal defeated
 const HIT_FLASH_COLOR: Color = Color(2.5, 2.5, 2.5)
 const HIT_FLASH_TIME: float = 0.08
 const TELEGRAPH_COLOR: Color = Color(1.0, 0.35, 0.3)
-## "Agachar" antes de atacar (escala vertical do visual).
-const CROUCH_SCALE_Y: float = 0.85
 ## A área de dano por contato é um pouco menor que o corpo (mais justo).
 const CONTACT_SHRINK: float = 4.0
+const POSE_IDLE: StringName = &"idle"
+const POSE_CROUCH: StringName = &"crouch"
+const POSE_CHARGE: StringName = &"charge"
 
 @export var boss_id: StringName = &"tiger"
 @export var display_name: String = "TIGRE"
@@ -44,8 +45,8 @@ const CONTACT_SHRINK: float = 4.0
 
 @export_group("Postura")
 ## Colisão em pé e sobre 4 patas (origem nos pés).
-@export var standing_body_size: Vector2 = Vector2(32, 90)
-@export var all_fours_body_size: Vector2 = Vector2(44, 34)
+@export var standing_body_size: Vector2 = Vector2(40, 100)
+@export var all_fours_body_size: Vector2 = Vector2(56, 72)
 
 @export_group("Investida")
 @export var dash_telegraph_time: float = 0.5
@@ -71,9 +72,9 @@ const CONTACT_SHRINK: float = 4.0
 @export var cannon_shot_interval: float = 0.5
 @export var cannon_recover_time: float = 0.4
 ## Distância (px) do centro do chefe até a boca do canhão.
-@export var cannon_muzzle_x: float = 44.0
+@export var cannon_muzzle_x: float = 54.0
 ## Altura (px acima do chão) do tiro baixo (pular por cima)...
-@export var cannon_low_height: float = 18.0
+@export var cannon_low_height: float = 30.0
 ## ...e do tiro alto (passa por cima do herói em pé).
 @export var cannon_high_height: float = 66.0
 
@@ -98,9 +99,8 @@ var _on_all_fours: bool = false
 @onready var contact_hitbox: HitboxComponent = $ContactHitbox
 @onready var claw_hitbox: HitboxComponent = $ClawHitbox
 @onready var _visual: Node2D = $Visual
-@onready var _standing_visual: Node2D = $Visual/Standing
-@onready var _all_fours_visual: Node2D = $Visual/AllFours
-@onready var _cannon_glow: ColorRect = $Visual/Standing/CannonGlow
+@onready var _sprite: AnimatedSprite2D = $Visual/Sprite
+@onready var _cannon_glow: ColorRect = $Visual/CannonGlow
 @onready var _claw_visual: ColorRect = $Visual/Claw
 @onready var _body_shape: CollisionShape2D = $CollisionShape2D
 @onready var _hurtbox_shape: CollisionShape2D = $Hurtbox/CollisionShape2D
@@ -162,10 +162,9 @@ func distance_to_target() -> float:
 	return absf(target.global_position.x - global_position.x)
 
 
-## Aviso visual de ataque: fica avermelhado e agacha.
+## Aviso visual de ataque: fica avermelhado.
 func set_telegraph(on: bool) -> void:
 	_visual.modulate = TELEGRAPH_COLOR if on else Color.WHITE
-	_visual.scale.y = CROUCH_SCALE_Y if on else 1.0
 
 
 func set_claw_active(on: bool) -> void:
@@ -185,6 +184,13 @@ func set_on_all_fours(on: bool) -> void:
 
 func is_on_all_fours() -> bool:
 	return _on_all_fours
+
+
+## Pose do sprite: &"idle" (em pé), &"crouch" (inclinado, aviso da investida)
+## ou &"charge" (abaixado, correndo).
+func set_pose(pose: StringName) -> void:
+	if _sprite.animation != pose:
+		_sprite.play(pose)
 
 
 func set_cannon_glow(on: bool) -> void:
@@ -235,8 +241,7 @@ func finish_defeat() -> void:
 
 func _apply_posture() -> void:
 	var size: Vector2 = all_fours_body_size if _on_all_fours else standing_body_size
-	_standing_visual.visible = not _on_all_fours
-	_all_fours_visual.visible = _on_all_fours
+	set_pose(POSE_CHARGE if _on_all_fours else POSE_IDLE)
 	# As formas ficam com a base nos pés (origem do chefe).
 	for shape_node: CollisionShape2D in [_body_shape, _hurtbox_shape, _contact_shape]:
 		var rect: RectangleShape2D = shape_node.shape as RectangleShape2D
@@ -246,10 +251,9 @@ func _apply_posture() -> void:
 
 
 func _on_damaged(_amount: int, _from_position: Vector2) -> void:
-	var posture: Node2D = _all_fours_visual if _on_all_fours else _standing_visual
-	posture.modulate = HIT_FLASH_COLOR
+	_sprite.self_modulate = HIT_FLASH_COLOR
 	var tween: Tween = create_tween()
-	tween.tween_property(posture, "modulate", Color.WHITE, HIT_FLASH_TIME)
+	tween.tween_property(_sprite, "self_modulate", Color.WHITE, HIT_FLASH_TIME)
 
 
 func _on_health_changed(current: int, maximum: int) -> void:

@@ -15,6 +15,7 @@ func enter(_previous_state: StringName, _data: Dictionary) -> void:
 	_run_timer = boss.dash_max_time
 	_running = false
 	boss.set_on_all_fours(true)
+	boss.set_pose(BossTiger.POSE_CROUCH)
 	boss.set_telegraph(true)
 
 
@@ -26,6 +27,7 @@ func physics_update(delta: float) -> void:
 		if _telegraph_timer <= 0.0:
 			_running = true
 			boss.set_telegraph(false)
+			boss.set_pose(BossTiger.POSE_CHARGE)
 			boss.set_dash_damage(true)
 		return
 	_run_timer -= delta

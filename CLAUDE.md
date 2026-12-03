@@ -71,6 +71,7 @@ Trabalhamos **personagem por personagem**: um personagem só avança para o pró
 - Paleta limitada e fixa por personagem. Nada de preto puro na armadura: usar cinza-grafite, para destacar no fundo escuro.
 - Herói: paleta em `reference/hero/hero_palette.png` (16 cores) e prompts, quadros e FPS de cada animação em `reference/hero/PIXELLAB_PROMPTS.md`. Esse guia é a fonte da verdade para o herói (versão mais fluida, 39 quadros no total).
 - O PixelLab tende a gerar a armadura quase preta, mesmo pedindo cinza. Correção: `python tools/recolor_armor.py entrada.png saida.png previa.png` (mantém cabeça, passa a armadura para grafite e realça o vermelho). Sempre conferir a prévia.
+- **API da PixelLab:** o Claude gera sprites direto pela API (`tools/pixellab_api.py`). Na nuvem a chave está salva no ambiente MyHeroSon (o proxy injeta; nunca vai para o git). Cada imagem gasta 1 geração da cota do dono: gerar poucas variações e mostrar antes de seguir. Animação por texto só existe em 64×64; para chefes (128×128) usar esqueleto ou montar quadros a partir da pose.
 - O PixelLab **não tem campo de negative prompt**: tudo vai num prompt só, e o que evitar entra no fim ("no helmet", "not pure black"...).
 
 **Tamanho do canvas:**
@@ -190,6 +191,7 @@ Jogo Antigravit/
 ├── design/GAME_BRIEF.md             # visão, história, chefes/Formas, escopo da 1.0
 ├── docs/godot/                      # referência de APIs do Godot 4.4–4.6 (adaptada, MIT)
 ├── tools/recolor_armor.py           # clareia armadura escura dos sprites do PixelLab (Python + Pillow)
+├── tools/pixellab_api.py            # chamadas à API da PixelLab (gerar imagens/animações daqui)
 ├── Godot_v4.6.1-stable_win64.exe/   # engine (pasta com o .exe)
 └── my-hero-son/                     # projeto Godot
     ├── project.godot                # main scene: levels/rooms/room_boss_tiger.tscn
@@ -206,6 +208,7 @@ Jogo Antigravit/
     ├── assets/sprites/hero/hero_sheet_v2.png  # sprite sheet PixelLab v2 original (4×4 quadros de 64×64, olhando p/ direita)
     ├── assets/sprites/hero/hero_sheet_v3.png  # v2 com armadura recolorida em grafite (é a usada no jogo)
     ├── assets/sprites/hero/hero_idle.png      # idle de respiração (2 quadros: pose base e corpo acima do quadril 1 px abaixo)
+    ├── assets/sprites/tiger/        # chefe Tigre 128×128: tiger_idle (2 quadros), tiger_crouch, tiger_charge
     ├── data/forms/base_form.tres    # Forma base (valores de física ajustáveis)
     ├── data/forms/base_frames.tres  # SpriteFrames da Forma base (idle, run, jump, fall, dash, wall_slide)
     ├── data/forms/tiger_form.tres   # Forma Tigre de teste (greybox laranja, 20×54, sem dash aéreo)
@@ -216,7 +219,7 @@ Jogo Antigravit/
     │   ├── melee_component.gd       # golpe corpo a corpo
     │   └── states/                  # player_state.gd + idle, run, jump, fall, dash, wall_slide, wall_jump, hurt
     ├── entities/projectiles/        # projectile.gd, buster_shot.tscn, shockwave.tscn, tiger_shot.tscn
-    ├── entities/bosses/tiger/       # boss_tiger.gd/.tscn (greybox bípede) + states/ (intro, idle, cannon, dash, pounce, claw, stunned, dead)
+    ├── entities/bosses/tiger/       # boss_tiger.gd/.tscn, tiger_frames.tres (sprite) + states/ (intro, idle, cannon, dash, pounce, claw, stunned, dead)
     ├── levels/
     │   ├── greybox_layout.gd        # GreyboxLayout: blocos sólidos a partir de Array[Rect2]
     │   ├── boss_arena.gd            # BossArena: câmera, saída aberta ao vencer, reinício ao morrer
@@ -303,6 +306,7 @@ O dono tem pouco tempo. O Claude trabalha de forma **autônoma** pelo `ROADMAP.m
 - Protótipo do chefe Tigre (dez/2026): a cena principal é `room_boss_tiger.tscn`. Teclas: J/V tiro (segurar carrega), K/F golpe, Esc/P pausa (ação criada, sem menu ainda). No controle: X tiro, RT golpe, Start pausa.
 - Teste automático do chefe: `godot --headless --path my-hero-son res://tests/test_boss_tiger.tscn` (imprime PASSOU/FALHOU; sai com código 1 se falhar). Os testes ficam em `tests/` de forma permanente.
 - Bloco quebrável: quebra se o herói tem a tag e está em dash ou acabou de sair dele (0,1 s de tolerância, `is_dash_impact()`).
+- Sprite do Tigre (dez/2026): pose A gerada pela API a partir de `reference/bosses/tiger/` com a paleta `tiger_palette.png`. Idle = pose base + corpo acima do quadril (linha 72) descido 1 px. `crouch` (aviso do salto e da investida) e `charge` (investida) vieram do modo esqueleto. Garras e canhão ainda usam a pose parada + brilho/retângulo.
 - Ordem do frame do Player: buffer de pulo → estado decide velocidade → `move_and_slide()` → atualiza chão/coyote. A `StateMachine` não se processa sozinha; o dono chama `physics_update`.
 
 ## 6. Decisões em aberto

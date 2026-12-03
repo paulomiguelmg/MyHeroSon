@@ -13,6 +13,7 @@ func enter(_previous_state: StringName, _data: Dictionary) -> void:
 	_telegraph_timer = boss.pounce_telegraph_time
 	_airborne = false
 	_jumped = false
+	boss.set_pose(BossTiger.POSE_CROUCH)
 	boss.set_telegraph(true)
 
 
@@ -37,11 +38,13 @@ func physics_update(delta: float) -> void:
 
 func exit() -> void:
 	boss.set_telegraph(false)
+	boss.set_pose(BossTiger.POSE_IDLE)
 
 
 func _jump() -> void:
 	_jumped = true
 	boss.set_telegraph(false)
+	boss.set_pose(BossTiger.POSE_IDLE)
 	boss.face_target()
 	# Tempo no ar de um salto que sobe e desce até a mesma altura.
 	var flight_time: float = 2.0 * boss.pounce_jump_velocity / boss.gravity
