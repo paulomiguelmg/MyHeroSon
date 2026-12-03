@@ -48,20 +48,32 @@ SHOULDER = (62.0, 64.0)
 SMEAR_THICK = 7.0
 OLD_SMEAR_THICK = 3.0
 
+## Pedaços vermelhos a partir deste tamanho (px) são lâmina, não detalhe da armadura.
+MIN_BLADE_PIECE = 6
+## Chão no quadro final (linha dos pés): a ponta e o rastro não passam dele.
+GROUND_Y = 95
+
+# Arco limpo: raio (px) do círculo em volta do ombro onde a ponta da lâmina
+# cai em cada quadro. O comprimento da lâmina se ajusta (entre ARC_MIN e
+# ARC_MAX) para isso. Golpe fora desta lista usa BLADE_LENGTH fixo.
+ARC_RADIUS = {'slash_1': 62.0}
+ARC_MIN, ARC_MAX = 30.0, 58.0
+
 # (corpo, ângulo da lâmina, fração do tamanho da lâmina 0..1, mostrar rastro)
 TIMELINES = {
     'slash_1': [
         # corpos: 0 braço atrás da cabeça, 1 braço no alto à frente,
-        # 2 braço reto à frente, 3 estocada firme, 4 volta
+        # 2 braço reto à frente, 3 braço descendo à frente,
+        # 4 braço passou do quadril (lâmina até atrás do pé de trás)
         (0, None, 1.0, False),  # preparação
-        (1, None, 1.0, True),   # corte liga: braço sobe à frente
-        (2, None, 1.0, True),   # braço reto à frente
-        (3, None, 1.0, True),   # estocada firme (lâmina na linha do braço)
-        (3, None, 1.0, True),   # rastro esfriando
-        (3, None, 1.0, False),
-        (4, None, 0.6, False),  # volta: lâmina recolhendo
+        (1, None, 1.0, True),   # corte liga: lâmina no alto
+        (2, None, 1.0, True),   # passa reto à frente
+        (3, None, 1.0, True),   # desce na frente
+        (4, None, 1.0, True),   # raspa o chão e termina atrás da perna de trás
+        (4, None, 1.0, True),   # rastro esfriando
+        (4, None, 1.0, False),
+        (4, None, 0.6, False),  # lâmina recolhendo
         (4, None, 0.3, False),
-        (4, None, 0.0, False),
     ],
 }
 
@@ -70,9 +82,10 @@ def _is_blade_color(p: tuple) -> bool:
     return p[3] > 0 and p[0] > 140 and p[0] > p[1] * 1.8 and p[0] > p[2] * 1.6
 
 
-def _largest_red_component(frame: Image.Image) -> list:
+def _red_components(frame: Image.Image) -> list:
+    """Grupos de pixels cor de lâmina, do maior para o menor."""
     seen = set()
-    best: list = []
+    comps: list = []
     for y in range(FRAME_H):
         for x in range(FRAME_W):
             if (x, y) in seen or not _is_blade_color(frame.getpixel((x, y))):
@@ -90,9 +103,8 @@ def _largest_red_component(frame: Image.Image) -> list:
                                 and _is_blade_color(frame.getpixel((nx, ny))):
                             seen.add((nx, ny))
                             stack.append((nx, ny))
-            if len(comp) > len(best):
-                best = comp
-    return best
+            comps.append(comp)
+    return sorted(comps, key=len, reverse=True)
 
 
 def extract(name: str, sources: list) -> None:
@@ -113,14 +125,19 @@ def extract(name: str, sources: list) -> None:
     torso = (FRAME_W / 2, 34)
     for i in range(count):
         frame = src.crop((i * FRAME_W, 0, (i + 1) * FRAME_W, FRAME_H))
-        blade = _largest_red_component(frame)
+        comps = _red_components(frame)
+        blade = comps[0]
         # mão = ponta da lâmina mais perto do tronco
         hand = min(blade, key=lambda p: (p[0] - torso[0]) ** 2 + (p[1] - torso[1]) ** 2)
         tip = max(blade, key=lambda p: (p[0] - hand[0]) ** 2 + (p[1] - hand[1]) ** 2)
         angle = math.degrees(math.atan2(tip[1] - hand[1], tip[0] - hand[0]))
         hands.append([hand[0], hand[1], round(angle, 1), round(math.dist(hand, tip), 1)])
-        for p in blade:
-            frame.putpixel(p, (0, 0, 0, 0))
+        # apaga a lâmina e os pedaços soltos dela (os detalhes vermelhos da
+        # armadura são pequenos, menores que MIN_BLADE_PIECE)
+        for comp in comps:
+            if comp is blade or len(comp) >= MIN_BLADE_PIECE:
+                for p in comp:
+                    frame.putpixel(p, (0, 0, 0, 0))
         out.paste(frame, (i * FRAME_W, 0))
     os.makedirs(BODIES, exist_ok=True)
     out.save(os.path.join(BODIES, f'{name}_body.png'))
@@ -153,6 +170,20 @@ def _blade_pixels(hand: tuple, angle: float, length: float) -> dict:
     return pixels
 
 
+def _arc_length(hand: tuple, angle: float, radius: float) -> float:
+    """Comprimento da lâmina para a ponta cair no círculo `radius` em volta do
+    ombro (arco limpo), sem passar do chão."""
+    ux, uy = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+    dx, dy = hand[0] - SHOULDER[0], hand[1] - SHOULDER[1]
+    along = dx * ux + dy * uy
+    disc = along * along - (dx * dx + dy * dy) + radius * radius
+    length = -along + math.sqrt(disc) if disc >= 0 else BLADE_LENGTH
+    length = max(ARC_MIN, min(ARC_MAX, length))
+    if uy > 0.01:  # apontando para baixo: a ponta para no chão
+        length = min(length, (GROUND_Y - hand[1]) / uy)
+    return length
+
+
 def _tip(hand: tuple, angle: float, length: float) -> tuple:
     a = math.radians(angle)
     return (hand[0] + math.cos(a) * length, hand[1] + math.sin(a) * length)
@@ -178,12 +209,14 @@ def _smear_pixels(tip0: tuple, tip1: tuple, thick0: float, thick1: float, dim: b
         s = k / steps
         a = a0 + (a1 - a0) * s
         r = r0 + (r1 - r0) * s
+        if math.sin(a) > 0.01:  # embaixo do ombro: o arco anda rente ao chão
+            r = min(r, (GROUND_Y - p[1]) / math.sin(a))
         thick = thick0 + (thick1 - thick0) * s
         d = 0.0
         while d <= thick:
             x = round(p[0] + math.cos(a) * (r - d))
             y = round(p[1] + math.sin(a) * (r - d))
-            if 0 <= x < FRAME_W and 0 <= y < OUT_H:
+            if 0 <= x < FRAME_W and 0 <= y <= GROUND_Y:
                 u = d / max(thick, 0.01)  # 0 = borda de fora
                 if dim:
                     color = DARK_RED
@@ -216,10 +249,14 @@ def build(name: str) -> None:
         hand = (hands[body_index][0], hands[body_index][1] + PAD_TOP)
         if angle is None:
             angle = hands[body_index][2]
+        length = BLADE_LENGTH
+        if name in ARC_RADIUS:
+            length = _arc_length(hand, angle, ARC_RADIUS[name])
+        length *= size
         frame = Image.new('RGBA', (FRAME_W, OUT_H))
         # 1. rastro (atrás do corpo, para não cobrir o rosto): o trecho
         #    antigo fino e escuro, o mais novo grosso e claro
-        tip = _tip(hand, angle, BLADE_LENGTH * size)
+        tip = _tip(hand, angle, length)
         if smear and older is not None and previous is not None:
             for (x, y), c in _smear_pixels(older, previous, 0.5, OLD_SMEAR_THICK, True).items():
                 frame.putpixel((x, y), c)
@@ -229,8 +266,9 @@ def build(name: str) -> None:
         # 2. corpo
         frame.alpha_composite(body, (0, PAD_TOP))
         # 3. lâmina por cima
-        for (x, y), c in _blade_pixels(hand, angle, BLADE_LENGTH * size).items():
+        for (x, y), c in _blade_pixels(hand, angle, length).items():
             frame.putpixel((x, y), c)
+        print(f'  quadro {i}: corpo {body_index}, ângulo {angle:.0f}, lâmina {length:.0f} px')
         out.paste(frame, (i * FRAME_W, 0))
         older = previous if smear else None
         previous = tip
