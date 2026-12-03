@@ -30,7 +30,7 @@ size = Vector2(14, 30)
 size = Vector2(14, 44)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_melee"]
-size = Vector2(56, 70)
+size = Vector2(66, 72)
 
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 2
@@ -133,7 +133,7 @@ hitbox = NodePath("Hitbox")
 slash_effect_scene = ExtResource("22_slash")
 
 [node name="Hitbox" type="Area2D" parent="Melee"]
-position = Vector2(20, -40)
+position = Vector2(30, -42)
 collision_layer = 8
 collision_mask = 64
 script = ExtResource("17_hitbox")

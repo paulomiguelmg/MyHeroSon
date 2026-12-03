@@ -18,15 +18,15 @@ signal swung
 ## Arco do corte (efeito que some sozinho).
 @export var slash_effect_scene: PackedScene
 ## Centro do arco em relação aos pés (o ombro do herói, olhando para a direita).
-@export var slash_effect_offset: Vector2 = Vector2(4.0, -30.0)
+@export var slash_effect_offset: Vector2 = Vector2(0.0, -32.0)
 ## Preparação (s) antes de o corte começar a causar dano.
-@export var startup_time: float = 0.06
+@export var startup_time: float = 0.066
 ## Quanto tempo (s) o corte causa dano (o arco varrendo).
 @export var active_time: float = 0.2
 ## Tempo (s) até poder golpear de novo (conta desde o início do golpe).
-@export var cooldown_time: float = 0.36
+@export var cooldown_time: float = 0.4
 ## Distância do centro da área de dano até os pés (olhando para a direita).
-@export var reach_offset: Vector2 = Vector2(20.0, -40.0)
+@export var reach_offset: Vector2 = Vector2(30.0, -42.0)
 
 var _startup_timer: float = 0.0
 var _active_timer: float = 0.0

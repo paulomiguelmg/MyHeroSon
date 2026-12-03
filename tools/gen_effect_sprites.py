@@ -116,14 +116,15 @@ def hit_spark() -> None:
 
 
 def slash_arc() -> None:
-    """Arco grande do corte (olhando para a direita), 96x96.
+    """Arco grande do corte (olhando para a direita), 128x128.
 
     O centro do quadro fica no ombro do herói. O arco começa no alto, atrás
-    da cabeça, passa por cima e desce na frente (corte de cima para baixo).
+    da cabeça, passa por cima e termina reto à frente, onde a lâmina para
+    na estocada.
     """
-    size = 96
-    c = (47.5, 47.5)
-    radius = 44.0
+    size = 128
+    c = (63.5, 63.5)
+    radius = 56.0
 
     def arc(a0: float, a1: float, thick: float, layers: list) -> Image.Image:
         im = Image.new('RGBA', (size, size))
@@ -148,12 +149,12 @@ def slash_arc() -> None:
 
     hot = [(0.25, WHITE), (0.55, PINK), (0.85, RED), (1.0, DARK_RED)]
     frames = [
-        arc(-125, -75, 8.0, hot),
-        arc(-125, -20, 11.0, hot),
-        arc(-115, 35, 13.0, hot),
-        arc(-80, 65, 12.0, [(0.2, PINK), (0.6, RED), (1.0, DARK_RED)]),
-        arc(-10, 70, 8.0, [(0.5, RED), (1.0, DARK_RED)]),
-        arc(35, 72, 4.0, [(1.0, DARK_RED)]),
+        arc(-125, -80, 8.0, hot),
+        arc(-125, -35, 12.0, hot),
+        arc(-120, 4, 14.0, hot),
+        arc(-90, 6, 12.0, [(0.2, PINK), (0.6, RED), (1.0, DARK_RED)]),
+        arc(-40, 6, 8.0, [(0.5, RED), (1.0, DARK_RED)]),
+        arc(-12, 6, 4.0, [(1.0, DARK_RED)]),
     ]
     strip(frames).save(os.path.join(OUT, 'slash_arc.png'))
 

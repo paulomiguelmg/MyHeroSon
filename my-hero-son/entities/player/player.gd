@@ -57,7 +57,7 @@ const DASH_IMPACT_GRACE: float = 0.1
 ## Quanto tempo (s) a pose de tiro fica depois de cada tiro.
 @export var shoot_pose_time: float = 0.3
 ## Quanto tempo (s) a pose do golpe fica depois de golpear.
-@export var slash_pose_time: float = 0.43
+@export var slash_pose_time: float = 0.47
 @export_group("")
 ## Só a primeira Forma vem liberada; as outras dependem do GameState.
 @export var require_form_unlocks: bool = false
