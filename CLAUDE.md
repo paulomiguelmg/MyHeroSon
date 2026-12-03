@@ -208,7 +208,7 @@ Jogo Antigravit/
     ├── assets/sprites/hero/hero_sheet_v2.png  # sprite sheet PixelLab v2 original (4×4 quadros de 64×64, olhando p/ direita)
     ├── assets/sprites/hero/hero_sheet_v3.png  # v2 com armadura recolorida em grafite (não é mais usada no jogo; guardada como referência)
     ├── assets/sprites/hero/hero_idle.png      # idle de respiração (2 quadros: pose base e corpo acima do quadril 1 px abaixo)
-    ├── assets/sprites/hero/hero_<anim>.png    # run (8), jump, fall, dash, wall_jump, hurt (2 cada) e wall_slide (1): API v2 + recolor
+    ├── assets/sprites/hero/hero_<anim>.png    # run (8), jump, fall, wall_jump, hurt (2 cada), dash e wall_slide (1 cada): API v2 + recolor
     ├── assets/sprites/tiger/        # chefe Tigre 128×128: tiger_idle (2 quadros), tiger_crouch, tiger_charge
     ├── data/forms/base_form.tres    # Forma base (valores de física ajustáveis)
     ├── data/forms/base_frames.tres  # SpriteFrames da Forma base (idle, run, jump, fall, dash, wall_slide)
