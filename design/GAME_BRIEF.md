@@ -34,7 +34,7 @@ Há conceitos de 19 temas em `reference/bosses/`: morcego, abelha, borboleta, ca
 
 | Chefe | Forma | Habilidade de exploração (tag) | Ideia de combate |
 |---|---|---|---|
-| Tigre | Tigre | `break_blocks` (investida que quebra blocos) | garras, investida rápida |
+| Tigre | Tigre | `break_blocks` (investida que quebra blocos) | robô bípede: canhão do braço, garras, salto; de vez em quando cai sobre as 4 patas para uma investida |
 | Águia | Águia | `glide` (planar) | ataque em mergulho |
 | Rinoceronte | Rinoceronte | `heavy` (afunda em plataformas frágeis, ativa placas de pressão, resiste a empurrões) | chifrada, onda de choque ao pousar |
 | Morcego | Morcego | `echo` (revela paredes falsas e caminhos escondidos) | onda sonora que atravessa escudos |

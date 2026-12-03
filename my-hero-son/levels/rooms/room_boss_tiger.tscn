@@ -54,6 +54,6 @@ position = Vector2(64, 240)
 require_form_unlocks = true
 
 [node name="BossTiger" parent="." instance=ExtResource("4_boss")]
-position = Vector2(390, 60)
+position = Vector2(390, 120)
 
 [node name="Hud" parent="." instance=ExtResource("6_hud")]

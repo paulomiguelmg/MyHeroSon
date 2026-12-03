@@ -215,8 +215,8 @@ Jogo Antigravit/
     │   ├── buster_component.gd      # tiro do braço (normal, limite 3 na tela; carregado em 2 níveis)
     │   ├── melee_component.gd       # golpe corpo a corpo
     │   └── states/                  # player_state.gd + idle, run, jump, fall, dash, wall_slide, wall_jump, hurt
-    ├── entities/projectiles/        # projectile.gd, buster_shot.tscn, shockwave.tscn
-    ├── entities/bosses/tiger/       # boss_tiger.gd/.tscn (greybox) + states/ (intro, idle, dash, pounce, claw, stunned, dead)
+    ├── entities/projectiles/        # projectile.gd, buster_shot.tscn, shockwave.tscn, tiger_shot.tscn
+    ├── entities/bosses/tiger/       # boss_tiger.gd/.tscn (greybox bípede) + states/ (intro, idle, cannon, dash, pounce, claw, stunned, dead)
     ├── levels/
     │   ├── greybox_layout.gd        # GreyboxLayout: blocos sólidos a partir de Array[Rect2]
     │   ├── boss_arena.gd            # BossArena: câmera, saída aberta ao vencer, reinício ao morrer

@@ -8,6 +8,7 @@ const IDLE: StringName = &"Idle"
 const DASH: StringName = &"Dash"
 const POUNCE: StringName = &"Pounce"
 const CLAW: StringName = &"Claw"
+const CANNON: StringName = &"Cannon"
 const STUNNED: StringName = &"Stunned"
 const DEAD: StringName = &"Dead"
 

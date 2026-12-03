@@ -1,7 +1,8 @@
 extends BossTigerState
 
-## Investida: agacha avisando, corre até bater na parede e fica tonto.
-## É a janela para o herói contra-atacar.
+## Investida de 4 patas (ataque raro): cai sobre as 4 patas avisando,
+## corre até bater na parede e fica tonto. É a janela para contra-atacar.
+## Ele só volta a ficar em pé no Idle (depois de tonto).
 
 var _telegraph_timer: float = 0.0
 var _run_timer: float = 0.0
@@ -13,6 +14,7 @@ func enter(_previous_state: StringName, _data: Dictionary) -> void:
 	_telegraph_timer = boss.enraged_dash_telegraph_time if boss.is_enraged() else boss.dash_telegraph_time
 	_run_timer = boss.dash_max_time
 	_running = false
+	boss.set_on_all_fours(true)
 	boss.set_telegraph(true)
 
 

@@ -70,6 +70,26 @@ func _run() -> void:
 	_boss.contact_hitbox.active = false
 	await _frames(70)
 
+	# 5b. Canhão: o tiro baixo acerta o herói em pé; o alto passa por cima.
+	_place_player(Vector2(200, 240), 1)
+	_boss.set_facing(-1)
+	player_before = _player.get_health().current_health
+	_boss.fire_cannon_shot(_boss.cannon_high_height)
+	await _frames(40)
+	_check(_player.get_health().current_health == player_before, "tiro alto do canhão passa por cima do herói em pé")
+	_boss.fire_cannon_shot(_boss.cannon_low_height)
+	await _frames(40)
+	_check(_player.get_health().current_health < player_before, "tiro baixo do canhão machuca o herói")
+	await _frames(70)
+
+	# 5c. Postura: sobre 4 patas fica mais baixo; volta a ficar em pé.
+	var standing_height: float = (_boss.get_node("CollisionShape2D").shape as RectangleShape2D).size.y
+	_boss.set_on_all_fours(true)
+	var low_height: float = (_boss.get_node("CollisionShape2D").shape as RectangleShape2D).size.y
+	_check(low_height < standing_height, "sobre 4 patas a colisão fica mais baixa")
+	_boss.set_on_all_fours(false)
+	_check((_boss.get_node("CollisionShape2D").shape as RectangleShape2D).size.y == standing_height, "volta a ficar em pé")
+
 	# 6. Forma base não quebra o bloco rachado.
 	var block: Node = _arena.get_node("BreakableBlock")
 	_place_player(Vector2(440, 240), 1)
