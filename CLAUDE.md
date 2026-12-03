@@ -195,6 +195,7 @@ Jogo Antigravit/
 ├── Godot_v4.6.1-stable_win64.exe/   # engine (pasta com o .exe)
 └── my-hero-son/                     # projeto Godot
     ├── project.godot                # main scene: levels/rooms/room_boss_tiger.tscn
+    ├── addons/github_updater/       # plugin: Projeto > Ferramentas > "Atualizar do GitHub (Dev)" (baixa o zip da Dev e substitui os arquivos)
     ├── autoload/
     │   ├── event_bus.gd             # EventBus: Forma, vida do herói, chefe, mensagens da HUD
     │   └── game_state.gd            # GameState: Formas desbloqueadas e chefes vencidos (só memória, sem save)
@@ -303,7 +304,7 @@ O dono tem pouco tempo. O Claude trabalha de forma **autônoma** pelo `ROADMAP.m
 - Testes automáticos: scripts com `extends SceneTree` (`--script`) **não** enxergam autoloads como `EventBus`. Rodar testes como cena dentro do projeto (`godot --headless --path my-hero-son res://tests/x.tscn`).
 - Validação na nuvem (sessões no tablet): usar o ambiente de nuvem **MyHeroSon**, cujo script de setup instala o Godot 4.6.1 em `/opt/godot` com o comando `godot` no PATH. Se `godot` não existir (outro ambiente), baixar o zip Linux da release 4.6.1 no GitHub. Validar com `godot --headless --path my-hero-son --import`. Para ver uma imagem do jogo: `xvfb-run` com `--rendering-method gl_compatibility --write-movie`.
 - Versão web (para jogar no navegador do tablet): preset `Web` em `my-hero-son/export_presets.cfg` (sem threads, não precisa de cabeçalhos especiais no servidor). Exportar com `--headless --path my-hero-son --export-release "Web" ../build/web/index.html`; a pasta `build/` não vai para o git. O zip da pasta é enviado ao itch.io como projeto HTML em rascunho (privado).
-- Testar no iPad (Xogot): o Xogot gratuito só **clona** o repositório (pega a branch padrão do GitHub) e não atualiza sozinho. Para testar uma versão nova: apagar o projeto no Xogot e clonar de novo. A branch padrão do GitHub deve ser a `Dev`, para não precisar de merge na `main` só para testar.
+- Testar no iPad (Xogot): o Xogot gratuito só **clona** o repositório (pega a branch padrão do GitHub) e não atualiza sozinho. Para testar uma versão nova: no editor do Xogot, **Projeto > Ferramentas > Atualizar do GitHub (Dev)** (plugin `addons/github_updater`, ativado no `project.godot`). Ele baixa o zip da `Dev` (repo público, sem senha), escreve só o que mudou (pula `.godot/` e `reference/`) e lista arquivos que sumiram do GitHub. Alternativa: abrir `addons/github_updater/run_update.gd` e Arquivo > Executar. Se nada disso funcionar, apagar e clonar de novo.
 - Protótipo do chefe Tigre (dez/2026): a cena principal é `room_boss_tiger.tscn`. Teclas: J/V tiro (segurar carrega), K/F golpe, Esc/P pausa (ação criada, sem menu ainda). No controle: X tiro, RT golpe, Start pausa.
 - Teste automático do chefe: `godot --headless --path my-hero-son res://tests/test_boss_tiger.tscn` (imprime PASSOU/FALHOU; sai com código 1 se falhar). Os testes ficam em `tests/` de forma permanente.
 - Bloco quebrável: quebra se o herói tem a tag e está em dash ou acabou de sair dele (0,1 s de tolerância, `is_dash_impact()`).

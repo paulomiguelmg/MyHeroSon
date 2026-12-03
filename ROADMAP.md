@@ -71,3 +71,4 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 | 2026-12-03 | Animações do Max pela API v3: corrida (8 quadros), pulo, queda, dash, salto da parede e dano | Correr, pular, dar dash, saltar da parede e levar dano. A corrida está fluida? O dash parece dash? Faltam: wall_slide novo, pouso e arrancada 🎨🎮 |
 | 2026-12-03 | Novo deslize na parede do Max (pose com a mão e o pé na parede, olhando para fora) | Encostar numa parede no ar segurando a direção dela: a mão e a bota tocam a parede? |
 | 2026-12-03 | Novo dash do Max (pose rasteira com rastros vermelhos, feita por edição de pose) | Dar dash no chão e no ar: parece rápido? Os rastros vermelhos agradam? |
+| 2026-12-03 | Plugin "Atualizar do GitHub (Dev)" para o Xogot (sem precisar clonar de novo) | Clonar uma última vez; depois usar Projeto > Ferramentas > Atualizar do GitHub (Dev) e recarregar o projeto |
