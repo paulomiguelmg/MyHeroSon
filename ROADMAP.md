@@ -9,14 +9,14 @@ Lista de tarefas **em ordem**. O Claude pega a primeira tarefa `[ ]` que não es
 
 ---
 
-## Marco 1: protótipo de movimento (quase pronto)
+## Marco 1: protótipo de movimento (pronto)
 - [x] Física do herói: corrida, pulo variável, dash (chão e ar), dash-jump, wall-slide, wall-jump, coyote time e jump buffer.
 - [x] Troca de Forma com checagem de espaço (Forma Tigre greybox).
 - [x] Sprite do herói com armadura grafite e idle de respiração.
 - [x] **1.1 Organizar o projeto:** nomes das camadas de física no `project.godot` (seção 2.7 do `CLAUDE.md`), ações de input `shoot`, `melee`, `special` e `pause` (teclado e controle), renderizador *Compatibility* (o mesmo do navegador e do iPad).
   - Pronto quando: o projeto importa sem erro, as camadas aparecem com nome no editor e as ações novas existem.
   - Feito: camadas com nome, ações `shoot`, `melee`, `special` (L/G, LT) e `pause`; renderizador *Compatibility*.
-- [ ] **1.2 Testes automáticos de movimento:** cena de teste headless que simula input e confere pulo, dash e wall-jump (alturas e distâncias dentro do esperado).
+- [x] **1.2 Testes automáticos de movimento:** cena de teste headless que simula input e confere pulo, dash e wall-jump (alturas e distâncias dentro do esperado).
   - Pronto quando: um comando roda os testes e mostra passou/falhou. Fica documentado no `CLAUDE.md`.
 
 ## Marco 2: fatia vertical ("jogo em miniatura")
@@ -72,3 +72,4 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 | 2026-12-03 | Novo deslize na parede do Max (pose com a mão e o pé na parede, olhando para fora) | Encostar numa parede no ar segurando a direção dela: a mão e a bota tocam a parede? |
 | 2026-12-03 | Novo dash do Max (pose rasteira com rastros vermelhos, feita por edição de pose) | Dar dash no chão e no ar: parece rápido? Os rastros vermelhos agradam? |
 | 2026-12-03 | Plugin "Atualizar do GitHub (Dev)" para o Xogot (sem precisar clonar de novo) | Clonar uma última vez; depois usar Projeto > Ferramentas > Atualizar do GitHub (Dev) e recarregar o projeto |
+| 2026-12-03 | 1.1 (ação `special` L/G/LT, renderizador Compatibility) e 1.2 (teste de movimento: 14 itens) | Nada novo para jogar; conferir se o jogo roda igual no Xogot e no PC com o renderizador novo |

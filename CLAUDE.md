@@ -192,6 +192,7 @@ Jogo Antigravit/
 ├── docs/godot/                      # referência de APIs do Godot 4.4–4.6 (adaptada, MIT)
 ├── tools/recolor_armor.py           # clareia armadura escura dos sprites do PixelLab (Python + Pillow)
 ├── tools/pixellab_api.py            # chamadas à API da PixelLab (gerar imagens/animações daqui)
+├── tools/run_tests.sh               # roda todos os testes (tests/test_*.tscn)
 ├── Godot_v4.6.1-stable_win64.exe/   # engine (pasta com o .exe)
 └── my-hero-son/                     # projeto Godot
     ├── project.godot                # main scene: levels/rooms/room_boss_tiger.tscn
@@ -229,6 +230,7 @@ Jogo Antigravit/
     │   └── rooms/                   # room_test_01 (movimento), room_boss_tiger (protótipo do chefe)
     ├── ui/hud/                      # hud.gd/.tscn, segment_bar.gd (barras de vida)
     ├── tests/test_boss_tiger.*      # teste automático do protótipo do Tigre
+    ├── tests/test_movement.*        # teste automático de pulo, dash, coyote, buffer e parede
     └── reference/                   # .gdignore: o Godot ignora; só referência visual
         ├── hero/                    # pixel arts do autor (hero_pixelart_*), conceitos, hero_palette.png, PIXELLAB_PROMPTS.md
         ├── rival/                   # menino meio ciborgue
@@ -306,7 +308,7 @@ O dono tem pouco tempo. O Claude trabalha de forma **autônoma** pelo `ROADMAP.m
 - Versão web (para jogar no navegador do tablet): preset `Web` em `my-hero-son/export_presets.cfg` (sem threads, não precisa de cabeçalhos especiais no servidor). Exportar com `--headless --path my-hero-son --export-release "Web" ../build/web/index.html`; a pasta `build/` não vai para o git. O zip da pasta é enviado ao itch.io como projeto HTML em rascunho (privado).
 - Testar no iPad (Xogot): o Xogot gratuito só **clona** o repositório (pega a branch padrão do GitHub) e não atualiza sozinho. Para testar uma versão nova: no editor do Xogot, **Projeto > Ferramentas > Atualizar do GitHub (Dev)** (plugin `addons/github_updater`, ativado no `project.godot`). Ele baixa o zip da `Dev` (repo público, sem senha), escreve só o que mudou (pula `.godot/` e `reference/`) e lista arquivos que sumiram do GitHub. Alternativas: abrir a cena `addons/github_updater/update_button.tscn` e apertar o botão "Atualizar do GitHub (Dev)" no Inspetor; ou abrir `run_update.gd` e Arquivo > Executar. O plugin usa `preload` (não `class_name`) para funcionar na primeira abertura de um clone. Se nada disso funcionar, apagar e clonar de novo.
 - Protótipo do chefe Tigre (dez/2026): a cena principal é `room_boss_tiger.tscn`. Teclas: J/V tiro (segurar carrega), K/F golpe, L/G especial (ação criada, sem uso ainda), Esc/P pausa (ação criada, sem menu ainda). No controle: X tiro, RT golpe, LT especial, Start pausa.
-- Teste automático do chefe: `godot --headless --path my-hero-son res://tests/test_boss_tiger.tscn` (imprime PASSOU/FALHOU; sai com código 1 se falhar). Os testes ficam em `tests/` de forma permanente.
+- Testes automáticos: `bash tools/run_tests.sh` roda todas as cenas `tests/test_*.tscn` (cada uma imprime PASSOU/FALHOU e sai com código 1 se falhar). Rodar antes de cada commit. Os valores esperados do teste de movimento vêm da `FormData`, então ajustes de física não quebram o teste.
 - Bloco quebrável: quebra se o herói tem a tag e está em dash ou acabou de sair dele (0,1 s de tolerância, `is_dash_impact()`).
 - Sprite do Tigre (dez/2026): pose A gerada pela API a partir de `reference/bosses/tiger/` com a paleta `tiger_palette.png`. Idle = pose base + corpo acima do quadril (linha 72) descido 1 px. `crouch` (aviso do salto e da investida) e `charge` (investida) vieram do modo esqueleto. Garras e canhão ainda usam a pose parada + brilho/retângulo.
 - Renderizador: *Compatibility* (gl_compatibility) no PC e no mobile, o mesmo do navegador e do iPad (dez/2026).
