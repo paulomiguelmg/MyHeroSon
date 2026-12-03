@@ -4,7 +4,11 @@ extends Node2D
 ## Golpes com a lâmina de energia do antebraço.
 ## - No chão: combo de golpes (`ground_combo`). Apertar de novo depois do
 ##   corte encadeia o próximo; o último é a estocada final. Cada golpe para o
-##   herói e dá um passinho à frente (o Player aplica `get_ground_velocity`).
+##   herói e dá um passinho à frente que desacelera (quem vem correndo
+##   aproveita o embalo). O Player aplica `get_ground_velocity`.
+## - Depois do corte, o fim do golpe é só visual e pode ser cancelado:
+##   apertar uma direção nova, pular, dar dash ou atirar solta o herói na
+##   hora (o combo continua valendo).
 ## - No ar: um golpe só (`air_attack`), o giro, sem travar o movimento.
 ## Pular, dar dash ou tomar dano cancela o golpe.
 ## Os dados de cada golpe ficam em MeleeAttackData (data/attacks/*.tres).
@@ -37,6 +41,10 @@ var _buffer_timer: float = 0.0
 var _cooldown_timer: float = 0.0
 ## Para onde o herói olhava no começo do golpe no chão (fica travado).
 var _attack_facing: int = 1
+## Direção do input no começo do golpe (segurar a mesma não cancela).
+var _start_input: int = 0
+## Velocidade inicial do passinho (px/s), que cai até zero em `step_time`.
+var _step_start_speed: float = 0.0
 var _hit_shape: RectangleShape2D
 
 @onready var _hit_collision: CollisionShape2D = hitbox.get_node("CollisionShape2D") as CollisionShape2D
@@ -86,9 +94,11 @@ func get_attack_facing() -> int:
 
 ## Velocidade horizontal do herói durante um golpe no chão.
 func get_ground_velocity() -> float:
-	if _attack == null or _time > _attack.step_time:
+	if _attack == null or _attack.step_time <= 0.0 or _time >= _attack.step_time:
 		return 0.0
-	return _attack.step_speed * _attack_facing
+	# Desacelera em linha reta até parar: sem freada seca.
+	var remaining: float = 1.0 - _time / _attack.step_time
+	return _step_start_speed * remaining * _attack_facing
 
 
 ## Índice do golpe atual do combo (-1 = nenhum).
@@ -106,6 +116,20 @@ func _update_attack(delta: float) -> void:
 			_end_cut()
 	if _time >= _attack.duration:
 		_finish_attack()
+	elif _cut_ended and _wants_recovery_cancel():
+		_finish_attack()
+		cancelled.emit()
+
+
+## Depois do corte: o jogador quer sair do golpe (direção nova, pulo, dash, tiro)?
+func _wants_recovery_cancel() -> bool:
+	if _buffer_timer > 0.0:
+		return false  # vai encadear o próximo golpe
+	for action: StringName in [&"jump", &"dash", &"shoot"]:
+		if Input.is_action_just_pressed(action):
+			return true
+	var direction: int = player.get_input_direction()
+	return direction != 0 and direction != _start_input
 
 
 ## Pode começar um golpe agora (o primeiro ou o próximo do combo)?
@@ -124,11 +148,17 @@ func _start_next() -> void:
 	_buffer_timer = 0.0
 	if not player.is_on_floor():
 		_reset_combo()
+		_start_input = player.get_input_direction()
 		_begin(air_attack, false)
 		return
 	_combo_index = _combo_index + 1 if _combo_index + 1 < ground_combo.size() else 0
 	_attack_facing = player.facing
-	_begin(ground_combo[_combo_index], true)
+	_start_input = player.get_input_direction()
+	var attack: MeleeAttackData = ground_combo[_combo_index]
+	# Quem vem correndo para a frente mantém o embalo no passinho.
+	var carried: float = player.velocity.x * _attack_facing
+	_step_start_speed = maxf(attack.step_speed, carried)
+	_begin(attack, true)
 
 
 func _begin(attack: MeleeAttackData, on_ground: bool) -> void:

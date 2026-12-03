@@ -159,6 +159,21 @@ func _run() -> void:
 	Input.action_release(&"move_right")
 	await _frames(30)
 
+	# 9b. Depois do corte, apertar outra direção cancela o fim do golpe.
+	await _place(Vector2(400, FLOOR_Y))
+	await _tap(&"melee")
+	var cut: MeleeAttackData = melee.ground_combo[0]
+	await _frames(int((cut.startup_time + cut.active_time) * 60.0) + 2)
+	Input.action_press(&"move_left")
+	await _frames(3)
+	_check(_sprite.animation != &"slash_1" and not melee.is_swinging(),
+		"direção nova depois do corte solta o herói (%s)" % _sprite.animation)
+	var x_turn: float = _player.global_position.x
+	await _frames(6)
+	_check(_player.global_position.x < x_turn - 4.0, "depois de cancelar, o herói já anda")
+	Input.action_release(&"move_left")
+	await _frames(30)
+
 	# 10. No ar: giro.
 	await _place(Vector2(200, FLOOR_Y))
 	await _tap(&"jump")
