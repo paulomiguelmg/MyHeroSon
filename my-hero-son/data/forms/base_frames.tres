@@ -175,22 +175,6 @@ region = Rect2(0, 0, 128, 64)
 atlas = ExtResource("15_slash_air")
 region = Rect2(128, 0, 128, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_slash_1_0"]
-atlas = ExtResource("12_slash_1")
-region = Rect2(0, 0, 128, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_slash_1_1"]
-atlas = ExtResource("12_slash_1")
-region = Rect2(128, 0, 128, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_slash_1_2"]
-atlas = ExtResource("12_slash_1")
-region = Rect2(256, 0, 128, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_slash_1_3"]
-atlas = ExtResource("12_slash_1")
-region = Rect2(384, 0, 128, 64)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_slash_2_0"]
 atlas = ExtResource("13_slash_2")
 region = Rect2(0, 0, 128, 64)
@@ -202,6 +186,42 @@ region = Rect2(128, 0, 128, 64)
 [sub_resource type="AtlasTexture" id="AtlasTexture_slash_2_2"]
 atlas = ExtResource("13_slash_2")
 region = Rect2(256, 0, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_1_0"]
+atlas = ExtResource("12_slash_1")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_1_1"]
+atlas = ExtResource("12_slash_1")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_1_2"]
+atlas = ExtResource("12_slash_1")
+region = Rect2(256, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_1_3"]
+atlas = ExtResource("12_slash_1")
+region = Rect2(384, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_1_4"]
+atlas = ExtResource("12_slash_1")
+region = Rect2(512, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_1_5"]
+atlas = ExtResource("12_slash_1")
+region = Rect2(640, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_1_6"]
+atlas = ExtResource("12_slash_1")
+region = Rect2(768, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_1_7"]
+atlas = ExtResource("12_slash_1")
+region = Rect2(896, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slash_1_8"]
+atlas = ExtResource("12_slash_1")
+region = Rect2(1024, 0, 128, 128)
 
 [resource]
 animations = [{
@@ -368,8 +388,23 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_slash_1_2")
 }, {
-"duration": 4.0,
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_slash_1_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_1_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_1_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_1_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_1_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slash_1_8")
 }],
 "loop": false,
 "name": &"slash_1",

@@ -193,6 +193,7 @@ Jogo Antigravit/
 ├── tools/recolor_armor.py           # clareia armadura escura dos sprites do PixelLab (Python + Pillow)
 ├── tools/pixellab_api.py            # chamadas à API da PixelLab (gerar imagens/animações daqui)
 ├── tools/gen_effect_sprites.py      # desenha por código os efeitos do Max (tiros, clarão, faísca, arco do golpe)
+├── tools/build_blade_attack.py      # monta golpes com a lâmina e o rastro desenhados por código sobre corpos da PixelLab
 ├── tools/run_tests.sh               # roda todos os testes (tests/test_*.tscn)
 ├── Godot_v4.6.1-stable_win64.exe/   # engine (pasta com o .exe)
 └── my-hero-son/                     # projeto Godot
@@ -244,6 +245,7 @@ Jogo Antigravit/
     ├── tests/test_hero_attacks.*    # teste automático das poses e efeitos de tiro e golpe
     └── reference/                   # .gdignore: o Godot ignora; só referência visual
         ├── hero/                    # pixel arts do autor (hero_pixelart_*), conceitos, hero_palette.png, PIXELLAB_PROMPTS.md
+        │   └── attack_bodies/       # corpos dos golpes sem lâmina + mão/ângulo do antebraço (fonte do build_blade_attack.py)
         ├── rival/                   # menino meio ciborgue
         ├── bosses/<animal>/         # 19 temas: bat, bee, butterfly, capybara, cobra, eagle, fish, fox,
         │                            #   giraffe, lion, mantis, mermaid, polar_bear, rat, rhino,
@@ -325,6 +327,7 @@ O dono tem pouco tempo. O Claude trabalha de forma **autônoma** pelo `ROADMAP.m
 - Renderizador: *Compatibility* (gl_compatibility) no PC e no mobile, o mesmo do navegador e do iPad (dez/2026).
 - Ataques do Max (dez/2026): o braço vira canhão ao atirar, energia vermelha (carga: vermelho → laranja → branco), golpe com lâmina de energia. Golpe em 3 tempos (`MeleeComponent`): preparação (`startup_time`), corte com dano enquanto o arco grande de 128×128 varre do alto até a frente e a estocada estica a lâmina (~60 px, `active_time`) e volta à pose normal (só visual). O Player mostra a pose de ataque por cima do estado (`SHOOT_ANIMATIONS`, `slash`) por `shoot_pose_time`/`slash_pose_time`. A boca do canhão de cada pose fica em `FormData.muzzle_offsets` (animação → posição). Poses de tiro com o canhão longo usam quadros de 96×64 (centralizados, os pés não mudam). A `shoot_run` foi montada: tronco da pose de tiro + pernas da corrida (sem gastar geração).
 - Combo da lâmina (dez/2026): no chão, 3 golpes (corte descendo, corte subindo, estocada final com mais dano); apertar de novo depois do corte encadeia (aperto guardado por 0,2 s), e depois de cada golpe ainda há `combo_window` para continuar. Cada golpe no chão para o Max e dá um passinho à frente que desacelera até zero e aproveita o embalo de quem vem correndo (o Player aplica `MeleeComponent.get_ground_velocity()` nos estados Idle/Run). Depois do corte, o fim do golpe é cancelável: direção nova, pulo, dash ou tiro soltam o Max na hora (o combo continua valendo). Os golpes 1 e 2 passam por uma pose intermediária (lâmina reta à frente) para não pular de pose. No ar, um giro de 360° sem travar o movimento. Pular, dar dash ou tomar dano cancela. Os dados de cada golpe ficam em `data/attacks/*.tres` (`MeleeAttackData`).
+- Golpes com lâmina desenhada por código (dez/2026, começando pelo golpe 1): a PixelLab gera só as poses do corpo (pulso firme, lâmina na linha do antebraço); `tools/build_blade_attack.py` tira a lâmina gerada, mede mão e ângulo do antebraço e redesenha a lâmina com tamanho fixo (46 px) e um rastro curvo que segue a ponta (sem arco separado). Regra de animação: **o arco vem do ombro e do tronco, nunca do pulso**. Quadros de 128×128 (32 px de folga em cima e embaixo; os pés não mudam).
 - Ordem do frame do Player: buffer de pulo → estado decide velocidade → `move_and_slide()` → atualiza chão/coyote. A `StateMachine` não se processa sozinha; o dono chama `physics_update`.
 
 ## 6. Decisões em aberto

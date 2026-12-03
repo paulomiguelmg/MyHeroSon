@@ -125,10 +125,12 @@ func _run() -> void:
 		_check(_sprite.animation == combo_animations[step],
 			"golpe %d do combo usa %s (%s)" % [step + 1, combo_animations[step], _sprite.animation])
 		await _frames(4)
-		_check(melee.get_children().any(func(n: Node) -> bool: return n is OneShotEffect),
-			"golpe %d mostra o arco da lâmina" % (step + 1))
-		# espera o corte acabar para poder encadear
 		var attack: MeleeAttackData = melee.ground_combo[step]
+		# golpes com arco separado: o arco aparece (os outros têm o rastro no sprite)
+		if attack.effect_scene:
+			_check(melee.get_children().any(func(n: Node) -> bool: return n is OneShotEffect),
+				"golpe %d mostra o arco da lâmina" % (step + 1))
+		# espera o corte acabar para poder encadear
 		await _frames(int((attack.startup_time + attack.active_time) * 60.0))
 	# Alcance da estocada final.
 	var finisher: MeleeAttackData = melee.ground_combo[2]

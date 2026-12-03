@@ -1,19 +1,17 @@
 [gd_resource type="Resource" script_class="MeleeAttackData" format=3]
 
 [ext_resource type="Script" path="res://resources/melee_attack_data.gd" id="1_data"]
-[ext_resource type="PackedScene" path="res://entities/effects/slash_arc_down.tscn" id="2_fx"]
 
 [resource]
 script = ExtResource("1_data")
 animation = &"slash_1"
-effect_scene = ExtResource("2_fx")
 effect_offset = Vector2(0, -32)
 damage = 2
-hitbox_size = Vector2(58, 64)
-hitbox_offset = Vector2(26, -30)
+hitbox_size = Vector2(64, 64)
+hitbox_offset = Vector2(32, -48)
 startup_time = 0.033
-active_time = 0.12
-duration = 0.24
+active_time = 0.134
+duration = 0.3
 combo_window = 0.22
 step_speed = 100.0
 step_time = 0.1
