@@ -194,6 +194,7 @@ Jogo Antigravit/
 ├── tools/pixellab_api.py            # chamadas à API da PixelLab (gerar imagens/animações daqui)
 ├── tools/gen_effect_sprites.py      # desenha por código os efeitos do Max (tiros, clarão, faísca, arco do golpe)
 ├── tools/build_blade_attack.py      # monta golpes com a lâmina e o rastro desenhados por código sobre corpos da PixelLab
+├── tools/process_background.py     # ajusta as camadas de fundo da PixelLab (amplia 2x, neblina, menos saturação)
 ├── tools/run_tests.sh               # roda todos os testes (tests/test_*.tscn)
 ├── Godot_v4.6.1-stable_win64.exe/   # engine (pasta com o .exe)
 └── my-hero-son/                     # projeto Godot
@@ -217,6 +218,7 @@ Jogo Antigravit/
     ├── assets/sprites/hero/hero_<anim>.png    # run (8), jump, fall, wall_jump, hurt (2 cada), dash e wall_slide (1 cada): API v2 + recolor
     ├── assets/sprites/hero/hero_shoot*.png    # poses de tiro (braço vira canhão): shoot, shoot_air, shoot_run (8, 96 px), shoot_wall (96 px); hero_slash_1/2/3 (combo: corte descendo, corte subindo, estocada longa) e hero_slash_air (giro), quadros de 128×64
     ├── assets/sprites/effects/      # shot_small/medium/large, muzzle_flash, hit_spark, slash_arc (+ _down, _up, _spin) (gerados por tools/gen_effect_sprites.py)
+    ├── assets/backgrounds/          # camadas de fundo (parallax): city_ruins_far (céu e prédios ao longe), city_ruins_mid (ruínas perto)
     ├── assets/sprites/tiger/        # chefe Tigre 128×128: tiger_idle (2 quadros), tiger_crouch, tiger_charge
     ├── assets/sprites/soldier_walker/  # soldado robô 64×64: soldier_walker_walk (6 quadros)
     ├── data/forms/base_form.tres    # Forma base (valores de física ajustáveis)
@@ -246,6 +248,7 @@ Jogo Antigravit/
     └── reference/                   # .gdignore: o Godot ignora; só referência visual
         ├── hero/                    # pixel arts do autor (hero_pixelart_*), conceitos, hero_palette.png, PIXELLAB_PROMPTS.md
         │   └── attack_bodies/       # corpos dos golpes sem lâmina + mão/ângulo do antebraço (fonte do build_blade_attack.py)
+        ├── backgrounds/<fundo>/     # camadas cruas da PixelLab (far_raw, mid_raw), fonte do process_background.py
         ├── rival/                   # menino meio ciborgue
         ├── bosses/<animal>/         # 19 temas: bat, bee, butterfly, capybara, cobra, eagle, fish, fox,
         │                            #   giraffe, lion, mantis, mermaid, polar_bear, rat, rhino,
@@ -328,6 +331,7 @@ O dono tem pouco tempo. O Claude trabalha de forma **autônoma** pelo `ROADMAP.m
 - Ataques do Max (dez/2026): o braço vira canhão ao atirar, energia vermelha (carga: vermelho → laranja → branco), golpe com lâmina de energia. Golpe em 3 tempos (`MeleeComponent`): preparação (`startup_time`), corte com dano enquanto o arco grande de 128×128 varre do alto até a frente e a estocada estica a lâmina (~60 px, `active_time`) e volta à pose normal (só visual). O Player mostra a pose de ataque por cima do estado (`SHOOT_ANIMATIONS`, `slash`) por `shoot_pose_time`/`slash_pose_time`. A boca do canhão de cada pose fica em `FormData.muzzle_offsets` (animação → posição). Poses de tiro com o canhão longo usam quadros de 96×64 (centralizados, os pés não mudam). A `shoot_run` foi montada: tronco da pose de tiro + pernas da corrida (sem gastar geração).
 - Combo da lâmina (dez/2026): no chão, 3 golpes (corte descendo, corte subindo, estocada final com mais dano); apertar de novo depois do corte encadeia (aperto guardado por 0,2 s), e depois de cada golpe ainda há `combo_window` para continuar. Cada golpe no chão para o Max e dá um passinho à frente que desacelera até zero e aproveita o embalo de quem vem correndo (o Player aplica `MeleeComponent.get_ground_velocity()` nos estados Idle/Run). Depois do corte, o fim do golpe é cancelável: direção nova, pulo, dash ou tiro soltam o Max na hora (o combo continua valendo). Os golpes 1 e 2 passam por uma pose intermediária (lâmina reta à frente) para não pular de pose. No ar, um giro de 360° sem travar o movimento. Pular, dar dash ou tomar dano cancela. Os dados de cada golpe ficam em `data/attacks/*.tres` (`MeleeAttackData`).
 - Golpes com lâmina desenhada por código (dez/2026, começando pelo golpe 1): a PixelLab gera só as poses do corpo (pulso firme, lâmina na linha do antebraço); `tools/build_blade_attack.py` tira a lâmina gerada, mede mão e ângulo do antebraço e redesenha a lâmina na linha do antebraço e um rastro curvo que segue a ponta (sem arco separado). Arco limpo (`ARC_RADIUS`): o comprimento da lâmina de cada quadro se ajusta para a ponta cair num círculo em volta do ombro, e nada passa do chão (`GROUND_Y`). O golpe 1 vai do alto, pela frente, até atrás da perna de trás. Regra de animação: **o arco vem do ombro e do tronco, nunca do pulso**. Quadros de 128×128 (32 px de folga em cima e embaixo; os pés não mudam).
+- Fundo da área do Tigre (dez/2026): **cidade à noite em ruínas**. Duas camadas da PixelLab (`generate-image-pixflux`) ajustadas por `tools/process_background.py` (2x, neblina azul, sem vermelho forte para não brigar com o Max) e postas na sala com `Parallax2D`: céu e prédios ao longe com `scroll_scale` 0,15 e ruínas perto com 0,4. A largura de cada camada precisa cobrir 480 + (largura da câmera percorrida × scroll_scale). O greybox da arena ficou concreto azul-escuro até o tileset.
 - Ordem do frame do Player: buffer de pulo → estado decide velocidade → `move_and_slide()` → atualiza chão/coyote. A `StateMachine` não se processa sozinha; o dono chama `physics_update`.
 
 ## 6. Decisões em aberto

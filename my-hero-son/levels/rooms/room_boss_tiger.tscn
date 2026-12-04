@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://entities/bosses/tiger/boss_tiger.tscn" id="4_boss"]
 [ext_resource type="PackedScene" path="res://levels/props/breakable_block.tscn" id="5_block"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="6_hud"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_far.png" id="7_bg_far"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_mid.png" id="8_bg_mid"]
 
 [node name="RoomBossTiger" type="Node2D" node_paths=PackedStringArray("player", "boss", "exit_hint")]
 script = ExtResource("1_arena")
@@ -22,8 +24,28 @@ offset_bottom = 500.0
 mouse_filter = 2
 color = Color(0.09, 0.1, 0.16, 1)
 
+[node name="FarCity" type="Parallax2D" parent="."]
+z_index = -9
+scroll_scale = Vector2(0.15, 1)
+
+[node name="Sprite2D" type="Sprite2D" parent="FarCity"]
+position = Vector2(0, -24)
+texture = ExtResource("7_bg_far")
+centered = false
+
+[node name="MidRuins" type="Parallax2D" parent="."]
+z_index = -8
+scroll_scale = Vector2(0.4, 1)
+
+[node name="Sprite2D" type="Sprite2D" parent="MidRuins"]
+position = Vector2(0, 24)
+texture = ExtResource("8_bg_mid")
+centered = false
+
 [node name="Layout" type="StaticBody2D" parent="."]
 script = ExtResource("2_layout")
+block_color = Color(0.2, 0.21, 0.28, 1)
+outline_color = Color(0.36, 0.38, 0.48, 1)
 blocks = Array[Rect2]([Rect2(0, 240, 776, 30), Rect2(0, 0, 16, 240), Rect2(16, 0, 448, 16), Rect2(464, 0, 312, 144), Rect2(760, 144, 16, 96)])
 
 [node name="BreakableBlock" parent="." instance=ExtResource("5_block")]

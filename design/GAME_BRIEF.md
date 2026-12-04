@@ -48,6 +48,7 @@ A ordem dos chefes é livre (estilo Mega Man), mas o mapa deve ter caminhos que 
 ## 6. Mundo
 - Salas conectadas (uma cena por sala), mapa revelado ao visitar.
 - **Áreas:** 1 área inicial (tutorial) + 4 áreas (uma por chefe) + 1 área final (vilão). Total: 6.
+- **Área do Tigre: cidade à noite em ruínas** (prédios destruídos, outdoor quebrado, lua), lembrando o atentado (dez/2026).
 - Inimigos comuns: soldados robôs (`reference/enemies/`).
 - Cachorros (`reference/allies/`): **fora da 1.0**, guardados para depois.
 
