@@ -219,11 +219,13 @@ Jogo Antigravit/
     ├── assets/sprites/hero/hero_shoot*.png    # poses de tiro (braço vira canhão): shoot, shoot_air, shoot_run (8, 96 px), shoot_wall (96 px); hero_slash_1/2/3 (combo: corte descendo, corte subindo, estocada longa) e hero_slash_air (giro), quadros de 128×64
     ├── assets/sprites/effects/      # shot_small/medium/large, muzzle_flash, hit_spark, slash_arc (+ _down, _up, _spin) (gerados por tools/gen_effect_sprites.py)
     ├── assets/backgrounds/          # camadas de fundo (parallax): city_ruins_far (céu e prédios ao longe), city_ruins_mid (ruínas perto)
+    ├── assets/sprites/hero_tiger/   # Max na Forma Tigre (capacete fechado prata/laranja, visor âmbar): idle, run (8), jump, fall, wall_jump, hurt (2 cada), dash, wall_slide
     ├── assets/sprites/tiger/        # chefe Tigre 128×128: tiger_idle (2 quadros), tiger_crouch, tiger_charge
     ├── assets/sprites/soldier_walker/  # soldado robô 64×64: soldier_walker_walk (6 quadros)
     ├── data/forms/base_form.tres    # Forma base (valores de física ajustáveis)
     ├── data/forms/base_frames.tres  # SpriteFrames da Forma base (idle, run, jump, fall, dash, wall_slide)
-    ├── data/forms/tiger_form.tres   # Forma Tigre de teste (greybox laranja, 20×54, sem dash aéreo)
+    ├── data/forms/tiger_form.tres   # Forma Tigre (20×54, sem dash aéreo, break_blocks)
+    ├── data/forms/tiger_frames.tres # SpriteFrames da Forma Tigre (só movimentos; tiro e golpe ainda sem pose própria)
     ├── entities/player/
     │   ├── player.gd / player.tscn  # Player (sprite se a Forma tiver arte, senão retângulo greybox)
     │   ├── form_component.gd        # FormComponent: Formas liberadas, ciclo C/Q, checagem de espaço
@@ -249,6 +251,7 @@ Jogo Antigravit/
         ├── hero/                    # pixel arts do autor (hero_pixelart_*), conceitos, hero_palette.png, PIXELLAB_PROMPTS.md
         │   └── attack_bodies/       # corpos dos golpes sem lâmina + mão/ângulo do antebraço (fonte do build_blade_attack.py)
         ├── backgrounds/<fundo>/     # camadas cruas da PixelLab (far_raw, mid_raw), fonte do process_background.py
+        ├── hero_tiger/              # pose base da Forma Tigre e as folhas enviadas/recebidas da PixelLab
         ├── rival/                   # menino meio ciborgue
         ├── bosses/<animal>/         # 19 temas: bat, bee, butterfly, capybara, cobra, eagle, fish, fox,
         │                            #   giraffe, lion, mantis, mermaid, polar_bear, rat, rhino,
@@ -332,6 +335,7 @@ O dono tem pouco tempo. O Claude trabalha de forma **autônoma** pelo `ROADMAP.m
 - Combo da lâmina (dez/2026): no chão, 3 golpes (corte descendo, corte subindo, estocada final com mais dano); apertar de novo depois do corte encadeia (aperto guardado por 0,2 s), e depois de cada golpe ainda há `combo_window` para continuar. Cada golpe no chão para o Max e dá um passinho à frente que desacelera até zero e aproveita o embalo de quem vem correndo (o Player aplica `MeleeComponent.get_ground_velocity()` nos estados Idle/Run). Depois do corte, o fim do golpe é cancelável: direção nova, pulo, dash ou tiro soltam o Max na hora (o combo continua valendo). Os golpes 1 e 2 passam por uma pose intermediária (lâmina reta à frente) para não pular de pose. No ar, um giro de 360° sem travar o movimento. Pular, dar dash ou tomar dano cancela. Os dados de cada golpe ficam em `data/attacks/*.tres` (`MeleeAttackData`).
 - Golpes com lâmina desenhada por código (dez/2026, começando pelo golpe 1): a PixelLab gera só as poses do corpo (pulso firme, lâmina na linha do antebraço); `tools/build_blade_attack.py` tira a lâmina gerada, mede mão e ângulo do antebraço e redesenha a lâmina na linha do antebraço e um rastro curvo que segue a ponta (sem arco separado). Arco limpo (`ARC_RADIUS`): o comprimento da lâmina de cada quadro se ajusta para a ponta cair num círculo em volta do ombro, e nada passa do chão (`GROUND_Y`). O golpe 1 vai do alto, pela frente, até atrás da perna de trás. Regra de animação: **o arco vem do ombro e do tronco, nunca do pulso**. Quadros de 128×128 (32 px de folga em cima e embaixo; os pés não mudam).
 - Fundo da área do Tigre (dez/2026): **cidade à noite em ruínas**. Duas camadas da PixelLab (`generate-image-pixflux`) ajustadas por `tools/process_background.py` (2x, neblina azul, sem vermelho forte para não brigar com o Max) e postas na sala com `Parallax2D`: céu e prédios ao longe com `scroll_scale` 0,15 e ruínas perto com 0,4. A largura de cada camada precisa cobrir 480 + (largura da câmera percorrida × scroll_scale). O greybox da arena ficou concreto azul-escuro até o tileset. Na `room_test_01` (sala grande) as camadas se repetem na horizontal (`repeat_size` = largura da imagem, `repeat_times` 3) e acima da cidade o fundo é a cor do topo do céu.
+- Forma Tigre visual (dez/2026): o Max continua reconhecível, com **capacete fechado estilo tokusatsu** (prata e laranja, linha âmbar no visor, orelhinhas de tigre) e armadura grafite com listras laranja. Sem cabeça de tigre. Truque barato para animar Formas: montar uma folha com a pose base pronta no 1º quadro + quadros do Max e pedir ao `edit-image-pixen` para repintar todos (1 geração para até ~11 quadros); depois alinhar os pés com os quadros originais. `generate-image-v2` devolve 16 opções e custa **10 gerações**: evitar.
 - Ordem do frame do Player: buffer de pulo → estado decide velocidade → `move_and_slide()` → atualiza chão/coyote. A `StateMachine` não se processa sozinha; o dono chama `physics_update`.
 
 ## 6. Decisões em aberto

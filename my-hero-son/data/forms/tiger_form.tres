@@ -1,11 +1,13 @@
 [gd_resource type="Resource" script_class="FormData" format=3]
 
 [ext_resource type="Script" path="res://resources/form_data.gd" id="1_form"]
+[ext_resource type="SpriteFrames" path="res://data/forms/tiger_frames.tres" id="2_frames"]
 
 [resource]
 script = ExtResource("1_form")
 id = &"tiger"
 display_name = "Tigre"
+sprite_frames = ExtResource("2_frames")
 placeholder_color = Color(0.95, 0.55, 0.15, 1)
 body_size = Vector2(20, 54)
 hurtbox_size = Vector2(18, 50)

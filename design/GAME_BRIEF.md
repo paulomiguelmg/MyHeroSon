@@ -43,6 +43,8 @@ Há conceitos de 19 temas em `reference/bosses/`: morcego, abelha, borboleta, ca
 | Rinoceronte | Rinoceronte | `heavy` (afunda em plataformas frágeis, ativa placas de pressão, resiste a empurrões) | chifrada, onda de choque ao pousar |
 | Morcego | Morcego | `echo` (revela paredes falsas e caminhos escondidos) | onda sonora que atravessa escudos |
 
+- **Visual das Formas:** o Max continua reconhecível; cada Forma muda armadura e capacete (Tigre: capacete fechado prata e laranja com visor âmbar e orelhinhas, listras laranja na armadura grafite).
+
 A ordem dos chefes é livre (estilo Mega Man), mas o mapa deve ter caminhos que sugerem uma ordem natural.
 
 ## 6. Mundo
