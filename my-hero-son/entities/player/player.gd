@@ -46,6 +46,8 @@ const INVINCIBLE_ALPHA: float = 0.3
 ## Tolerância (s) em que o dash ainda "conta" depois de acabar (ex.: para
 ## quebrar um bloco logo que o dash termina encostado nele).
 const DASH_IMPACT_GRACE: float = 0.1
+## Cria ações de input que faltarem num project.godot antigo (ex.: Xogot).
+const InputDefaults: GDScript = preload("res://entities/player/input_defaults.gd")
 
 @export_group("Tolerâncias")
 ## Tempo (s) em que ainda dá para pular depois de sair da borda.
@@ -94,6 +96,7 @@ var _slash_animation: StringName = &""
 
 
 func _ready() -> void:
+	InputDefaults.ensure_actions()
 	_form_component.require_unlocks = require_form_unlocks
 	apply_form(_form_component.get_current_form())
 	air_dashes_left = form.max_air_dashes
