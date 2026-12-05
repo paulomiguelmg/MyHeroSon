@@ -3,8 +3,8 @@ extends Node
 ## Teste automático da luta contra a Girafa (roda sem tela):
 ##   godot --headless --path my-hero-son res://tests/test_boss_giraffe.tscn
 ## Confere: apresentação, mira com laser (segue o herói, trava e atira),
-## desviar depois da trava, plataforma bloqueia o laser, pisão, trote para
-## longe (e cruzando quando encurralada), rajada furiosa e vitória.
+## desviar depois da trava, o laser para no chão, pisão, trote para longe
+## (e salto por cima quando encurralada), rajada furiosa e vitória.
 
 const ARENA_SCENE: PackedScene = preload("res://levels/rooms/room_boss_giraffe.tscn")
 const INTRO_TIMEOUT_FRAMES: int = 300
@@ -101,14 +101,20 @@ func _run() -> void:
 	_check(_boss.global_position.x > x_start + 20.0, "trota para longe do herói")
 	await _wait_idle()
 
-	# 8. Encurralada na parede: cruza a arena.
+	# 8. Encurralada na parede: salta por cima do herói sem encostar nele.
 	await _reset_boss(Vector2(420, FLOOR_Y))
-	_place_player(Vector2(300, FLOOR_Y))
+	_place_player(Vector2(320, FLOOR_Y))
+	await _frames(RECOVER_FRAMES)
 	x_start = _boss.global_position.x
+	before = _player.get_health().current_health
+	_boss.contact_hitbox.active = true
 	_boss.get_node("StateMachine").transition_to(&"Trot")
-	await _frames(20)
-	_check(_boss.global_position.x < x_start - 20.0, "encurralada, cruza a arena")
+	await _frames(10)
+	_check(not _boss.is_on_floor(), "encurralada, salta")
 	await _wait_idle()
+	_boss.contact_hitbox.active = false
+	_check(_boss.global_position.x < _player.global_position.x - 20.0, "o salto passa para o outro lado do herói (x %.0f)" % _boss.global_position.x)
+	_check(_player.get_health().current_health == before, "o salto passa por cima sem encostar no herói parado")
 
 	# 9. Furiosa: rajada de vários tiros.
 	await _reset_boss(Vector2(380, FLOOR_Y))

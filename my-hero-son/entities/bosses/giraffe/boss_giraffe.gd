@@ -9,8 +9,9 @@ extends Boss
 ## Atiradora do alto: de longe, mira com o laser (a linha vermelha segue o
 ## herói), trava a mira (o laser pisca) e dispara um tiro rápido e forte.
 ## Quem fica parado depois da trava leva o tiro.
-## De perto: empina e pisoteia (pegar embaixo da barriga também machuca)
-## e depois trota para longe para voltar a mirar.
+## De perto: ergue a pata e pisoteia (pega quem está na frente e embaixo
+## da barriga) e depois trota para longe para voltar a mirar. Encurralada
+## na parede, salta por cima do herói para o outro lado.
 ## Furiosa (metade da vida): 3 tiros seguidos e o pisão solta ondas de choque.
 
 const TELEGRAPH_COLOR: Color = Color(1.0, 0.35, 0.3)
@@ -20,8 +21,6 @@ const LASER_LOCK_COLOR: Color = Color(1.0, 0.85, 0.85, 1.0)
 const LASER_MAX_LENGTH: float = 900.0
 ## Onde a mira procura no herói: o peito (px acima dos pés).
 const TARGET_CHEST_HEIGHT: float = 28.0
-## O quanto o pisão empina o corpo (px).
-const REAR_UP_HEIGHT: float = 6.0
 const POSE_IDLE: StringName = &"idle"
 const POSE_AIM: StringName = &"aim"
 const POSE_TROT: StringName = &"trot"
@@ -41,7 +40,7 @@ const POSE_STOMP: StringName = &"stomp"
 @export_group("Rifle")
 @export var shot_scene: PackedScene
 ## Boca do rifle (olhando para a direita, origem nos pés).
-@export var muzzle_offset: Vector2 = Vector2(52, -86)
+@export var muzzle_offset: Vector2 = Vector2(54, -64)
 ## Tempo (s) com o laser seguindo o herói antes de travar.
 @export var aim_time: float = 1.0
 @export var enraged_aim_time: float = 0.7
@@ -62,13 +61,17 @@ const POSE_STOMP: StringName = &"stomp"
 @export var trot_speed: float = 150.0
 ## Segurança: tempo máximo (s) trotando.
 @export var trot_max_time: float = 2.5
-## Se a parede para onde fugiria está mais perto que isto, cruza a arena.
+## Se a parede para onde fugiria está mais perto que isto, salta por cima
+## do herói para o outro lado.
 @export var cornered_distance: float = 110.0
+@export var leap_velocity: float = 480.0
+## Distância (px) do salto.
+@export var leap_distance: float = 220.0
 
 @onready var contact_hitbox: HitboxComponent = $ContactHitbox
 @onready var stomp_hitbox: HitboxComponent = $StompHitbox
 @onready var _visual: Node2D = $Visual
-@onready var _body_visual: Node2D = $Visual/Body
+@onready var _sprite: AnimatedSprite2D = $Visual/Sprite
 @onready var _laser: Line2D = $LaserSight
 @onready var _state_machine: StateMachine = $StateMachine
 @onready var _state_label: Label = $StateLabel
@@ -76,7 +79,7 @@ const POSE_STOMP: StringName = &"stomp"
 
 func _ready() -> void:
 	super()
-	flash_target = _body_visual
+	flash_target = _sprite
 	for child: Node in _state_machine.get_children():
 		var state: BossGiraffeState = child as BossGiraffeState
 		if state:
@@ -106,10 +109,11 @@ func set_telegraph(on: bool) -> void:
 	_visual.modulate = TELEGRAPH_COLOR if on else Color.WHITE
 
 
-## Pose: idle, aim (rifle no ombro), trot (correndo) ou stomp (empinada).
-## Enquanto não há sprite, só a pose do pisão mexe no greybox.
+## Pose: idle (respirando), aim (parada mirando), trot (trotando) ou
+## stomp (pata da frente erguida, aviso do pisão).
 func set_pose(pose: StringName) -> void:
-	_body_visual.position.y = -REAR_UP_HEIGHT if pose == POSE_STOMP else 0.0
+	if _sprite.animation != pose:
+		_sprite.play(pose)
 
 
 func set_visual_visible(on: bool) -> void:
