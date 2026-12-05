@@ -12,6 +12,8 @@ extends Boss
 ## De perto: ergue a pata e pisoteia (pega quem está na frente e embaixo
 ## da barriga) e depois trota para longe para voltar a mirar. Encurralada
 ## na parede, salta por cima do herói para o outro lado.
+## Poleiro: de vez em quando salta para uma plataforma alta e atira de lá
+## várias vezes. O herói precisa subir nos degraus para acertá-la.
 ## Furiosa (metade da vida): 3 tiros seguidos e o pisão solta ondas de choque.
 
 const TELEGRAPH_COLOR: Color = Color(1.0, 0.35, 0.3)
@@ -64,9 +66,27 @@ const POSE_STOMP: StringName = &"stomp"
 ## Se a parede para onde fugiria está mais perto que isto, salta por cima
 ## do herói para o outro lado.
 @export var cornered_distance: float = 110.0
-@export var leap_velocity: float = 480.0
-## Distância (px) do salto.
+## Distância (px) do salto por cima do herói.
 @export var leap_distance: float = 220.0
+## Quanto (px) o salto sobe acima do ponto mais alto (partida ou chegada).
+@export var leap_apex_margin: float = 40.0
+## No salto por cima do herói, o arco é mais baixo (não bate embaixo do
+## poleiro). A barriga já passa por cima da cabeça do Max.
+@export var leap_over_apex_margin: float = 16.0
+
+@export_group("Poleiro")
+## Onde ela pousa em cada poleiro (pés, posição global). Vazio = sem poleiro.
+@export var perch_points: Array[Vector2] = []
+## Distância (px) do poleiro de onde ela pega impulso para subir.
+@export var perch_takeoff_distance: float = 150.0
+## Tiros dados lá de cima antes de descer (normal / furiosa).
+@export var perch_shots: int = 3
+@export var enraged_perch_shots: int = 5
+## Mira mais curta entre os tiros no poleiro.
+@export var perch_aim_time: float = 0.7
+
+## Altura (y global) do chão da arena; o Intro guarda ao pousar.
+var floor_y: float = 0.0
 
 @onready var contact_hitbox: HitboxComponent = $ContactHitbox
 @onready var stomp_hitbox: HitboxComponent = $StompHitbox
@@ -94,6 +114,44 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_state_machine.physics_update(delta)
 	move_and_slide()
+
+
+## Salto em arco até `target` (pés, posição global). Devolve a velocidade
+## horizontal, que o estado mantém até pousar.
+func start_leap_to(target: Vector2, apex_margin: float = -1.0) -> float:
+	var margin: float = leap_apex_margin if apex_margin < 0.0 else apex_margin
+	var apex_y: float = minf(global_position.y, target.y) - margin
+	var rise: float = global_position.y - apex_y
+	var fall: float = target.y - apex_y
+	var up_speed: float = sqrt(2.0 * gravity * rise)
+	var air_time: float = up_speed / gravity + sqrt(2.0 * fall / gravity)
+	velocity = Vector2((target.x - global_position.x) / air_time, -up_speed)
+	return velocity.x
+
+
+## Poleiro mais longe do herói (onde ela atira com mais calma).
+func get_far_perch() -> Vector2:
+	var best: Vector2 = perch_points[0]
+	for point: Vector2 in perch_points:
+		if target and absf(point.x - target.global_position.x) > absf(best.x - target.global_position.x):
+			best = point
+	return best
+
+
+## Meio da arena (entre os poleiros).
+func get_perch_center_x() -> float:
+	var total: float = 0.0
+	for point: Vector2 in perch_points:
+		total += point.x
+	return total / perch_points.size()
+
+
+## Ela está em cima de um poleiro?
+func is_on_perch() -> bool:
+	for point: Vector2 in perch_points:
+		if absf(global_position.y - point.y) < 4.0 and absf(global_position.x - point.x) < perch_takeoff_distance:
+			return true
+	return false
 
 
 func set_facing(direction: int) -> void:

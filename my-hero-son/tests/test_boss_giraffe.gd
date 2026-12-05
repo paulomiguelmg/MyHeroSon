@@ -4,11 +4,14 @@ extends Node
 ##   godot --headless --path my-hero-son res://tests/test_boss_giraffe.tscn
 ## Confere: apresentação, mira com laser (segue o herói, trava e atira),
 ## desviar depois da trava, o laser para no chão, pisão, trote para longe
-## (e salto por cima quando encurralada), rajada furiosa e vitória.
+## (e salto por cima quando encurralada), poleiro (sobe, atira lá de cima,
+## só se acerta dos degraus, desce), rajada furiosa e vitória.
 
 const ARENA_SCENE: PackedScene = preload("res://levels/rooms/room_boss_giraffe.tscn")
 const INTRO_TIMEOUT_FRAMES: int = 300
-const FLOOR_Y: float = 240.0
+const FLOOR_Y: float = 248.0
+## Degrau mais alto do meio da arena (de onde o herói alcança o poleiro).
+const HIGH_STEP: Vector2 = Vector2(384, 140)
 ## Tempo (quadros) para a invencibilidade do herói passar.
 const RECOVER_FRAMES: int = 75
 
@@ -102,8 +105,8 @@ func _run() -> void:
 	await _wait_idle()
 
 	# 8. Encurralada na parede: salta por cima do herói sem encostar nele.
-	await _reset_boss(Vector2(420, FLOOR_Y))
-	_place_player(Vector2(320, FLOOR_Y))
+	await _reset_boss(Vector2(708, FLOOR_Y))
+	_place_player(Vector2(608, FLOOR_Y))
 	await _frames(RECOVER_FRAMES)
 	x_start = _boss.global_position.x
 	before = _player.get_health().current_health
@@ -116,9 +119,48 @@ func _run() -> void:
 	_check(_boss.global_position.x < _player.global_position.x - 20.0, "o salto passa para o outro lado do herói (x %.0f)" % _boss.global_position.x)
 	_check(_player.get_health().current_health == before, "o salto passa por cima sem encostar no herói parado")
 
+	# 8b. Poleiro: sobe no poleiro mais longe do herói e atira lá de cima.
+	await _reset_boss(Vector2(420, FLOOR_Y))
+	_place_player(Vector2(600, FLOOR_Y))
+	await _frames(RECOVER_FRAMES)
+	_boss.get_node("StateMachine").transition_to(&"Perch")
+	var reached: bool = false
+	for i: int in 240:
+		await _frames(1)
+		if _state() == &"Snipe":
+			reached = true
+			break
+	_check(reached and _boss.is_on_perch(), "sobe no poleiro (%s, %s)" % [_state(), _boss.global_position])
+	_check(_boss.global_position.x < 384.0, "escolhe o poleiro longe do herói")
+	# do chão o tiro do herói passa por baixo dela
+	_place_player(Vector2(300, FLOOR_Y))
+	_player.set_facing(-1)
+	before = _boss.health.current_health
+	await _tap(&"shoot")
+	await _frames(50)
+	_check(_boss.health.current_health == before, "no poleiro, o tiro do chão não a alcança")
+	# do degrau alto, acerta
+	_place_player(HIGH_STEP)
+	_player.set_facing(-1)
+	await _frames(3)
+	_check(_player.is_on_floor(), "o herói fica em pé no degrau alto")
+	before = _boss.health.current_health
+	await _tap(&"shoot")
+	await _frames(50)
+	_check(_boss.health.current_health < before, "do degrau alto, o tiro acerta a Girafa no poleiro")
+	# depois dos tiros, desce para o chão
+	var back: bool = false
+	for i: int in 600:
+		await _frames(1)
+		if _state() == &"Idle" and _boss.is_on_floor() and absf(_boss.global_position.y - FLOOR_Y) < 2.0:
+			back = true
+			break
+	_check(back, "depois dos tiros desce do poleiro")
+	await _frames(RECOVER_FRAMES)
+
 	# 9. Furiosa: rajada de vários tiros.
-	await _reset_boss(Vector2(380, FLOOR_Y))
-	_place_player(Vector2(60, FLOOR_Y))
+	await _reset_boss(Vector2(500, FLOOR_Y))
+	_place_player(Vector2(180, FLOOR_Y))
 	_boss.health.current_health = int(_boss.health.max_health * _boss.enrage_health_ratio)
 	_check(_boss.is_enraged(), "com metade da vida fica furiosa")
 	var shots: Array[Node] = []
@@ -183,7 +225,9 @@ func _count_shots() -> int:
 	return count
 
 
+## Põe o herói no lugar com a vida cheia (os testes somam muito dano).
 func _place_player(position: Vector2) -> void:
+	_player.get_health().current_health = _player.get_health().max_health
 	_player.global_position = position
 	_player.velocity = Vector2.ZERO
 	_player.set_facing(1)

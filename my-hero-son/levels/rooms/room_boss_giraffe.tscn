@@ -13,13 +13,15 @@ script = ExtResource("1_arena")
 player = NodePath("Player")
 boss = NodePath("BossGiraffe")
 exit_hint = NodePath("ExitHint")
-open_camera_limits = Rect2i(0, 0, 480, 270)
+fight_camera_limits = Rect2i(0, 0, 768, 270)
+open_camera_limits = Rect2i(0, 0, 768, 270)
+camera_boss_pull = 0.5
 
 [node name="Background" type="ColorRect" parent="."]
 z_index = -10
 offset_left = -200.0
 offset_top = -200.0
-offset_right = 700.0
+offset_right = 1000.0
 offset_bottom = 500.0
 mouse_filter = 2
 color = Color(0.09, 0.1, 0.16, 1)
@@ -46,23 +48,34 @@ centered = false
 script = ExtResource("2_layout")
 block_color = Color(0.2, 0.21, 0.28, 1)
 outline_color = Color(0.36, 0.38, 0.48, 1)
-blocks = Array[Rect2]([Rect2(0, 240, 480, 30), Rect2(0, 0, 16, 240), Rect2(464, 0, 16, 240), Rect2(16, 0, 448, 16)])
+blocks = Array[Rect2]([Rect2(0, 248, 768, 22), Rect2(0, -80, 16, 328), Rect2(752, -80, 16, 328), Rect2(16, -80, 736, 40), Rect2(16, 120, 112, 10), Rect2(640, 120, 112, 10)])
+
+[node name="Steps" type="StaticBody2D" parent="."]
+z_index = -1
+collision_layer = 256
+collision_mask = 0
+script = ExtResource("2_layout")
+blocks = Array[Rect2]([Rect2(200, 192, 72, 6), Rect2(340, 140, 88, 6), Rect2(496, 192, 72, 6)])
+one_way = true
+block_color = Color(0.3, 0.34, 0.42, 1)
+outline_color = Color(0.55, 0.6, 0.7, 1)
 
 [node name="ExitHint" type="Label" parent="."]
-offset_left = 140.0
-offset_top = 100.0
-offset_right = 340.0
-offset_bottom = 130.0
+offset_left = 284.0
+offset_top = 60.0
+offset_right = 484.0
+offset_bottom = 90.0
 theme_override_font_sizes/font_size = 8
 text = "GIRAFA DERROTADA!
 (a Forma Girafa vem depois)"
 horizontal_alignment = 1
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
-position = Vector2(64, 240)
+position = Vector2(300, 248)
 require_form_unlocks = true
 
 [node name="BossGiraffe" parent="." instance=ExtResource("4_boss")]
-position = Vector2(380, 100)
+position = Vector2(560, 100)
+perch_points = Array[Vector2]([Vector2(72, 120), Vector2(696, 120)])
 
 [node name="Hud" parent="." instance=ExtResource("5_hud")]

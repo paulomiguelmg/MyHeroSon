@@ -16,6 +16,9 @@ extends StaticBody2D
 		block_color = value
 		queue_redraw()
 
+## Plataformas finas: dá para subir por baixo e só pisar por cima.
+@export var one_way: bool = false
+
 @export var outline_color: Color = Color(0.68, 0.7, 0.78):
 	set(value):
 		outline_color = value
@@ -41,4 +44,5 @@ func _build_collisions() -> void:
 		var collision: CollisionShape2D = CollisionShape2D.new()
 		collision.shape = shape
 		collision.position = block.get_center()
+		collision.one_way_collision = one_way
 		add_child(collision)

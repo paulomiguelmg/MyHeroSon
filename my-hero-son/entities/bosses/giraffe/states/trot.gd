@@ -9,6 +9,7 @@ var _direction: int = 1
 var _timer: float = 0.0
 var _leaping: bool = false
 var _left_floor: bool = false
+var _leap_speed: float = 0.0
 
 
 func enter(_previous_state: StringName, _data: Dictionary) -> void:
@@ -17,7 +18,8 @@ func enter(_previous_state: StringName, _data: Dictionary) -> void:
 	_left_floor = false
 	if _leaping:
 		_direction = -_direction
-		boss.velocity.y = -boss.leap_velocity
+		var landing: Vector2 = boss.global_position + Vector2(_direction * boss.leap_distance, 0.0)
+		_leap_speed = boss.start_leap_to(landing, boss.leap_over_apex_margin)
 	boss.set_facing(_direction)
 	boss.set_pose(BossGiraffe.POSE_TROT)
 	_timer = boss.trot_max_time
@@ -40,9 +42,7 @@ func exit() -> void:
 
 
 func _leap_update() -> void:
-	# tempo no ar = 2 * velocidade do salto / gravidade
-	var air_time: float = 2.0 * boss.leap_velocity / boss.gravity
-	boss.velocity.x = _direction * boss.leap_distance / air_time
+	boss.velocity.x = _leap_speed
 	if not boss.is_on_floor():
 		_left_floor = true
 	elif _left_floor or _timer <= 0.0:

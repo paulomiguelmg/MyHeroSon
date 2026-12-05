@@ -3,6 +3,8 @@ extends BossGiraffeState
 ## Tiro de precisão: o laser segue o herói (mirando), trava e pisca
 ## (aviso final) e o rifle dispara um tiro rápido na linha do laser.
 ## Normal: 1 tiro. Furiosa: rajada de vários tiros, cada um com nova mira.
+## Quem chama pode pedir outra quantidade de tiros, outra mira entre eles e
+## o estado seguinte (o poleiro usa isso): data {shots, aim_time, next}.
 
 enum Phase { AIM, LOCK, RECOVER }
 
@@ -10,12 +12,16 @@ var _phase: Phase = Phase.AIM
 var _timer: float = 0.0
 var _shots_left: int = 0
 var _aim: Vector2 = Vector2.RIGHT
+var _between_aim_time: float = 0.0
+var _next_state: StringName = IDLE
 
 
-func enter(_previous_state: StringName, _data: Dictionary) -> void:
+func enter(_previous_state: StringName, data: Dictionary) -> void:
 	boss.velocity.x = 0.0
 	boss.set_pose(BossGiraffe.POSE_AIM)
-	_shots_left = boss.enraged_shots if boss.is_enraged() else 1
+	_shots_left = data.get(&"shots", boss.enraged_shots if boss.is_enraged() else 1)
+	_between_aim_time = data.get(&"aim_time", boss.burst_aim_time)
+	_next_state = data.get(&"next", IDLE)
 	_start_aim(boss.enraged_aim_time if boss.is_enraged() else boss.aim_time)
 
 
@@ -38,14 +44,14 @@ func physics_update(delta: float) -> void:
 				boss.fire_shot(_aim)
 				_shots_left -= 1
 				if _shots_left > 0:
-					_start_aim(boss.burst_aim_time)
+					_start_aim(_between_aim_time)
 				else:
 					boss.hide_laser()
 					_phase = Phase.RECOVER
 					_timer = boss.shot_recover_time
 		Phase.RECOVER:
 			if _timer <= 0.0:
-				change_state(IDLE)
+				change_state(_next_state)
 
 
 func exit() -> void:

@@ -21,6 +21,7 @@ func physics_update(delta: float) -> void:
 	if not _landed:
 		if boss.is_on_floor() and boss.target != null:
 			_landed = true
+			boss.floor_y = boss.global_position.y
 			boss.face_target()
 		return
 	_timer -= delta

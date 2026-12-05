@@ -8,6 +8,8 @@ const IDLE: StringName = &"Idle"
 const SNIPE: StringName = &"Snipe"
 const STOMP: StringName = &"Stomp"
 const TROT: StringName = &"Trot"
+const PERCH: StringName = &"Perch"
+const DESCEND: StringName = &"Descend"
 const DEAD: StringName = &"Dead"
 
 ## Preenchido pela BossGiraffe no _ready.

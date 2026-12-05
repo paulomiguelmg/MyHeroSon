@@ -14,6 +14,8 @@
 [ext_resource type="Script" path="res://entities/bosses/giraffe/states/trot.gd" id="12_trot"]
 [ext_resource type="Script" path="res://entities/bosses/giraffe/states/dead.gd" id="13_dead"]
 [ext_resource type="SpriteFrames" path="res://entities/bosses/giraffe/giraffe_frames.tres" id="14_frames"]
+[ext_resource type="Script" path="res://entities/bosses/giraffe/states/perch.gd" id="15_perch"]
+[ext_resource type="Script" path="res://entities/bosses/giraffe/states/descend.gd" id="16_descend"]
 
 [sub_resource type="RectangleShape2D" id="Shape_body"]
 size = Vector2(56, 100)
@@ -33,6 +35,7 @@ collision_mask = 1
 script = ExtResource("1_boss")
 boss_id = &"giraffe"
 display_name = "GIRAFA"
+max_fall_speed = 900.0
 shot_scene = ExtResource("2_shot")
 shockwave_scene = ExtResource("3_wave")
 
@@ -120,3 +123,9 @@ script = ExtResource("12_trot")
 
 [node name="Dead" type="Node" parent="StateMachine"]
 script = ExtResource("13_dead")
+
+[node name="Perch" type="Node" parent="StateMachine"]
+script = ExtResource("15_perch")
+
+[node name="Descend" type="Node" parent="StateMachine"]
+script = ExtResource("16_descend")
