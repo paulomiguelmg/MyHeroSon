@@ -61,6 +61,10 @@ extends Resource
 ## Golpe no ar desta Forma. Vazio = usa o padrão do herói.
 @export var melee_air_attack: MeleeAttackData
 
+@export_group("Tiro do braço")
+## Tiro desta Forma (ex.: grito sônico). Vazio = canhão padrão do Max.
+@export var buster: BusterData
+
 @export_group("Rifle e periscópio")
 ## Rifle de precisão desta Forma. Vazio = usa o canhão do braço.
 @export var sniper: SniperData
