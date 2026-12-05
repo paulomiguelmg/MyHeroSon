@@ -9,8 +9,8 @@ extends Node2D
 @export var boss: Boss
 @export var exit_hint: CanvasItem
 ## Limites da câmera durante a luta e depois da vitória (x, y, largura, altura).
-@export var fight_camera_limits: Rect2i = Rect2i(0, 0, 480, 270)
-@export var open_camera_limits: Rect2i = Rect2i(0, 0, 776, 270)
+@export var fight_camera_limits: Rect2i = Rect2i(0, -90, 640, 360)
+@export var open_camera_limits: Rect2i = Rect2i(0, -90, 936, 360)
 ## Espera (s) antes de recomeçar a sala quando o herói morre.
 @export var restart_delay: float = 1.5
 ## Em arenas largas, a câmera puxa para o lado do chefe (0 = não puxa;
@@ -43,6 +43,13 @@ func _process(delta: float) -> void:
 	if is_instance_valid(boss):
 		var gap: float = (boss.global_position.x - player.global_position.x) * camera_boss_pull
 		goal = clampf(gap, -camera_boss_pull_max, camera_boss_pull_max)
+		# o deslocamento não respeita os limites da câmera: a tela não pode
+		# passar das paredes da arena
+		var half_width: float = get_viewport_rect().size.x / 2.0
+		var left: float = _camera.limit_left + half_width
+		var right: float = _camera.limit_right - half_width
+		var base: float = clampf(_camera.global_position.x, left, right)
+		goal = clampf(goal, left - base, right - base)
 	_camera.offset.x = lerpf(_camera.offset.x, goal, minf(camera_pull_speed * delta, 1.0))
 
 

@@ -93,10 +93,10 @@ func _run() -> void:
 
 	# 6. Forma base não quebra o bloco rachado.
 	var block: Node = _arena.get_node("BreakableBlock")
-	_place_player(Vector2(440, 240), 1)
+	_place_player(Vector2(600, 240), 1)
 	await _hold(&"dash", 15)
 	await _frames(10)
-	_check(_player.global_position.x > 445.0, "herói chegou até o bloco")
+	_check(_player.global_position.x > 605.0, "herói chegou até o bloco")
 	_check(is_instance_valid(block), "Forma base NÃO quebra o bloco")
 	_check(not _player.get_form_component().cycle(1), "sem desbloqueio não troca de Forma")
 
@@ -109,7 +109,7 @@ func _run() -> void:
 	_check(GameState.is_form_unlocked(load("res://data/forms/tiger_form.tres")), "Forma Tigre desbloqueada")
 
 	# 8. Troca para a Forma Tigre e quebra o bloco com o dash.
-	_place_player(Vector2(440, 240), 1)
+	_place_player(Vector2(600, 240), 1)
 	await _frames(2)
 	_check(_player.get_form_component().cycle(1), "troca para a Forma Tigre")
 	_check(_player.has_ability(&"break_blocks"), "Forma Tigre tem break_blocks")

@@ -53,9 +53,9 @@ As referências (Mega Man X5, Mega Man ZX) servem para a **sensação de jogo** 
 
 ### 1.4 Estilo visual
 - Pixel art com animações fluidas.
-- **Resolução base: 480×270** (16:9, escala inteira 4× em 1080p). Decisão revisável no início do projeto; depois de criar fases, não mudar mais.
+- **Resolução base: 640×360** (16:9, escala inteira 3× em 1080p). Era 480×270 até dez/2026; mudou para ver mais da arena. Depois de criar as fases de verdade, não mudar mais.
 - Configuração pixel-perfect:
-  - `display/window/size/viewport_width=480`, `viewport_height=270`
+  - `display/window/size/viewport_width=640`, `viewport_height=360` (janela padrão 1280×720)
   - `display/window/stretch/mode="viewport"`, `stretch/scale_mode="integer"`
   - `rendering/textures/canvas_textures/default_texture_filter=0` (Nearest)
   - `rendering/2d/snap/snap_2d_transforms_to_pixel=true`
@@ -325,7 +325,7 @@ O dono tem pouco tempo. O Claude trabalha de forma **autônoma** pelo `ROADMAP.m
 
 ## 5. Decisões tomadas
 - Git: repositório `paulomiguelmg/MyHeroSon` no GitHub. O trabalho do dia a dia vai para a branch **`Dev`** (com D maiúsculo, como está no GitHub); a **`main`** só recebe a versão fechada, quando o dono pedir explicitamente. Nunca enviar nem fazer merge para `main` sem esse pedido.
-- Resolução 480×270, janela padrão 1440×810, escala inteira, filtro Nearest (já configurado no `project.godot`).
+- Resolução 640×360, janela padrão 1280×720, escala inteira, filtro Nearest (já configurado no `project.godot`). Mudou de 480×270 em dez/2026 (o dono pediu "zoom out"; zoom na câmera deixaria os pixels irregulares, por isso a resolução inteira mudou). Salas de chefe: a área da luta tem pelo menos 640×360 (`fight_camera_limits`; o teto das arenas fica em y = -90). Os fundos se repetem na horizontal e acima deles fica a cor do topo do céu. Com a câmera puxando (`camera_boss_pull`), a `BossArena` limita o deslocamento para a tela não passar das paredes.
 - Input: setas/WASD mover, Z/Espaço pular, X/Shift dash; controle: A pula, B/RB dash. (Tiro, golpe e pausa: definidos na tarefa 1.1 do roteiro.)
 - Sprites do herói: canvas 64×64 (PixelLab), personagem ~60 px de altura, pés na última linha do quadro. Colisão da Forma base 16×48. Física e sala de teste foram escaladas 1,5× em relação ao greybox inicial (mesmo "tempo" de pulo/dash).
 - Troca de Forma: `FormComponent.cycle()` testa o espaço com `intersect_shape` (pés fixos, 1 px de folga do chão); se não couber, tenta empurrar para os lados; senão nega (sinal `form_change_denied`, Player pisca vermelho). Trocar de Forma nunca recarrega o dash aéreo. Input: C/E/botão Y = próxima, Q/LB = anterior.
