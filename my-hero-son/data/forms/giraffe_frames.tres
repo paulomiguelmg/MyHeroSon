@@ -121,7 +121,7 @@ region = Rect2(384, 0, 64, 128)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_aim_0"]
 atlas = ExtResource("10_aim")
-region = Rect2(0, 0, 192, 64)
+region = Rect2(0, 0, 64, 64)
 
 [resource]
 animations = [{

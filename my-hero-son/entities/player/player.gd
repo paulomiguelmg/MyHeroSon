@@ -43,6 +43,8 @@ const PERISCOPE_UP: StringName = &"periscope"
 const PERISCOPE_DOWN: StringName = &"periscope_down"
 ## Pose de mira com o rifle (Forma com FormData.sniper), parado no chão.
 const RIFLE_AIM: StringName = &"aim"
+## Estados em que a pose de mira aparece (parede, dash e dano mantêm a pose própria).
+const RIFLE_STATES: Array[StringName] = [PlayerState.IDLE, PlayerState.RUN, PlayerState.JUMP, PlayerState.FALL]
 
 ## Cor do "piscar" quando a troca de Forma é negada.
 const DENIED_FLASH_COLOR: Color = Color(1.0, 0.25, 0.25)
@@ -147,6 +149,8 @@ func _physics_process(delta: float) -> void:
 	_slash_pose_timer = maxf(_slash_pose_timer - delta, 0.0)
 	_update_periscope_pose(delta)
 	_update_animation()
+	# Na pose de mira o rifle se materializa na mão; fora dela, some.
+	_sniper.show_rifle(_sprite.visible and _sprite.animation == RIFLE_AIM)
 
 
 ## Aplica uma Forma: tamanho da colisão, visual e atributos.
@@ -334,10 +338,10 @@ func _pick_animation() -> StringName:
 			return PERISCOPE_UP
 		if _periscope_down_timer > 0.0 and frames.has_animation(PERISCOPE_DOWN):
 			return PERISCOPE_DOWN
-		# Mirando ou logo depois do tiro do rifle: segura a arma na frente.
-		var rifle_pose: bool = _sniper.is_aiming() or (form != null and form.sniper != null and _shoot_pose_timer > 0.0)
-		if rifle_pose and frames.has_animation(RIFLE_AIM):
-			return RIFLE_AIM
+	# Mirando ou logo depois do tiro do rifle (no chão ou no ar): segura a arma.
+	if _sniper.is_holding_rifle() and RIFLE_STATES.has(_current_state_name) \
+			and frames.has_animation(RIFLE_AIM):
+		return RIFLE_AIM
 	if _current_state_name != PlayerState.HURT:
 		if _slash_pose_timer > 0.0 and frames.has_animation(_slash_animation):
 			return _slash_animation

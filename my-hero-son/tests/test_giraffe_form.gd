@@ -62,6 +62,8 @@ func _run() -> void:
 	_check(laser != null and laser.visible, "a mira laser aparece")
 	var aim_sprite: AnimatedSprite2D = _player.get_node("Sprite") as AnimatedSprite2D
 	_check(aim_sprite.animation == &"aim", "mirando parado o Max segura o rifle (%s)" % aim_sprite.animation)
+	_check(_sniper.is_rifle_shown(), "o rifle se materializa na mão")
+	var level_muzzle: Vector2 = _sniper.get_muzzle_position()
 	Input.action_press(&"move_right")
 	await _frames(20)
 	_check(absf(_player.global_position.x - 100.0) < 1.0, "mirando no chão o herói não anda")
@@ -73,14 +75,23 @@ func _run() -> void:
 	await _frames(1)
 	_player.set_facing(1)
 
-	# 3. Cima gira a mira até o limite.
+	# 3. Cima gira a mira até o limite, em passos; o rifle gira junto.
 	Input.action_press(&"move_up")
-	await _frames(90)
+	await _frames(6)
+	var step: float = GIRAFFE_FORM.sniper.aim_step
+	_check(is_zero_approx(fmod(_sniper.get_aim_angle(), step)),
+		"a mira anda em passos de %d° (%.1f°)" % [step, _sniper.get_aim_angle()])
+	await _frames(84)
 	Input.action_release(&"move_up")
 	var aim: Vector2 = _sniper.get_aim_direction()
 	var max_angle: float = GIRAFFE_FORM.sniper.max_aim_angle
 	_check(absf(rad_to_deg(aim.angle()) + max_angle) < 1.0,
 		"segurar cima sobe a mira até %d° (%.1f°)" % [max_angle, -rad_to_deg(aim.angle())])
+	var rifle: Sprite2D = _find_rifle()
+	_check(rifle != null and rifle.visible and rifle.frame == 0, "o rifle aponta para cima (quadro %d)" % (rifle.frame if rifle else -1))
+	var up_muzzle: Vector2 = _sniper.get_muzzle_position()
+	_check(up_muzzle.y < level_muzzle.y - 30.0 and up_muzzle.x < level_muzzle.x,
+		"a boca do cano sobe junto com o rifle (%s)" % up_muzzle)
 
 	# 4. Soltar: sai um tiro na direção da mira.
 	Input.action_release(&"shoot")
@@ -89,6 +100,10 @@ func _run() -> void:
 	_check(shot != null and shot.aim_direction.y < -0.5, "soltar dispara na diagonal da mira")
 	_check(shot != null and shot.is_in_group(&"long_shot"), "o tiro é do grupo long_shot")
 	_check(not _sniper.is_aiming(), "a mira some depois do tiro")
+	_check(_sniper.is_rifle_shown(), "logo depois do tiro o rifle ainda está na mão")
+	await _frames(40)
+	_check(not _sniper.is_rifle_shown() and aim_sprite.animation == &"idle",
+		"depois o rifle some e o Max volta a ficar parado (%s)" % aim_sprite.animation)
 
 	# 5. Tiro reto atravessa dois soldados (3 de vida cada) e vai longe.
 	await _place(Vector2(100, FLOOR_Y))
@@ -235,3 +250,11 @@ func _check(condition: bool, description: String) -> void:
 	else:
 		_failures += 1
 		print("FALHOU: ", description)
+
+
+func _find_rifle() -> Sprite2D:
+	for child: Node in _sniper.get_children():
+		if child is Sprite2D:
+			return child as Sprite2D
+	return null
+
