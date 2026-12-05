@@ -60,6 +60,8 @@ func _run() -> void:
 	_check(_count_shots() == 0, "o canhão normal não atira na Forma Girafa")
 	var laser: Line2D = _find_laser()
 	_check(laser != null and laser.visible, "a mira laser aparece")
+	var aim_sprite: AnimatedSprite2D = _player.get_node("Sprite") as AnimatedSprite2D
+	_check(aim_sprite.animation == &"aim", "mirando parado o Max segura o rifle (%s)" % aim_sprite.animation)
 	Input.action_press(&"move_right")
 	await _frames(20)
 	_check(absf(_player.global_position.x - 100.0) < 1.0, "mirando no chão o herói não anda")

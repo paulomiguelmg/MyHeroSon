@@ -41,6 +41,8 @@ const SHOOT_ANIMATIONS: Dictionary[StringName, StringName] = {
 ## Só toca se a Forma tiver essas animações (hoje, a Girafa).
 const PERISCOPE_UP: StringName = &"periscope"
 const PERISCOPE_DOWN: StringName = &"periscope_down"
+## Pose de mira com o rifle (Forma com FormData.sniper), parado no chão.
+const RIFLE_AIM: StringName = &"aim"
 
 ## Cor do "piscar" quando a troca de Forma é negada.
 const DENIED_FLASH_COLOR: Color = Color(1.0, 0.25, 0.25)
@@ -332,6 +334,10 @@ func _pick_animation() -> StringName:
 			return PERISCOPE_UP
 		if _periscope_down_timer > 0.0 and frames.has_animation(PERISCOPE_DOWN):
 			return PERISCOPE_DOWN
+		# Mirando ou logo depois do tiro do rifle: segura a arma na frente.
+		var rifle_pose: bool = _sniper.is_aiming() or (form != null and form.sniper != null and _shoot_pose_timer > 0.0)
+		if rifle_pose and frames.has_animation(RIFLE_AIM):
+			return RIFLE_AIM
 	if _current_state_name != PlayerState.HURT:
 		if _slash_pose_timer > 0.0 and frames.has_animation(_slash_animation):
 			return _slash_animation

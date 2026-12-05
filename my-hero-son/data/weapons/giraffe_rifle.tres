@@ -6,3 +6,4 @@
 [resource]
 script = ExtResource("1_sniper")
 shot_scene = ExtResource("2_shot")
+muzzle_offset = Vector2(64, -32)

@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/hero_giraffe/hero_giraffe_hurt.png" id="7_hurt"]
 [ext_resource type="Texture2D" path="res://assets/sprites/hero_giraffe/hero_giraffe_wall_slide.png" id="8_wall_slide"]
 [ext_resource type="Texture2D" path="res://assets/sprites/hero_giraffe/hero_giraffe_periscope.png" id="9_periscope"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hero_giraffe/hero_giraffe_aim.png" id="10_aim"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_idle_0"]
 atlas = ExtResource("1_idle")
@@ -117,6 +118,10 @@ region = Rect2(320, 0, 64, 128)
 [sub_resource type="AtlasTexture" id="AtlasTexture_periscope_6"]
 atlas = ExtResource("9_periscope")
 region = Rect2(384, 0, 64, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aim_0"]
+atlas = ExtResource("10_aim")
+region = Rect2(0, 0, 192, 64)
 
 [resource]
 animations = [{
@@ -271,4 +276,12 @@ animations = [{
 "loop": false,
 "name": &"periscope_down",
 "speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aim_0")
+}],
+"loop": false,
+"name": &"aim",
+"speed": 5.0
 }]
