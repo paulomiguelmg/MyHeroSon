@@ -248,11 +248,11 @@ def claw_x_frames() -> list:
     return frames
 
 
-## Energia sônica rosa-violeta da Forma Morcego.
-SONIC_CORE = (255, 236, 250, 255)
-SONIC = (255, 132, 222, 255)
-SONIC_DARK = (178, 82, 240, 255)
-SONIC_DEEP = (96, 40, 150, 255)
+## Energia sônica da Forma Morcego (vermelha, como a armadura dela).
+SONIC_CORE = (255, 232, 226, 255)
+SONIC = (255, 96, 90, 255)
+SONIC_DARK = (214, 30, 44, 255)
+SONIC_DEEP = (120, 14, 34, 255)
 
 
 def scream_frames(size: int, arcs: int, spread: float, phase_count: int = 3) -> list:

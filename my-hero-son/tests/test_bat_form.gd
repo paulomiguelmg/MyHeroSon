@@ -5,7 +5,8 @@ extends Node
 ## Confere: tag echo, grito sônico no lugar do tiro normal, espera entre
 ## gritos, limite de 2 na tela, a onda crescendo e dando dano, a revoada
 ## de morceguinhos na carga máxima (indo atrás do inimigo) e a Forma Base
-## com o canhão de sempre.
+## com o canhão de sempre. Rasante: "V" para a frente, intocável, dá dano
+## e só um por pulo.
 
 const PLAYER_SCENE: PackedScene = preload("res://entities/player/player.tscn")
 const WALKER_SCENE: PackedScene = preload("res://entities/enemies/soldier_walker/soldier_walker.tscn")
@@ -18,7 +19,7 @@ const BLOCKS: Array[Rect2] = [
 	Rect2(1400, -600, 40, 1240),
 ]
 const ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down",
-	&"jump", &"shoot"]
+	&"jump", &"shoot", &"special"]
 
 var _failures: int = 0
 var _player: Player
@@ -124,11 +125,50 @@ func _run() -> void:
 		"a revoada acerta o inimigo")
 	_check(_count(HeroBat) < BAT_FORM.buster.swarm_count, "morceguinhos estouram ao acertar ou somem")
 
-	# 8. De volta à Base: canhão normal de novo.
+	# 8. Rasante no ar: desce, sobe, anda para a frente, intocável, dá dano.
+	for bat: Node in _all(HeroBat):
+		bat.queue_free()
+	if is_instance_valid(walker):
+		walker.queue_free()
+	await _place(Vector2(100, FLOOR_Y))
+	walker = _spawn_walker(260.0)
+	Input.action_press(&"jump")
+	await _frames(22)
+	Input.action_release(&"jump")
+	var start: Vector2 = _player.global_position
+	Input.action_press(&"special")
+	await _frames(2)
+	Input.action_release(&"special")
+	_check(_player.get_state_name() == &"Swoop", "especial no ar começa o rasante")
+	_check(_player.get_health().invulnerable, "intocável durante o rasante")
+	var lowest: float = start.y
+	before = walker.health.current_health
+	for i: int in roundi(BAT_FORM.swoop_duration * 60.0):
+		await _frames(1)
+		lowest = maxf(lowest, _player.global_position.y)
+	var end: Vector2 = _player.global_position
+	_check(lowest > start.y + 10.0 and end.y < lowest - 10.0,
+		"o rasante desce e sobe (y %.0f → %.0f → %.0f)" % [start.y, lowest, end.y])
+	_check(end.x - start.x > 100.0, "o rasante avança (%.0f px)" % (end.x - start.x))
+	var walker_hurt: bool = not is_instance_valid(walker) \
+		or walker.health.current_health <= before - BAT_FORM.swoop_damage
+	_check(walker_hurt, "o rasante tira %d de vida de quem estiver no caminho" % BAT_FORM.swoop_damage)
+	await _frames(2)
+	_check(not _player.get_health().invulnerable, "volta a ser tocável depois do rasante")
+	Input.action_press(&"special")
+	await _frames(2)
+	Input.action_release(&"special")
+	_check(_player.get_state_name() != &"Swoop", "só um rasante por pulo")
+	if is_instance_valid(walker):
+		walker.queue_free()
+
+	# 9. De volta à Base: canhão normal de novo e sem rasante.
 	_check(form_component.switch_to(BASE_FORM), "volta para a Forma Base")
 	await _place(Vector2(100, FLOOR_Y))
 	await _tap(&"shoot")
 	_check(_count(ScreamShot) == 0 and _count(Projectile) == 1, "Forma Base volta a usar o canhão")
+	await _tap(&"special")
+	_check(_player.get_state_name() != &"Swoop", "a Forma Base não tem rasante")
 
 
 func _spawn_walker(x: float) -> SoldierWalker:

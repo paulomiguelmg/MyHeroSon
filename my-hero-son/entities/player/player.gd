@@ -25,6 +25,11 @@ const STATE_ANIMATIONS: Dictionary[StringName, StringName] = {
 	&"WallSlide": &"wall_slide",
 	&"WallJump": &"wall_jump",
 	&"Hurt": &"hurt",
+	&"Swoop": &"swoop",
+}
+## Se a Forma não tiver a animação do estado, usa esta no lugar.
+const ANIMATION_FALLBACKS: Dictionary[StringName, StringName] = {
+	&"swoop": &"dash",
 }
 ## Pose de tiro de cada estado (o braço vira canhão). Estados fora daqui
 ## (dash, dano) não mudam de pose ao atirar.
@@ -77,6 +82,8 @@ var facing: int = 1
 var air_dashes_left: int = 0
 ## Verdadeiro durante um dash-jump: no ar, anda na velocidade do dash.
 var is_dash_jumping: bool = false
+## Ainda pode dar rasante neste pulo (volta ao tocar o chão).
+var swoop_ready: bool = true
 
 var _coyote_timer: float = 0.0
 var _jump_buffer_timer: float = 0.0
@@ -105,6 +112,8 @@ var _periscope_down_timer: float = 0.0
 @onready var _melee: MeleeComponent = $Melee
 @onready var _sniper: SniperComponent = $Sniper
 @onready var _periscope: PeriscopeComponent = $Periscope
+@onready var _swoop_hitbox: HitboxComponent = $SwoopHitbox
+@onready var _swoop_shape: CollisionShape2D = $SwoopHitbox/CollisionShape2D
 
 
 func _ready() -> void:
@@ -188,6 +197,24 @@ func can_attack() -> bool:
 ## (esquerda/direita só viram o corpo).
 func is_movement_locked() -> bool:
 	return _sniper.is_aiming() or _periscope.is_active()
+
+
+## A Forma tem rasante e ele está disponível agora?
+func can_swoop() -> bool:
+	return form.swoop_speed > 0.0 and swoop_ready and can_attack()
+
+
+## Liga/desliga o dano e a intocabilidade do rasante (o estado Swoop chama).
+func set_swoop_active(active: bool) -> void:
+	_health.invulnerable = active
+	_swoop_hitbox.active = active
+	if active:
+		_swoop_hitbox.reset_hits()
+		_swoop_hitbox.damage = form.swoop_damage
+		var shape: RectangleShape2D = RectangleShape2D.new()
+		shape.size = form.swoop_hitbox_size
+		_swoop_shape.shape = shape
+		_swoop_shape.position = Vector2(0.0, -form.body_size.y * 0.5)
 
 
 func is_dashing() -> bool:
@@ -308,6 +335,8 @@ func _update_ground_status(delta: float) -> void:
 		_coyote_timer = coyote_time
 		air_dashes_left = form.max_air_dashes
 		is_dash_jumping = false
+		if _current_state_name != PlayerState.SWOOP:
+			swoop_ready = true
 		_can_cut_jump = false
 	else:
 		_coyote_timer = maxf(_coyote_timer - delta, 0.0)
@@ -348,7 +377,10 @@ func _pick_animation() -> StringName:
 		var shoot_animation: StringName = SHOOT_ANIMATIONS.get(_current_state_name, &"")
 		if _shoot_pose_timer > 0.0 and frames.has_animation(shoot_animation):
 			return shoot_animation
-	return STATE_ANIMATIONS.get(_current_state_name, &"idle")
+	var animation: StringName = STATE_ANIMATIONS.get(_current_state_name, &"idle")
+	if not frames.has_animation(animation):
+		animation = ANIMATION_FALLBACKS.get(animation, animation)
+	return animation
 
 
 ## `restart`: recomeça mesmo se já for a animação atual (golpe repetido).

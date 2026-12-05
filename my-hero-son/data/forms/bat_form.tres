@@ -7,7 +7,7 @@
 script = ExtResource("1_form")
 id = &"bat"
 display_name = "Morcego"
-placeholder_color = Color(0.62, 0.38, 0.85, 1)
+placeholder_color = Color(0.75, 0.2, 0.25, 1)
 muzzle_offsets = Dictionary[StringName, Vector2]({
 &"shoot": Vector2(10, -46),
 &"shoot_air": Vector2(10, -46),
@@ -29,4 +29,9 @@ wall_slide_speed = 110.0
 wall_jump_velocity = Vector2(225, 440)
 wall_jump_lock_time = 0.12
 buster = ExtResource("2_scream")
+swoop_speed = 360.0
+swoop_duration = 0.5
+swoop_drop_speed = 360.0
+swoop_damage = 3
+swoop_hitbox_size = Vector2(32, 40)
 abilities = Array[StringName]([&"echo"])

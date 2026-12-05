@@ -72,6 +72,18 @@ extends Resource
 ## periscópio"). 0 = a Forma não tem periscópio.
 @export var periscope_distance: float = 0.0
 
+@export_group("Rasante")
+## Velocidade para a frente do rasante (px/s). 0 = a Forma não tem rasante.
+@export var swoop_speed: float = 0.0
+## Duração do "V" (s): metade descendo, metade subindo.
+@export var swoop_duration: float = 0.5
+## Velocidade vertical no começo (descendo) e no fim (subindo), px/s.
+@export var swoop_drop_speed: float = 300.0
+## Dano do corpo durante o rasante (o herói fica intocável).
+@export var swoop_damage: int = 3
+## Área de dano do rasante (largura, altura), em volta do corpo.
+@export var swoop_hitbox_size: Vector2 = Vector2(32.0, 40.0)
+
 @export_group("Habilidades")
 ## Tags de exploração (ex.: &"break_blocks"). Portões checam estas tags.
 @export var abilities: Array[StringName] = []
