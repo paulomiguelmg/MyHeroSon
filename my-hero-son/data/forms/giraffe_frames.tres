@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/hero_giraffe/hero_giraffe_wall_jump.png" id="6_wall_jump"]
 [ext_resource type="Texture2D" path="res://assets/sprites/hero_giraffe/hero_giraffe_hurt.png" id="7_hurt"]
 [ext_resource type="Texture2D" path="res://assets/sprites/hero_giraffe/hero_giraffe_wall_slide.png" id="8_wall_slide"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hero_giraffe/hero_giraffe_periscope.png" id="9_periscope"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_idle_0"]
 atlas = ExtResource("1_idle")
@@ -88,6 +89,34 @@ region = Rect2(64, 0, 64, 64)
 [sub_resource type="AtlasTexture" id="AtlasTexture_wall_slide_0"]
 atlas = ExtResource("8_wall_slide")
 region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_periscope_0"]
+atlas = ExtResource("9_periscope")
+region = Rect2(0, 0, 64, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_periscope_1"]
+atlas = ExtResource("9_periscope")
+region = Rect2(64, 0, 64, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_periscope_2"]
+atlas = ExtResource("9_periscope")
+region = Rect2(128, 0, 64, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_periscope_3"]
+atlas = ExtResource("9_periscope")
+region = Rect2(192, 0, 64, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_periscope_4"]
+atlas = ExtResource("9_periscope")
+region = Rect2(256, 0, 64, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_periscope_5"]
+atlas = ExtResource("9_periscope")
+region = Rect2(320, 0, 64, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_periscope_6"]
+atlas = ExtResource("9_periscope")
+region = Rect2(384, 0, 64, 128)
 
 [resource]
 animations = [{
@@ -190,4 +219,56 @@ animations = [{
 "loop": false,
 "name": &"wall_slide",
 "speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_periscope_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_periscope_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_periscope_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_periscope_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_periscope_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_periscope_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_periscope_6")
+}],
+"loop": false,
+"name": &"periscope",
+"speed": 24.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_periscope_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_periscope_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_periscope_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_periscope_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_periscope_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_periscope_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_periscope_0")
+}],
+"loop": false,
+"name": &"periscope_down",
+"speed": 30.0
 }]

@@ -37,6 +37,11 @@ const SHOOT_ANIMATIONS: Dictionary[StringName, StringName] = {
 	&"WallJump": &"shoot_air",
 }
 
+## Periscópio: animação de subir (pescoço esticando) e de descer.
+## Só toca se a Forma tiver essas animações (hoje, a Girafa).
+const PERISCOPE_UP: StringName = &"periscope"
+const PERISCOPE_DOWN: StringName = &"periscope_down"
+
 ## Cor do "piscar" quando a troca de Forma é negada.
 const DENIED_FLASH_COLOR: Color = Color(1.0, 0.25, 0.25)
 const DENIED_FLASH_TIME: float = 0.25
@@ -79,6 +84,9 @@ var _shoot_pose_timer: float = 0.0
 var _slash_pose_timer: float = 0.0
 ## Animação do golpe atual (vem do MeleeAttackData).
 var _slash_animation: StringName = &""
+var _was_periscope: bool = false
+## Tempo que falta da animação do pescoço descendo.
+var _periscope_down_timer: float = 0.0
 
 @onready var _collision_shape: CollisionShape2D = $CollisionShape2D
 @onready var _body: ColorRect = $Body
@@ -135,6 +143,7 @@ func _physics_process(delta: float) -> void:
 	_update_ground_status(delta)
 	_shoot_pose_timer = maxf(_shoot_pose_timer - delta, 0.0)
 	_slash_pose_timer = maxf(_slash_pose_timer - delta, 0.0)
+	_update_periscope_pose(delta)
 	_update_animation()
 
 
@@ -318,6 +327,11 @@ func _handle_form_input() -> void:
 ## pose de ataque, fica a do estado.
 func _pick_animation() -> StringName:
 	var frames: SpriteFrames = _sprite.sprite_frames
+	if _current_state_name == PlayerState.IDLE:
+		if _periscope.is_active() and frames.has_animation(PERISCOPE_UP):
+			return PERISCOPE_UP
+		if _periscope_down_timer > 0.0 and frames.has_animation(PERISCOPE_DOWN):
+			return PERISCOPE_DOWN
 	if _current_state_name != PlayerState.HURT:
 		if _slash_pose_timer > 0.0 and frames.has_animation(_slash_animation):
 			return _slash_animation
@@ -370,6 +384,20 @@ func _on_swung(animation: StringName, duration: float) -> void:
 func _on_swing_cancelled() -> void:
 	_slash_pose_timer = 0.0
 	_update_animation()
+
+
+## Ao soltar o periscópio, o pescoço desce (a animação dura o tempo dela).
+func _update_periscope_pose(delta: float) -> void:
+	var active: bool = _periscope.is_active()
+	if _was_periscope and not active:
+		var frames: SpriteFrames = _sprite.sprite_frames
+		if frames and frames.has_animation(PERISCOPE_DOWN):
+			_periscope_down_timer = frames.get_frame_count(PERISCOPE_DOWN) / frames.get_animation_speed(PERISCOPE_DOWN)
+	elif active:
+		_periscope_down_timer = 0.0
+	else:
+		_periscope_down_timer = maxf(_periscope_down_timer - delta, 0.0)
+	_was_periscope = active
 
 
 ## Golpe no chão: o herói não anda nem vira (só o passinho do golpe).

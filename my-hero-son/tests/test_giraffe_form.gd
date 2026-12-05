@@ -113,6 +113,8 @@ func _run() -> void:
 	_check(absf(_camera.offset.x - GIRAFFE_FORM.periscope_distance) < 1.0,
 		"periscópio desliza a câmera para a frente (%.0f)" % _camera.offset.x)
 	_check(absf(_player.global_position.x - 100.0) < 1.0, "olhando pelo periscópio o herói não anda")
+	var sprite: AnimatedSprite2D = _player.get_node("Sprite") as AnimatedSprite2D
+	_check(sprite.animation == &"periscope", "no periscópio o pescoço estica (%s)" % sprite.animation)
 	Input.action_release(&"move_right")
 	Input.action_press(&"move_up")
 	await _frames(40)
@@ -120,8 +122,11 @@ func _run() -> void:
 		"periscópio com cima olha para o alto (%s)" % _camera.offset)
 	Input.action_release(&"move_up")
 	Input.action_release(&"special")
+	await _frames(2)
+	_check(sprite.animation == &"periscope_down", "soltar o especial faz o pescoço descer (%s)" % sprite.animation)
 	await _frames(40)
 	_check(_camera.offset == Vector2.ZERO, "soltar o especial volta a câmera")
+	_check(sprite.animation == &"idle", "depois o herói volta a ficar parado (%s)" % sprite.animation)
 
 	# 8. Limite da câmera: o periscópio não mostra o lado de fora da sala.
 	_camera.limit_right = 400
