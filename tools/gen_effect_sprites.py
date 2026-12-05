@@ -199,8 +199,6 @@ def claw_arcs() -> None:
         'claw_swipe_down.png': (-70.0, 50.0),
         # golpe 2: de baixo-frente até o alto
         'claw_swipe_up.png': (50.0, -70.0),
-        # golpe 3: investida (arco curto reto à frente)
-        'claw_swipe_thrust.png': (-25.0, 20.0),
         # giro no ar: volta inteira
         'claw_swipe_spin.png': (-90.0, 270.0),
     }
@@ -213,6 +211,41 @@ def claw_arcs() -> None:
                 f.alpha_composite(part)
             frames.append(f)
         strip(frames).save(os.path.join(OUT, name))
+    strip(claw_x_frames()).save(os.path.join(OUT, 'claw_swipe_x.png'))
+
+
+def claw_x_frames() -> list:
+    """Corte em X das duas garras: dois feixes de 3 riscos retos que se cruzam
+    na frente do herói (96x96, centro no ombro). Os riscos crescem do alto
+    para baixo e depois esfriam."""
+    c = 47.5
+    # (início, fim) de cada risco central; os outros 2 ficam paralelos
+    cuts = [((c + 6, c - 30), (c + 40, c + 22)), ((c + 40, c - 30), (c + 6, c + 22))]
+    # (quanto do risco já apareceu, de onde ele começa a sumir, cores)
+    steps = [(0.45, 0.0, (AMBER_CORE, AMBER)), (0.85, 0.0, (AMBER_CORE, AMBER)),
+             (1.0, 0.0, (AMBER_CORE, AMBER)), (1.0, 0.3, (AMBER, AMBER_DARK)),
+             (1.0, 0.6, (AMBER_DARK, AMBER_DEEP)), (1.0, 0.85, (AMBER_DEEP, AMBER_DEEP))]
+    frames = []
+    for head, tail, (core, edge) in steps:
+        im = Image.new('RGBA', (96, 96))
+        for (x0, y0), (x1, y1) in cuts:
+            dx, dy = x1 - x0, y1 - y0
+            length = math.hypot(dx, dy)
+            px, py = -dy / length, dx / length
+            for k in (-1, 0, 1):
+                n = int(length * 2)
+                for s in range(n + 1):
+                    t = s / n
+                    if not (tail <= t <= head):
+                        continue
+                    x = x0 + dx * t + px * 5 * k
+                    y = y0 + dy * t + py * 5 * k
+                    for w in (0, 1):
+                        xx, yy = round(x + px * w), round(y + py * w)
+                        if 0 <= xx < 96 and 0 <= yy < 96:
+                            im.putpixel((xx, yy), core if w == 0 else edge)
+        frames.append(im)
+    return frames
 
 
 if __name__ == '__main__':

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://j1lvfhlc3khn"
-path="res://.godot/imported/claw_swipe_thrust.png-1b6120ea9e07f0ef3d08a7f289e247ae.ctex"
+uid="uid://bus6gnfgdfxrg"
+path="res://.godot/imported/claw_swipe_x.png-42924e9f71ae6df43ee7e52d637b2671.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/effects/claw_swipe_thrust.png"
-dest_files=["res://.godot/imported/claw_swipe_thrust.png-1b6120ea9e07f0ef3d08a7f289e247ae.ctex"]
+source_file="res://assets/sprites/effects/claw_swipe_x.png"
+dest_files=["res://.godot/imported/claw_swipe_x.png-42924e9f71ae6df43ee7e52d637b2671.ctex"]
 
 [params]
 

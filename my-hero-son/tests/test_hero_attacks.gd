@@ -184,14 +184,15 @@ func _run() -> void:
 	_check(_sprite.animation == &"slash_air", "golpe no ar usa o giro (%s)" % _sprite.animation)
 	await _wait_ground()
 
-	# 11. Forma Tigre: as garras laser no lugar da lâmina (combo da FormData).
+	# 11. Forma Tigre: as garras laser no lugar da lâmina (combo da FormData):
+	#     direita, esquerda, direita e o X com as duas mãos.
 	var forms: FormComponent = _player.get_node("FormComponent") as FormComponent
 	var tiger: FormData = load("res://data/forms/tiger_form.tres") as FormData
 	await _place(Vector2(200, FLOOR_Y))
 	_check(forms.switch_to(tiger), "troca para a Forma Tigre")
 	await _frames(4)
 	_check(melee.get_combo() == tiger.melee_combo, "na Forma Tigre o combo é o das garras")
-	var claw_animations: Array[StringName] = [&"claw_1", &"claw_2", &"claw_3"]
+	var claw_animations: Array[StringName] = [&"claw_1", &"claw_2", &"claw_3", &"claw_4"]
 	for step: int in claw_animations.size():
 		await _tap(&"melee")
 		_check(_sprite.animation == claw_animations[step],

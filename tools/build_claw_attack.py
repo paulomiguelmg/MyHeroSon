@@ -6,7 +6,7 @@ antebraço (pulso firme). O rastro dos arranhões é um efeito separado
 (tools/gen_effect_sprites.py, claw_swipe_*).
 
 Uso: python tools/build_claw_attack.py
-Saída: assets/sprites/hero_tiger/hero_tiger_claw_1/2/3.png (quadros de 96x128).
+Saída: assets/sprites/hero_tiger/hero_tiger_claw_1..4.png (quadros de 96x128).
 """
 import math
 import os
@@ -32,26 +32,32 @@ CLAW_LENGTH = 11.0
 CLAW_SPREAD = 13.0
 CLAW_GAP = 1.6
 
-# Mão (x, y no corpo 96x64) e ângulo do antebraço (graus: 0 = frente,
-# 90 = baixo, -90 = cima) de cada pose.
+# Mãos de cada pose: lista de (x, y no corpo 96x64, ângulo do antebraço em
+# graus: 0 = frente, 90 = baixo, -90 = cima). Lista vazia = garras recolhidas.
+# Golpes de duas mãos têm duas entradas.
 HANDS = {
-    'base': None,  # garras recolhidas
-    'high': (63.0, 8.0, -45.0),
-    'low': (70.0, 39.0, 27.0),
-    'thrust': (70.0, 36.0, -4.0),
+    'base': [],
+    'high': [(63.0, 8.0, -45.0)],          # direita no alto
+    'low': [(70.0, 39.0, 27.0)],           # direita embaixo, à frente
+    'lhigh': [(36.0, 6.0, -105.0)],        # esquerda erguida atrás da cabeça
+    'llow': [(68.0, 39.0, 18.0)],          # esquerda cortou, na cintura
+    'xhigh': [(41.0, 4.0, -100.0), (62.0, 4.0, -75.0)],  # duas mãos no alto, cruzadas
+    'xlow': [(79.0, 36.0, 5.0), (62.0, 45.0, 30.0)],     # duas garras abertas à frente
+    'thrust': [(70.0, 36.0, -4.0)],
 }
 
 # (corpo, fração do tamanho das garras 0..1). Cada item é 1 quadro a 30 FPS.
+# Fúria alternada: direita descendo, esquerda descendo, direita subindo e o X
+# com as duas garras.
 TIMELINES = {
-    # arranhão descendo: ergue a garra e corta para baixo na frente
     'claw_1': [('high', 0.6), ('high', 1.0), ('low', 1.0), ('low', 1.0), ('low', 1.0),
                ('low', 1.0), ('low', 0.6), ('base', 0.0)],
-    # arranhão subindo: de baixo para o alto
-    'claw_2': [('low', 0.6), ('low', 1.0), ('high', 1.0), ('high', 1.0), ('high', 1.0),
+    'claw_2': [('lhigh', 0.6), ('lhigh', 1.0), ('llow', 1.0), ('llow', 1.0), ('llow', 1.0),
+               ('llow', 1.0), ('llow', 0.6), ('base', 0.0)],
+    'claw_3': [('low', 0.6), ('low', 1.0), ('high', 1.0), ('high', 1.0), ('high', 1.0),
                ('high', 1.0), ('high', 0.6), ('base', 0.0)],
-    # investida final: garras esticadas à frente
-    'claw_3': [('base', 0.0), ('thrust', 1.0), ('thrust', 1.0), ('thrust', 1.0), ('thrust', 1.0),
-               ('thrust', 1.0), ('thrust', 1.0), ('thrust', 0.6), ('thrust', 0.3), ('base', 0.0)],
+    'claw_4': [('xhigh', 0.6), ('xhigh', 1.0), ('xhigh', 1.0), ('xlow', 1.0), ('xlow', 1.0),
+               ('xlow', 1.0), ('xlow', 1.0), ('xlow', 1.0), ('xlow', 0.6), ('base', 0.0)],
 }
 
 
@@ -89,8 +95,7 @@ def build(name: str) -> None:
         body = Image.open(os.path.join(BODIES, f'{body_name}.png')).convert('RGBA')
         frame = Image.new('RGBA', (BODY_W, OUT_H))
         frame.alpha_composite(body, (0, PAD_TOP))
-        hand = HANDS[body_name]
-        if hand is not None:
+        for hand in HANDS[body_name]:
             for (x, y), c in _claw_pixels((hand[0], hand[1] + PAD_TOP), hand[2], CLAW_LENGTH * size).items():
                 frame.putpixel((x, y), c)
         out.paste(frame, (i * BODY_W, 0))

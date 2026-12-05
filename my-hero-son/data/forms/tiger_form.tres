@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/attacks/claw_1.tres" id="4_claw_1"]
 [ext_resource type="Resource" path="res://data/attacks/claw_2.tres" id="5_claw_2"]
 [ext_resource type="Resource" path="res://data/attacks/claw_3.tres" id="6_claw_3"]
+[ext_resource type="Resource" path="res://data/attacks/claw_4.tres" id="8_claw_4"]
 [ext_resource type="Resource" path="res://data/attacks/claw_air.tres" id="7_claw_air"]
 
 [resource]
@@ -28,6 +29,6 @@ can_wall_jump = true
 wall_slide_speed = 160.0
 wall_jump_velocity = Vector2(240, 420)
 wall_jump_lock_time = 0.12
-melee_combo = Array[ExtResource("3_attack")]([ExtResource("4_claw_1"), ExtResource("5_claw_2"), ExtResource("6_claw_3")])
+melee_combo = Array[ExtResource("3_attack")]([ExtResource("4_claw_1"), ExtResource("5_claw_2"), ExtResource("6_claw_3"), ExtResource("8_claw_4")])
 melee_air_attack = ExtResource("7_claw_air")
 abilities = Array[StringName]([&"break_blocks"])
