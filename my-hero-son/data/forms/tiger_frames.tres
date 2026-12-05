@@ -121,10 +121,6 @@ region = Rect2(480, 0, 96, 128)
 atlas = ExtResource("9_claw_1")
 region = Rect2(576, 0, 96, 128)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_claw_1_7"]
-atlas = ExtResource("9_claw_1")
-region = Rect2(672, 0, 96, 128)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_claw_2_0"]
 atlas = ExtResource("10_claw_2")
 region = Rect2(0, 0, 96, 128)
@@ -149,14 +145,6 @@ region = Rect2(384, 0, 96, 128)
 atlas = ExtResource("10_claw_2")
 region = Rect2(480, 0, 96, 128)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_claw_2_6"]
-atlas = ExtResource("10_claw_2")
-region = Rect2(576, 0, 96, 128)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_claw_2_7"]
-atlas = ExtResource("10_claw_2")
-region = Rect2(672, 0, 96, 128)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_claw_3_0"]
 atlas = ExtResource("11_claw_3")
 region = Rect2(0, 0, 96, 128)
@@ -180,14 +168,6 @@ region = Rect2(384, 0, 96, 128)
 [sub_resource type="AtlasTexture" id="AtlasTexture_claw_3_5"]
 atlas = ExtResource("11_claw_3")
 region = Rect2(480, 0, 96, 128)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_claw_3_6"]
-atlas = ExtResource("11_claw_3")
-region = Rect2(576, 0, 96, 128)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_claw_3_7"]
-atlas = ExtResource("11_claw_3")
-region = Rect2(672, 0, 96, 128)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_claw_4_0"]
 atlas = ExtResource("12_claw_4")
@@ -220,14 +200,6 @@ region = Rect2(576, 0, 96, 128)
 [sub_resource type="AtlasTexture" id="AtlasTexture_claw_4_7"]
 atlas = ExtResource("12_claw_4")
 region = Rect2(672, 0, 96, 128)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_claw_4_8"]
-atlas = ExtResource("12_claw_4")
-region = Rect2(768, 0, 96, 128)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_claw_4_9"]
-atlas = ExtResource("12_claw_4")
-region = Rect2(864, 0, 96, 128)
 
 [resource]
 animations = [{
@@ -352,9 +324,6 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_claw_1_6")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_claw_1_7")
 }],
 "loop": false,
 "name": &"claw_1",
@@ -378,12 +347,6 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_claw_2_5")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_claw_2_6")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_claw_2_7")
 }],
 "loop": false,
 "name": &"claw_2",
@@ -407,12 +370,6 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_claw_3_5")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_claw_3_6")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_claw_3_7")
 }],
 "loop": false,
 "name": &"claw_3",
@@ -442,12 +399,6 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_claw_4_7")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_claw_4_8")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_claw_4_9")
 }],
 "loop": false,
 "name": &"claw_4",

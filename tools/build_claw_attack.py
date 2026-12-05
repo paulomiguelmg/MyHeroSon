@@ -1,8 +1,12 @@
 """Monta os golpes de garra laser da Forma Tigre.
 
-A PixelLab fornece só as poses do corpo (reference/hero_tiger/claw_bodies/);
-as 3 garras de luz âmbar são desenhadas aqui, saindo da mão na linha do
-antebraço (pulso firme). O rastro dos arranhões é um efeito separado
+Corpos: poses-chave da PixelLab (reference/hero_tiger/claw_bodies/) e os
+quadros do meio (claw_bodies/tweens/t_<golpe>_<i>.png), feitos pelo
+animate-with-text-v3 com o 1º e o último quadro fixos. Os golpes são
+encadeados: cada um começa na pose em que o anterior terminou, então o combo
+não pula de pose. O borrão de movimento amarelo da PixelLab vira âmbar aqui.
+As 3 garras de luz são desenhadas nas poses-chave, saindo da mão na linha do
+antebraço. O rastro extra dos arranhões é um efeito separado
 (tools/gen_effect_sprites.py, claw_swipe_*).
 
 Uso: python tools/build_claw_attack.py
@@ -46,19 +50,57 @@ HANDS = {
     'thrust': [(70.0, 36.0, -4.0)],
 }
 
-# (corpo, fração do tamanho das garras 0..1). Cada item é 1 quadro a 30 FPS.
+# (corpo, garras desenhadas: pose de HANDS ou None, fração do tamanho 0..1).
+# Corpo 'nome' = pose-chave; 'tween:i' = quadro do meio i desse golpe.
+# Cada item é 1 quadro a 30 FPS.
 # Fúria alternada: direita descendo, esquerda descendo, direita subindo e o X
 # com as duas garras.
 TIMELINES = {
-    'claw_1': [('high', 0.6), ('high', 1.0), ('low', 1.0), ('low', 1.0), ('low', 1.0),
-               ('low', 1.0), ('low', 0.6), ('base', 0.0)],
-    'claw_2': [('lhigh', 0.6), ('lhigh', 1.0), ('llow', 1.0), ('llow', 1.0), ('llow', 1.0),
-               ('llow', 1.0), ('llow', 0.6), ('base', 0.0)],
-    'claw_3': [('low', 0.6), ('low', 1.0), ('high', 1.0), ('high', 1.0), ('high', 1.0),
-               ('high', 1.0), ('high', 0.6), ('base', 0.0)],
-    'claw_4': [('xhigh', 0.6), ('xhigh', 1.0), ('xhigh', 1.0), ('xlow', 1.0), ('xlow', 1.0),
-               ('xlow', 1.0), ('xlow', 1.0), ('xlow', 1.0), ('xlow', 0.6), ('base', 0.0)],
+    # direita descendo (alto -> baixo à frente, com borrão)
+    'claw_1': [('rdown:0', 'high', 1.0), ('rdown:1', None, 0), ('rdown:2', None, 0),
+               ('rdown:3', None, 0), ('rdown:4', None, 0), ('rdown:5', None, 0),
+               ('rdown:6', 'low', 1.0)],
+    # esquerda: a mão de trás sobe e corta (começa onde o golpe 1 parou)
+    'claw_2': [('ldown:1', None, 0), ('ldown:2', None, 0), ('ldown:3', None, 0),
+               ('ldown:4', None, 0), ('ldown:5', None, 0), ('ldown:6', 'llow', 1.0)],
+    # direita subindo (começa onde o golpe 2 parou)
+    'claw_3': [('rup:1', None, 0), ('rup:2', None, 0), ('rup:3', None, 0),
+               ('rup:4', None, 0), ('rup:5', None, 0), ('rup:6', 'high', 1.0)],
+    # X com as duas garras (começa onde o golpe 3 parou; segura o fim)
+    'claw_4': [('xcut:1', None, 0), ('xcut:2', None, 0), ('xcut:3', None, 0),
+               ('xcut:4', None, 0), ('xcut:5', None, 0), ('xcut:6', 'xlow', 1.0),
+               ('xcut:6', 'xlow', 1.0), ('xcut:6', 'xlow', 0.5)],
 }
+
+## Borrão de movimento da PixelLab (amarelo puro) -> âmbar das garras.
+SMEAR_DEEP = (190, 80, 20, 255)
+
+
+def _is_smear(p: tuple) -> bool:
+    return p[3] > 0 and p[0] > 220 and p[1] > 190 and p[2] < 100
+
+
+def _amber_smear(body: Image.Image) -> Image.Image:
+    """Borda escura, meio âmbar, miolo claro (2 px para dentro)."""
+    out = body.copy()
+    w, h = body.size
+    smear = {(x, y) for y in range(h) for x in range(w) if _is_smear(body.getpixel((x, y)))}
+    for x, y in smear:
+        depth = 0
+        for r in (1, 2):
+            if all((x + dx, y + dy) in smear for dx in (-r, 0, r) for dy in (-r, 0, r)):
+                depth = r
+        out.putpixel((x, y), CORE if depth == 2 else (MID if depth == 1 else EDGE))
+    return out
+
+
+def _load_body(source: str) -> Image.Image:
+    if ':' in source:
+        tween, index = source.split(':')
+        path = os.path.join(BODIES, 'tweens', f't_{tween}_{index}.png')
+    else:
+        path = os.path.join(BODIES, f'{source}.png')
+    return _amber_smear(Image.open(path).convert('RGBA'))
 
 
 def _claw_pixels(hand: tuple, angle: float, length: float) -> dict:
@@ -91,11 +133,11 @@ def _claw_pixels(hand: tuple, angle: float, length: float) -> dict:
 def build(name: str) -> None:
     timeline = TIMELINES[name]
     out = Image.new('RGBA', (BODY_W * len(timeline), OUT_H))
-    for i, (body_name, size) in enumerate(timeline):
-        body = Image.open(os.path.join(BODIES, f'{body_name}.png')).convert('RGBA')
+    for i, (source, claws, size) in enumerate(timeline):
+        body = _load_body(source)
         frame = Image.new('RGBA', (BODY_W, OUT_H))
         frame.alpha_composite(body, (0, PAD_TOP))
-        for hand in HANDS[body_name]:
+        for hand in (HANDS[claws] if claws else []):
             for (x, y), c in _claw_pixels((hand[0], hand[1] + PAD_TOP), hand[2], CLAW_LENGTH * size).items():
                 frame.putpixel((x, y), c)
         out.paste(frame, (i * BODY_W, 0))

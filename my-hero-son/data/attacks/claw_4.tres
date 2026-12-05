@@ -1,19 +1,17 @@
 [gd_resource type="Resource" script_class="MeleeAttackData" format=3]
 
 [ext_resource type="Script" path="res://resources/melee_attack_data.gd" id="1_data"]
-[ext_resource type="PackedScene" path="res://entities/effects/claw_swipe_x.tscn" id="2_fx"]
 
 [resource]
 script = ExtResource("1_data")
 animation = &"claw_4"
-effect_scene = ExtResource("2_fx")
 effect_offset = Vector2(0, -32)
 damage = 3
 hitbox_size = Vector2(52, 56)
 hitbox_offset = Vector2(28, -36)
-startup_time = 0.1
-active_time = 0.17
-duration = 0.333
+startup_time = 0.067
+active_time = 0.133
+duration = 0.267
 combo_window = 0.0
 step_speed = 300.0
 step_time = 0.15
