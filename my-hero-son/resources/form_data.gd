@@ -54,6 +54,13 @@ extends Resource
 ## Tempo (s) em que o input horizontal fica travado após o wall-jump.
 @export var wall_jump_lock_time: float = 0.12
 
+@export_group("Golpe corpo a corpo")
+## Combo no chão desta Forma (ex.: garras do Tigre). Vazio = usa o golpe
+## padrão do herói (a lâmina, no MeleeComponent).
+@export var melee_combo: Array[MeleeAttackData] = []
+## Golpe no ar desta Forma. Vazio = usa o padrão do herói.
+@export var melee_air_attack: MeleeAttackData
+
 @export_group("Habilidades")
 ## Tags de exploração (ex.: &"break_blocks"). Portões checam estas tags.
 @export var abilities: Array[StringName] = []

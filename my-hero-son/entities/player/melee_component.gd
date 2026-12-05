@@ -12,6 +12,8 @@ extends Node2D
 ## - No ar: um golpe só (`air_attack`), o giro, sem travar o movimento.
 ## Pular, dar dash ou tomar dano cancela o golpe.
 ## Os dados de cada golpe ficam em MeleeAttackData (data/attacks/*.tres).
+## Cada Forma pode trocar os golpes (`FormData.melee_combo` e
+## `melee_air_attack`); sem isso, vale o padrão daqui (a lâmina).
 
 ## Começou um golpe: o Player mostra a pose `animation` por `duration` segundos.
 signal swung(animation: StringName, duration: float)
@@ -20,9 +22,9 @@ signal cancelled
 
 @export var player: Player
 @export var hitbox: HitboxComponent
-## Golpes do combo no chão, em ordem.
+## Golpes padrão do combo no chão, em ordem (a Forma pode trocar).
 @export var ground_combo: Array[MeleeAttackData] = []
-## Golpe no ar.
+## Golpe padrão no ar (a Forma pode trocar).
 @export var air_attack: MeleeAttackData
 ## Espera (s) depois do último golpe do combo antes de recomeçar.
 @export var combo_end_cooldown: float = 0.1
@@ -46,6 +48,8 @@ var _start_input: int = 0
 ## Velocidade inicial do passinho (px/s), que cai até zero em `step_time`.
 var _step_start_speed: float = 0.0
 var _hit_shape: RectangleShape2D
+## Forma do começo do golpe: trocar de Forma no meio cancela o combo.
+var _attack_form: FormData
 
 @onready var _hit_collision: CollisionShape2D = hitbox.get_node("CollisionShape2D") as CollisionShape2D
 
@@ -65,6 +69,8 @@ func _physics_process(delta: float) -> void:
 		_cancel()
 		return
 	if _attack and _is_ground_attack and not _can_stay_on_ground():
+		_cancel()
+	if _combo_index >= 0 and player.form != _attack_form:
 		_cancel()
 	if _attack:
 		_update_attack(delta)
@@ -101,6 +107,20 @@ func get_ground_velocity() -> float:
 	return _step_start_speed * remaining * _attack_facing
 
 
+## Combo no chão da Forma atual (ou o padrão).
+func get_combo() -> Array[MeleeAttackData]:
+	if player.form and not player.form.melee_combo.is_empty():
+		return player.form.melee_combo
+	return ground_combo
+
+
+## Golpe no ar da Forma atual (ou o padrão).
+func get_air_attack() -> MeleeAttackData:
+	if player.form and player.form.melee_air_attack:
+		return player.form.melee_air_attack
+	return air_attack
+
+
 ## Índice do golpe atual do combo (-1 = nenhum).
 func get_combo_index() -> int:
 	return _combo_index
@@ -135,26 +155,28 @@ func _wants_recovery_cancel() -> bool:
 ## Pode começar um golpe agora (o primeiro ou o próximo do combo)?
 func _can_start_next() -> bool:
 	if not player.is_on_floor():
-		return _attack == null and air_attack != null
-	if ground_combo.is_empty() or not _can_stay_on_ground():
+		return _attack == null and get_air_attack() != null
+	if get_combo().is_empty() or not _can_stay_on_ground():
 		return false
 	if _attack == null:
 		return true
 	# Durante um golpe do chão: só depois do corte e se houver próximo.
-	return _is_ground_attack and _cut_ended and _combo_index + 1 < ground_combo.size()
+	return _is_ground_attack and _cut_ended and _combo_index + 1 < get_combo().size()
 
 
 func _start_next() -> void:
 	_buffer_timer = 0.0
+	_attack_form = player.form
+	var combo: Array[MeleeAttackData] = get_combo()
 	if not player.is_on_floor():
 		_reset_combo()
 		_start_input = player.get_input_direction()
-		_begin(air_attack, false)
+		_begin(get_air_attack(), false)
 		return
-	_combo_index = _combo_index + 1 if _combo_index + 1 < ground_combo.size() else 0
+	_combo_index = _combo_index + 1 if _combo_index + 1 < combo.size() else 0
 	_attack_facing = player.facing
 	_start_input = player.get_input_direction()
-	var attack: MeleeAttackData = ground_combo[_combo_index]
+	var attack: MeleeAttackData = combo[_combo_index]
 	# Quem vem correndo para a frente mantém o embalo no passinho.
 	var carried: float = player.velocity.x * _attack_facing
 	_step_start_speed = maxf(attack.step_speed, carried)
@@ -190,7 +212,7 @@ func _end_cut() -> void:
 
 func _finish_attack() -> void:
 	_end_cut()
-	var was_last: bool = not _is_ground_attack or _combo_index + 1 >= ground_combo.size()
+	var was_last: bool = not _is_ground_attack or _combo_index + 1 >= get_combo().size()
 	_attack = null
 	_time = 0.0
 	if was_last:
@@ -200,9 +222,10 @@ func _finish_attack() -> void:
 
 ## Fim da janela para continuar o combo, contada desde o fim do último golpe.
 func _last_window_end() -> float:
-	if _combo_index < 0 or _combo_index >= ground_combo.size():
+	var combo: Array[MeleeAttackData] = get_combo()
+	if _combo_index < 0 or _combo_index >= combo.size():
 		return 0.0
-	return ground_combo[_combo_index].combo_window
+	return combo[_combo_index].combo_window
 
 
 func _reset_combo() -> void:

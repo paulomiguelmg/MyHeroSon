@@ -19,6 +19,11 @@ YELLOW = (255, 236, 150, 255)
 ORANGE = (255, 140, 40, 255)
 RED = (240, 36, 44, 255)
 DARK_RED = (150, 12, 36, 255)
+## Energia âmbar das garras da Forma Tigre.
+AMBER_CORE = (255, 244, 200, 255)
+AMBER = (255, 176, 48, 255)
+AMBER_DARK = (226, 104, 24, 255)
+AMBER_DEEP = (150, 60, 20, 255)
 
 
 def strip(frames: list) -> Image.Image:
@@ -115,7 +120,7 @@ def hit_spark() -> None:
     strip(frames).save(os.path.join(OUT, 'hit_spark.png'))
 
 
-def sweep_frames(size: int, radius: float, start: float, end: float, thick: float) -> list:
+def sweep_frames(size: int, radius: float, start: float, end: float, thick: float, palette: tuple = None) -> list:
     """Quadros de um arco de lâmina varrendo de `start` até `end` (graus).
 
     0° = à frente (direita), 90° = para baixo, -90° = para cima. O centro do
@@ -126,10 +131,11 @@ def sweep_frames(size: int, radius: float, start: float, end: float, thick: floa
     span = end - start
     sign = 1.0 if span >= 0 else -1.0
     total = abs(span)
-    hot = [(0.25, WHITE), (0.55, PINK), (0.85, RED), (1.0, DARK_RED)]
-    warm = [(0.2, PINK), (0.6, RED), (1.0, DARK_RED)]
-    cool = [(0.5, RED), (1.0, DARK_RED)]
-    dark = [(1.0, DARK_RED)]
+    white, pink, red, dark_red = palette or (WHITE, PINK, RED, DARK_RED)
+    hot = [(0.25, white), (0.55, pink), (0.85, red), (1.0, dark_red)]
+    warm = [(0.2, pink), (0.6, red), (1.0, dark_red)]
+    cool = [(0.5, red), (1.0, dark_red)]
+    dark = [(1.0, dark_red)]
     # (posição da ponta, posição do fim do rastro, cores, grossura) em fração da varredura
     steps = [
         (0.3, 0.0, hot, 1.0),
@@ -184,10 +190,36 @@ def slash_arcs() -> None:
         strip(sweep_frames(128, radius, start, end, thick)).save(os.path.join(OUT, name))
 
 
+def claw_arcs() -> None:
+    """Arranhões das garras laser (Forma Tigre): 3 riscos paralelos em âmbar,
+    96x96, centro no ombro. Cada risco é um arco fino; os 3 andam juntos."""
+    palette = (AMBER_CORE, AMBER, AMBER_DARK, AMBER_DEEP)
+    arcs = {
+        # golpe 1: do alto-frente até baixo-frente
+        'claw_swipe_down.png': (-70.0, 50.0),
+        # golpe 2: de baixo-frente até o alto
+        'claw_swipe_up.png': (50.0, -70.0),
+        # golpe 3: investida (arco curto reto à frente)
+        'claw_swipe_thrust.png': (-25.0, 20.0),
+        # giro no ar: volta inteira
+        'claw_swipe_spin.png': (-90.0, 270.0),
+    }
+    for name, (start, end) in arcs.items():
+        layers = [sweep_frames(96, r, start, end, 2.5, palette) for r in (38.0, 32.0, 26.0)]
+        frames = []
+        for parts in zip(*layers):
+            f = Image.new('RGBA', (96, 96))
+            for part in parts:
+                f.alpha_composite(part)
+            frames.append(f)
+        strip(frames).save(os.path.join(OUT, name))
+
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     shots()
     muzzle_flash()
     hit_spark()
     slash_arcs()
+    claw_arcs()
     print('efeitos gerados em', os.path.normpath(OUT))

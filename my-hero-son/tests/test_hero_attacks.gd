@@ -184,6 +184,37 @@ func _run() -> void:
 	_check(_sprite.animation == &"slash_air", "golpe no ar usa o giro (%s)" % _sprite.animation)
 	await _wait_ground()
 
+	# 11. Forma Tigre: as garras laser no lugar da lâmina (combo da FormData).
+	var forms: FormComponent = _player.get_node("FormComponent") as FormComponent
+	var tiger: FormData = load("res://data/forms/tiger_form.tres") as FormData
+	await _place(Vector2(200, FLOOR_Y))
+	_check(forms.switch_to(tiger), "troca para a Forma Tigre")
+	await _frames(4)
+	_check(melee.get_combo() == tiger.melee_combo, "na Forma Tigre o combo é o das garras")
+	var claw_animations: Array[StringName] = [&"claw_1", &"claw_2", &"claw_3"]
+	for step: int in claw_animations.size():
+		await _tap(&"melee")
+		_check(_sprite.animation == claw_animations[step],
+			"garra %d usa %s (%s)" % [step + 1, claw_animations[step], _sprite.animation])
+		var claw: MeleeAttackData = tiger.melee_combo[step]
+		await _frames(int(claw.startup_time * 60.0) + 2)
+		_check(melee.hitbox.damage == claw.damage, "garra %d tira %d de vida" % [step + 1, claw.damage])
+		await _frames(int(claw.active_time * 60.0))
+	await _frames(40)
+	await _tap(&"jump")
+	await _frames(4)
+	await _tap(&"melee")
+	await _frames(1)
+	_check(melee.is_swinging() and melee.hitbox.damage == tiger.melee_air_attack.damage,
+		"no ar a Forma Tigre gira com as garras")
+	await _wait_ground()
+	await _frames(20)
+	_check(forms.switch_to(form), "volta para a Forma base")
+	await _frames(4)
+	await _tap(&"melee")
+	_check(_sprite.animation == &"slash_1", "na Forma base volta a lâmina (%s)" % _sprite.animation)
+	await _frames(30)
+
 
 func _find_shot() -> Projectile:
 	var newest: Projectile = null
