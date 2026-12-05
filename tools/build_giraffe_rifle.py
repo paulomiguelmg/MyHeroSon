@@ -1,6 +1,6 @@
 """Separa o rifle da pose de mira da Forma Girafa e gera o rifle girado.
 
-Entrada: my-hero-son/reference/hero_giraffe/hero_giraffe_aim_full.png
+Entrada: reference/hero_giraffe/hero_giraffe_aim_full.png
   (quadro de 192x64 com o Max segurando o rifle reto; pés na linha 63, centro x=96).
 Saídas (em my-hero-son/assets/sprites/hero_giraffe/):
   - hero_giraffe_aim.png: o corpo sem o rifle (64x64, mesma posição dos pés).
@@ -16,7 +16,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent / "my-hero-son"
-SRC = ROOT / "reference/hero_giraffe/hero_giraffe_aim_full.png"
+SRC = ROOT.parent / "reference/hero_giraffe/hero_giraffe_aim_full.png"
 OUT_BODY = ROOT / "assets/sprites/hero_giraffe/hero_giraffe_aim.png"
 OUT_RIFLE = ROOT / "assets/sprites/hero_giraffe/hero_giraffe_rifle.png"
 

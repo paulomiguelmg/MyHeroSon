@@ -2,7 +2,7 @@
 
 Uso: python tools/process_background.py city_ruins
 
-Lê as imagens cruas de my-hero-son/reference/backgrounds/<fundo>/ (far_raw.png,
+Lê as imagens cruas de reference/backgrounds/<fundo>/ (far_raw.png,
 mid_raw.png) e grava em my-hero-son/assets/backgrounds/<fundo>_far.png e _mid.png.
 
 O que faz:
@@ -44,7 +44,7 @@ def adjust(image: Image.Image, keep_sat: float, bright: float, fog: tuple, fog_a
 
 
 def main(name: str) -> None:
-    src = os.path.join(ROOT, 'reference', 'backgrounds', name)
+    src = os.path.join(os.path.dirname(__file__), '..', 'reference', 'backgrounds', name)
     dst = os.path.join(ROOT, 'assets', 'backgrounds')
     os.makedirs(dst, exist_ok=True)
     for layer, params in LAYERS.items():

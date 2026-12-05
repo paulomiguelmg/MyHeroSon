@@ -10,7 +10,7 @@ Uso:
   python tools/build_blade_attack.py extract slash_1 [pose1.png pose2.png ...]  # tira a lâmina das poses (uma vez)
   python tools/build_blade_attack.py build slash_1     # gera assets/sprites/hero/hero_slash_1.png
 
-Corpos sem lâmina ficam em my-hero-son/reference/hero/attack_bodies/<golpe>_body.png
+Corpos sem lâmina ficam em reference/hero/attack_bodies/<golpe>_body.png
 e a mão de cada corpo em <golpe>_hands.json.
 A linha do tempo (corpo, ângulo e tamanho da lâmina em cada quadro) fica em
 TIMELINES, logo abaixo. Ângulo em graus: 0 = reto à frente, 90 = para baixo,
@@ -25,7 +25,7 @@ from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'my-hero-son')
 HERO = os.path.join(ROOT, 'assets', 'sprites', 'hero')
-BODIES = os.path.join(ROOT, 'reference', 'hero', 'attack_bodies')
+BODIES = os.path.join(os.path.dirname(__file__), '..', 'reference', 'hero', 'attack_bodies')
 FRAME_W, FRAME_H = 128, 64
 ## Quadro final: 128x128, com o corpo no meio (32 px de folga em cima para a
 ## lâmina erguida e 32 embaixo). Centralizado, os pés continuam no mesmo lugar.

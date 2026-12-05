@@ -18,7 +18,7 @@ import os
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'my-hero-son')
-BODIES = os.path.join(ROOT, 'reference', 'hero_tiger', 'claw_bodies')
+BODIES = os.path.join(os.path.dirname(__file__), '..', 'reference', 'hero_tiger', 'claw_bodies')
 OUT = os.path.join(ROOT, 'assets', 'sprites', 'hero_tiger')
 BODY_W, BODY_H = 96, 64
 ## Quadro final 96x128: 32 px de folga em cima e embaixo (garra erguida não
