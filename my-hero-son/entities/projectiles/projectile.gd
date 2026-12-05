@@ -17,6 +17,8 @@ const IMPACT_FORWARD: float = 4.0
 
 ## 1 = direita, -1 = esquerda.
 var direction: int = 1
+## Direção livre (ex.: tiro mirado em diagonal). Vazio = reto para `direction`.
+var aim_direction: Vector2 = Vector2.ZERO
 
 @onready var hitbox: HitboxComponent = $Hitbox
 
@@ -27,7 +29,10 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	position.x += direction * speed * delta
+	if aim_direction != Vector2.ZERO:
+		position += aim_direction * speed * delta
+	else:
+		position.x += direction * speed * delta
 	lifetime -= delta
 	if lifetime <= 0.0:
 		queue_free()
@@ -49,5 +54,6 @@ func _spawn_impact() -> void:
 	if impact_scene == null:
 		return
 	var impact: Node2D = impact_scene.instantiate() as Node2D
-	impact.global_position = global_position + Vector2(direction * IMPACT_FORWARD, 0.0)
+	var forward: Vector2 = aim_direction if aim_direction != Vector2.ZERO else Vector2(direction, 0.0)
+	impact.global_position = global_position + forward * IMPACT_FORWARD
 	get_parent().add_child.call_deferred(impact)

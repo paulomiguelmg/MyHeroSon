@@ -233,18 +233,22 @@ Jogo Antigravit/
     │   ├── buster_component.gd      # tiro do braço (normal, limite 3 na tela; carregado em 2 níveis)
     │   ├── melee_component.gd       # golpes da lâmina: combo de 3 no chão (para e dá um passinho) e giro no ar
     │   └── states/                  # player_state.gd + idle, run, jump, fall, dash, wall_slide, wall_jump, hurt
-    ├── entities/projectiles/        # projectile.gd (impact_scene opcional), buster_shot.tscn + buster_shot_frames.tres, shockwave.tscn, tiger_shot.tscn
+    ├── entities/projectiles/        # projectile.gd (impact_scene opcional), buster_shot.tscn + buster_shot_frames.tres, shockwave.tscn, tiger_shot.tscn, giraffe_shot.tscn (tiro mirado em diagonal: `aim_direction`)
     ├── entities/effects/            # explosion.* (círculos), one_shot_effect.gd (OneShotEffect: toca uma vez e some), muzzle_flash, hit_spark, slash_arc(_down, _up, _spin), claw_swipe_(down, up, x, spin) (riscos âmbar das garras)
     ├── entities/enemies/soldier_walker/  # soldado andador: anda, vira na borda/parede, dano por contato, 3 de vida
+    ├── entities/bosses/boss.gd      # Boss: base comum dos chefes (vida, alvo, fúria, HUD, vitória); a BossArena usa só ela
+    ├── entities/bosses/giraffe/     # boss_giraffe.gd/.tscn (greybox) + states/ (intro, idle, snipe, stomp, trot, dead)
     ├── entities/bosses/tiger/       # boss_tiger.gd/.tscn, tiger_frames.tres (sprite) + states/ (intro, idle, cannon, dash, pounce, claw, stunned, dead)
     ├── levels/
     │   ├── greybox_layout.gd        # GreyboxLayout: blocos sólidos a partir de Array[Rect2]
     │   ├── boss_arena.gd            # BossArena: câmera, saída aberta ao vencer, reinício ao morrer
     │   ├── room.gd                  # Room: sala comum, recomeça quando o herói morre
     │   ├── props/breakable_block.*  # bloco rachado: quebra com dash + tag de habilidade (break_blocks)
-    │   └── rooms/                   # room_test_01 (movimento), room_boss_tiger (protótipo do chefe)
+    │   ├── props/scene_door.*       # SceneDoor: porta provisória que troca de cena quando o herói encosta
+    │   └── rooms/                   # room_test_01 (movimento), room_boss_tiger (protótipo do chefe), room_boss_giraffe
     ├── ui/hud/                      # hud.gd/.tscn, segment_bar.gd (barras de vida)
     ├── tests/test_boss_tiger.*      # teste automático do protótipo do Tigre
+    ├── tests/test_boss_giraffe.*    # teste automático da Girafa (mira, desvio, pisão, trote, rajada, vitória)
     ├── tests/test_movement.*        # teste automático de pulo, dash, coyote, buffer e parede
     ├── tests/test_enemy_walker.*    # teste automático do soldado andador
     ├── tests/test_hero_attacks.*    # teste automático das poses e efeitos de tiro e golpe
@@ -338,6 +342,7 @@ O dono tem pouco tempo. O Claude trabalha de forma **autônoma** pelo `ROADMAP.m
 - Fundo da área do Tigre (dez/2026): **cidade à noite em ruínas**. Duas camadas da PixelLab (`generate-image-pixflux`) ajustadas por `tools/process_background.py` (2x, neblina azul, sem vermelho forte para não brigar com o Max) e postas na sala com `Parallax2D`: céu e prédios ao longe com `scroll_scale` 0,15 e ruínas perto com 0,4. A largura de cada camada precisa cobrir 480 + (largura da câmera percorrida × scroll_scale). O greybox da arena ficou concreto azul-escuro até o tileset. Na `room_test_01` (sala grande) as camadas se repetem na horizontal (`repeat_size` = largura da imagem, `repeat_times` 3) e acima da cidade o fundo é a cor do topo do céu.
 - Forma Tigre visual (dez/2026): o Max continua reconhecível, com **capacete fechado estilo tokusatsu** (prata e laranja, linha âmbar no visor, orelhinhas de tigre) e armadura grafite com listras laranja. Sem cabeça de tigre. Truque barato para animar Formas: montar uma folha com a pose base pronta no 1º quadro + quadros do Max e pedir ao `edit-image-pixen` para repintar todos (1 geração para até ~11 quadros); depois alinhar os pés com os quadros originais. `generate-image-v2` devolve 16 opções e custa **10 gerações**: evitar.
 - Garras laser da Forma Tigre (dez/2026): no lugar da lâmina, **fúria alternada com as duas mãos, como um animal**: direita descendo, esquerda descendo, direita subindo e corte em X com as duas garras (3 de dano, passo longo) + giro no ar. Mais rápidas e com menos alcance que a lâmina; energia âmbar. Cada Forma pode trocar os golpes por dados: `FormData.melee_combo` e `melee_air_attack` (vazio = lâmina padrão do `MeleeComponent`, que lê tudo por `get_combo()`/`get_air_attack()`). Trocar de Forma no meio cancela o combo. Poses-chave com `edit-image-pixen` + guia desenhado; os quadros do meio vêm do `animate-with-text-v3` com `first_frame` e `last_frame` (1 geração por golpe, 7 quadros, já com borrão de movimento amarelo que vira âmbar por código). **Golpes encadeados:** cada um começa na pose em que o anterior terminou, sem voltar ao parado entre golpes (é isso que deixa fluido); garras e riscos por código (`build_claw_attack.py`, `claw_arcs()` no `gen_effect_sprites.py`).
+- Chefe Girafa (dez/2026): 5º chefe da 1.0, centauro-robô com rifle, "atiradora do alto". Todo chefe herda de `Boss` (`entities/bosses/boss.gd`). A mira é um `Line2D` que para na primeira parede (raio na camada world); o tiro segue a linha travada, então quem sai dela depois da trava escapa. Arena plana: ela tem ~100 px de altura e plataformas baixas travariam o trote. Habilidade da Forma Girafa ainda em aberto.
 - Ordem do frame do Player: buffer de pulo → estado decide velocidade → `move_and_slide()` → atualiza chão/coyote. A `StateMachine` não se processa sozinha; o dono chama `physics_update`.
 
 ## 6. Decisões em aberto

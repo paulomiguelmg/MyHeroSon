@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="6_hud"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_far.png" id="7_bg_far"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_mid.png" id="8_bg_mid"]
+[ext_resource type="PackedScene" path="res://levels/props/scene_door.tscn" id="9_door"]
 
 [node name="RoomBossTiger" type="Node2D" node_paths=PackedStringArray("player", "boss", "exit_hint")]
 script = ExtResource("1_arena")
@@ -67,9 +68,12 @@ offset_top = 170.0
 offset_right = 740.0
 offset_bottom = 200.0
 theme_override_font_sizes/font_size = 8
-text = "FIM DO PROTÓTIPO
-obrigado por jogar!"
+text = "próxima sala:\nchefe GIRAFA ->"
 horizontal_alignment = 1
+
+[node name="DoorToGiraffe" parent="." instance=ExtResource("9_door")]
+position = Vector2(748, 240)
+target_scene = "res://levels/rooms/room_boss_giraffe.tscn"
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 position = Vector2(64, 240)

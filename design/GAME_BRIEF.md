@@ -33,8 +33,8 @@ Um metroidvania 2D em pixel art em que um menino reconstruído como robô pelo p
 ## 5. Chefes e Formas
 Há conceitos de 19 temas em `reference/bosses/`: morcego, abelha, borboleta, capivara, cobra, águia, peixe, raposa, girafa, leão, louva-a-deus, sereia, urso-polar, rato, rinoceronte, porco samurai, aranha, tigre e lobo.
 
-- **Versão 1.0: 4 chefes / 4 Formas** (jogo pequeno, ~1–2 h). Os outros conceitos ficam guardados para expansões ou inimigos especiais.
-- **Chefes da 1.0: Tigre, Águia, Rinoceronte e Morcego.** Cada Forma tem uma habilidade de exploração:
+- **Versão 1.0: 5 chefes / 5 Formas** (jogo pequeno, ~1–2 h). Os outros conceitos ficam guardados para expansões ou inimigos especiais.
+- **Chefes da 1.0: Tigre, Águia, Rinoceronte, Morcego e Girafa.** Cada Forma tem uma habilidade de exploração:
 
 | Chefe | Forma | Habilidade de exploração (tag) | Ideia de combate |
 |---|---|---|---|
@@ -42,6 +42,7 @@ Há conceitos de 19 temas em `reference/bosses/`: morcego, abelha, borboleta, ca
 | Águia | Águia | `glide` (planar) | ataque em mergulho |
 | Rinoceronte | Rinoceronte | `heavy` (afunda em plataformas frágeis, ativa placas de pressão, resiste a empurrões) | chifrada, onda de choque ao pousar |
 | Morcego | Morcego | `echo` (revela paredes falsas e caminhos escondidos) | onda sonora que atravessa escudos |
+| Girafa | Girafa | ❓ (a definir) | centauro-robô: corpo de girafa de patas compridas e tronco de robô com rifle. Atiradora do alto: laser de mira segue o herói, trava e dispara (sair da linha depois da trava); de perto empina e pisoteia, depois trota para longe; furiosa dá rajada de 3 tiros e o pisão solta ondas de choque |
 
 - **Visual das Formas:** o Max continua reconhecível; cada Forma muda armadura e capacete (Tigre: capacete fechado prata e laranja com visor âmbar e orelhinhas, listras laranja na armadura grafite).
 

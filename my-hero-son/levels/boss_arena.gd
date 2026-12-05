@@ -6,7 +6,7 @@ extends Node2D
 ## Se o chefe já foi derrotado (GameState), a sala começa aberta.
 
 @export var player: Player
-@export var boss: BossTiger
+@export var boss: Boss
 @export var exit_hint: CanvasItem
 ## Limites da câmera durante a luta e depois da vitória (x, y, largura, altura).
 @export var fight_camera_limits: Rect2i = Rect2i(0, 0, 480, 270)

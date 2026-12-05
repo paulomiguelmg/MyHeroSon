@@ -1,5 +1,5 @@
 class_name BossTiger
-extends CharacterBody2D
+extends Boss
 
 ## Chefe Tigre. Este script é o "corpo": física, visual e atalhos.
 ## As decisões ficam nos estados (pasta states/), como no Player.
@@ -10,11 +10,6 @@ extends CharacterBody2D
 ## Com metade da vida fica furioso: mais rápido, pausas menores, o canhão
 ## dá 2 tiros (baixo e alto) e o salto solta ondas de choque no chão.
 
-## Derrotado (depois da animação de morte).
-signal defeated
-
-const HIT_FLASH_COLOR: Color = Color(2.5, 2.5, 2.5)
-const HIT_FLASH_TIME: float = 0.08
 const TELEGRAPH_COLOR: Color = Color(1.0, 0.35, 0.3)
 ## A área de dano por contato é um pouco menor que o corpo (mais justo).
 const CONTACT_SHRINK: float = 4.0
@@ -22,22 +17,10 @@ const POSE_IDLE: StringName = &"idle"
 const POSE_CROUCH: StringName = &"crouch"
 const POSE_CHARGE: StringName = &"charge"
 
-@export var boss_id: StringName = &"tiger"
-@export var display_name: String = "TIGRE"
-## Forma que o herói ganha ao vencer.
-@export var reward_form: FormData
-
-@export_group("Física")
-@export var gravity: float = 1350.0
-@export var max_fall_speed: float = 600.0
-
 @export_group("Comportamento")
 ## Pausa (s) entre ataques.
 @export var idle_time: float = 0.8
 @export var enraged_idle_time: float = 0.45
-## Abaixo desta fração da vida, fica furioso.
-@export_range(0.0, 1.0) var enrage_health_ratio: float = 0.5
-@export var enraged_speed_multiplier: float = 1.25
 ## Distância (px) em que prefere atacar com as garras.
 @export var claw_range: float = 80.0
 ## Tempo (s) da apresentação antes da luta.
@@ -84,18 +67,9 @@ const POSE_CHARGE: StringName = &"charge"
 @export var claw_recover_time: float = 0.35
 @export var claw_lunge_speed: float = 120.0
 
-## 1 = direita, -1 = esquerda.
-var facing: int = -1
-## Quem o chefe persegue (a arena preenche).
-var target: Player
-## Último ataque e quantas vezes seguidas foi usado (evita repetir demais).
-var last_attack: StringName = &""
-var repeat_count: int = 0
-
 var _base_contact_damage: int = 0
 var _on_all_fours: bool = false
 
-@onready var health: HealthComponent = $HealthComponent
 @onready var contact_hitbox: HitboxComponent = $ContactHitbox
 @onready var claw_hitbox: HitboxComponent = $ClawHitbox
 @onready var _visual: Node2D = $Visual
@@ -110,6 +84,8 @@ var _on_all_fours: bool = false
 
 
 func _ready() -> void:
+	super()
+	flash_target = _sprite
 	for child: Node in _state_machine.get_children():
 		var state: BossTigerState = child as BossTigerState
 		if state:
@@ -119,9 +95,6 @@ func _ready() -> void:
 	set_cannon_glow(false)
 	_apply_posture()
 	set_facing(facing)
-	health.damaged.connect(_on_damaged)
-	health.health_changed.connect(_on_health_changed)
-	health.died.connect(_on_died)
 	_state_machine.state_changed.connect(_on_state_changed)
 	_state_machine.start()
 
@@ -131,35 +104,12 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
-func apply_gravity(delta: float) -> void:
-	velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
-
-
-func is_enraged() -> bool:
-	return health.current_health <= int(health.max_health * enrage_health_ratio)
-
-
-func get_speed_multiplier() -> float:
-	return enraged_speed_multiplier if is_enraged() else 1.0
-
-
 func set_facing(direction: int) -> void:
 	if direction == 0:
 		return
-	facing = direction
+	super(direction)
 	_visual.scale.x = direction
 	claw_hitbox.position.x = absf(claw_hitbox.position.x) * direction
-
-
-func face_target() -> void:
-	if target:
-		set_facing(int(signf(target.global_position.x - global_position.x)))
-
-
-func distance_to_target() -> float:
-	if target == null:
-		return INF
-	return absf(target.global_position.x - global_position.x)
 
 
 ## Aviso visual de ataque: fica avermelhado.
@@ -216,10 +166,6 @@ func set_visual_visible(on: bool) -> void:
 	_visual.visible = on
 
 
-func begin_fight() -> void:
-	EventBus.boss_fight_started.emit(display_name, health.max_health)
-
-
 func spawn_shockwaves() -> void:
 	if shockwave_scene == null:
 		return
@@ -228,15 +174,6 @@ func spawn_shockwaves() -> void:
 		wave.direction = direction
 		wave.global_position = global_position
 		get_parent().add_child(wave)
-
-
-## Chamado pelo estado Dead ao fim da animação de morte.
-func finish_defeat() -> void:
-	GameState.mark_boss_defeated(boss_id)
-	GameState.unlock_form(reward_form)
-	EventBus.boss_defeated.emit(boss_id)
-	defeated.emit()
-	queue_free()
 
 
 func _apply_posture() -> void:
@@ -248,16 +185,6 @@ func _apply_posture() -> void:
 		var shrink: float = CONTACT_SHRINK if shape_node == _contact_shape else 0.0
 		rect.size = size - Vector2(shrink, shrink)
 		shape_node.position = Vector2(0.0, -size.y / 2.0)
-
-
-func _on_damaged(_amount: int, _from_position: Vector2) -> void:
-	_sprite.self_modulate = HIT_FLASH_COLOR
-	var tween: Tween = create_tween()
-	tween.tween_property(_sprite, "self_modulate", Color.WHITE, HIT_FLASH_TIME)
-
-
-func _on_health_changed(current: int, maximum: int) -> void:
-	EventBus.boss_health_changed.emit(current, maximum)
 
 
 func _on_died() -> void:
