@@ -2,11 +2,13 @@
 
 [ext_resource type="Script" path="res://resources/form_data.gd" id="1_form"]
 [ext_resource type="Resource" path="res://data/weapons/giraffe_rifle.tres" id="2_rifle"]
+[ext_resource type="SpriteFrames" path="res://data/forms/giraffe_frames.tres" id="3_frames"]
 
 [resource]
 script = ExtResource("1_form")
 id = &"giraffe"
 display_name = "Girafa"
+sprite_frames = ExtResource("3_frames")
 placeholder_color = Color(0.95, 0.78, 0.35, 1)
 body_size = Vector2(16, 52)
 hurtbox_size = Vector2(14, 48)
