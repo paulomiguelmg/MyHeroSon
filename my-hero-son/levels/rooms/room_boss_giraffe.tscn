@@ -7,12 +7,14 @@
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="5_hud"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_far.png" id="6_bg_far"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_mid.png" id="7_bg_mid"]
+[ext_resource type="PackedScene" path="res://levels/props/scene_door.tscn" id="8_door"]
 
-[node name="RoomBossGiraffe" type="Node2D" node_paths=PackedStringArray("player", "boss", "exit_hint")]
+[node name="RoomBossGiraffe" type="Node2D" node_paths=PackedStringArray("player", "boss", "exit_hint", "exit_door")]
 script = ExtResource("1_arena")
 player = NodePath("Player")
 boss = NodePath("BossGiraffe")
 exit_hint = NodePath("ExitHint")
+exit_door = NodePath("DoorToBat")
 fight_camera_limits = Rect2i(0, -90, 768, 360)
 open_camera_limits = Rect2i(0, -90, 768, 360)
 
@@ -70,8 +72,13 @@ offset_right = 584.0
 offset_bottom = 90.0
 theme_override_font_sizes/font_size = 8
 text = "GIRAFA DERROTADA! Forma Girafa liberada (C/Q)
-segure tiro: mira (cima/baixo) | segure L/G: periscópio"
+segure tiro: mira (cima/baixo) | segure L/G: periscópio
+próxima sala: chefe MORCEGO ->"
 horizontal_alignment = 1
+
+[node name="DoorToBat" parent="." instance=ExtResource("8_door")]
+position = Vector2(736, 248)
+target_scene = "res://levels/rooms/room_boss_bat.tscn"
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 position = Vector2(300, 248)

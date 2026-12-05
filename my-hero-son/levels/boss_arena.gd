@@ -8,6 +8,8 @@ extends Node2D
 @export var player: Player
 @export var boss: Boss
 @export var exit_hint: CanvasItem
+## Porta para a próxima sala, ligada só depois da vitória (opcional).
+@export var exit_door: SceneDoor
 ## Limites da câmera durante a luta e depois da vitória (x, y, largura, altura).
 @export var fight_camera_limits: Rect2i = Rect2i(0, -90, 640, 360)
 @export var open_camera_limits: Rect2i = Rect2i(0, -90, 936, 360)
@@ -27,6 +29,8 @@ extends Node2D
 func _ready() -> void:
 	EventBus.player_died.connect(_on_player_died)
 	exit_hint.visible = false
+	if exit_door:
+		exit_door.active = false
 	if GameState.is_boss_defeated(boss.boss_id):
 		boss.queue_free()
 		_open_exit()
@@ -56,6 +60,8 @@ func _process(delta: float) -> void:
 func _open_exit() -> void:
 	_set_camera_limits(open_camera_limits)
 	exit_hint.visible = true
+	if exit_door:
+		exit_door.active = true
 
 
 func _set_camera_limits(limits: Rect2i) -> void:

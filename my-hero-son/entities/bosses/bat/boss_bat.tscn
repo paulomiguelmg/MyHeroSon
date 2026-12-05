@@ -1,0 +1,147 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/bat/boss_bat.gd" id="1_boss"]
+[ext_resource type="PackedScene" path="res://entities/projectiles/sonic_wave.tscn" id="2_wave"]
+[ext_resource type="PackedScene" path="res://entities/enemies/mini_bat/mini_bat.tscn" id="3_minion"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="4_health"]
+[ext_resource type="Script" path="res://components/hurtbox_component.gd" id="5_hurtbox"]
+[ext_resource type="Script" path="res://components/hitbox_component.gd" id="6_hitbox"]
+[ext_resource type="Script" path="res://components/state_machine.gd" id="7_sm"]
+[ext_resource type="Script" path="res://entities/bosses/bat/states/intro.gd" id="8_intro"]
+[ext_resource type="Script" path="res://entities/bosses/bat/states/hover.gd" id="9_hover"]
+[ext_resource type="Script" path="res://entities/bosses/bat/states/sonic.gd" id="10_sonic"]
+[ext_resource type="Script" path="res://entities/bosses/bat/states/dive.gd" id="11_dive"]
+[ext_resource type="Script" path="res://entities/bosses/bat/states/landed.gd" id="12_landed"]
+[ext_resource type="Script" path="res://entities/bosses/bat/states/swarm.gd" id="13_swarm"]
+[ext_resource type="Script" path="res://entities/bosses/bat/states/dead.gd" id="14_dead"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(28, 48)
+
+[sub_resource type="RectangleShape2D" id="Shape_hurt"]
+size = Vector2(40, 54)
+
+[sub_resource type="RectangleShape2D" id="Shape_contact"]
+size = Vector2(26, 42)
+
+[node name="BossBat" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_boss")
+boss_id = &"bat"
+display_name = "MORCEGO"
+wave_scene = ExtResource("2_wave")
+minion_scene = ExtResource("3_minion")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="WingLeft" type="Polygon2D" parent="Visual"]
+position = Vector2(-8, -12)
+color = Color(0.5, 0.47, 0.6, 1)
+polygon = PackedVector2Array(0, 0, -20, -16, -46, -8, -40, 4, -30, 0, -26, 14, -16, 8, -10, 20)
+
+[node name="WingRight" type="Polygon2D" parent="Visual"]
+position = Vector2(8, -12)
+color = Color(0.5, 0.47, 0.6, 1)
+polygon = PackedVector2Array(0, 0, 20, -16, 46, -8, 40, 4, 30, 0, 26, 14, 16, 8, 10, 20)
+
+[node name="Body" type="ColorRect" parent="Visual"]
+offset_left = -12.0
+offset_top = -14.0
+offset_right = 12.0
+offset_bottom = 24.0
+mouse_filter = 2
+color = Color(0.44, 0.42, 0.52, 1)
+
+[node name="Head" type="ColorRect" parent="Visual"]
+offset_left = -9.0
+offset_top = -26.0
+offset_right = 9.0
+offset_bottom = -12.0
+mouse_filter = 2
+color = Color(0.6, 0.58, 0.68, 1)
+
+[node name="EarLeft" type="Polygon2D" parent="Visual"]
+color = Color(0.6, 0.58, 0.68, 1)
+polygon = PackedVector2Array(-9, -26, -8, -36, -3, -26)
+
+[node name="EarRight" type="Polygon2D" parent="Visual"]
+color = Color(0.6, 0.58, 0.68, 1)
+polygon = PackedVector2Array(3, -26, 8, -36, 9, -26)
+
+[node name="Eye" type="ColorRect" parent="Visual"]
+offset_left = 2.0
+offset_top = -21.0
+offset_right = 7.0
+offset_bottom = -18.0
+mouse_filter = 2
+color = Color(1, 0.25, 0.4, 1)
+
+[node name="Core" type="ColorRect" parent="Visual"]
+offset_left = -3.0
+offset_top = -6.0
+offset_right = 3.0
+offset_bottom = 0.0
+mouse_filter = 2
+color = Color(0.75, 0.55, 1, 1)
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("4_health")
+max_health = 32
+invincibility_time = 0.06
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("5_hurtbox")
+health = NodePath("../HealthComponent")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("Shape_hurt")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("6_hitbox")
+damage = 2
+continuous = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+shape = SubResource("Shape_contact")
+
+[node name="StateLabel" type="Label" parent="."]
+offset_left = -40.0
+offset_top = -50.0
+offset_right = 40.0
+offset_bottom = -39.0
+theme_override_font_sizes/font_size = 8
+text = "Intro"
+horizontal_alignment = 1
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("7_sm")
+initial_state = NodePath("Intro")
+
+[node name="Intro" type="Node" parent="StateMachine"]
+script = ExtResource("8_intro")
+
+[node name="Hover" type="Node" parent="StateMachine"]
+script = ExtResource("9_hover")
+
+[node name="Sonic" type="Node" parent="StateMachine"]
+script = ExtResource("10_sonic")
+
+[node name="Dive" type="Node" parent="StateMachine"]
+script = ExtResource("11_dive")
+
+[node name="Landed" type="Node" parent="StateMachine"]
+script = ExtResource("12_landed")
+
+[node name="Swarm" type="Node" parent="StateMachine"]
+script = ExtResource("13_swarm")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("14_dead")
