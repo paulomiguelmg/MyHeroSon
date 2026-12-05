@@ -59,7 +59,8 @@ func _run() -> void:
 	before = _boss.health.current_health
 	await _tap(&"melee")
 	await _frames(10)
-	_check(_boss.health.current_health == before - 3, "golpe tira 3 de vida")
+	var melee_damage: int = (_player.get_node("Melee") as MeleeComponent).ground_combo[0].damage
+	_check(_boss.health.current_health == before - melee_damage, "golpe tira %d de vida" % melee_damage)
 
 	# 5. Contato com o chefe machuca o herói.
 	_boss.contact_hitbox.active = true
@@ -70,12 +71,32 @@ func _run() -> void:
 	_boss.contact_hitbox.active = false
 	await _frames(70)
 
+	# 5b. Canhão: o tiro baixo acerta o herói em pé; o alto passa por cima.
+	_place_player(Vector2(200, 240), 1)
+	_boss.set_facing(-1)
+	player_before = _player.get_health().current_health
+	_boss.fire_cannon_shot(_boss.cannon_high_height)
+	await _frames(40)
+	_check(_player.get_health().current_health == player_before, "tiro alto do canhão passa por cima do herói em pé")
+	_boss.fire_cannon_shot(_boss.cannon_low_height)
+	await _frames(40)
+	_check(_player.get_health().current_health < player_before, "tiro baixo do canhão machuca o herói")
+	await _frames(70)
+
+	# 5c. Postura: sobre 4 patas fica mais baixo; volta a ficar em pé.
+	var standing_height: float = (_boss.get_node("CollisionShape2D").shape as RectangleShape2D).size.y
+	_boss.set_on_all_fours(true)
+	var low_height: float = (_boss.get_node("CollisionShape2D").shape as RectangleShape2D).size.y
+	_check(low_height < standing_height, "sobre 4 patas a colisão fica mais baixa")
+	_boss.set_on_all_fours(false)
+	_check((_boss.get_node("CollisionShape2D").shape as RectangleShape2D).size.y == standing_height, "volta a ficar em pé")
+
 	# 6. Forma base não quebra o bloco rachado.
 	var block: Node = _arena.get_node("BreakableBlock")
-	_place_player(Vector2(440, 240), 1)
+	_place_player(Vector2(600, 240), 1)
 	await _hold(&"dash", 15)
 	await _frames(10)
-	_check(_player.global_position.x > 445.0, "herói chegou até o bloco")
+	_check(_player.global_position.x > 605.0, "herói chegou até o bloco")
 	_check(is_instance_valid(block), "Forma base NÃO quebra o bloco")
 	_check(not _player.get_form_component().cycle(1), "sem desbloqueio não troca de Forma")
 
@@ -88,7 +109,7 @@ func _run() -> void:
 	_check(GameState.is_form_unlocked(load("res://data/forms/tiger_form.tres")), "Forma Tigre desbloqueada")
 
 	# 8. Troca para a Forma Tigre e quebra o bloco com o dash.
-	_place_player(Vector2(440, 240), 1)
+	_place_player(Vector2(600, 240), 1)
 	await _frames(2)
 	_check(_player.get_form_component().cycle(1), "troca para a Forma Tigre")
 	_check(_player.has_ability(&"break_blocks"), "Forma Tigre tem break_blocks")

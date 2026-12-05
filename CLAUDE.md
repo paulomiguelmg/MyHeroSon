@@ -18,7 +18,7 @@ Fonte da verdade do projeto: arquitetura, padrões de GDScript e regras de traba
 
 Jogo 2D de ação e plataforma em pixel art retrô, com estrutura de **metroidvania**. O protagonista, **Max**, é inspirado no filho do autor. Resumo abaixo; detalhes e decisões em `design/GAME_BRIEF.md`.
 
-**História:** um cientista perde a esposa e o filho em um atentado. Com tudo o que sabe, reconstrói o filho como um robô, e os dois partem para fazer justiça contra quem destruiu a família. (O conceito em `my-hero-son/reference/rival/`, o menino meio ciborgue, combina com essa premissa.)
+**História:** um cientista perde a esposa e o filho em um atentado. Com tudo o que sabe, reconstrói o filho como um robô, e os dois partem para fazer justiça contra quem destruiu a família. (O conceito em `reference/rival/`, o menino meio ciborgue, combina com essa premissa.)
 
 **Protótipo anterior:** a branch `prototipo-toque` no GitHub guarda uma versão antiga e pequena do jogo (fase em texto, inimigo andador, torre que mira, tiro com limite de 3, barra de vida, parallax, controles de toque). Serve como **referência de design**, não de código: a arquitetura dela não segue este guia.
 
@@ -53,13 +53,13 @@ As referências (Mega Man X5, Mega Man ZX) servem para a **sensação de jogo** 
 
 ### 1.4 Estilo visual
 - Pixel art com animações fluidas.
-- **Resolução base: 480×270** (16:9, escala inteira 4× em 1080p). Decisão revisável no início do projeto; depois de criar fases, não mudar mais.
+- **Resolução base: 640×360** (16:9, escala inteira 3× em 1080p). Era 480×270 até dez/2026; mudou para ver mais da arena. Depois de criar as fases de verdade, não mudar mais.
 - Configuração pixel-perfect:
-  - `display/window/size/viewport_width=480`, `viewport_height=270`
+  - `display/window/size/viewport_width=640`, `viewport_height=360` (janela padrão 1280×720)
   - `display/window/stretch/mode="viewport"`, `stretch/scale_mode="integer"`
   - `rendering/textures/canvas_textures/default_texture_filter=0` (Nearest)
   - `rendering/2d/snap/snap_2d_transforms_to_pixel=true`
-- Arte de referência (pixel arts do autor e artes de conceito) fica em `my-hero-son/reference/<personagem>/`. É **material de referência**, não sprite final. A pasta tem `.gdignore`, então o Godot não importa nada dela.
+- Arte de referência (pixel arts do autor e artes de conceito) fica em `reference/<personagem>/`, na raiz do repositório e **fora** da pasta do projeto Godot (o Xogot gratuito tem limite de tamanho de projeto). É **material de referência**, não sprite final; o jogo nunca carrega nada dela.
 
 ### 1.5 Guia de sprites (PixelLab)
 Trabalhamos **personagem por personagem**: um personagem só avança para o próximo quando estiver completo e testado no jogo.
@@ -71,6 +71,7 @@ Trabalhamos **personagem por personagem**: um personagem só avança para o pró
 - Paleta limitada e fixa por personagem. Nada de preto puro na armadura: usar cinza-grafite, para destacar no fundo escuro.
 - Herói: paleta em `reference/hero/hero_palette.png` (16 cores) e prompts, quadros e FPS de cada animação em `reference/hero/PIXELLAB_PROMPTS.md`. Esse guia é a fonte da verdade para o herói (versão mais fluida, 39 quadros no total).
 - O PixelLab tende a gerar a armadura quase preta, mesmo pedindo cinza. Correção: `python tools/recolor_armor.py entrada.png saida.png previa.png` (mantém cabeça, passa a armadura para grafite e realça o vermelho). Sempre conferir a prévia.
+- **API da PixelLab:** o Claude gera sprites direto pela API (`tools/pixellab_api.py`). Na nuvem a chave está salva no ambiente MyHeroSon (o proxy injeta; nunca vai para o git). Cada imagem gasta 1 geração da cota do dono: gerar poucas variações e mostrar antes de seguir. Usar a **API v2** (`post2`/`wait_job`): `animate-with-text-v3` (até 256 px, 4–16 quadros, `first_frame` + `last_frame` opcional) é bem melhor que a v1 e mantém o rosto. Para ciclos (corrida), passar a mesma pose como primeiro e último quadro. Ela não move o personagem no quadro (pulo fica no chão) e às vezes erra a ação (wall_slide virou braços abertos): conferir sempre e passar o `recolor_armor.py`. Para **mudar a pose** de um quadro, `edit-image-pixen` mantém rosto e armadura; ajuda desenhar o cenário na imagem (ex.: parede verde à esquerda) e pedir a pose em relação a ele (o fundo é removido no retorno). No wall_slide o Max olha para fora da parede (para atirar) e a mão/pé de trás encostam na borda da colisão.
 - O PixelLab **não tem campo de negative prompt**: tudo vai num prompt só, e o que evitar entra no fim ("no helmet", "not pure black"...).
 
 **Tamanho do canvas:**
@@ -175,6 +176,7 @@ Trabalhamos **personagem por personagem**: um personagem só avança para o pró
 | 6 | `player_hurtbox` | Área que recebe dano no jogador |
 | 7 | `enemy_hurtbox` | Área que recebe dano nos inimigos |
 | 8 | `trigger` | Transições de sala, portões, coletáveis |
+| 9 | `hero_platform` | Plataformas finas só do herói (degraus de arena; chefes passam por elas) |
 
 Os nomes devem ser configurados em `project.godot` (`layer_names/2d_physics`) quando o projeto for organizado.
 
@@ -190,49 +192,96 @@ Jogo Antigravit/
 ├── design/GAME_BRIEF.md             # visão, história, chefes/Formas, escopo da 1.0
 ├── docs/godot/                      # referência de APIs do Godot 4.4–4.6 (adaptada, MIT)
 ├── tools/recolor_armor.py           # clareia armadura escura dos sprites do PixelLab (Python + Pillow)
+├── tools/pixellab_api.py            # chamadas à API da PixelLab (gerar imagens/animações daqui)
+├── tools/gen_effect_sprites.py      # desenha por código os efeitos do Max (tiros, clarão, faísca, arco do golpe)
+├── tools/build_blade_attack.py      # monta golpes com a lâmina e o rastro desenhados por código sobre corpos da PixelLab
+├── tools/build_claw_attack.py       # monta os golpes de garra laser da Forma Tigre (garras âmbar desenhadas por código sobre as poses)
+├── tools/build_giraffe_neck.py      # monta a animação do pescoço periscópio da Forma Girafa (pescoço esticando, por código)
+├── tools/build_giraffe_rifle.py     # separa o rifle da pose de mira da Forma Girafa e gera o rifle girado (passos de 15°)
+├── tools/process_background.py     # ajusta as camadas de fundo da PixelLab (amplia 2x, neblina, menos saturação)
+├── tools/run_tests.sh               # roda todos os testes (tests/test_*.tscn)
 ├── Godot_v4.6.1-stable_win64.exe/   # engine (pasta com o .exe)
-└── my-hero-son/                     # projeto Godot
-    ├── project.godot                # main scene: levels/rooms/room_boss_tiger.tscn
-    ├── autoload/
-    │   ├── event_bus.gd             # EventBus: Forma, vida do herói, chefe, mensagens da HUD
-    │   └── game_state.gd            # GameState: Formas desbloqueadas e chefes vencidos (só memória, sem save)
-    ├── components/
-    │   ├── state.gd                 # State (base genérica)
-    │   ├── state_machine.gd         # StateMachine (o dono chama start/physics_update)
-    │   ├── health_component.gd      # vida, dano, invencibilidade, morte
-    │   ├── hitbox_component.gd      # causa dano (Area2D)
-    │   └── hurtbox_component.gd     # recebe dano e repassa ao HealthComponent
-    ├── resources/form_data.gd       # FormData
-    ├── assets/sprites/hero/hero_sheet_v2.png  # sprite sheet PixelLab v2 original (4×4 quadros de 64×64, olhando p/ direita)
-    ├── assets/sprites/hero/hero_sheet_v3.png  # v2 com armadura recolorida em grafite (é a usada no jogo)
-    ├── assets/sprites/hero/hero_idle.png      # idle de respiração (2 quadros: pose base e corpo acima do quadril 1 px abaixo)
-    ├── data/forms/base_form.tres    # Forma base (valores de física ajustáveis)
-    ├── data/forms/base_frames.tres  # SpriteFrames da Forma base (idle, run, jump, fall, dash, wall_slide)
-    ├── data/forms/tiger_form.tres   # Forma Tigre de teste (greybox laranja, 20×54, sem dash aéreo)
-    ├── entities/player/
-    │   ├── player.gd / player.tscn  # Player (sprite se a Forma tiver arte, senão retângulo greybox)
-    │   ├── form_component.gd        # FormComponent: Formas liberadas, ciclo C/Q, checagem de espaço
-    │   ├── buster_component.gd      # tiro do braço (normal, limite 3 na tela; carregado em 2 níveis)
-    │   ├── melee_component.gd       # golpe corpo a corpo
-    │   └── states/                  # player_state.gd + idle, run, jump, fall, dash, wall_slide, wall_jump, hurt
-    ├── entities/projectiles/        # projectile.gd, buster_shot.tscn, shockwave.tscn
-    ├── entities/bosses/tiger/       # boss_tiger.gd/.tscn (greybox) + states/ (intro, idle, dash, pounce, claw, stunned, dead)
-    ├── levels/
-    │   ├── greybox_layout.gd        # GreyboxLayout: blocos sólidos a partir de Array[Rect2]
-    │   ├── boss_arena.gd            # BossArena: câmera, saída aberta ao vencer, reinício ao morrer
-    │   ├── props/breakable_block.*  # bloco rachado: quebra com dash + tag de habilidade (break_blocks)
-    │   └── rooms/                   # room_test_01 (movimento), room_boss_tiger (protótipo do chefe)
-    ├── ui/hud/                      # hud.gd/.tscn, segment_bar.gd (barras de vida)
-    ├── tests/test_boss_tiger.*      # teste automático do protótipo do Tigre
-    └── reference/                   # .gdignore: o Godot ignora; só referência visual
-        ├── hero/                    # pixel arts do autor (hero_pixelart_*), conceitos, hero_palette.png, PIXELLAB_PROMPTS.md
-        ├── rival/                   # menino meio ciborgue
-        ├── bosses/<animal>/         # 19 temas: bat, bee, butterfly, capybara, cobra, eagle, fish, fox,
-        │                            #   giraffe, lion, mantis, mermaid, polar_bear, rat, rhino,
-        │                            #   samurai_pig, spider, tiger, wolf
-        ├── enemies/soldier_robots/  # soldados robôs (inimigos comuns)
-        ├── allies/dogs/             # cachorros (possíveis aliados/ajudantes)
-        └── legacy_prototype/        # primeiro teste: node_2d.tscn, new_script.gd, sprite sheet antiga
+├── my-hero-son/                     # projeto Godot
+│   ├── project.godot                # main scene: levels/rooms/room_boss_tiger.tscn
+│   ├── addons/github_updater/       # plugin: Projeto > Ferramentas > "Atualizar do GitHub (Dev)" (baixa o zip da Dev e substitui os arquivos)
+│   ├── autoload/
+│   │   ├── event_bus.gd             # EventBus: Forma, vida do herói, chefe, mensagens da HUD
+│   │   └── game_state.gd            # GameState: Formas desbloqueadas e chefes vencidos (só memória, sem save)
+│   ├── components/
+│   │   ├── state.gd                 # State (base genérica)
+│   │   ├── state_machine.gd         # StateMachine (o dono chama start/physics_update)
+│   │   ├── health_component.gd      # vida, dano, invencibilidade, morte
+│   │   ├── hitbox_component.gd      # causa dano (Area2D)
+│   │   └── hurtbox_component.gd     # recebe dano e repassa ao HealthComponent
+│   ├── resources/form_data.gd       # FormData
+│   ├── resources/sniper_data.gd     # SniperData: rifle de precisão de uma Forma (dano, velocidade, recarga, ângulo da mira, laser)
+│   ├── data/weapons/giraffe_rifle.tres  # rifle da Forma Girafa
+│   ├── resources/melee_attack_data.gd  # MeleeAttackData: um golpe da lâmina (tempo, dano, alcance, passo, animação, arco)
+│   ├── data/attacks/                # slash_1, slash_2, slash_3 (combo no chão) e slash_air (giro no ar); claw_1..4 e claw_air (garras da Forma Tigre)
+│   ├── assets/sprites/hero/hero_sheet_v2.png  # sprite sheet PixelLab v2 original (4×4 quadros de 64×64, olhando p/ direita)
+│   ├── assets/sprites/hero/hero_sheet_v3.png  # v2 com armadura recolorida em grafite (não é mais usada no jogo; guardada como referência)
+│   ├── assets/sprites/hero/hero_idle.png      # idle de respiração (2 quadros: pose base e corpo acima do quadril 1 px abaixo)
+│   ├── assets/sprites/hero/hero_<anim>.png    # run (8), jump, fall, wall_jump, hurt (2 cada), dash e wall_slide (1 cada): API v2 + recolor
+│   ├── assets/sprites/hero/hero_shoot*.png    # poses de tiro (braço vira canhão): shoot, shoot_air, shoot_run (8, 96 px), shoot_wall (96 px); hero_slash_1/2/3 (combo: corte descendo, corte subindo, estocada longa) e hero_slash_air (giro), quadros de 128×64
+│   ├── assets/sprites/effects/      # shot_small/medium/large, muzzle_flash, hit_spark, slash_arc (+ _down, _up, _spin) (gerados por tools/gen_effect_sprites.py)
+│   ├── assets/backgrounds/          # camadas de fundo (parallax): city_ruins_far (céu e prédios ao longe), city_ruins_mid (ruínas perto)
+│   ├── assets/sprites/hero_tiger/   # Max na Forma Tigre (capacete fechado prata/laranja, visor âmbar): idle, run (8), jump, fall, wall_jump, hurt (2 cada), dash, wall_slide; claw_1..4 (garras, quadros 96×128)
+│   ├── assets/sprites/hero_giraffe/ # Max na Forma Girafa (capacete creme com manchas, chifrinhos, óculos laranja): idle, run (8), jump, fall, wall_jump, hurt (2 cada), dash, wall_slide; periscope (7 quadros 64×128, pescoço esticando, gerado por tools/build_giraffe_neck.py); aim (corpo da pose de mira, sem o rifle) e rifle (faixa de 7 quadros 128×128: rifle + mão da frente girados de -45° a 45°), ambos de tools/build_giraffe_rifle.py
+│   ├── assets/sprites/tiger/        # chefe Tigre 128×128: tiger_idle (2 quadros), tiger_crouch, tiger_charge
+│   ├── assets/sprites/giraffe/      # chefe Girafa 128×128: giraffe_idle (2 quadros), giraffe_trot (6), giraffe_stomp (pata erguida)
+│   ├── assets/sprites/soldier_walker/  # soldado robô 64×64: soldier_walker_walk (6 quadros)
+│   ├── data/forms/base_form.tres    # Forma base (valores de física ajustáveis)
+│   ├── data/forms/base_frames.tres  # SpriteFrames da Forma base (idle, run, jump, fall, dash, wall_slide)
+│   ├── data/forms/tiger_form.tres   # Forma Tigre (20×54, sem dash aéreo, break_blocks)
+│   ├── data/forms/giraffe_form.tres # Forma Girafa (pulo alto, rifle de precisão, periscópio, long_shot)
+│   ├── data/forms/giraffe_frames.tres # SpriteFrames da Forma Girafa (movimentos, periscópio e `aim`: corpo segurando o rifle; o rifle é uma peça à parte)
+│   ├── data/forms/tiger_frames.tres # SpriteFrames da Forma Tigre (movimentos + garras; tiro ainda sem pose própria)
+│   ├── entities/player/
+│   │   ├── player.gd / player.tscn  # Player (sprite se a Forma tiver arte, senão retângulo greybox)
+│   │   ├── form_component.gd        # FormComponent: Formas liberadas, ciclo C/Q, checagem de espaço
+│   │   ├── buster_component.gd      # tiro do braço (normal, limite 3 na tela; carregado em 2 níveis)
+│   │   ├── input_defaults.gd        # cria ações de input que faltarem (shoot, melee, special, pause) num project.godot antigo; usado com preload
+│   │   ├── sniper_component.gd      # rifle de precisão (Forma com FormData.sniper): segura = mira laser, solta = tiro que atravessa; desenha o rifle girado na mão
+│   │   ├── rifle_materialize.gdshader  # rifle se materializando a partir da mão (borda de energia)
+│   │   ├── periscope_component.gd   # pescoço periscópio: segura especial = câmera desliza (FormData.periscope_distance)
+│   │   ├── melee_component.gd       # golpes da lâmina: combo de 3 no chão (para e dá um passinho) e giro no ar
+│   │   └── states/                  # player_state.gd + idle, run, jump, fall, dash, wall_slide, wall_jump, hurt
+│   ├── entities/projectiles/        # projectile.gd (impact_scene opcional), buster_shot.tscn + buster_shot_frames.tres, shockwave.tscn, tiger_shot.tscn, sniper_shot.tscn (rifle da Girafa), sonic_wave.tscn (onda do Morcego: atravessa paredes), giraffe_shot.tscn (tiro mirado em diagonal: `aim_direction`)
+│   ├── entities/effects/            # explosion.* (círculos), one_shot_effect.gd (OneShotEffect: toca uma vez e some), muzzle_flash, hit_spark, slash_arc(_down, _up, _spin), claw_swipe_(down, up, x, spin) (riscos âmbar das garras)
+│   ├── entities/enemies/mini_bat/   # morceguinho do enxame do Morcego: persegue o herói, 1 de vida, estoura ao encostar
+│   ├── entities/enemies/soldier_walker/  # soldado andador: anda, vira na borda/parede, dano por contato, 3 de vida
+│   ├── entities/bosses/boss.gd      # Boss: base comum dos chefes (vida, alvo, fúria, HUD, vitória); a BossArena usa só ela
+│   ├── entities/bosses/giraffe/     # boss_giraffe.gd/.tscn, giraffe_frames.tres (sprite) + states/ (intro, idle, snipe, stomp, trot, perch, descend, dead)
+│   ├── entities/bosses/bat/         # boss_bat.gd/.tscn (greybox: corpo e asas em polígonos) + states/ (intro, hover, sonic, dive, landed, swarm, dead)
+│   ├── entities/bosses/tiger/       # boss_tiger.gd/.tscn, tiger_frames.tres (sprite) + states/ (intro, idle, cannon, dash, pounce, claw, stunned, dead)
+│   ├── levels/
+│   │   ├── greybox_layout.gd        # GreyboxLayout: blocos sólidos a partir de Array[Rect2] (opção one_way)
+│   │   ├── boss_arena.gd            # BossArena: câmera, saída aberta ao vencer, reinício ao morrer
+│   │   ├── room.gd                  # Room: sala comum, recomeça quando o herói morre
+│   │   ├── props/breakable_block.*  # bloco rachado: quebra com dash + tag de habilidade (break_blocks)
+│   │   ├── props/scene_door.*       # SceneDoor: porta provisória que troca de cena quando o herói encosta (`active`; a BossArena liga a `exit_door` na vitória)
+│   │   └── rooms/                   # room_test_01 (movimento), room_boss_tiger (protótipo do chefe), room_boss_giraffe, room_boss_bat
+│   ├── ui/hud/                      # hud.gd/.tscn, segment_bar.gd (barras de vida)
+│   ├── tests/test_boss_tiger.*      # teste automático do protótipo do Tigre
+│   ├── tests/test_boss_giraffe.*    # teste automático da Girafa (mira, desvio, pisão, trote, rajada, vitória)
+│   ├── tests/test_giraffe_form.*    # teste automático da Forma Girafa (pulo, mira, tiro que atravessa, recarga, periscópio)
+│   ├── tests/test_boss_bat.*        # teste automático do Morcego (pairar, ondas, rasante, pouso, degrau, enxame, vitória)
+│   ├── tests/test_movement.*        # teste automático de pulo, dash, coyote, buffer e parede
+│   ├── tests/test_enemy_walker.*    # teste automático do soldado andador
+│   └── tests/test_hero_attacks.*    # teste automático das poses e efeitos de tiro e golpe
+└── reference/                       # arte de referência (fora do projeto Godot para ele ficar leve no Xogot gratuito)
+    ├── hero/                    # pixel arts do autor (hero_pixelart_*), conceitos, hero_palette.png, PIXELLAB_PROMPTS.md
+    │   └── attack_bodies/       # corpos dos golpes sem lâmina + mão/ângulo do antebraço (fonte do build_blade_attack.py)
+    ├── backgrounds/<fundo>/     # camadas cruas da PixelLab (far_raw, mid_raw), fonte do process_background.py
+    ├── hero_giraffe/            # pose base da Forma Girafa (base_raw = saída da PixelLab; base = óculos laranja por código) e folhas enviadas/recebidas
+    ├── hero_tiger/              # pose base da Forma Tigre, folhas enviadas/recebidas da PixelLab e claw_bodies/ (poses-chave das garras + tweens/ com os quadros do meio)
+    ├── rival/                   # menino meio ciborgue
+    ├── bosses/<animal>/         # 19 temas: bat, bee, butterfly, capybara, cobra, eagle, fish, fox,
+    │                            #   giraffe, lion, mantis, mermaid, polar_bear, rat, rhino,
+    │                            #   samurai_pig, spider, tiger, wolf
+    ├── enemies/soldier_robots/  # soldados robôs (inimigos comuns)
+    ├── allies/dogs/             # cachorros (possíveis aliados/ajudantes)
+    └── legacy_prototype/        # primeiro teste: node_2d.tscn, new_script.gd, sprite sheet antiga
 ```
 A classificação das artes de conceito por pasta é uma sugestão inicial; mover à vontade.
 
@@ -252,7 +301,7 @@ levels/
 ui/                hud/, menus/, map/
 assets/
   sprites/<personagem>/  tilesets/  audio/sfx/  audio/music/  fonts/
-reference/<personagem>/  arte conceitual (não usada no jogo, .gdignore)
+(fora de my-hero-son/: ../reference/<personagem>/, arte conceitual não usada no jogo)
 ```
 **Atualize a seção 3.1 sempre que criar, mover ou remover pastas.**
 
@@ -292,21 +341,33 @@ O dono tem pouco tempo. O Claude trabalha de forma **autônoma** pelo `ROADMAP.m
 
 ## 5. Decisões tomadas
 - Git: repositório `paulomiguelmg/MyHeroSon` no GitHub. O trabalho do dia a dia vai para a branch **`Dev`** (com D maiúsculo, como está no GitHub); a **`main`** só recebe a versão fechada, quando o dono pedir explicitamente. Nunca enviar nem fazer merge para `main` sem esse pedido.
-- Resolução 480×270, janela padrão 1440×810, escala inteira, filtro Nearest (já configurado no `project.godot`).
+- Resolução 640×360, janela padrão 1280×720, escala inteira, filtro Nearest (já configurado no `project.godot`). Mudou de 480×270 em dez/2026 (o dono pediu "zoom out"; zoom na câmera deixaria os pixels irregulares, por isso a resolução inteira mudou). Salas de chefe: a área da luta tem pelo menos 640×360 (`fight_camera_limits`; o teto das arenas fica em y = -90). Os fundos se repetem na horizontal e acima deles fica a cor do topo do céu. Com a câmera puxando (`camera_boss_pull`), a `BossArena` limita o deslocamento para a tela não passar das paredes. A HUD usa âncoras (barra e nome do chefe presos à borda direita, mensagem no centro), então funciona em qualquer resolução. Mudanças no `project.godot` só valem depois de reabrir o projeto no editor/Xogot.
 - Input: setas/WASD mover, Z/Espaço pular, X/Shift dash; controle: A pula, B/RB dash. (Tiro, golpe e pausa: definidos na tarefa 1.1 do roteiro.)
 - Sprites do herói: canvas 64×64 (PixelLab), personagem ~60 px de altura, pés na última linha do quadro. Colisão da Forma base 16×48. Física e sala de teste foram escaladas 1,5× em relação ao greybox inicial (mesmo "tempo" de pulo/dash).
 - Troca de Forma: `FormComponent.cycle()` testa o espaço com `intersect_shape` (pés fixos, 1 px de folga do chão); se não couber, tenta empurrar para os lados; senão nega (sinal `form_change_denied`, Player pisca vermelho). Trocar de Forma nunca recarrega o dash aéreo. Input: C/E/botão Y = próxima, Q/LB = anterior.
 - Testes automáticos: scripts com `extends SceneTree` (`--script`) **não** enxergam autoloads como `EventBus`. Rodar testes como cena dentro do projeto (`godot --headless --path my-hero-son res://tests/x.tscn`).
 - Validação na nuvem (sessões no tablet): usar o ambiente de nuvem **MyHeroSon**, cujo script de setup instala o Godot 4.6.1 em `/opt/godot` com o comando `godot` no PATH. Se `godot` não existir (outro ambiente), baixar o zip Linux da release 4.6.1 no GitHub. Validar com `godot --headless --path my-hero-son --import`. Para ver uma imagem do jogo: `xvfb-run` com `--rendering-method gl_compatibility --write-movie`.
 - Versão web (para jogar no navegador do tablet): preset `Web` em `my-hero-son/export_presets.cfg` (sem threads, não precisa de cabeçalhos especiais no servidor). Exportar com `--headless --path my-hero-son --export-release "Web" ../build/web/index.html`; a pasta `build/` não vai para o git. O zip da pasta é enviado ao itch.io como projeto HTML em rascunho (privado).
-- Testar no iPad (Xogot): o Xogot gratuito só **clona** o repositório (pega a branch padrão do GitHub) e não atualiza sozinho. Para testar uma versão nova: apagar o projeto no Xogot e clonar de novo. A branch padrão do GitHub deve ser a `Dev`, para não precisar de merge na `main` só para testar.
-- Protótipo do chefe Tigre (dez/2026): a cena principal é `room_boss_tiger.tscn`. Teclas: J/V tiro (segurar carrega), K/F golpe, Esc/P pausa (ação criada, sem menu ainda). No controle: X tiro, RT golpe, Start pausa.
-- Teste automático do chefe: `godot --headless --path my-hero-son res://tests/test_boss_tiger.tscn` (imprime PASSOU/FALHOU; sai com código 1 se falhar). Os testes ficam em `tests/` de forma permanente.
+- Testar no iPad (Xogot): o Xogot gratuito só **clona** o repositório (pega a branch padrão do GitHub) e não atualiza sozinho. Para testar uma versão nova: no editor do Xogot, **Projeto > Ferramentas > Atualizar do GitHub (Dev)** (plugin `addons/github_updater`, ativado no `project.godot`). Ele baixa o zip da `Dev` (repo público, sem senha), escreve só o que mudou (pula `.godot/` e `reference/`) e lista arquivos que sumiram do GitHub. Alternativas: abrir a cena `addons/github_updater/update_button.tscn` e apertar o botão "Atualizar do GitHub (Dev)" no Inspetor; ou abrir `run_update.gd` e Arquivo > Executar. O plugin usa `preload` (não `class_name`) para funcionar na primeira abertura de um clone. Se nada disso funcionar, apagar e clonar de novo.
+- Protótipo do chefe Tigre (dez/2026): a cena principal é `room_boss_tiger.tscn`. Teclas: J/V tiro (segurar carrega), K/F golpe, L/G especial (ação criada, sem uso ainda), Esc/P pausa (ação criada, sem menu ainda). No controle: X tiro, RT golpe, LT especial, Start pausa.
+- Testes automáticos: `bash tools/run_tests.sh` roda todas as cenas `tests/test_*.tscn` (cada uma imprime PASSOU/FALHOU e sai com código 1 se falhar). Rodar antes de cada commit. Os valores esperados do teste de movimento vêm da `FormData`, então ajustes de física não quebram o teste.
 - Bloco quebrável: quebra se o herói tem a tag e está em dash ou acabou de sair dele (0,1 s de tolerância, `is_dash_impact()`).
+- Sprite do Tigre (dez/2026): pose A gerada pela API a partir de `reference/bosses/tiger/` com a paleta `tiger_palette.png`. Idle = pose base + corpo acima do quadril (linha 72) descido 1 px. `crouch` (aviso do salto e da investida) e `charge` (investida) vieram do modo esqueleto. Garras e canhão ainda usam a pose parada + brilho/retângulo.
+- Renderizador: *Compatibility* (gl_compatibility) no PC e no mobile, o mesmo do navegador e do iPad (dez/2026).
+- Ataques do Max (dez/2026): o braço vira canhão ao atirar, energia vermelha (carga: vermelho → laranja → branco), golpe com lâmina de energia. Golpe em 3 tempos (`MeleeComponent`): preparação (`startup_time`), corte com dano enquanto o arco grande de 128×128 varre do alto até a frente e a estocada estica a lâmina (~60 px, `active_time`) e volta à pose normal (só visual). O Player mostra a pose de ataque por cima do estado (`SHOOT_ANIMATIONS`, `slash`) por `shoot_pose_time`/`slash_pose_time`. A boca do canhão de cada pose fica em `FormData.muzzle_offsets` (animação → posição). Poses de tiro com o canhão longo usam quadros de 96×64 (centralizados, os pés não mudam). A `shoot_run` foi montada: tronco da pose de tiro + pernas da corrida (sem gastar geração).
+- Combo da lâmina (dez/2026): no chão, 3 golpes (corte descendo, corte subindo, estocada final com mais dano); apertar de novo depois do corte encadeia (aperto guardado por 0,2 s), e depois de cada golpe ainda há `combo_window` para continuar. Cada golpe no chão para o Max e dá um passinho à frente que desacelera até zero e aproveita o embalo de quem vem correndo (o Player aplica `MeleeComponent.get_ground_velocity()` nos estados Idle/Run). Depois do corte, o fim do golpe é cancelável: direção nova, pulo, dash ou tiro soltam o Max na hora (o combo continua valendo). Os golpes 1 e 2 passam por uma pose intermediária (lâmina reta à frente) para não pular de pose. No ar, um giro de 360° sem travar o movimento. Pular, dar dash ou tomar dano cancela. Os dados de cada golpe ficam em `data/attacks/*.tres` (`MeleeAttackData`).
+- Golpes com lâmina desenhada por código (dez/2026, começando pelo golpe 1): a PixelLab gera só as poses do corpo (pulso firme, lâmina na linha do antebraço); `tools/build_blade_attack.py` tira a lâmina gerada, mede mão e ângulo do antebraço e redesenha a lâmina na linha do antebraço e um rastro curvo que segue a ponta (sem arco separado). Arco limpo (`ARC_RADIUS`): o comprimento da lâmina de cada quadro se ajusta para a ponta cair num círculo em volta do ombro, e nada passa do chão (`GROUND_Y`). O golpe 1 vai do alto, pela frente, até atrás da perna de trás. Regra de animação: **o arco vem do ombro e do tronco, nunca do pulso**. Quadros de 128×128 (32 px de folga em cima e embaixo; os pés não mudam).
+- Fundo da área do Tigre (dez/2026): **cidade à noite em ruínas**. Duas camadas da PixelLab (`generate-image-pixflux`) ajustadas por `tools/process_background.py` (2x, neblina azul, sem vermelho forte para não brigar com o Max) e postas na sala com `Parallax2D`: céu e prédios ao longe com `scroll_scale` 0,15 e ruínas perto com 0,4. A largura de cada camada precisa cobrir 640 + (largura da câmera percorrida × scroll_scale). O greybox da arena ficou concreto azul-escuro até o tileset. Na `room_test_01` (sala grande) as camadas se repetem na horizontal (`repeat_size` = largura da imagem, `repeat_times` 3) e acima da cidade o fundo é a cor do topo do céu.
+- Forma Tigre visual (dez/2026): o Max continua reconhecível, com **capacete fechado estilo tokusatsu** (prata e laranja, linha âmbar no visor, orelhinhas de tigre) e armadura grafite com listras laranja. Sem cabeça de tigre. Truque barato para animar Formas: montar uma folha com a pose base pronta no 1º quadro + quadros do Max e pedir ao `edit-image-pixen` para repintar todos (1 geração para até ~11 quadros); depois alinhar os pés com os quadros originais. `generate-image-v2` devolve 16 opções e custa **10 gerações**: evitar.
+- Garras laser da Forma Tigre (dez/2026): no lugar da lâmina, **fúria alternada com as duas mãos, como um animal**: direita descendo, esquerda descendo, direita subindo e corte em X com as duas garras (3 de dano, passo longo) + giro no ar. Mais rápidas e com menos alcance que a lâmina; energia âmbar. Cada Forma pode trocar os golpes por dados: `FormData.melee_combo` e `melee_air_attack` (vazio = lâmina padrão do `MeleeComponent`, que lê tudo por `get_combo()`/`get_air_attack()`). Trocar de Forma no meio cancela o combo. Poses-chave com `edit-image-pixen` + guia desenhado; os quadros do meio vêm do `animate-with-text-v3` com `first_frame` e `last_frame` (1 geração por golpe, 7 quadros, já com borrão de movimento amarelo que vira âmbar por código). **Golpes encadeados:** cada um começa na pose em que o anterior terminou, sem voltar ao parado entre golpes (é isso que deixa fluido); garras e riscos por código (`build_claw_attack.py`, `claw_arcs()` no `gen_effect_sprites.py`).
+- Chefe Girafa (dez/2026): 5º chefe da 1.0, centauro-robô com rifle, "atiradora do alto". Todo chefe herda de `Boss` (`entities/bosses/boss.gd`). A mira é um `Line2D` que para na primeira parede (raio na camada world); o tiro segue a linha travada, então quem sai dela depois da trava escapa. Arena larga (768 px, a câmera anda) com um **poleiro** alto em cada canto (camada world, 128 px acima do chão, dá para ela trotar embaixo) e **degraus** finos no meio na camada 9 `hero_platform` (só o herói pisa; o `GreyboxLayout` aceita `one_way`). Ataque do poleiro: ela trota até perto do poleiro mais longe do herói, salta (`start_leap_to`, arco calculado), atira 3 vezes (5 furiosa) e desce; do chão o tiro do Max passa por baixo dela, do degrau alto acerta. A `BossArena` pode puxar a câmera para o lado do chefe (`camera_boss_pull`), mas o dono preferiu a câmera no herói: na Girafa está desligado (0). A barriga da arte fica baixa (o Max não cabe embaixo), então, encurralada na parede, ela **salta por cima** do herói. Arte: pose base gerada por `generate-image-pixflux` com `init_image` = conceito 3 espelhado (1 geração), trote por `animate-with-text-v3` com 1º e último quadro iguais (1), pata erguida por `edit-image-pixen` (1); a poeira clara nos pés que a PixelLab desenha é apagada por código. Fontes em `reference/bosses/giraffe/gen/`. A Forma Girafa está descrita abaixo.
+- Forma Girafa (dez/2026): prêmio da Girafa. **Rifle de precisão** (`FormData.sniper` → `SniperData`): com ele, o `BusterComponent` fica desligado e o `SniperComponent` atira (segurar = mira laser que para na parede, cima/baixo giram até `max_aim_angle`, soltar = tiro que atravessa, grupo `long_shot`). **Periscópio** (`FormData.periscope_distance` > 0): segurar `special` no chão desliza o `offset` da câmera para a frente (ou para cima com `move_up`), limitado à sala e sem tirar o herói da tela (`player_margin`, 56 px da borda; perto da parede a câmera já começa longe dele). Velocidade calma a pedido do dono: câmera 320 px/s, pescoço sobe a 12 fps (~0,6 s) e desce a 16 fps. Mirando ou no periscópio, no chão o Max não anda (`Player.is_movement_locked()`; esquerda/direita só viram). Pula mais alto (560) e corre mais devagar (120). Se uma sala usar `camera_boss_pull`, ela também mexe no `offset` (hoje nenhuma usa). **Visual (escolha do dono):** capacete fechado creme com manchas marrons, dois chifrinhos e **óculos laranja** com brilho creme; corpo creme com manchas (versão "A", bem diferente das outras Formas). A pose base partiu da pose base do Tigre (`edit-image-pixen`, 1 geração, de lado); o visor laranja foi pintado por código. Movimentos com o truque das folhas (2 gerações: corrida e demais). **Pescoço periscópio animado** (pedido do dono): segurando o especial parado, o capacete sobe num pescoço de girafa que estica (`periscope`, 7 quadros de 64×128); ao soltar, desce (`periscope_down`, os mesmos quadros ao contrário). Feito por código (`tools/build_giraffe_neck.py`: corta na linha 27 seguindo o queixo, que desce até a linha 29 na frente, sobe o capacete até 30 px, pescoço creme com manchas presas ao capacete e base mais larga). O Player toca as duas no estado Idle se a Forma tiver essas animações. **Rifle (pedido do dono):** o rifle **se materializa na mão** ao mirar (escolha do Claude no lugar de ficar sempre na mão, que exigiria redesenhar todas as animações com ele): borda de energia creme que corre da mão até a ponta (`rifle_materialize.gdshader`, `materialize_time` 0,12 s). Depois do tiro ele fica `hold_time` (0,35 s) e some voltando para a mão, com o Max ainda na pose. O rifle **segue o laser**: a mira anda em passos de `aim_step` (15°) e cada passo tem um quadro do rifle girado em volta da mão (`rifle_pivot`), gerado por código com o truque do RotSprite (Scale2x 8× + giro + redução); a boca do tiro (`muzzle_offset`) gira junto. Pose de mira (`aim`, 1 geração `edit-image-pixen`) no chão e no ar (Idle, Run, Jump, Fall); na parede, no dash e no dano o rifle some na hora.
+- Chefe Morcego (dez/2026): 4º chefe da 1.0, robô humanoide com asas mecânicas, **voador que mergulha**. Origem no centro do corpo (voa). Paira ao lado do herói (`hover_offset`, nunca em cima) na altura `hover_y`; ataques: **leque de ondas sonoras** (3, furioso 5) que atravessam paredes e degraus, e **rasante em "V"** (aviso, trava a mira no peito do herói, mergulha, sobe espelhado); a cada `dives_per_landing` rasantes ele **pousa** e fica `landed_time` no chão, alvo fácil. **Furioso: enxame** de 3 morceguinhos (`MiniBat`, máx. 5 vivos) que perseguem o herói e estouram ao encostar; somem na derrota. Arena 640×360 com dois degraus finos (camada 9): do degrau o tiro reto acerta; do chão é preciso pular. Fundo provisório: as ruínas da cidade tingidas de roxo. Ainda greybox; a Forma Morcego (`echo`) vem depois. Sequência de salas: Tigre → Girafa → Morcego (portas ligadas só depois da vitória).
+- Ações de input que faltam (dez/2026): no Xogot o `project.godot` pode ficar velho (o editor guarda as configurações na memória e regrava a versão antiga por cima da baixada), e a ação `special` sumiu lá. Por isso o Player chama `input_defaults.gd` no `_ready`: se `shoot`, `melee`, `special` ou `pause` não existirem, são criadas com as teclas padrão (e um aviso no Output). Ao adicionar uma ação nova ao jogo, incluir ela também em `DEFAULTS`.
+- Pasta `reference/` fora do projeto (dez/2026): o Xogot gratuito recusou o projeto por tamanho. A `reference/` (~18 MB, 90% do projeto) saiu de `my-hero-son/` para a raiz do repositório; o projeto Godot ficou com ~2 MB. **Nada de arte crua, fontes ou imagens grandes dentro de `my-hero-son/`**: só o que o jogo usa. Fontes da PixelLab e conceitos vão em `reference/` na raiz.
 - Ordem do frame do Player: buffer de pulo → estado decide velocidade → `move_and_slide()` → atualiza chão/coyote. A `StateMachine` não se processa sozinha; o dono chama `physics_update`.
 
 ## 6. Decisões em aberto
 - **Idle do herói (provisório):** respiração feita a partir de 1 quadro (pose base + corpo acima do quadril descido 1 px, 2 quadros a 2,2 FPS). Regra para animações: rosto/cabeça idênticos entre quadros (só deslocados), o movimento fica no corpo. Depois dá para enriquecer com idle do PixelLab (cabelo balançando, brilho do circuito), conferindo quadro a quadro.
 - Tamanho do tile (16×16 sugerido; com o herói de ~60 px, 24×24 ou 32×32 pode combinar melhor).
 - Lista de chefes e Formas, com a habilidade de exploração de cada uma.
-- Renderizador: o projeto está em *Forward Plus*. Para 2D pixel art, *Compatibility* é mais leve e roda em mais máquinas.

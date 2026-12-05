@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/boss_arena.gd" id="1_arena"]
+[ext_resource type="Script" path="res://levels/greybox_layout.gd" id="2_layout"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://entities/bosses/bat/boss_bat.tscn" id="4_boss"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="5_hud"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_far.png" id="6_bg_far"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_mid.png" id="7_bg_mid"]
+
+[node name="RoomBossBat" type="Node2D" node_paths=PackedStringArray("player", "boss", "exit_hint")]
+script = ExtResource("1_arena")
+player = NodePath("Player")
+boss = NodePath("BossBat")
+exit_hint = NodePath("ExitHint")
+fight_camera_limits = Rect2i(0, -90, 640, 360)
+open_camera_limits = Rect2i(0, -90, 640, 360)
+
+[node name="Background" type="ColorRect" parent="."]
+z_index = -10
+offset_left = -400.0
+offset_top = -400.0
+offset_right = 1200.0
+offset_bottom = 600.0
+mouse_filter = 2
+color = Color(0.098, 0.09, 0.27, 1)
+
+[node name="FarCity" type="Parallax2D" parent="."]
+z_index = -9
+modulate = Color(0.75, 0.7, 0.95, 1)
+scroll_scale = Vector2(0.15, 1)
+repeat_size = Vector2(544, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="FarCity"]
+position = Vector2(0, -56)
+texture = ExtResource("6_bg_far")
+centered = false
+
+[node name="MidRuins" type="Parallax2D" parent="."]
+z_index = -8
+modulate = Color(0.7, 0.65, 0.9, 1)
+scroll_scale = Vector2(0.4, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="MidRuins"]
+position = Vector2(0, 24)
+texture = ExtResource("7_bg_mid")
+centered = false
+
+[node name="Layout" type="StaticBody2D" parent="."]
+script = ExtResource("2_layout")
+block_color = Color(0.2, 0.21, 0.28, 1)
+outline_color = Color(0.36, 0.38, 0.48, 1)
+blocks = Array[Rect2]([Rect2(0, 248, 640, 22), Rect2(0, -90, 16, 338), Rect2(624, -90, 16, 338), Rect2(16, -90, 608, 16)])
+
+[node name="Steps" type="StaticBody2D" parent="."]
+z_index = -1
+collision_layer = 256
+collision_mask = 0
+script = ExtResource("2_layout")
+blocks = Array[Rect2]([Rect2(96, 176, 80, 6), Rect2(464, 176, 80, 6)])
+one_way = true
+block_color = Color(0.3, 0.34, 0.42, 1)
+outline_color = Color(0.55, 0.6, 0.7, 1)
+
+[node name="ExitHint" type="Label" parent="."]
+offset_left = 170.0
+offset_top = 40.0
+offset_right = 470.0
+offset_bottom = 70.0
+theme_override_font_sizes/font_size = 8
+text = "MORCEGO DERROTADO!
+(a Forma Morcego vem depois)"
+horizontal_alignment = 1
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+position = Vector2(160, 248)
+require_form_unlocks = true
+
+[node name="BossBat" parent="." instance=ExtResource("4_boss")]
+position = Vector2(460, -40)
+
+[node name="Hud" parent="." instance=ExtResource("5_hud")]

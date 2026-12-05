@@ -1,0 +1,90 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/giraffe/giraffe_idle.png" id="1_idle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/giraffe/giraffe_trot.png" id="2_trot"]
+[ext_resource type="Texture2D" path="res://assets/sprites/giraffe/giraffe_stomp.png" id="3_stomp"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle0"]
+atlas = ExtResource("1_idle")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle1"]
+atlas = ExtResource("1_idle")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_trot0"]
+atlas = ExtResource("2_trot")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_trot1"]
+atlas = ExtResource("2_trot")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_trot2"]
+atlas = ExtResource("2_trot")
+region = Rect2(256, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_trot3"]
+atlas = ExtResource("2_trot")
+region = Rect2(384, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_trot4"]
+atlas = ExtResource("2_trot")
+region = Rect2(512, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_trot5"]
+atlas = ExtResource("2_trot")
+region = Rect2(640, 0, 128, 128)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle1")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 2.2
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle0")
+}],
+"loop": false,
+"name": &"aim",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_trot0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_trot1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_trot2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_trot3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_trot4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_trot5")
+}],
+"loop": true,
+"name": &"trot",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_stomp")
+}],
+"loop": false,
+"name": &"stomp",
+"speed": 1.0
+}]

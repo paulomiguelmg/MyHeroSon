@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/projectiles/projectile.gd" id="1_proj"]
+[ext_resource type="Script" path="res://components/hitbox_component.gd" id="2_hitbox"]
+[ext_resource type="PackedScene" path="res://entities/effects/hit_spark.tscn" id="3_spark"]
+
+[sub_resource type="RectangleShape2D" id="Shape_hit"]
+size = Vector2(12, 6)
+
+[sub_resource type="RectangleShape2D" id="Shape_world"]
+size = Vector2(4, 4)
+
+[node name="GiraffeShot" type="Area2D"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_proj")
+speed = 480.0
+lifetime = 2.0
+impact_scene = ExtResource("3_spark")
+
+[node name="WorldShape" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_world")
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("2_hitbox")
+damage = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("Shape_hit")
+
+[node name="Visual" type="ColorRect" parent="."]
+offset_left = -9.0
+offset_top = -2.0
+offset_right = 9.0
+offset_bottom = 2.0
+mouse_filter = 2
+color = Color(1, 0.3, 0.25, 1)
+
+[node name="Core" type="ColorRect" parent="Visual"]
+offset_left = 4.0
+offset_top = 1.0
+offset_right = 18.0
+offset_bottom = 3.0
+mouse_filter = 2
+color = Color(1, 0.95, 0.85, 1)

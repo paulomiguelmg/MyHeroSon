@@ -1,0 +1,269 @@
+extends Node
+
+## Teste automático das poses e efeitos de ataque do herói (roda sem tela):
+##   godot --headless --path my-hero-son res://tests/test_hero_attacks.tscn
+## Confere: pose de tiro parado/correndo/no ar/na parede, tiro saindo da boca
+## do canhão, clarão, faísca ao bater na parede, pisca da carga e golpe com
+## a pose e o arco da lâmina.
+
+const PLAYER_SCENE: PackedScene = preload("res://entities/player/player.tscn")
+const FLOOR_Y: float = 300.0
+## Chão comprido, parede à esquerda (x < 0) e parede à direita (x > 900).
+const BLOCKS: Array[Rect2] = [
+	Rect2(0, 300, 900, 40),
+	Rect2(-40, -600, 40, 1240),
+	Rect2(900, -600, 40, 1240),
+]
+const ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"jump", &"dash", &"shoot", &"melee"]
+
+var _failures: int = 0
+var _player: Player
+var _sprite: AnimatedSprite2D
+
+
+func _ready() -> void:
+	var layout := GreyboxLayout.new()
+	layout.blocks = BLOCKS
+	add_child(layout)
+	_player = PLAYER_SCENE.instantiate() as Player
+	_player.position = Vector2(200, FLOOR_Y)
+	add_child(_player)
+	_sprite = _player.get_node("Sprite") as AnimatedSprite2D
+	await _frames(10)
+	await _run()
+	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
+	get_tree().quit(1 if _failures > 0 else 0)
+
+
+func _run() -> void:
+	var form: FormData = _player.form
+
+	# 1. Tiro parado: pose "shoot", tiro nasce na boca do canhão, clarão aparece.
+	await _place(Vector2(200, FLOOR_Y))
+	Input.action_press(&"shoot")
+	await _frames(2)
+	var shot: Projectile = _find_shot()
+	_check(shot != null, "apertar tiro cria um tiro")
+	if shot:
+		var expected: Vector2 = _player.global_position + form.muzzle_offsets[&"shoot"]
+		_check(shot.global_position.distance_to(expected) <= shot.speed / 60.0 * 2.0 + 1.0,
+			"tiro sai da boca do canhão (%s, esperado %s)" % [shot.global_position, expected])
+	await _frames(1)
+	_check(_sprite.animation == &"shoot", "parado atirando usa a pose shoot (%s)" % _sprite.animation)
+	_check(_player.get_node("Buster").get_children().any(func(n: Node) -> bool: return n is OneShotEffect),
+		"clarão aparece na boca do canhão")
+	Input.action_release(&"shoot")
+	await _frames(int(_player.shoot_pose_time * 60.0) + 4)
+	_check(_sprite.animation == &"idle", "a pose de tiro some depois de um tempo (%s)" % _sprite.animation)
+
+	# 2. Tiro bate na parede da direita e deixa uma faísca.
+	await _place(Vector2(820, FLOOR_Y))
+	await _tap(&"shoot")
+	var spark_seen: bool = false
+	for i: int in 30:
+		await _frames(1)
+		if get_children().any(func(n: Node) -> bool: return n is OneShotEffect):
+			spark_seen = true
+			break
+	_check(spark_seen, "tiro que bate na parede deixa uma faísca")
+
+	# 3. Correndo: pose shoot_run e o passo continua (mesmo quadro).
+	await _place(Vector2(200, FLOOR_Y))
+	Input.action_press(&"move_right")
+	await _frames(12)
+	var run_frame: int = _sprite.frame
+	await _tap(&"shoot")
+	_check(_sprite.animation == &"shoot_run", "correndo atirando usa shoot_run (%s)" % _sprite.animation)
+	_check(absi(_sprite.frame - run_frame) <= 1, "a corrida atirando continua no mesmo passo")
+	Input.action_release(&"move_right")
+
+	# 4. No ar: shoot_air.
+	await _place(Vector2(200, FLOOR_Y))
+	await _tap(&"jump")
+	await _frames(4)
+	await _tap(&"shoot")
+	_check(_sprite.animation == &"shoot_air", "no ar atirando usa shoot_air (%s)" % _sprite.animation)
+	await _wait_ground()
+
+	# 5. Na parede: shoot_wall e o tiro vai para longe da parede.
+	await _place(Vector2(30, FLOOR_Y))
+	Input.action_press(&"jump")
+	Input.action_press(&"move_left")
+	for i: int in 40:
+		await _frames(1)
+		if _state() == &"WallSlide":
+			break
+	Input.action_release(&"jump")
+	_check(_state() == &"WallSlide", "chegou ao deslize na parede")
+	await _tap(&"shoot")
+	var wall_shot: Projectile = _find_shot()
+	_check(_sprite.animation == &"shoot_wall", "na parede atirando usa shoot_wall (%s)" % _sprite.animation)
+	_check(wall_shot != null and wall_shot.direction == 1, "na parede o tiro vai para longe dela")
+	Input.action_release(&"move_left")
+	await _wait_ground()
+
+	# 6. Carga: o herói pisca na cor da carga.
+	await _place(Vector2(200, FLOOR_Y))
+	Input.action_press(&"shoot")
+	var buster: BusterComponent = _player.get_node("Buster") as BusterComponent
+	var tinted: bool = false
+	for i: int in int(buster.charge_level_2_time * 60.0) + 10:
+		await _frames(1)
+		if _sprite.self_modulate != Color.WHITE:
+			tinted = true
+	_check(tinted, "carregando, o herói pisca na cor da carga")
+	Input.action_release(&"shoot")
+	await _frames(2)
+	_check(_sprite.self_modulate == Color.WHITE, "soltar o tiro volta a cor normal")
+
+	# 7. Combo no chão: 3 golpes encadeados, cada um com sua pose e arco.
+	await _place(Vector2(200, FLOOR_Y))
+	var melee: MeleeComponent = _player.get_node("Melee") as MeleeComponent
+	var combo_animations: Array[StringName] = [&"slash_1", &"slash_2", &"slash_3"]
+	for step: int in combo_animations.size():
+		await _tap(&"melee")
+		_check(_sprite.animation == combo_animations[step],
+			"golpe %d do combo usa %s (%s)" % [step + 1, combo_animations[step], _sprite.animation])
+		await _frames(4)
+		var attack: MeleeAttackData = melee.ground_combo[step]
+		# golpes com arco separado: o arco aparece (os outros têm o rastro no sprite)
+		if attack.effect_scene:
+			_check(melee.get_children().any(func(n: Node) -> bool: return n is OneShotEffect),
+				"golpe %d mostra o arco da lâmina" % (step + 1))
+		# espera o corte acabar para poder encadear
+		await _frames(int((attack.startup_time + attack.active_time) * 60.0))
+	# Alcance da estocada final.
+	var finisher: MeleeAttackData = melee.ground_combo[2]
+	var reach: float = finisher.hitbox_offset.x + finisher.hitbox_size.x / 2.0
+	_check(reach >= 60.0, "estocada final alcança %.0f px à frente" % reach)
+	await _frames(int(finisher.duration * 60.0) + 10)
+	_check(_sprite.animation == &"idle", "depois do combo volta ao idle (%s)" % _sprite.animation)
+
+	# 8. Sem apertar de novo, o combo recomeça do primeiro golpe.
+	await _place(Vector2(200, FLOOR_Y))
+	await _tap(&"melee")
+	var first: MeleeAttackData = melee.ground_combo[0]
+	await _frames(int((first.duration + first.combo_window) * 60.0) + 6)
+	await _tap(&"melee")
+	_check(_sprite.animation == &"slash_1", "depois de uma pausa o combo recomeça (%s)" % _sprite.animation)
+	await _frames(30)
+
+	# 9. Golpe no chão segura o herói: segurando para a direita, quase não anda.
+	await _place(Vector2(200, FLOOR_Y))
+	Input.action_press(&"move_right")
+	await _frames(6)
+	var x_before: float = _player.global_position.x
+	await _tap(&"melee")
+	await _frames(10)
+	var moved: float = _player.global_position.x - x_before
+	var free_run: float = form.run_speed * 13.0 / 60.0
+	_check(moved < free_run * 0.6, "golpe no chão segura o herói (andou %.0f px, correndo seria %.0f)" % [moved, free_run])
+	Input.action_release(&"move_right")
+	await _frames(30)
+
+	# 9b. Depois do corte, apertar outra direção cancela o fim do golpe.
+	await _place(Vector2(400, FLOOR_Y))
+	await _tap(&"melee")
+	var cut: MeleeAttackData = melee.ground_combo[0]
+	await _frames(int((cut.startup_time + cut.active_time) * 60.0) + 2)
+	Input.action_press(&"move_left")
+	await _frames(3)
+	_check(_sprite.animation != &"slash_1" and not melee.is_swinging(),
+		"direção nova depois do corte solta o herói (%s)" % _sprite.animation)
+	var x_turn: float = _player.global_position.x
+	await _frames(6)
+	_check(_player.global_position.x < x_turn - 4.0, "depois de cancelar, o herói já anda")
+	Input.action_release(&"move_left")
+	await _frames(30)
+
+	# 10. No ar: giro.
+	await _place(Vector2(200, FLOOR_Y))
+	await _tap(&"jump")
+	await _frames(4)
+	await _tap(&"melee")
+	_check(_sprite.animation == &"slash_air", "golpe no ar usa o giro (%s)" % _sprite.animation)
+	await _wait_ground()
+
+	# 11. Forma Tigre: as garras laser no lugar da lâmina (combo da FormData):
+	#     direita, esquerda, direita e o X com as duas mãos.
+	var forms: FormComponent = _player.get_node("FormComponent") as FormComponent
+	var tiger: FormData = load("res://data/forms/tiger_form.tres") as FormData
+	await _place(Vector2(200, FLOOR_Y))
+	_check(forms.switch_to(tiger), "troca para a Forma Tigre")
+	await _frames(4)
+	_check(melee.get_combo() == tiger.melee_combo, "na Forma Tigre o combo é o das garras")
+	var claw_animations: Array[StringName] = [&"claw_1", &"claw_2", &"claw_3", &"claw_4"]
+	for step: int in claw_animations.size():
+		await _tap(&"melee")
+		_check(_sprite.animation == claw_animations[step],
+			"garra %d usa %s (%s)" % [step + 1, claw_animations[step], _sprite.animation])
+		var claw: MeleeAttackData = tiger.melee_combo[step]
+		await _frames(int(claw.startup_time * 60.0) + 2)
+		_check(melee.hitbox.damage == claw.damage, "garra %d tira %d de vida" % [step + 1, claw.damage])
+		await _frames(int(claw.active_time * 60.0))
+	await _frames(40)
+	await _tap(&"jump")
+	await _frames(4)
+	await _tap(&"melee")
+	await _frames(1)
+	_check(melee.is_swinging() and melee.hitbox.damage == tiger.melee_air_attack.damage,
+		"no ar a Forma Tigre gira com as garras")
+	await _wait_ground()
+	await _frames(20)
+	_check(forms.switch_to(form), "volta para a Forma base")
+	await _frames(4)
+	await _tap(&"melee")
+	_check(_sprite.animation == &"slash_1", "na Forma base volta a lâmina (%s)" % _sprite.animation)
+	await _frames(30)
+
+
+func _find_shot() -> Projectile:
+	var newest: Projectile = null
+	for node: Node in _player.get_parent().get_children():
+		if node is Projectile:
+			newest = node as Projectile
+	return newest
+
+
+func _place(position: Vector2) -> void:
+	for action: StringName in ACTIONS:
+		Input.action_release(action)
+	for node: Node in get_children():
+		if node is Projectile:
+			node.queue_free()
+	_player.global_position = position
+	_player.velocity = Vector2.ZERO
+	_player.set_facing(1)
+	await _frames(25)
+
+
+func _wait_ground() -> void:
+	for i: int in 300:
+		if _player.is_on_floor():
+			return
+		await _frames(1)
+
+
+func _state() -> StringName:
+	return _player.get_node("StateMachine").current_state.name
+
+
+## Aperta e solta; espera mais um quadro para o jogo processar o aperto.
+func _tap(action: StringName) -> void:
+	Input.action_press(action)
+	await _frames(2)
+	Input.action_release(action)
+	await _frames(1)
+
+
+func _frames(count: int) -> void:
+	for i: int in count:
+		await get_tree().physics_frame
+
+
+func _check(condition: bool, description: String) -> void:
+	if condition:
+		print("PASSOU: ", description)
+	else:
+		_failures += 1
+		print("FALHOU: ", description)

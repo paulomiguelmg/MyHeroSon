@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/mini_bat/mini_bat.gd" id="1_bat"]
+[ext_resource type="PackedScene" path="res://entities/effects/explosion.tscn" id="2_expl"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="3_health"]
+[ext_resource type="Script" path="res://components/hurtbox_component.gd" id="4_hurt"]
+[ext_resource type="Script" path="res://components/hitbox_component.gd" id="5_hit"]
+
+[sub_resource type="RectangleShape2D" id="Shape_hurt"]
+size = Vector2(16, 12)
+
+[sub_resource type="RectangleShape2D" id="Shape_contact"]
+size = Vector2(10, 8)
+
+[node name="MiniBat" type="Area2D"]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("1_bat")
+explosion_scene = ExtResource("2_expl")
+
+[node name="Visual" type="Node2D" parent="."]
+z_index = 2
+
+[node name="WingLeft" type="Polygon2D" parent="Visual"]
+color = Color(0.72, 0.6, 0.95, 1)
+polygon = PackedVector2Array(-2, -1, -10, -5, -8, 1, -4, 3)
+
+[node name="WingRight" type="Polygon2D" parent="Visual"]
+color = Color(0.72, 0.6, 0.95, 1)
+polygon = PackedVector2Array(2, -1, 10, -5, 8, 1, 4, 3)
+
+[node name="Body" type="ColorRect" parent="Visual"]
+offset_left = -3.0
+offset_top = -3.0
+offset_right = 3.0
+offset_bottom = 4.0
+mouse_filter = 2
+color = Color(0.55, 0.52, 0.65, 1)
+
+[node name="Eye" type="ColorRect" parent="Visual"]
+offset_left = 1.0
+offset_top = -1.0
+offset_right = 3.0
+offset_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 0.25, 0.35, 1)
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("3_health")
+max_health = 1
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("4_hurt")
+health = NodePath("../HealthComponent")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("Shape_hurt")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("5_hit")
+damage = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+shape = SubResource("Shape_contact")

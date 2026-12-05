@@ -2,8 +2,14 @@
 
 [ext_resource type="Script" path="res://levels/greybox_layout.gd" id="1_layout"]
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://levels/room.gd" id="3_room"]
+[ext_resource type="PackedScene" path="res://entities/enemies/soldier_walker/soldier_walker.tscn" id="4_walker"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="5_hud"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_far.png" id="6_bg_far"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_mid.png" id="7_bg_mid"]
 
 [node name="RoomTest01" type="Node2D"]
+script = ExtResource("3_room")
 
 [node name="Background" type="ColorRect" parent="."]
 z_index = -10
@@ -12,21 +18,44 @@ offset_top = -720.0
 offset_right = 2160.0
 offset_bottom = 900.0
 mouse_filter = 2
-color = Color(0.09, 0.1, 0.16, 1)
+color = Color(0.098, 0.09, 0.27, 1)
+
+[node name="FarCity" type="Parallax2D" parent="."]
+z_index = -9
+scroll_scale = Vector2(0.15, 1)
+repeat_size = Vector2(544, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="FarCity"]
+position = Vector2(0, 150)
+texture = ExtResource("6_bg_far")
+centered = false
+
+[node name="MidRuins" type="Parallax2D" parent="."]
+z_index = -8
+scroll_scale = Vector2(0.4, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="MidRuins"]
+position = Vector2(0, 144)
+texture = ExtResource("7_bg_mid")
+centered = false
 
 [node name="Layout" type="StaticBody2D" parent="."]
 script = ExtResource("1_layout")
+block_color = Color(0.2, 0.21, 0.28, 1)
+outline_color = Color(0.36, 0.38, 0.48, 1)
 blocks = Array[Rect2]([Rect2(-24, -600, 24, 1080), Rect2(0, 360, 600, 120), Rect2(600, 432, 96, 48), Rect2(696, 360, 408, 120), Rect2(840, 312, 48, 48), Rect2(168, 294, 96, 12), Rect2(312, 240, 96, 12), Rect2(456, 186, 72, 12), Rect2(1104, -240, 24, 528), Rect2(1104, 360, 336, 120), Rect2(1416, -600, 24, 960), Rect2(1224, -150, 96, 12), Rect2(912, 258, 144, 51)])
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector2(72, 360)
 
-[node name="Hud" type="CanvasLayer" parent="."]
+[node name="SoldierWalker" parent="." instance=ExtResource("4_walker")]
+position = Vector2(420, 360)
 
-[node name="ControlsLabel" type="Label" parent="Hud"]
-offset_left = 4.0
-offset_top = 2.0
-offset_right = 476.0
-offset_bottom = 14.0
-theme_override_font_sizes/font_size = 8
-text = "Setas/WASD: mover  |  Z/Espaco: pular  |  X/Shift: dash  |  C/Q: trocar Forma"
+[node name="SoldierWalker2" parent="." instance=ExtResource("4_walker")]
+position = Vector2(1000, 360)
+start_direction = 1
+
+[node name="Hud" parent="." instance=ExtResource("5_hud")]

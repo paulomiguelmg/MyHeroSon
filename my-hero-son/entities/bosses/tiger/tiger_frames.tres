@@ -1,0 +1,43 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/tiger/tiger_idle.png" id="1_idle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiger/tiger_crouch.png" id="2_crouch"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiger/tiger_charge.png" id="3_charge"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle0"]
+atlas = ExtResource("1_idle")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle1"]
+atlas = ExtResource("1_idle")
+region = Rect2(128, 0, 128, 128)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle1")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 2.2
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_crouch")
+}],
+"loop": false,
+"name": &"crouch",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_charge")
+}],
+"loop": false,
+"name": &"charge",
+"speed": 5.0
+}]

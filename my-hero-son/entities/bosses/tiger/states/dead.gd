@@ -14,6 +14,7 @@ func enter(_previous_state: StringName, _data: Dictionary) -> void:
 	boss.contact_hitbox.active = false
 	boss.set_claw_active(false)
 	boss.set_telegraph(false)
+	boss.set_cannon_glow(false)
 
 
 func physics_update(delta: float) -> void:

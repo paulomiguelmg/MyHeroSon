@@ -24,26 +24,34 @@ Um metroidvania 2D em pixel art em que um menino reconstruído como robô pelo p
 ## 4. Herói
 - **Nome: Max.**
 - **Ataque: os dois.** Tiro do braço (com tiro carregado) para distância e golpe corpo a corpo para perto. Cada Forma pode trocar ou turbinar esses ataques.
+  - **Canhão:** ao atirar, a mão direita se recolhe e o antebraço vira um canhão (dez/2026).
+  - **Energia vermelha**, combinando com os circuitos da armadura. Carga: vermelho → laranja → branco no nível máximo.
+  - **Corpo a corpo: lâmina de energia** vermelha que sai do antebraço e corta num arco.
+  - **Combo de 3 golpes no chão** (corte descendo, corte subindo, estocada final); o Max para e avança um passinho a cada golpe. **No ar: giro** em volta do corpo.
 - Movimentos base: correr, pular (altura variável), dash (chão e ar), wall-slide, wall-jump.
 
 ## 5. Chefes e Formas
 Há conceitos de 19 temas em `reference/bosses/`: morcego, abelha, borboleta, capivara, cobra, águia, peixe, raposa, girafa, leão, louva-a-deus, sereia, urso-polar, rato, rinoceronte, porco samurai, aranha, tigre e lobo.
 
-- **Versão 1.0: 4 chefes / 4 Formas** (jogo pequeno, ~1–2 h). Os outros conceitos ficam guardados para expansões ou inimigos especiais.
-- **Chefes da 1.0: Tigre, Águia, Rinoceronte e Morcego.** Cada Forma tem uma habilidade de exploração:
+- **Versão 1.0: 5 chefes / 5 Formas** (jogo pequeno, ~1–2 h). Os outros conceitos ficam guardados para expansões ou inimigos especiais.
+- **Chefes da 1.0: Tigre, Águia, Rinoceronte, Morcego e Girafa.** Cada Forma tem uma habilidade de exploração:
 
 | Chefe | Forma | Habilidade de exploração (tag) | Ideia de combate |
 |---|---|---|---|
-| Tigre | Tigre | `break_blocks` (investida que quebra blocos) | garras, investida rápida |
+| Tigre | Tigre (garras laser âmbar no lugar da lâmina, com as duas mãos como um animal: direita, esquerda, direita e corte em X + giro no ar; mais defesa: depois) | `break_blocks` (investida que quebra blocos) | robô bípede: canhão do braço, garras, salto; de vez em quando cai sobre as 4 patas para uma investida |
 | Águia | Águia | `glide` (planar) | ataque em mergulho |
 | Rinoceronte | Rinoceronte | `heavy` (afunda em plataformas frágeis, ativa placas de pressão, resiste a empurrões) | chifrada, onda de choque ao pousar |
-| Morcego | Morcego | `echo` (revela paredes falsas e caminhos escondidos) | onda sonora que atravessa escudos |
+| Morcego | Morcego | `echo` (revela paredes falsas e caminhos escondidos) | robô humanoide com asas mecânicas, voador que mergulha: paira ao lado do herói, solta leque de ondas sonoras que atravessam paredes, dá rasantes em "V" e de vez em quando pousa (vulnerável); furioso, solta um enxame de morceguinhos que perseguem e estouram |
+| Girafa | Girafa | `long_shot`: **rifle de precisão** (segurar o tiro mostra a mira laser, cima/baixo mudam o ângulo até 45°, soltar dispara um tiro que atravessa inimigos e vai longe) e **pescoço periscópio** (segurar o especial desliza a câmera para a frente ou para cima, para ver longe). Pula mais alto e corre um pouco mais devagar | centauro-robô: corpo de girafa de patas compridas e tronco de robô com rifle. Atiradora do alto: laser de mira segue o herói, trava e dispara (sair da linha depois da trava); de perto empina e pisoteia, depois trota para longe; furiosa dá rajada de 3 tiros e o pisão solta ondas de choque |
+
+- **Visual das Formas:** o Max continua reconhecível; cada Forma muda armadura e capacete (Tigre: capacete fechado prata e laranja com visor âmbar e orelhinhas, listras laranja na armadura grafite).
 
 A ordem dos chefes é livre (estilo Mega Man), mas o mapa deve ter caminhos que sugerem uma ordem natural.
 
 ## 6. Mundo
 - Salas conectadas (uma cena por sala), mapa revelado ao visitar.
 - **Áreas:** 1 área inicial (tutorial) + 4 áreas (uma por chefe) + 1 área final (vilão). Total: 6.
+- **Área do Tigre: cidade à noite em ruínas** (prédios destruídos, outdoor quebrado, lua), lembrando o atentado (dez/2026).
 - Inimigos comuns: soldados robôs (`reference/enemies/`).
 - Cachorros (`reference/allies/`): **fora da 1.0**, guardados para depois.
 

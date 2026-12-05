@@ -20,6 +20,15 @@
 [ext_resource type="Script" path="res://entities/player/buster_component.gd" id="18_buster"]
 [ext_resource type="Script" path="res://entities/player/melee_component.gd" id="19_melee"]
 [ext_resource type="PackedScene" path="res://entities/projectiles/buster_shot.tscn" id="20_shot"]
+[ext_resource type="PackedScene" path="res://entities/effects/muzzle_flash.tscn" id="21_flash"]
+[ext_resource type="Script" path="res://resources/melee_attack_data.gd" id="22_attack_data"]
+[ext_resource type="Resource" path="res://data/attacks/slash_1.tres" id="23_slash_1"]
+[ext_resource type="Resource" path="res://data/attacks/slash_2.tres" id="24_slash_2"]
+[ext_resource type="Resource" path="res://data/attacks/slash_3.tres" id="25_slash_3"]
+[ext_resource type="Resource" path="res://data/attacks/slash_air.tres" id="26_slash_air"]
+[ext_resource type="Resource" path="res://data/forms/giraffe_form.tres" id="27_giraffe"]
+[ext_resource type="Script" path="res://entities/player/sniper_component.gd" id="28_sniper"]
+[ext_resource type="Script" path="res://entities/player/periscope_component.gd" id="29_periscope"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(14, 30)
@@ -28,11 +37,11 @@ size = Vector2(14, 30)
 size = Vector2(14, 44)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_melee"]
-size = Vector2(28, 26)
+size = Vector2(66, 72)
 
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 2
-collision_mask = 1
+collision_mask = 257
 script = ExtResource("1_player")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
@@ -101,7 +110,7 @@ position = Vector2(0, -24)
 [node name="FormComponent" type="Node" parent="." node_paths=PackedStringArray("body")]
 script = ExtResource("12_form_component")
 body = NodePath("..")
-forms = Array[ExtResource("13_form_data")]([ExtResource("2_form"), ExtResource("11_tiger")])
+forms = Array[ExtResource("13_form_data")]([ExtResource("2_form"), ExtResource("11_tiger"), ExtResource("27_giraffe")])
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("15_health")
@@ -122,15 +131,26 @@ shape = SubResource("RectangleShape2D_hurt")
 script = ExtResource("18_buster")
 player = NodePath("..")
 shot_scene = ExtResource("20_shot")
+muzzle_flash_scene = ExtResource("21_flash")
 
-[node name="Melee" type="Node2D" parent="." node_paths=PackedStringArray("player", "hitbox", "visual")]
+[node name="Sniper" type="Node2D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("28_sniper")
+player = NodePath("..")
+
+[node name="Periscope" type="Node" parent="." node_paths=PackedStringArray("player", "camera")]
+script = ExtResource("29_periscope")
+player = NodePath("..")
+camera = NodePath("../Camera2D")
+
+[node name="Melee" type="Node2D" parent="." node_paths=PackedStringArray("player", "hitbox")]
 script = ExtResource("19_melee")
 player = NodePath("..")
 hitbox = NodePath("Hitbox")
-visual = NodePath("Swing")
+ground_combo = Array[ExtResource("22_attack_data")]([ExtResource("23_slash_1"), ExtResource("24_slash_2"), ExtResource("25_slash_3")])
+air_attack = ExtResource("26_slash_air")
 
 [node name="Hitbox" type="Area2D" parent="Melee"]
-position = Vector2(20, -26)
+position = Vector2(30, -42)
 collision_layer = 8
 collision_mask = 64
 script = ExtResource("17_hitbox")
@@ -138,11 +158,3 @@ damage = 3
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Melee/Hitbox"]
 shape = SubResource("RectangleShape2D_melee")
-
-[node name="Swing" type="ColorRect" parent="Melee"]
-offset_left = 6.0
-offset_top = -39.0
-offset_right = 34.0
-offset_bottom = -13.0
-mouse_filter = 2
-color = Color(0.85, 0.95, 1, 0.75)

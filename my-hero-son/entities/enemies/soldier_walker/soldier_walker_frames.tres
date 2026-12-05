@@ -1,0 +1,35 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/soldier_walker/soldier_walker_walk.png" id="1_walk"]
+
+[sub_resource type="AtlasTexture" id="W0"]
+atlas = ExtResource("1_walk")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="W1"]
+atlas = ExtResource("1_walk")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="W2"]
+atlas = ExtResource("1_walk")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="W3"]
+atlas = ExtResource("1_walk")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="W4"]
+atlas = ExtResource("1_walk")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="W5"]
+atlas = ExtResource("1_walk")
+region = Rect2(320, 0, 64, 64)
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("W0")}, {"duration": 1.0, "texture": SubResource("W1")}, {"duration": 1.0, "texture": SubResource("W2")}, {"duration": 1.0, "texture": SubResource("W3")}, {"duration": 1.0, "texture": SubResource("W4")}, {"duration": 1.0, "texture": SubResource("W5")}],
+"loop": true,
+"name": &"walk",
+"speed": 8.0
+}]

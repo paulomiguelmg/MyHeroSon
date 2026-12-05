@@ -13,6 +13,9 @@ extends Resource
 @export var sprite_frames: SpriteFrames
 ## Cor do retângulo provisório (greybox).
 @export var placeholder_color: Color = Color(0.25, 0.55, 0.95)
+## Boca do canhão em cada pose de tiro (animação → posição em relação aos
+## pés, olhando para a direita). Sem entrada, o canhão usa a posição padrão.
+@export var muzzle_offsets: Dictionary[StringName, Vector2] = {}
 
 @export_group("Corpo")
 ## Tamanho da colisão em pixels (largura, altura). A origem fica nos pés.
@@ -50,6 +53,20 @@ extends Resource
 @export var wall_jump_velocity: Vector2 = Vector2(150.0, 300.0)
 ## Tempo (s) em que o input horizontal fica travado após o wall-jump.
 @export var wall_jump_lock_time: float = 0.12
+
+@export_group("Golpe corpo a corpo")
+## Combo no chão desta Forma (ex.: garras do Tigre). Vazio = usa o golpe
+## padrão do herói (a lâmina, no MeleeComponent).
+@export var melee_combo: Array[MeleeAttackData] = []
+## Golpe no ar desta Forma. Vazio = usa o padrão do herói.
+@export var melee_air_attack: MeleeAttackData
+
+@export_group("Rifle e periscópio")
+## Rifle de precisão desta Forma. Vazio = usa o canhão do braço.
+@export var sniper: SniperData
+## Quanto (px) a câmera desliza segurando o especial (o "pescoço
+## periscópio"). 0 = a Forma não tem periscópio.
+@export var periscope_distance: float = 0.0
 
 @export_group("Habilidades")
 ## Tags de exploração (ex.: &"break_blocks"). Portões checam estas tags.

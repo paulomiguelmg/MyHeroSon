@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/soldier_walker/soldier_walker.gd" id="1_walker"]
+[ext_resource type="PackedScene" path="res://entities/effects/explosion.tscn" id="2_expl"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="3_health"]
+[ext_resource type="Script" path="res://components/hurtbox_component.gd" id="4_hurt"]
+[ext_resource type="Script" path="res://components/hitbox_component.gd" id="5_hit"]
+[ext_resource type="SpriteFrames" path="res://entities/enemies/soldier_walker/soldier_walker_frames.tres" id="6_frames"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(16, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_hurt"]
+size = Vector2(22, 54)
+
+[sub_resource type="RectangleShape2D" id="Shape_contact"]
+size = Vector2(14, 36)
+
+[node name="SoldierWalker" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+floor_snap_length = 4.0
+script = ExtResource("1_walker")
+explosion_scene = ExtResource("2_expl")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -20)
+shape = SubResource("Shape_body")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Body" type="ColorRect" parent="Visual"]
+offset_left = -8.0
+offset_top = -40.0
+offset_right = 8.0
+mouse_filter = 2
+color = Color(0.88, 0.9, 0.93, 1)
+
+[node name="Visor" type="ColorRect" parent="Visual/Body"]
+offset_left = 8.0
+offset_top = 4.0
+offset_right = 16.0
+offset_bottom = 9.0
+mouse_filter = 2
+color = Color(0.2, 0.85, 0.95, 1)
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
+position = Vector2(2, -32)
+sprite_frames = ExtResource("6_frames")
+animation = &"walk"
+
+[node name="LedgeRay" type="RayCast2D" parent="."]
+position = Vector2(-10, -2)
+target_position = Vector2(0, 12)
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("3_health")
+max_health = 3
+invincibility_time = 0.05
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("4_hurt")
+health = NodePath("../HealthComponent")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -27)
+shape = SubResource("Shape_hurt")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("5_hit")
+damage = 2
+continuous = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+position = Vector2(0, -18)
+shape = SubResource("Shape_contact")

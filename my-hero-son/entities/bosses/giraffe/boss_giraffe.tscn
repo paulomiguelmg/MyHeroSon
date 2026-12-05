@@ -1,0 +1,133 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/giraffe/boss_giraffe.gd" id="1_boss"]
+[ext_resource type="PackedScene" path="res://entities/projectiles/giraffe_shot.tscn" id="2_shot"]
+[ext_resource type="Resource" path="res://data/forms/giraffe_form.tres" id="20_reward"]
+[ext_resource type="PackedScene" path="res://entities/projectiles/shockwave.tscn" id="3_wave"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="4_health"]
+[ext_resource type="Script" path="res://components/hurtbox_component.gd" id="5_hurtbox"]
+[ext_resource type="Script" path="res://components/hitbox_component.gd" id="6_hitbox"]
+[ext_resource type="Script" path="res://components/state_machine.gd" id="7_sm"]
+[ext_resource type="Script" path="res://entities/bosses/giraffe/states/intro.gd" id="8_intro"]
+[ext_resource type="Script" path="res://entities/bosses/giraffe/states/idle.gd" id="9_idle"]
+[ext_resource type="Script" path="res://entities/bosses/giraffe/states/snipe.gd" id="10_snipe"]
+[ext_resource type="Script" path="res://entities/bosses/giraffe/states/stomp.gd" id="11_stomp"]
+[ext_resource type="Script" path="res://entities/bosses/giraffe/states/trot.gd" id="12_trot"]
+[ext_resource type="Script" path="res://entities/bosses/giraffe/states/dead.gd" id="13_dead"]
+[ext_resource type="SpriteFrames" path="res://entities/bosses/giraffe/giraffe_frames.tres" id="14_frames"]
+[ext_resource type="Script" path="res://entities/bosses/giraffe/states/perch.gd" id="15_perch"]
+[ext_resource type="Script" path="res://entities/bosses/giraffe/states/descend.gd" id="16_descend"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(56, 100)
+
+[sub_resource type="RectangleShape2D" id="Shape_hurt"]
+size = Vector2(64, 118)
+
+[sub_resource type="RectangleShape2D" id="Shape_contact"]
+size = Vector2(60, 60)
+
+[sub_resource type="RectangleShape2D" id="Shape_stomp"]
+size = Vector2(56, 24)
+
+[node name="BossGiraffe" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_boss")
+boss_id = &"giraffe"
+reward_form = ExtResource("20_reward")
+display_name = "GIRAFA"
+max_fall_speed = 900.0
+shot_scene = ExtResource("2_shot")
+shockwave_scene = ExtResource("3_wave")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -50)
+shape = SubResource("Shape_body")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
+position = Vector2(-8, -64)
+sprite_frames = ExtResource("14_frames")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="LaserSight" type="Line2D" parent="."]
+visible = false
+z_index = 3
+width = 1.0
+default_color = Color(1, 0.15, 0.15, 0.55)
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("4_health")
+max_health = 36
+invincibility_time = 0.06
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("5_hurtbox")
+health = NodePath("../HealthComponent")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -59)
+shape = SubResource("Shape_hurt")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("6_hitbox")
+damage = 2
+continuous = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+position = Vector2(0, -75)
+shape = SubResource("Shape_contact")
+
+[node name="StompHitbox" type="Area2D" parent="."]
+position = Vector2(24, -12)
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("6_hitbox")
+damage = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StompHitbox"]
+shape = SubResource("Shape_stomp")
+
+[node name="StateLabel" type="Label" parent="."]
+offset_left = -40.0
+offset_top = -134.0
+offset_right = 40.0
+offset_bottom = -123.0
+theme_override_font_sizes/font_size = 8
+text = "Intro"
+horizontal_alignment = 1
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("7_sm")
+initial_state = NodePath("Intro")
+
+[node name="Intro" type="Node" parent="StateMachine"]
+script = ExtResource("8_intro")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("9_idle")
+
+[node name="Snipe" type="Node" parent="StateMachine"]
+script = ExtResource("10_snipe")
+
+[node name="Stomp" type="Node" parent="StateMachine"]
+script = ExtResource("11_stomp")
+
+[node name="Trot" type="Node" parent="StateMachine"]
+script = ExtResource("12_trot")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("13_dead")
+
+[node name="Perch" type="Node" parent="StateMachine"]
+script = ExtResource("15_perch")
+
+[node name="Descend" type="Node" parent="StateMachine"]
+script = ExtResource("16_descend")
