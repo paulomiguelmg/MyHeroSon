@@ -35,9 +35,15 @@ func _ready() -> void:
 func _run() -> void:
 	# 1. Apresentação: desce até a altura de voo e a luta começa.
 	var frames: int = 0
+	var saw_missile: bool = false
+	var saw_open: bool = false
 	while _state() == &"Intro" and frames < INTRO_TIMEOUT_FRAMES:
 		await _frames(1)
 		frames += 1
+		saw_missile = saw_missile or (_boss.get_pose() == BossBat.POSE_DIVE and _boss.velocity.length() > 100.0)
+		saw_open = saw_open or _boss.get_pose() == BossBat.POSE_ARRIVE
+	_check(saw_missile, "ela chega como míssil, de asas fechadas")
+	_check(saw_open, "ao parar ela abre as asas (pose arrive)")
 	_check(frames < INTRO_TIMEOUT_FRAMES, "o Morcego sai da apresentação")
 	_check(not _boss.health.invulnerable, "o Morcego pode levar dano depois da apresentação")
 	_check(absf(_boss.global_position.y - _boss.hover_y) < 12.0,
@@ -57,6 +63,8 @@ func _run() -> void:
 
 	# 3. Onda sonora: leque de 3 ondas que acerta o herói parado.
 	await _hover_at(Vector2(350, _boss.hover_y), Vector2(200, FLOOR_Y))
+	# Ondas de um ataque anterior (antes de o teste segurar o chefe) atrapalham a contagem.
+	_clear_waves()
 	var health_before: int = _player.get_health().current_health
 	_go(&"Sonic")
 	await _wait_waves()

@@ -23,6 +23,8 @@ const WING_FLAP_FAST_SCALE: float = 2.5
 const POSE_HOVER: StringName = &"hover"
 const POSE_DIVE: StringName = &"dive"
 const POSE_LANDED: StringName = &"landed"
+## Chegada: freia depois do mergulho e abre as asas (toca uma vez).
+const POSE_ARRIVE: StringName = &"arrive"
 
 @export_group("Voo")
 ## Altura (y global, centro do corpo) em que ele paira.
@@ -42,7 +44,11 @@ const POSE_LANDED: StringName = &"landed"
 @export_group("Comportamento")
 @export var idle_time: float = 1.1
 @export var enraged_idle_time: float = 0.7
-@export var intro_time: float = 1.0
+@export var intro_time: float = 0.4
+## Chegada como míssil: entra na diagonal pelo alto, de asas fechadas, e para
+## na altura de voo. Distância (px, na horizontal e na vertical) e velocidade.
+@export var intro_dive_distance: float = 230.0
+@export var intro_dive_speed: float = 520.0
 
 @export_group("Onda sonora")
 @export var wave_scene: PackedScene
@@ -107,6 +113,11 @@ func play_pose(pose: StringName) -> void:
 
 func get_pose() -> StringName:
 	return _sprite.animation
+
+
+## A pose atual terminou de tocar (para poses que não repetem, como a chegada).
+func is_pose_finished() -> bool:
+	return not _sprite.is_playing()
 
 
 ## Ponto onde ele quer pairar agora: ao lado do herói, na altura de voo.

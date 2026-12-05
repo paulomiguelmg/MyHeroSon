@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/bat/bat_hover.png" id="1_hover"]
 [ext_resource type="Texture2D" path="res://assets/sprites/bat/bat_dive.png" id="2_dive"]
 [ext_resource type="Texture2D" path="res://assets/sprites/bat/bat_landed.png" id="3_landed"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bat/bat_arrive.png" id="4_arrive"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_hover_0"]
 atlas = ExtResource("1_hover")
@@ -35,6 +36,42 @@ region = Rect2(1056, 0, 176, 192)
 [sub_resource type="AtlasTexture" id="AtlasTexture_hover_7"]
 atlas = ExtResource("1_hover")
 region = Rect2(1232, 0, 176, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_arrive_0"]
+atlas = ExtResource("4_arrive")
+region = Rect2(0, 0, 176, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_arrive_1"]
+atlas = ExtResource("4_arrive")
+region = Rect2(176, 0, 176, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_arrive_2"]
+atlas = ExtResource("4_arrive")
+region = Rect2(352, 0, 176, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_arrive_3"]
+atlas = ExtResource("4_arrive")
+region = Rect2(528, 0, 176, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_arrive_4"]
+atlas = ExtResource("4_arrive")
+region = Rect2(704, 0, 176, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_arrive_5"]
+atlas = ExtResource("4_arrive")
+region = Rect2(880, 0, 176, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_arrive_6"]
+atlas = ExtResource("4_arrive")
+region = Rect2(1056, 0, 176, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_arrive_7"]
+atlas = ExtResource("4_arrive")
+region = Rect2(1232, 0, 176, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_arrive_8"]
+atlas = ExtResource("4_arrive")
+region = Rect2(1408, 0, 176, 192)
 
 [resource]
 animations = [{
@@ -89,4 +126,44 @@ animations = [{
 "loop": false,
 "name": &"landed",
 "speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_arrive_0")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_arrive_1")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_arrive_2")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_arrive_3")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_arrive_4")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_arrive_5")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_arrive_6")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_arrive_7")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_arrive_8")
+}],
+"loop": false,
+"name": &"arrive",
+"speed": 12.0
 }]
