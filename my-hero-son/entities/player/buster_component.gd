@@ -58,7 +58,8 @@ var _blink_on: bool = false
 
 
 func _physics_process(delta: float) -> void:
-	if not player.can_attack():
+	# Forma com rifle de precisão: quem atira é o SniperComponent.
+	if not player.can_attack() or (player.form and player.form.sniper):
 		_stop_charge()
 		return
 	if Input.is_action_just_pressed(&"shoot"):

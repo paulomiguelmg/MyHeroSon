@@ -42,7 +42,7 @@ Há conceitos de 19 temas em `reference/bosses/`: morcego, abelha, borboleta, ca
 | Águia | Águia | `glide` (planar) | ataque em mergulho |
 | Rinoceronte | Rinoceronte | `heavy` (afunda em plataformas frágeis, ativa placas de pressão, resiste a empurrões) | chifrada, onda de choque ao pousar |
 | Morcego | Morcego | `echo` (revela paredes falsas e caminhos escondidos) | onda sonora que atravessa escudos |
-| Girafa | Girafa | ❓ (a definir) | centauro-robô: corpo de girafa de patas compridas e tronco de robô com rifle. Atiradora do alto: laser de mira segue o herói, trava e dispara (sair da linha depois da trava); de perto empina e pisoteia, depois trota para longe; furiosa dá rajada de 3 tiros e o pisão solta ondas de choque |
+| Girafa | Girafa | `long_shot`: **rifle de precisão** (segurar o tiro mostra a mira laser, cima/baixo mudam o ângulo até 45°, soltar dispara um tiro que atravessa inimigos e vai longe) e **pescoço periscópio** (segurar o especial desliza a câmera para a frente ou para cima, para ver longe). Pula mais alto e corre um pouco mais devagar | centauro-robô: corpo de girafa de patas compridas e tronco de robô com rifle. Atiradora do alto: laser de mira segue o herói, trava e dispara (sair da linha depois da trava); de perto empina e pisoteia, depois trota para longe; furiosa dá rajada de 3 tiros e o pisão solta ondas de choque |
 
 - **Visual das Formas:** o Max continua reconhecível; cada Forma muda armadura e capacete (Tigre: capacete fechado prata e laranja com visor âmbar e orelhinhas, listras laranja na armadura grafite).
 

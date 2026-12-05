@@ -26,6 +26,9 @@
 [ext_resource type="Resource" path="res://data/attacks/slash_2.tres" id="24_slash_2"]
 [ext_resource type="Resource" path="res://data/attacks/slash_3.tres" id="25_slash_3"]
 [ext_resource type="Resource" path="res://data/attacks/slash_air.tres" id="26_slash_air"]
+[ext_resource type="Resource" path="res://data/forms/giraffe_form.tres" id="27_giraffe"]
+[ext_resource type="Script" path="res://entities/player/sniper_component.gd" id="28_sniper"]
+[ext_resource type="Script" path="res://entities/player/periscope_component.gd" id="29_periscope"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(14, 30)
@@ -107,7 +110,7 @@ position = Vector2(0, -24)
 [node name="FormComponent" type="Node" parent="." node_paths=PackedStringArray("body")]
 script = ExtResource("12_form_component")
 body = NodePath("..")
-forms = Array[ExtResource("13_form_data")]([ExtResource("2_form"), ExtResource("11_tiger")])
+forms = Array[ExtResource("13_form_data")]([ExtResource("2_form"), ExtResource("11_tiger"), ExtResource("27_giraffe")])
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("15_health")
@@ -129,6 +132,15 @@ script = ExtResource("18_buster")
 player = NodePath("..")
 shot_scene = ExtResource("20_shot")
 muzzle_flash_scene = ExtResource("21_flash")
+
+[node name="Sniper" type="Node2D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("28_sniper")
+player = NodePath("..")
+
+[node name="Periscope" type="Node" parent="." node_paths=PackedStringArray("player", "camera")]
+script = ExtResource("29_periscope")
+player = NodePath("..")
+camera = NodePath("../Camera2D")
 
 [node name="Melee" type="Node2D" parent="." node_paths=PackedStringArray("player", "hitbox")]
 script = ExtResource("19_melee")

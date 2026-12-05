@@ -89,6 +89,8 @@ var _slash_animation: StringName = &""
 @onready var _hurtbox_shape: CollisionShape2D = $Hurtbox/CollisionShape2D
 @onready var _buster: BusterComponent = $Buster
 @onready var _melee: MeleeComponent = $Melee
+@onready var _sniper: SniperComponent = $Sniper
+@onready var _periscope: PeriscopeComponent = $Periscope
 
 
 func _ready() -> void:
@@ -107,6 +109,7 @@ func _ready() -> void:
 	_health.died.connect(_on_died)
 	_health.health_changed.connect(_on_health_changed)
 	_buster.fired.connect(_on_fired)
+	_sniper.fired.connect(_on_fired)
 	_melee.swung.connect(_on_swung)
 	_melee.cancelled.connect(_on_swing_cancelled)
 	EventBus.player_health_changed.emit.call_deferred(_health.current_health, _health.max_health)
@@ -120,6 +123,7 @@ func _physics_process(delta: float) -> void:
 	_handle_form_input()
 	_state_machine.physics_update(delta)
 	_apply_melee_lock()
+	_apply_aim_lock()
 	move_and_slide()
 	if is_dashing():
 		_dash_impact_timer = DASH_IMPACT_GRACE
@@ -160,6 +164,12 @@ func apply_form(new_form: FormData) -> void:
 ## Pode atirar ou golpear agora? (vivo e sem estar tomando dano)
 func can_attack() -> bool:
 	return not _health.is_dead() and _current_state_name != PlayerState.HURT
+
+
+## Mirando o rifle ou olhando pelo periscópio: no chão o herói não anda
+## (esquerda/direita só viram o corpo).
+func is_movement_locked() -> bool:
+	return _sniper.is_aiming() or _periscope.is_active()
 
 
 func is_dashing() -> bool:
@@ -367,6 +377,16 @@ func _apply_melee_lock() -> void:
 		return
 	velocity.x = _melee.get_ground_velocity()
 	set_facing(_melee.get_attack_facing())
+
+
+## Mira/periscópio no chão: fica parado e só vira para o lado do input.
+func _apply_aim_lock() -> void:
+	if not is_movement_locked() or not is_on_floor():
+		return
+	if _current_state_name != PlayerState.IDLE and _current_state_name != PlayerState.RUN:
+		return
+	velocity.x = 0.0
+	set_facing(get_input_direction())
 
 
 ## Feedback de troca negada: o personagem pisca em vermelho.

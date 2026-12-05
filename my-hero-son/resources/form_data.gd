@@ -61,6 +61,13 @@ extends Resource
 ## Golpe no ar desta Forma. Vazio = usa o padrão do herói.
 @export var melee_air_attack: MeleeAttackData
 
+@export_group("Rifle e periscópio")
+## Rifle de precisão desta Forma. Vazio = usa o canhão do braço.
+@export var sniper: SniperData
+## Quanto (px) a câmera desliza segurando o especial (o "pescoço
+## periscópio"). 0 = a Forma não tem periscópio.
+@export var periscope_distance: float = 0.0
+
 @export_group("Habilidades")
 ## Tags de exploração (ex.: &"break_blocks"). Portões checam estas tags.
 @export var abilities: Array[StringName] = []

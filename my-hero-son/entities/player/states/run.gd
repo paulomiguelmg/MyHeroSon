@@ -19,7 +19,7 @@ func physics_update(delta: float) -> void:
 		change_state(DASH)
 		return
 	var direction: int = player.get_input_direction()
-	if direction == 0:
+	if direction == 0 or player.is_movement_locked():
 		change_state(IDLE)
 		return
 
