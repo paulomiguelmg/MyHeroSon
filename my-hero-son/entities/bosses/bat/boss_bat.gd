@@ -10,19 +10,23 @@ extends Boss
 ##   chão, vulnerável.
 ## - Furioso: solta um enxame de morceguinhos que perseguem o herói.
 ## A origem do Morcego é o centro do corpo (ele voa; os pés não importam).
+## Arte: robô-morcego fêmea (PixelLab). Poses: `hover` (asas batendo),
+## `dive` (mergulho, asas fechadas) e `landed` (agachada no chão).
 
 const TELEGRAPH_COLOR: Color = Color(1.0, 0.4, 0.4)
 ## Altura (px) do peito do herói acima dos pés (alvo das ondas e do rasante).
 const TARGET_CHEST_HEIGHT: float = 26.0
 ## Grupo dos morceguinhos (somem quando o chefe é derrotado).
 const MINION_GROUP: StringName = &"bat_minion"
-## Batida de asa (voltas por segundo) normal e na hora do enxame.
-const WING_FLAP_SPEED: float = 2.5
-const WING_FLAP_FAST_SPEED: float = 7.0
+## Velocidade da animação das asas na hora do enxame (1 = normal).
+const WING_FLAP_FAST_SCALE: float = 2.5
+const POSE_HOVER: StringName = &"hover"
+const POSE_DIVE: StringName = &"dive"
+const POSE_LANDED: StringName = &"landed"
 
 @export_group("Voo")
 ## Altura (y global, centro do corpo) em que ele paira.
-@export var hover_y: float = 130.0
+@export var hover_y: float = 110.0
 ## Sobe e desce de leve enquanto paira (px e voltas por segundo).
 @export var hover_bob_amplitude: float = 8.0
 @export var hover_bob_speed: float = 0.6
@@ -68,14 +72,11 @@ const WING_FLAP_FAST_SPEED: float = 7.0
 ## Rasantes que faltam para o próximo pouso.
 var dives_until_landing: int = 0
 
-var _flap_speed: float = WING_FLAP_SPEED
-var _flap_phase: float = 0.0
 var _bob_phase: float = 0.0
 
 @onready var contact_hitbox: HitboxComponent = $ContactHitbox
 @onready var _visual: Node2D = $Visual
-@onready var _wing_left: Node2D = $Visual/WingLeft
-@onready var _wing_right: Node2D = $Visual/WingRight
+@onready var _sprite: AnimatedSprite2D = $Visual/Sprite
 @onready var _state_machine: StateMachine = $StateMachine
 @onready var _state_label: Label = $StateLabel
 
@@ -98,12 +99,14 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
-func _process(delta: float) -> void:
-	# Asas batendo: as duas "abrem e fecham" mudando a escala vertical.
-	_flap_phase = fmod(_flap_phase + _flap_speed * delta, 1.0)
-	var flap: float = 0.55 + 0.45 * absf(sin(_flap_phase * PI))
-	_wing_left.scale.y = flap
-	_wing_right.scale.y = flap
+## Troca a pose (animação) do sprite: POSE_HOVER, POSE_DIVE ou POSE_LANDED.
+func play_pose(pose: StringName) -> void:
+	if _sprite.animation != pose and _sprite.sprite_frames.has_animation(pose):
+		_sprite.play(pose)
+
+
+func get_pose() -> StringName:
+	return _sprite.animation
 
 
 ## Ponto onde ele quer pairar agora: ao lado do herói, na altura de voo.
@@ -155,7 +158,7 @@ func set_telegraph(on: bool) -> void:
 
 ## Asas batendo rápido (preparando o enxame) ou no ritmo normal.
 func set_fast_flap(on: bool) -> void:
-	_flap_speed = WING_FLAP_FAST_SPEED if on else WING_FLAP_SPEED
+	_sprite.speed_scale = WING_FLAP_FAST_SCALE if on else 1.0
 
 
 func set_visual_visible(on: bool) -> void:

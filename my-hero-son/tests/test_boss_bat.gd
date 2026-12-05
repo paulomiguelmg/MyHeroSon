@@ -81,11 +81,15 @@ func _run() -> void:
 	health_before = _player.get_health().current_health
 	_go(&"Dive", {"land": false})
 	var lowest: float = _boss.global_position.y
+	var saw_dive_pose: bool = false
 	for i: int in 150:
 		await _frames(1)
 		lowest = maxf(lowest, _boss.global_position.y)
+		saw_dive_pose = saw_dive_pose or _boss.get_pose() == BossBat.POSE_DIVE
 		if _state() == &"Hover":
 			break
+	_check(saw_dive_pose, "no mergulho ela fecha as asas (pose dive)")
+	_check(_boss.get_pose() == BossBat.POSE_HOVER, "de volta ao ar, as asas abrem (%s)" % _boss.get_pose())
 	_check(_player.get_health().current_health < health_before, "o rasante acerta o herói parado")
 	_check(lowest > FLOOR_Y - 50.0, "o rasante desce até perto do chão (y %.0f)" % lowest)
 	_check(_state() == &"Hover" and _boss.global_position.y <= _boss.hover_y + 2.0,
@@ -113,6 +117,7 @@ func _run() -> void:
 	await _frames(10)
 	_check(_state() == &"Landed", "o rasante de pouso termina no chão")
 	_check(_boss.is_on_floor(), "pousado, ele encosta no chão (y %.0f)" % _boss.global_position.y)
+	_check(_boss.get_pose() == BossBat.POSE_LANDED, "pousada, ela fica agachada (%s)" % _boss.get_pose())
 	_place_player(Vector2(_boss.global_position.x - 120.0, FLOOR_Y))
 	var boss_health: int = _boss.health.current_health
 	await _tap(&"shoot")

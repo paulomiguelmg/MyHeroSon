@@ -1,0 +1,92 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/bat/bat_hover.png" id="1_hover"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bat/bat_dive.png" id="2_dive"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bat/bat_landed.png" id="3_landed"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hover_0"]
+atlas = ExtResource("1_hover")
+region = Rect2(0, 0, 176, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hover_1"]
+atlas = ExtResource("1_hover")
+region = Rect2(176, 0, 176, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hover_2"]
+atlas = ExtResource("1_hover")
+region = Rect2(352, 0, 176, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hover_3"]
+atlas = ExtResource("1_hover")
+region = Rect2(528, 0, 176, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hover_4"]
+atlas = ExtResource("1_hover")
+region = Rect2(704, 0, 176, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hover_5"]
+atlas = ExtResource("1_hover")
+region = Rect2(880, 0, 176, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hover_6"]
+atlas = ExtResource("1_hover")
+region = Rect2(1056, 0, 176, 192)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hover_7"]
+atlas = ExtResource("1_hover")
+region = Rect2(1232, 0, 176, 192)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hover_0")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hover_1")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hover_2")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hover_3")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hover_4")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hover_5")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hover_6")
+},
+{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hover_7")
+}],
+"loop": true,
+"name": &"hover",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_dive")
+}],
+"loop": false,
+"name": &"dive",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_landed")
+}],
+"loop": false,
+"name": &"landed",
+"speed": 5.0
+}]
