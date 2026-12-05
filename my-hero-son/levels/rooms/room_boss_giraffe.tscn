@@ -15,7 +15,6 @@ boss = NodePath("BossGiraffe")
 exit_hint = NodePath("ExitHint")
 fight_camera_limits = Rect2i(0, -90, 768, 360)
 open_camera_limits = Rect2i(0, -90, 768, 360)
-camera_boss_pull = 0.5
 
 [node name="Background" type="ColorRect" parent="."]
 z_index = -10

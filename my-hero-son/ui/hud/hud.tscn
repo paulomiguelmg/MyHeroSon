@@ -7,10 +7,13 @@
 script = ExtResource("1_hud")
 
 [node name="Controls" type="Label" parent="."]
+anchors_preset = 10
+anchor_right = 1.0
 offset_left = 4.0
 offset_top = 2.0
-offset_right = 636.0
+offset_right = -4.0
 offset_bottom = 14.0
+grow_horizontal = 2
 theme_override_font_sizes/font_size = 8
 text = "Mover: setas/WASD  Pular: Z  Dash: X  Tiro: J (segure p/ carregar)  Golpe: K  Forma: C/Q"
 horizontal_alignment = 1
@@ -26,21 +29,28 @@ mouse_filter = 2
 script = ExtResource("2_bar")
 
 [node name="BossName" type="Label" parent="."]
-offset_left = 560.0
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -80.0
 offset_top = 16.0
-offset_right = 634.0
+offset_right = -6.0
 offset_bottom = 26.0
+grow_horizontal = 0
 theme_override_font_sizes/font_size = 8
 text = "TIGRE"
 horizontal_alignment = 2
 
 [node name="BossBar" type="Control" parent="."]
 layout_mode = 3
-anchors_preset = 0
-offset_left = 622.0
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -18.0
 offset_top = 28.0
-offset_right = 632.0
+offset_right = -8.0
 offset_bottom = 79.0
+grow_horizontal = 0
 mouse_filter = 2
 script = ExtResource("2_bar")
 max_value = 32
@@ -48,10 +58,14 @@ value = 32
 fill_color = Color(1, 0.55, 0.2, 1)
 
 [node name="Message" type="Label" parent="."]
-offset_left = 120.0
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
 offset_top = 60.0
-offset_right = 520.0
+offset_right = 200.0
 offset_bottom = 80.0
+grow_horizontal = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 theme_override_font_sizes/font_size = 16
 text = "FORMA OBTIDA!"
