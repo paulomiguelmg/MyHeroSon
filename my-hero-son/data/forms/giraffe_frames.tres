@@ -244,7 +244,7 @@ animations = [{
 }],
 "loop": false,
 "name": &"periscope",
-"speed": 24.0
+"speed": 12.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -270,5 +270,5 @@ animations = [{
 }],
 "loop": false,
 "name": &"periscope_down",
-"speed": 30.0
+"speed": 16.0
 }]

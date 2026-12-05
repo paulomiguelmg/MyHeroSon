@@ -9,7 +9,9 @@ extends Node
 @export var player: Player
 @export var camera: Camera2D
 ## Velocidade (px/s) com que a câmera desliza.
-@export var slide_speed: float = 700.0
+@export var slide_speed: float = 320.0
+## O herói sempre fica pelo menos esta distância (px) da borda da tela.
+@export var player_margin: float = 56.0
 ## Quanto da distância vale ao olhar para cima (a tela é mais baixa que larga).
 @export_range(0.0, 1.0) var vertical_ratio: float = 0.55
 
@@ -37,7 +39,8 @@ func _get_distance() -> float:
 
 
 ## O `offset` da câmera não respeita os limites dela: a conta é feita aqui
-## para a tela não mostrar o lado de fora da sala.
+## para a tela não mostrar o lado de fora da sala. Também não deixa o herói
+## sair da tela (perto da parede a câmera já começa longe dele).
 func _clamp_to_limits(goal: Vector2) -> Vector2:
 	var half: Vector2 = camera.get_viewport_rect().size / 2.0
 	var low: Vector2 = Vector2(camera.limit_left, camera.limit_top) + half
@@ -45,4 +48,7 @@ func _clamp_to_limits(goal: Vector2) -> Vector2:
 	if low.x > high.x or low.y > high.y:
 		return Vector2.ZERO
 	var base: Vector2 = camera.global_position.clamp(low, high)
-	return (base + goal).clamp(low, high) - base
+	var reach: Vector2 = half - Vector2.ONE * player_margin
+	var hero: Vector2 = camera.global_position
+	var center: Vector2 = (base + goal).clamp(hero - reach, hero + reach)
+	return center.clamp(low, high) - base

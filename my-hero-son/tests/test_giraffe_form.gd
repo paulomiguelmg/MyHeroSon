@@ -109,7 +109,7 @@ func _run() -> void:
 	await _frames(40)
 	Input.action_press(&"special")
 	Input.action_press(&"move_right")
-	await _frames(40)
+	await _frames(60)
 	_check(absf(_camera.offset.x - GIRAFFE_FORM.periscope_distance) < 1.0,
 		"periscópio desliza a câmera para a frente (%.0f)" % _camera.offset.x)
 	_check(absf(_player.global_position.x - 100.0) < 1.0, "olhando pelo periscópio o herói não anda")
@@ -117,14 +117,14 @@ func _run() -> void:
 	_check(sprite.animation == &"periscope", "no periscópio o pescoço estica (%s)" % sprite.animation)
 	Input.action_release(&"move_right")
 	Input.action_press(&"move_up")
-	await _frames(40)
+	await _frames(70)
 	_check(_camera.offset.x == 0.0 and _camera.offset.y < -50.0,
 		"periscópio com cima olha para o alto (%s)" % _camera.offset)
 	Input.action_release(&"move_up")
 	Input.action_release(&"special")
 	await _frames(2)
 	_check(sprite.animation == &"periscope_down", "soltar o especial faz o pescoço descer (%s)" % sprite.animation)
-	await _frames(40)
+	await _frames(60)
 	_check(_camera.offset == Vector2.ZERO, "soltar o especial volta a câmera")
 	_check(sprite.animation == &"idle", "depois o herói volta a ficar parado (%s)" % sprite.animation)
 
@@ -138,7 +138,21 @@ func _run() -> void:
 		"periscópio respeita o limite da câmera (centro %.0f)" % _camera.get_screen_center_position().x)
 	Input.action_release(&"special")
 	_camera.limit_right = 10000000
-	await _frames(40)
+	await _frames(60)
+
+	# 8b. Perto da parede (a câmera já começa longe do herói), ele não some da tela.
+	_camera.limit_left = 0
+	await _place(Vector2(100, FLOOR_Y))
+	Input.action_press(&"special")
+	await _frames(70)
+	var left_edge: float = _camera.get_screen_center_position().x - half_width
+	var margin: float = (_player.get_node("Periscope") as PeriscopeComponent).player_margin
+	_check(_player.global_position.x - left_edge >= margin - 1.0,
+		"perto da parede o herói continua na tela (%.0f px da borda)" % (_player.global_position.x - left_edge))
+	_check(_camera.offset.x > 0.0, "e a câmera ainda desliza um pouco (%.0f)" % _camera.offset.x)
+	Input.action_release(&"special")
+	_camera.limit_left = -10000000
+	await _frames(70)
 
 	# 9. Forma Base: tiro normal na hora e sem periscópio.
 	_check(form_component.switch_to(BASE_FORM), "volta para a Forma Base")
