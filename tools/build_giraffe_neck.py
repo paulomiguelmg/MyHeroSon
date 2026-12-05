@@ -22,6 +22,12 @@ FRAME = 64
 TALL = 128
 TOP_PAD = 32                 # folga em cima do quadro de 64 px
 NECK_ROW = 27                # primeira linha do corpo (o capacete fica acima)
+# O queixo do capacete desce mais na frente (lado do visor): nessas linhas,
+# da coluna indicada para a direita ainda é capacete, não corpo.
+CHIN_ROWS = {27: 34, 28: 34, 29: 36}
+# Contorno que fica no corpo embaixo do queixo (linha 29), para o ombro
+# não ficar "aberto" quando o capacete sobe.
+BODY_TOP_OUTLINE = (29, 36, 42)
 NECK_LEFT, NECK_RIGHT = 28, 36   # colunas do contorno do pescoço
 # Base do pescoço mais larga (px a mais de cada lado) nas últimas linhas.
 BASE_FLARE = [3, 2, 2, 1, 1]
@@ -66,12 +72,35 @@ def neck_layer(rise: int) -> Image.Image:
     return layer
 
 
+def is_head(x: int, y: int) -> bool:
+    if y < NECK_ROW:
+        return True
+    return y in CHIN_ROWS and x >= CHIN_ROWS[y]
+
+
+def split_head(base: Image.Image) -> tuple[Image.Image, Image.Image]:
+    """Separa capacete e corpo seguindo o contorno do queixo."""
+    head = Image.new('RGBA', base.size)
+    body = Image.new('RGBA', base.size)
+    src, hp, bp = base.load(), head.load(), body.load()
+    for y in range(FRAME):
+        for x in range(FRAME):
+            if is_head(x, y):
+                hp[x, y] = src[x, y]
+            else:
+                bp[x, y] = src[x, y]
+    row, start, end = BODY_TOP_OUTLINE
+    for x in range(start, end):
+        if src[x, row][3]:
+            bp[x, row] = OUTLINE
+    return head, body
+
+
 def build_frame(base: Image.Image, rise: int) -> Image.Image:
-    head = base.crop((0, 0, FRAME, NECK_ROW))
-    body = base.crop((0, NECK_ROW, FRAME, FRAME))
+    head, body = split_head(base)
     frame = Image.new('RGBA', (FRAME, TALL))
     frame.alpha_composite(neck_layer(rise))
-    frame.alpha_composite(body, (0, TOP_PAD + NECK_ROW))
+    frame.alpha_composite(body, (0, TOP_PAD))
     frame.alpha_composite(head, (0, TOP_PAD - rise))
     return frame
 
