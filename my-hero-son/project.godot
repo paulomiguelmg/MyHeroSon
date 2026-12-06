@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="MyHeroSon"
-run/main_scene="res://levels/rooms/room_boss_tiger.tscn"
+run/main_scene="res://levels/rooms/room_city_01.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="uid://xnvt2rup3ies"
 

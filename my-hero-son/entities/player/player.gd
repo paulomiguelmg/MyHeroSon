@@ -60,6 +60,8 @@ const INVINCIBLE_ALPHA: float = 0.3
 ## Tolerância (s) em que o dash ainda "conta" depois de acabar (ex.: para
 ## quebrar um bloco logo que o dash termina encostado nele).
 const DASH_IMPACT_GRACE: float = 0.1
+## Grupo do herói (inimigos como a torre acham o alvo por ele).
+const GROUP: StringName = &"player"
 ## Cria ações de input que faltarem num project.godot antigo (ex.: Xogot).
 const InputDefaults: GDScript = preload("res://entities/player/input_defaults.gd")
 
@@ -74,6 +76,8 @@ const InputDefaults: GDScript = preload("res://entities/player/input_defaults.gd
 @export_group("")
 ## Só a primeira Forma vem liberada; as outras dependem do GameState.
 @export var require_form_unlocks: bool = false
+## Mostra o nome do estado em cima do herói (ajuda a depurar).
+@export var show_state_label: bool = false
 
 ## Forma atual (quem decide é o FormComponent; o Player só aplica).
 var form: FormData
@@ -117,6 +121,8 @@ var _periscope_down_timer: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
+	_state_label.visible = show_state_label
 	InputDefaults.ensure_actions()
 	_form_component.require_unlocks = require_form_unlocks
 	apply_form(_form_component.get_current_form())

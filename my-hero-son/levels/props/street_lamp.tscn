@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/props/street_lamp.png" id="1_lamp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/lamp_glow.png" id="2_glow"]
+
+[sub_resource type="CanvasItemMaterial" id="Add"]
+blend_mode = 1
+
+[node name="StreetLamp" type="Node2D"]
+z_index = -2
+
+[node name="Lamp" type="Sprite2D" parent="."]
+texture = ExtResource("1_lamp")
+centered = false
+offset = Vector2(-12, -80)
+
+[node name="Glow" type="Sprite2D" parent="."]
+material = SubResource("Add")
+position = Vector2(7, -66)
+texture = ExtResource("2_glow")
+centered = false
+offset = Vector2(-24, 0)
