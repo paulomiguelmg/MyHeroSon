@@ -29,7 +29,7 @@ func get_ground_state() -> StringName:
 
 ## Ações comuns no ar (wall-jump e dash aéreo). Retorna true se trocou de estado.
 func try_air_actions() -> bool:
-	if player.wants_jump() and player.form.can_wall_jump and player.get_adjacent_wall() != 0:
+	if player.wants_jump() and player.get_wall_jump_side() != 0:
 		change_state(WALL_JUMP)
 		return true
 	if try_swoop():

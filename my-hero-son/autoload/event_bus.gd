@@ -26,6 +26,11 @@ signal boss_health_changed(current: int, maximum: int)
 @warning_ignore("unused_signal")
 signal boss_defeated(boss_id: StringName)
 
+## Pede um tremor de tela: `strength` em px, `duration` em segundos.
+## A câmera do herói (PlayerCamera) atende; chefes e explosões podem pedir.
+@warning_ignore("unused_signal")
+signal screen_shake_requested(strength: float, duration: float)
+
 ## Mensagem curta no centro da tela (avisos, Forma obtida...).
 @warning_ignore("unused_signal")
 signal hud_message(text: String)

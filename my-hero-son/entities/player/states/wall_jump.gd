@@ -10,7 +10,7 @@ var _lock_timer: float = 0.0
 
 
 func enter(_previous_state: StringName, _data: Dictionary) -> void:
-	_wall_side = player.get_adjacent_wall()
+	_wall_side = player.get_wall_jump_side()
 	if _wall_side == 0:
 		_wall_side = -player.facing
 

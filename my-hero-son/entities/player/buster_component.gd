@@ -16,6 +16,8 @@ extends Node2D
 signal fired(level: int)
 
 const SMALL_SHOT_GROUP: StringName = &"player_small_shot"
+## Nível da carga máxima (o tiro grande, ou a revoada do Morcego).
+const MAX_CHARGE_LEVEL: int = 2
 ## Animação do sprite do tiro para cada nível.
 const SHOT_ANIMATIONS: Array[StringName] = [&"small", &"medium", &"large"]
 ## Quantas faíscas giram em volta durante a carga.
@@ -103,7 +105,7 @@ func get_charge_level() -> int:
 		return 0
 	var data: BusterData = get_data()
 	if _charge_time >= data.charge_level_2_time:
-		return 2
+		return MAX_CHARGE_LEVEL
 	if _charge_time >= data.charge_level_1_time:
 		return 1
 	return 0
