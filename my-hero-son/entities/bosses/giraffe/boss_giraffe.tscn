@@ -40,6 +40,7 @@ display_name = "GIRAFA"
 max_fall_speed = 900.0
 shot_scene = ExtResource("2_shot")
 shockwave_scene = ExtResource("3_wave")
+defeat_area = Rect2(-48, -116, 96, 108)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -50)

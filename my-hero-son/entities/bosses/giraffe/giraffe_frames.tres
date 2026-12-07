@@ -3,6 +3,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/giraffe/giraffe_idle.png" id="1_idle"]
 [ext_resource type="Texture2D" path="res://assets/sprites/giraffe/giraffe_trot.png" id="2_trot"]
 [ext_resource type="Texture2D" path="res://assets/sprites/giraffe/giraffe_stomp.png" id="3_stomp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/giraffe/giraffe_aim.png" id="4_aim"]
+[ext_resource type="Texture2D" path="res://assets/sprites/giraffe/giraffe_leap.png" id="5_leap"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_idle0"]
 atlas = ExtResource("1_idle")
@@ -51,7 +53,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_idle0")
+"texture": ExtResource("4_aim")
 }],
 "loop": false,
 "name": &"aim",
@@ -87,4 +89,12 @@ animations = [{
 "loop": false,
 "name": &"stomp",
 "speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_leap")
+}],
+"loop": false,
+"name": &"leap",
+"speed": 5.0
 }]

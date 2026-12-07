@@ -15,6 +15,7 @@ func enter(_previous_state: StringName, _data: Dictionary) -> void:
 	boss.face_target()
 	boss.set_pose(BossGiraffe.POSE_STOMP)
 	boss.set_telegraph(true)
+	boss.spawn_glint(boss.stomp_glint_point, BossGiraffe.GLINT_COLOR)
 	_phase = Phase.TELEGRAPH
 	_timer = boss.stomp_telegraph_time
 
@@ -30,6 +31,7 @@ func physics_update(delta: float) -> void:
 			boss.set_telegraph(false)
 			boss.set_pose(BossGiraffe.POSE_IDLE)
 			boss.set_stomp_active(true)
+			boss.ground_impact()
 			if boss.is_enraged():
 				boss.spawn_shockwaves()
 			_phase = Phase.ACTIVE

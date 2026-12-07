@@ -37,10 +37,13 @@ func _ready() -> void:
 func _run() -> void:
 	# 1. A apresentação termina e a luta começa.
 	var frames: int = 0
+	var contact_in_intro: bool = false
 	while _state() == &"Intro" and frames < INTRO_TIMEOUT_FRAMES:
+		contact_in_intro = contact_in_intro or _boss.contact_hitbox.active
 		await _frames(1)
 		frames += 1
 	_check(frames < INTRO_TIMEOUT_FRAMES, "a Girafa sai da apresentação")
+	_check(not contact_in_intro, "na apresentação, encostar na Girafa não machuca")
 	_check(not _boss.health.invulnerable, "a Girafa pode levar dano depois da apresentação")
 	# Daqui em diante ela só ataca quando o teste mandar.
 	_boss.idle_time = 999.0
@@ -53,6 +56,8 @@ func _run() -> void:
 	_boss.get_node("StateMachine").transition_to(&"Snipe")
 	await _frames(5)
 	_check(_laser.visible, "mirando, o laser aparece")
+	_check(_pose() == BossGiraffe.POSE_AIM, "mirando, ela apoia o rifle no ombro (pose aim)")
+	_check(_laser.width == BossGiraffe.LASER_AIM_WIDTH, "mirando, o laser é fino")
 	var first_end: Vector2 = _laser.to_global(_laser.points[1])
 	_place_player(Vector2(120, FLOOR_Y))
 	await _frames(3)
@@ -71,6 +76,8 @@ func _run() -> void:
 	_place_player(Vector2(120, FLOOR_Y))
 	_boss.get_node("StateMachine").transition_to(&"Snipe")
 	await _frames(int(_boss.aim_time * 60.0) + 3)
+	_check(_laser.width == BossGiraffe.LASER_LOCK_WIDTH, "travada, o laser fica grosso")
+	_check(_count_glints() > 0, "travada, brilha a boca do rifle")
 	_place_player(Vector2(250, FLOOR_Y))
 	before = _player.get_health().current_health
 	await _frames(int(_boss.lock_time * 60.0) + 40)
@@ -92,6 +99,7 @@ func _run() -> void:
 	await _frames(RECOVER_FRAMES)
 	before = _player.get_health().current_health
 	_boss.get_node("StateMachine").transition_to(&"Stomp")
+	_check(_count_glints() > 0, "pisão: brilho de aviso na pata erguida")
 	await _frames(int(_boss.stomp_telegraph_time * 60.0) + 6)
 	_check(_player.get_health().current_health < before, "o pisão pega quem está embaixo da barriga")
 
@@ -114,6 +122,7 @@ func _run() -> void:
 	_boss.get_node("StateMachine").transition_to(&"Trot")
 	await _frames(10)
 	_check(not _boss.is_on_floor(), "encurralada, salta")
+	_check(_pose() == BossGiraffe.POSE_LEAP, "no salto, encolhe as patas (pose leap)")
 	await _wait_idle()
 	_boss.contact_hitbox.active = false
 	_check(_boss.global_position.x < _player.global_position.x - 20.0, "o salto passa para o outro lado do herói (x %.0f)" % _boss.global_position.x)
@@ -183,12 +192,49 @@ func _run() -> void:
 	await _frames(40)
 	_check(_boss.health.current_health == before - 1, "tiro normal acerta a Girafa")
 
-	# 11. Derrota: some, fica marcada e a vitória aparece.
-	_boss.health.take_damage(999, _player.global_position)
-	await _frames(150)
+	# 11. Derrota: explosões, some, fica marcada e a vitória aparece.
+	await _check_defeat(func() -> void: _boss.fire_shot(Vector2.LEFT))
 	_check(GameState.is_boss_defeated(&"giraffe"), "Girafa marcada como derrotada")
 	_check(not is_instance_valid(_boss), "a Girafa some depois da morte")
 	_check(_arena.exit_hint.visible, "a mensagem de vitória aparece")
+
+
+## Quantos brilhos de aviso (BossGlint) estão na cena agora.
+func _count_glints() -> int:
+	return _arena.get_children().filter(func(n: Node) -> bool: return n is BossGlint).size()
+
+
+## Quantas explosões estão na cena agora.
+func _count_explosions() -> int:
+	return _arena.get_children().filter(func(n: Node) -> bool: return n is Explosion).size()
+
+
+## Pose atual do sprite do chefe.
+func _pose() -> StringName:
+	return (_boss.get_node("Visual/Sprite") as AnimatedSprite2D).animation
+
+
+## Derrota: explosões em sequência, o chefe ainda pisca um tempo, os tiros
+## dele somem e ele some no fim. Devolve quando terminou (ou desistiu).
+func _check_defeat(projectile_maker: Callable) -> void:
+	projectile_maker.call()
+	await _frames(1)
+	var boss_projectiles: int = get_tree().get_nodes_in_group(Boss.PROJECTILE_GROUP).size()
+	_check(boss_projectiles > 0, "antes da derrota há tiro do chefe na tela")
+	_boss.health.take_damage(999, _player.global_position)
+	await _frames(2)
+	_check(get_tree().get_nodes_in_group(Boss.PROJECTILE_GROUP).is_empty(), "na derrota, os tiros do chefe somem")
+	_check(not _boss.contact_hitbox.active, "na derrota, encostar no chefe não machuca")
+	var max_explosions: int = 0
+	for i: int in 40:
+		await _frames(1)
+		max_explosions = maxi(max_explosions, _count_explosions())
+	_check(max_explosions >= 2, "na derrota saem explosões em sequência (%d juntas)" % max_explosions)
+	_check(is_instance_valid(_boss), "o chefe ainda está na tela durante a explosão")
+	for i: int in 300:
+		if not is_instance_valid(_boss):
+			break
+		await _frames(1)
 
 
 func _state() -> StringName:
