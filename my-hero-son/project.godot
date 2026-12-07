@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="MyHeroSon"
-run/main_scene="res://levels/rooms/room_city_01.tscn"
+run/main_scene="res://ui/menus/title_screen.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="uid://xnvt2rup3ies"
 
@@ -32,6 +32,10 @@ window/stretch/scale_mode="integer"
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/github_updater/plugin.cfg")
+
+[gui]
+
+theme/custom="res://ui/theme/game_theme.tres"
 
 [input]
 
