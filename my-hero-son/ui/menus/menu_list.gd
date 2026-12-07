@@ -64,6 +64,8 @@ func get_buttons() -> Array[Button]:
 
 
 func focus_first() -> void:
+	if not is_inside_tree():  # chamada adiada depois de trocar de cena
+		return
 	var buttons: Array[Button] = get_buttons()
 	if not buttons.is_empty():
 		buttons[0].grab_focus()
