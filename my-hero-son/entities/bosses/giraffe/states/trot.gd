@@ -21,8 +21,8 @@ func enter(_previous_state: StringName, _data: Dictionary) -> void:
 		var landing: Vector2 = boss.global_position + Vector2(_direction * boss.leap_distance, 0.0)
 		_leap_speed = boss.start_leap_to(landing, boss.leap_over_apex_margin)
 	boss.set_facing(_direction)
-	boss.set_pose(BossGiraffe.POSE_TROT)
-	_timer = boss.trot_max_time
+	boss.set_pose(BossGiraffe.POSE_LEAP if _leaping else BossGiraffe.POSE_TROT)
+	_timer = boss.leap_max_time if _leaping else boss.trot_max_time
 
 
 func physics_update(delta: float) -> void:
@@ -46,6 +46,7 @@ func _leap_update() -> void:
 	if not boss.is_on_floor():
 		_left_floor = true
 	elif _left_floor or _timer <= 0.0:
+		boss.ground_impact()
 		change_state(IDLE)
 
 

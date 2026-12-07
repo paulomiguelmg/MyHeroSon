@@ -37,13 +37,19 @@ func _run() -> void:
 	var frames: int = 0
 	var saw_missile: bool = false
 	var saw_open: bool = false
+	var contact_in_intro: bool = false
+	var max_trail: int = 0
 	while _state() == &"Intro" and frames < INTRO_TIMEOUT_FRAMES:
+		contact_in_intro = contact_in_intro or _boss.contact_hitbox.active
 		await _frames(1)
 		frames += 1
+		max_trail = maxi(max_trail, _arena.get_children().filter(func(n: Node) -> bool: return n is Sprite2D).size())
 		saw_missile = saw_missile or (_boss.get_pose() == BossBat.POSE_DIVE and _boss.velocity.length() > 100.0)
 		saw_open = saw_open or _boss.get_pose() == BossBat.POSE_ARRIVE
 	_check(saw_missile, "ela chega como míssil, de asas fechadas")
 	_check(saw_open, "ao parar ela abre as asas (pose arrive)")
+	_check(not contact_in_intro, "na chegada, encostar nela não machuca")
+	_check(max_trail >= 3, "no mergulho da chegada fica um rastro de míssil (%d cópias)" % max_trail)
 	_check(frames < INTRO_TIMEOUT_FRAMES, "o Morcego sai da apresentação")
 	_check(not _boss.health.invulnerable, "o Morcego pode levar dano depois da apresentação")
 	_check(absf(_boss.global_position.y - _boss.hover_y) < 12.0,
@@ -51,6 +57,9 @@ func _run() -> void:
 	# Daqui em diante ele só ataca quando o teste mandar.
 	_boss.idle_time = 999.0
 	_boss.enraged_idle_time = 999.0
+	# O Pairar já começou com a espera antiga: recomeça com a nova (senão
+	# ele pode sortear um ataque no meio do teste).
+	_go(&"Hover")
 	_boss.contact_hitbox.active = false
 
 	# 2. Pairando: fica ao lado do herói (nunca bem em cima) e na altura de voo.
@@ -67,6 +76,8 @@ func _run() -> void:
 	_clear_waves()
 	var health_before: int = _player.get_health().current_health
 	_go(&"Sonic")
+	_check(_boss.get_pose() == BossBat.POSE_SCREAM, "no grito ela abre bem as asas (pose scream)")
+	_check(_count_glints() > 0, "no grito a boca brilha (aviso)")
 	await _wait_waves()
 	_check(_count_waves() == 3, "solta um leque de 3 ondas (%d)" % _count_waves())
 	await _frames(70)
@@ -108,8 +119,17 @@ func _run() -> void:
 	await _hover_at(Vector2(350, _boss.hover_y), Vector2(200, FLOOR_Y))
 	health_before = _player.get_health().current_health
 	_go(&"Dive", {"land": false})
-	await _frames(int(_boss.dive_telegraph_time * 60.0) + 2)
+	var sight: Line2D = _boss.get_node("DiveSight") as Line2D
+	await _frames(3)
+	_check(sight.visible, "no aviso do rasante aparece a linha de mira")
+	var sight_end: Vector2 = sight.to_global(sight.points[1])
+	_check(sight_end.distance_to(_player.global_position) < 40.0, "a linha de mira aponta para o herói")
+	await _frames(int((_boss.dive_telegraph_time - _boss.dive_lock_time) * 60.0) + 2)
+	_check(sight.default_color == BossBat.DIVE_SIGHT_LOCK_COLOR, "no fim do aviso a mira trava (linha clara)")
+	# Sair da linha já na trava (antes do mergulho) também escapa.
 	_place_player(Vector2(560, FLOOR_Y))
+	await _frames(int(_boss.dive_lock_time * 60.0) + 2)
+	_check(not sight.visible, "mergulhando, a linha de mira some")
 	health_before = _player.get_health().current_health
 	await _frames(100)
 	_check(_player.get_health().current_health == health_before, "sair da linha depois da trava escapa do rasante")
@@ -188,10 +208,17 @@ func _run() -> void:
 	# 10. Vitória: os morceguinhos estouram e a saída aparece.
 	_check(_boss.count_minions() > 0, "ainda há morceguinho vivo antes da vitória")
 	_place_player(Vector2(120, FLOOR_Y))
+	_boss.emit_sonic_waves()
 	_boss.health.take_damage(_boss.health.current_health, Vector2.ZERO)
 	await _frames(5)
 	_check(_boss.count_minions() == 0, "na derrota, os morceguinhos estouram junto")
-	for i: int in 200:
+	_check(get_tree().get_nodes_in_group(Boss.PROJECTILE_GROUP).is_empty(), "na derrota, as ondas somem")
+	var max_explosions: int = 0
+	for i: int in 40:
+		await _frames(1)
+		max_explosions = maxi(max_explosions, _arena.get_children().filter(func(n: Node) -> bool: return n is Explosion).size())
+	_check(max_explosions >= 2, "na derrota saem explosões em sequência (%d juntas)" % max_explosions)
+	for i: int in 300:
 		await _frames(1)
 		if _arena.exit_hint.visible:
 			break
@@ -225,6 +252,11 @@ func _count_dive_landings_reset() -> bool:
 
 func _go(state: StringName, data: Dictionary = {}) -> void:
 	_boss.get_node("StateMachine").transition_to(state, data)
+
+
+## Quantos brilhos de aviso (BossGlint) estão na cena agora.
+func _count_glints() -> int:
+	return _arena.get_children().filter(func(n: Node) -> bool: return n is BossGlint).size()
 
 
 func _state() -> StringName:

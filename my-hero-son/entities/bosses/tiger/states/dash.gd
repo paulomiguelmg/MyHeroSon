@@ -32,6 +32,7 @@ func physics_update(delta: float) -> void:
 		return
 	_run_timer -= delta
 	if boss.is_on_wall():
+		boss.wall_impact()
 		change_state(STUNNED)
 		return
 	if _run_timer <= 0.0:

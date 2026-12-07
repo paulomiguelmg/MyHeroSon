@@ -2,7 +2,9 @@ extends BossBatState
 
 ## Chegada como míssil: ela entra na diagonal pelo alto, de asas fechadas
 ## (pose de mergulho), freia na altura de voo e abre as asas (pose `arrive`).
-## Depois de uma pausa curta a luta começa. Enquanto isso não leva dano.
+## Rastro de míssil no mergulho; ao frear, faíscas, tremor e os olhos
+## acendem. Depois de uma pausa curta a luta começa. Enquanto isso não leva
+## dano nem machuca por contato.
 
 enum Phase { DIVE, OPEN, PAUSE }
 
@@ -16,6 +18,7 @@ var _saved_mask: int = 0
 
 func enter(_previous_state: StringName, _data: Dictionary) -> void:
 	boss.health.invulnerable = true
+	boss.contact_hitbox.active = false
 	_phase = Phase.DIVE
 	_goal = Vector2(boss.global_position.x, boss.hover_y)
 	# Vem do lado do herói: passa por cima dele e para do outro lado.
@@ -35,11 +38,13 @@ func physics_update(delta: float) -> void:
 	match _phase:
 		Phase.DIVE:
 			boss.fly_toward(_goal, boss.intro_dive_speed, delta)
+			boss.update_afterimages(delta)
 			if boss.global_position.distance_to(_goal) < 2.0:
 				boss.velocity = Vector2.ZERO
 				boss.collision_mask = _saved_mask
 				_phase = Phase.OPEN
 				boss.play_pose(BossBat.POSE_ARRIVE)
+				_brake()
 		Phase.OPEN:
 			boss.velocity = Vector2.ZERO
 			if boss.is_pose_finished():
@@ -58,5 +63,13 @@ func exit() -> void:
 	if boss.collision_mask == 0:
 		boss.collision_mask = _saved_mask
 	boss.health.invulnerable = false
+	boss.contact_hitbox.active = true
 	boss.play_pose(BossBat.POSE_HOVER)
 	boss.begin_fight()
+
+
+## Freou: faíscas para a frente do mergulho, tremor e os olhos acendem.
+func _brake() -> void:
+	boss.spawn_sparks(boss.global_position + _direction * 24.0, _direction, BossBat.SPARK_COLOR, 14)
+	boss.heavy_impact()
+	boss.spawn_glint(boss.eyes_point, BossBat.GLINT_COLOR)

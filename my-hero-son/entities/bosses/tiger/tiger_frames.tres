@@ -3,6 +3,9 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/tiger/tiger_idle.png" id="1_idle"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tiger/tiger_crouch.png" id="2_crouch"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tiger/tiger_charge.png" id="3_charge"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiger/tiger_cannon_high.png" id="4_cannon_high"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiger/tiger_claw_windup.png" id="5_claw_windup"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiger/tiger_claw_strike.png" id="6_claw_strike"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_idle0"]
 atlas = ExtResource("1_idle")
@@ -39,5 +42,37 @@ animations = [{
 }],
 "loop": false,
 "name": &"charge",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle0")
+}],
+"loop": false,
+"name": &"cannon_low",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_cannon_high")
+}],
+"loop": false,
+"name": &"cannon_high",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_claw_windup")
+}],
+"loop": false,
+"name": &"claw_windup",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_claw_strike")
+}],
+"loop": false,
+"name": &"claw_strike",
 "speed": 5.0
 }]

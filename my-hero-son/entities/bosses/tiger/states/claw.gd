@@ -1,7 +1,7 @@
 extends BossTigerState
 
-## Garras: aviso rápido, um bote curto com a área de dano ligada e
-## uma pausa de recuperação.
+## Garras: ergue a garra (pose de aviso com brilho), dá um bote curto com a
+## área de dano ligada (pose do golpe + risco âmbar) e se recupera.
 
 enum Phase { TELEGRAPH, SWING, RECOVER }
 
@@ -14,6 +14,8 @@ func enter(_previous_state: StringName, _data: Dictionary) -> void:
 	_phase = Phase.TELEGRAPH
 	_timer = boss.claw_telegraph_time
 	boss.set_telegraph(true)
+	boss.set_pose(BossTiger.POSE_CLAW_WINDUP)
+	boss.spawn_glint(boss.claw_glint_point, BossTiger.GLINT_COLOR)
 
 
 func physics_update(delta: float) -> void:
@@ -26,6 +28,7 @@ func physics_update(delta: float) -> void:
 				_phase = Phase.SWING
 				_timer = boss.claw_active_time
 				boss.set_telegraph(false)
+				boss.set_pose(BossTiger.POSE_CLAW_STRIKE)
 				boss.set_claw_active(true)
 		Phase.SWING:
 			boss.velocity.x = boss.facing * boss.claw_lunge_speed
@@ -42,3 +45,4 @@ func physics_update(delta: float) -> void:
 func exit() -> void:
 	boss.set_telegraph(false)
 	boss.set_claw_active(false)
+	boss.set_pose(BossTiger.POSE_IDLE)

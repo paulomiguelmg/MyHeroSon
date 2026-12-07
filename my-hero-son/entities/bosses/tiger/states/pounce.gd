@@ -6,6 +6,7 @@ extends BossTigerState
 var _telegraph_timer: float = 0.0
 var _airborne: bool = false
 var _jumped: bool = false
+var _air_timer: float = 0.0
 
 
 func enter(_previous_state: StringName, _data: Dictionary) -> void:
@@ -13,6 +14,7 @@ func enter(_previous_state: StringName, _data: Dictionary) -> void:
 	_telegraph_timer = boss.pounce_telegraph_time
 	_airborne = false
 	_jumped = false
+	_air_timer = boss.pounce_max_time
 	boss.set_pose(BossTiger.POSE_CROUCH)
 	boss.set_telegraph(true)
 
@@ -25,10 +27,15 @@ func physics_update(delta: float) -> void:
 		if _telegraph_timer <= 0.0:
 			_jump()
 		return
+	_air_timer -= delta
 	if not boss.is_on_floor():
 		_airborne = true
-	elif _airborne:
+		if _air_timer <= 0.0:
+			# segurança: preso no ar (não deve acontecer); cai reto
+			boss.velocity.x = 0.0
+	elif _airborne or _air_timer <= 0.0:
 		boss.velocity.x = 0.0
+		boss.land_impact()
 		if boss.is_enraged():
 			boss.spawn_shockwaves()
 		change_state(IDLE)

@@ -11,7 +11,8 @@ extends Boss
 ## - Furioso: solta um enxame de morceguinhos que perseguem o herói.
 ## A origem do Morcego é o centro do corpo (ele voa; os pés não importam).
 ## Arte: robô-morcego fêmea (PixelLab). Poses: `hover` (asas batendo),
-## `dive` (mergulho, asas fechadas) e `landed` (agachada no chão).
+## `dive` (mergulho, asas fechadas), `landed` (agachada no chão) e
+## `scream` (asas bem abertas, grito sônico).
 
 const TELEGRAPH_COLOR: Color = Color(1.0, 0.4, 0.4)
 ## Altura (px) do peito do herói acima dos pés (alvo das ondas e do rasante).
@@ -25,6 +26,16 @@ const POSE_DIVE: StringName = &"dive"
 const POSE_LANDED: StringName = &"landed"
 ## Chegada: freia depois do mergulho e abre as asas (toca uma vez).
 const POSE_ARRIVE: StringName = &"arrive"
+## Grito sônico (leque de ondas): asas bem abertas, boca brilhando.
+const POSE_SCREAM: StringName = &"scream"
+## Cor rosa da energia dela (olhos, núcleo, rastro e avisos).
+const GLINT_COLOR: Color = Color(1.0, 0.35, 0.7)
+const SPARK_COLOR: Color = Color(1.0, 0.75, 0.9)
+## Rastro do mergulho: cópias da pose que somem (cor e tempo em s).
+const AFTERIMAGE_COLOR: Color = Color(1.0, 0.4, 0.75, 0.55)
+const AFTERIMAGE_TIME: float = 0.22
+const DIVE_SIGHT_COLOR: Color = Color(1.0, 0.35, 0.7, 0.6)
+const DIVE_SIGHT_LOCK_COLOR: Color = Color(1.0, 0.85, 0.95, 0.9)
 
 @export_group("Voo")
 ## Altura (y global, centro do corpo) em que ele paira.
@@ -49,6 +60,17 @@ const POSE_ARRIVE: StringName = &"arrive"
 ## na altura de voo. Distância (px, na horizontal e na vertical) e velocidade.
 @export var intro_dive_distance: float = 230.0
 @export var intro_dive_speed: float = 520.0
+## Intervalo (s) entre as cópias do rastro de míssil.
+@export var afterimage_interval: float = 0.035
+## Tremor ao frear na chegada e ao pousar (px, s).
+@export var arrive_shake_strength: float = 2.5
+@export var arrive_shake_time: float = 0.3
+
+@export_group("Avisos")
+## Olhos e boca (olhando para a direita, em volta da origem no tronco),
+## onde brilham os avisos de ataque.
+@export var eyes_point: Vector2 = Vector2(0, -27)
+@export var mouth_point: Vector2 = Vector2(4, -10)
 
 @export_group("Onda sonora")
 @export var wave_scene: PackedScene
@@ -60,6 +82,9 @@ const POSE_ARRIVE: StringName = &"arrive"
 
 @export_group("Rasante")
 @export var dive_telegraph_time: float = 0.5
+## Fim do aviso (s) com a mira já travada (a linha fica clara e para de
+## seguir o herói): quem sai da linha nessa hora escapa.
+@export var dive_lock_time: float = 0.18
 @export var dive_speed: float = 420.0
 ## A cada quantos rasantes ele pousa (e fica vulnerável no chão).
 @export var dives_per_landing: int = 2
@@ -79,10 +104,12 @@ const POSE_ARRIVE: StringName = &"arrive"
 var dives_until_landing: int = 0
 
 var _bob_phase: float = 0.0
+var _afterimage_timer: float = 0.0
 
 @onready var contact_hitbox: HitboxComponent = $ContactHitbox
 @onready var _visual: Node2D = $Visual
 @onready var _sprite: AnimatedSprite2D = $Visual/Sprite
+@onready var _dive_sight: Line2D = $DiveSight
 @onready var _state_machine: StateMachine = $StateMachine
 @onready var _state_label: Label = $StateLabel
 
@@ -90,12 +117,15 @@ var _bob_phase: float = 0.0
 func _ready() -> void:
 	super()
 	flash_target = _visual
+	shake_target = _visual
+	hide_dive_sight()
 	dives_until_landing = dives_per_landing
 	for child: Node in _state_machine.get_children():
 		var state: BossBatState = child as BossBatState
 		if state:
 			state.boss = self
 	set_facing(facing)
+	_state_label.visible = show_state_label
 	_state_machine.state_changed.connect(_on_state_changed)
 	_state_machine.start()
 
@@ -118,6 +148,43 @@ func get_pose() -> StringName:
 ## A pose atual terminou de tocar (para poses que não repetem, como a chegada).
 func is_pose_finished() -> bool:
 	return not _sprite.is_playing()
+
+
+## Rastro de míssil: chame a cada quadro enquanto ela mergulha. Deixa
+## cópias rosadas da pose atual que somem.
+func update_afterimages(delta: float) -> void:
+	_afterimage_timer -= delta
+	if _afterimage_timer > 0.0:
+		return
+	_afterimage_timer = afterimage_interval
+	var texture: Texture2D = _sprite.sprite_frames.get_frame_texture(_sprite.animation, _sprite.frame)
+	var ghost := Sprite2D.new()
+	ghost.texture = texture
+	ghost.offset = _sprite.offset
+	ghost.scale = _visual.scale
+	ghost.modulate = AFTERIMAGE_COLOR
+	ghost.global_position = _sprite.global_position
+	get_parent().add_child(ghost)
+	var tween: Tween = ghost.create_tween()
+	tween.tween_property(ghost, "modulate:a", 0.0, AFTERIMAGE_TIME)
+	tween.tween_callback(ghost.queue_free)
+
+
+## Linha da mira do rasante (do corpo até `point`). `locked` = travada.
+func show_dive_sight(point: Vector2, locked: bool) -> void:
+	_dive_sight.points = PackedVector2Array([Vector2.ZERO, to_local(point)])
+	_dive_sight.default_color = DIVE_SIGHT_LOCK_COLOR if locked else DIVE_SIGHT_COLOR
+	_dive_sight.visible = true
+
+
+func hide_dive_sight() -> void:
+	_dive_sight.visible = false
+
+
+## Impacto forte (chegada, pouso): tremor no corpo e na tela.
+func heavy_impact() -> void:
+	shake(arrive_shake_strength, arrive_shake_time)
+	request_screen_shake(arrive_shake_strength, arrive_shake_time)
 
 
 ## Ponto onde ele quer pairar agora: ao lado do herói, na altura de voo.
@@ -187,7 +254,7 @@ func emit_sonic_waves() -> void:
 		wave.direction = int(signf(direction.x)) if direction.x != 0.0 else facing
 		wave.rotation = direction.angle()
 		wave.global_position = global_position + direction * 20.0
-		get_parent().add_child(wave)
+		add_projectile(wave)
 
 
 ## Solta morceguinhos em volta do corpo (respeitando o máximo vivo).

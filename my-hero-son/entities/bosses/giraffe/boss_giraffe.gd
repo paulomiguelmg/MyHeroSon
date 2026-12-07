@@ -27,6 +27,14 @@ const POSE_IDLE: StringName = &"idle"
 const POSE_AIM: StringName = &"aim"
 const POSE_TROT: StringName = &"trot"
 const POSE_STOMP: StringName = &"stomp"
+## No ar (salto para o poleiro, descida e salto por cima do herói).
+const POSE_LEAP: StringName = &"leap"
+## Cor do brilho de aviso (mira travada e pata erguida).
+const GLINT_COLOR: Color = Color(1.0, 0.35, 0.3)
+const DUST_COLOR: Color = Color(0.75, 0.72, 0.68)
+## Espessura (px) do laser mirando e travado.
+const LASER_AIM_WIDTH: float = 1.0
+const LASER_LOCK_WIDTH: float = 2.0
 
 @export_group("Comportamento")
 ## Pausa (s) entre ataques.
@@ -41,13 +49,13 @@ const POSE_STOMP: StringName = &"stomp"
 
 @export_group("Rifle")
 @export var shot_scene: PackedScene
-## Boca do rifle (olhando para a direita, origem nos pés).
-@export var muzzle_offset: Vector2 = Vector2(54, -64)
+## Boca do rifle na pose de mira `aim` (olhando para a direita, origem nos pés).
+@export var muzzle_offset: Vector2 = Vector2(72, -86)
 ## Tempo (s) com o laser seguindo o herói antes de travar.
 @export var aim_time: float = 1.0
 @export var enraged_aim_time: float = 0.7
 ## Tempo (s) com a mira travada (laser piscando): a janela para sair da linha.
-@export var lock_time: float = 0.3
+@export var lock_time: float = 0.35
 ## Na rajada (furiosa), a mira entre um tiro e outro é mais curta.
 @export var burst_aim_time: float = 0.35
 @export var enraged_shots: int = 3
@@ -57,6 +65,11 @@ const POSE_STOMP: StringName = &"stomp"
 @export var stomp_telegraph_time: float = 0.4
 @export var stomp_active_time: float = 0.12
 @export var stomp_recover_time: float = 0.35
+## Onde brilha o aviso do pisão (casco da pata erguida na pose `stomp`).
+@export var stomp_glint_point: Vector2 = Vector2(26, -22)
+## Tremor de tela do pisão e dos pousos (px, s).
+@export var stomp_shake_strength: float = 3.0
+@export var stomp_shake_time: float = 0.2
 @export var shockwave_scene: PackedScene
 
 @export_group("Trote")
@@ -73,6 +86,8 @@ const POSE_STOMP: StringName = &"stomp"
 ## No salto por cima do herói, o arco é mais baixo (não bate embaixo do
 ## poleiro). A barriga já passa por cima da cabeça do Max.
 @export var leap_over_apex_margin: float = 16.0
+## Segurança: tempo máximo (s) de qualquer salto.
+@export var leap_max_time: float = 2.5
 
 @export_group("Poleiro")
 ## Onde ela pousa em cada poleiro (pés, posição global). Vazio = sem poleiro.
@@ -100,6 +115,7 @@ var floor_y: float = 0.0
 func _ready() -> void:
 	super()
 	flash_target = _sprite
+	shake_target = _visual
 	for child: Node in _state_machine.get_children():
 		var state: BossGiraffeState = child as BossGiraffeState
 		if state:
@@ -107,6 +123,7 @@ func _ready() -> void:
 	set_stomp_active(false)
 	hide_laser()
 	set_facing(facing)
+	_state_label.visible = show_state_label
 	_state_machine.state_changed.connect(_on_state_changed)
 	_state_machine.start()
 
@@ -197,8 +214,8 @@ func get_target_point() -> Vector2:
 
 
 ## Mostra o laser saindo do rifle na direção pedida, até a primeira parede.
-## `locked` = mira travada (laser claro, prestes a atirar).
-func show_laser(direction: Vector2, locked: bool) -> void:
+## `locked` = mira travada (laser grosso); `bright` = clarão do pisca-pisca da trava.
+func show_laser(direction: Vector2, locked: bool, bright: bool = false) -> void:
 	var start: Vector2 = get_muzzle_position()
 	var end: Vector2 = start + direction * LASER_MAX_LENGTH
 	var query := PhysicsRayQueryParameters2D.create(start, end, 1)
@@ -206,7 +223,8 @@ func show_laser(direction: Vector2, locked: bool) -> void:
 	if not hit.is_empty():
 		end = hit.position
 	_laser.points = PackedVector2Array([to_local(start), to_local(end)])
-	_laser.default_color = LASER_LOCK_COLOR if locked else LASER_AIM_COLOR
+	_laser.default_color = LASER_LOCK_COLOR if bright else LASER_AIM_COLOR
+	_laser.width = LASER_LOCK_WIDTH if locked else LASER_AIM_WIDTH
 	_laser.visible = true
 
 
@@ -223,7 +241,8 @@ func fire_shot(direction: Vector2) -> void:
 	shot.direction = facing
 	shot.rotation = direction.angle()
 	shot.global_position = get_muzzle_position()
-	get_parent().add_child(shot)
+	add_projectile(shot)
+	shake(1.0, 0.08)
 
 
 func spawn_shockwaves() -> void:
@@ -233,7 +252,15 @@ func spawn_shockwaves() -> void:
 		var wave: Projectile = shockwave_scene.instantiate() as Projectile
 		wave.direction = direction
 		wave.global_position = global_position
-		get_parent().add_child(wave)
+		add_projectile(wave)
+
+
+## Pisão ou pouso: tremor de tela e poeira nas patas.
+func ground_impact() -> void:
+	request_screen_shake(stomp_shake_strength, stomp_shake_time)
+	shake(2.0, 0.12)
+	for side: int in [-1, 1]:
+		spawn_sparks(global_position + Vector2(side * 24.0, -2.0), Vector2(side, -0.6), DUST_COLOR, 6)
 
 
 ## Distância (px) até a parede na direção pedida (INF se não houver perto).

@@ -27,10 +27,14 @@ func _ready() -> void:
 func _run() -> void:
 	# 1. A apresentação termina e a luta começa.
 	var frames: int = 0
+	var contact_in_intro: bool = false
 	while _boss.get_node("StateMachine").current_state.name == &"Intro" and frames < INTRO_TIMEOUT_FRAMES:
+		contact_in_intro = contact_in_intro or _boss.contact_hitbox.active
 		await _frames(1)
 		frames += 1
 	_check(frames < INTRO_TIMEOUT_FRAMES, "o chefe sai da apresentação")
+	_check(not contact_in_intro, "na apresentação, encostar no chefe não machuca")
+	_check(_boss.contact_hitbox.active, "depois da apresentação o contato volta a machucar")
 	_check(not _boss.health.invulnerable, "o chefe pode levar dano depois da apresentação")
 
 	# Congela o chefe para os testes de ataque.
@@ -75,10 +79,10 @@ func _run() -> void:
 	_place_player(Vector2(200, 240), 1)
 	_boss.set_facing(-1)
 	player_before = _player.get_health().current_health
-	_boss.fire_cannon_shot(_boss.cannon_high_height)
+	_boss.fire_cannon_shot(true)
 	await _frames(40)
 	_check(_player.get_health().current_health == player_before, "tiro alto do canhão passa por cima do herói em pé")
-	_boss.fire_cannon_shot(_boss.cannon_low_height)
+	_boss.fire_cannon_shot(false)
 	await _frames(40)
 	_check(_player.get_health().current_health < player_before, "tiro baixo do canhão machuca o herói")
 	await _frames(70)
@@ -100,10 +104,42 @@ func _run() -> void:
 	_check(is_instance_valid(block), "Forma base NÃO quebra o bloco")
 	_check(not _player.get_form_component().cycle(1), "sem desbloqueio não troca de Forma")
 
-	# 7. Derrotar o chefe desbloqueia a Forma Tigre.
+	# 6b. Avisos: pose de garra erguida com brilho e depois a pose do golpe.
+	var machine: StateMachine = _boss.get_node("StateMachine") as StateMachine
 	_boss.set_physics_process(true)
-	_boss.health.take_damage(999, _player.global_position)
-	await _frames(150)
+	_boss.idle_time = 999.0
+	_boss.enraged_idle_time = 999.0
+	_player.get_health().invulnerable = true
+	machine.transition_to(&"Idle")
+	_boss.global_position = Vector2(300, 240)
+	_place_player(Vector2(150, 240), 1)
+	await _frames(5)
+	machine.transition_to(&"Claw")
+	_check(_pose() == BossTiger.POSE_CLAW_WINDUP, "garra: ergue a garra no aviso (%s)" % _pose())
+	_check(_count_glints() > 0, "garra: brilho de aviso na garra")
+	await _frames(int(_boss.claw_telegraph_time * 60.0) + 2)
+	_check(_pose() == BossTiger.POSE_CLAW_STRIKE, "garra: pose do golpe ao atacar (%s)" % _pose())
+	await _frames(60)
+	_check(_pose() == BossTiger.POSE_IDLE, "depois da garra volta à pose parada")
+
+	# 6c. Canhão furioso: quadril (tiro baixo) e depois ombro (tiro alto).
+	_boss.health.current_health = _boss.health.max_health / 2
+	machine.transition_to(&"Cannon")
+	_check(_pose() == BossTiger.POSE_CANNON_LOW, "canhão: mira no quadril para o tiro baixo")
+	_check(_count_glints() > 0, "canhão: brilho de aviso na boca")
+	await _frames(int(_boss.enraged_cannon_telegraph_time * 60.0) + 3)
+	_check(_pose() == BossTiger.POSE_CANNON_HIGH, "canhão: depois do tiro baixo ergue para o alto (%s)" % _pose())
+	# Tempo para pousar de um pulo inteiro antes do tiro alto (justo).
+	var jump: float = _player.get_form_component().get_current_form().jump_velocity
+	var air_time: float = 2.0 * jump / _boss.gravity
+	_check(_boss.cannon_shot_interval >= air_time * 0.95,
+		"dá tempo de pousar do pulo antes do tiro alto (%.2f s, pulo %.2f s)" % [_boss.cannon_shot_interval, air_time])
+	await _frames(90)
+	_player.get_health().invulnerable = false
+	_boss.health.current_health = _boss.health.max_health
+
+	# 7. Derrotar o chefe desbloqueia a Forma Tigre.
+	await _check_defeat(func() -> void: _boss.fire_cannon_shot(false))
 	_check(GameState.is_boss_defeated(&"tiger"), "chefe marcado como derrotado")
 	_check(not is_instance_valid(_boss), "chefe some depois da morte")
 	_check(GameState.is_form_unlocked(load("res://data/forms/tiger_form.tres")), "Forma Tigre desbloqueada")
@@ -116,6 +152,44 @@ func _run() -> void:
 	await _hold(&"dash", 15)
 	await _frames(10)
 	_check(not is_instance_valid(block), "Forma Tigre quebra o bloco com o dash")
+
+
+## Quantos brilhos de aviso (BossGlint) estão na cena agora.
+func _count_glints() -> int:
+	return _arena.get_children().filter(func(n: Node) -> bool: return n is BossGlint).size()
+
+
+## Quantas explosões estão na cena agora.
+func _count_explosions() -> int:
+	return _arena.get_children().filter(func(n: Node) -> bool: return n is Explosion).size()
+
+
+## Pose atual do sprite do chefe.
+func _pose() -> StringName:
+	return (_boss.get_node("Visual/Sprite") as AnimatedSprite2D).animation
+
+
+## Derrota: explosões em sequência, o chefe ainda pisca um tempo, os tiros
+## dele somem e ele some no fim. Devolve quando terminou (ou desistiu).
+func _check_defeat(projectile_maker: Callable) -> void:
+	projectile_maker.call()
+	await _frames(1)
+	var boss_projectiles: int = get_tree().get_nodes_in_group(Boss.PROJECTILE_GROUP).size()
+	_check(boss_projectiles > 0, "antes da derrota há tiro do chefe na tela")
+	_boss.health.take_damage(999, _player.global_position)
+	await _frames(2)
+	_check(get_tree().get_nodes_in_group(Boss.PROJECTILE_GROUP).is_empty(), "na derrota, os tiros do chefe somem")
+	_check(not _boss.contact_hitbox.active, "na derrota, encostar no chefe não machuca")
+	var max_explosions: int = 0
+	for i: int in 40:
+		await _frames(1)
+		max_explosions = maxi(max_explosions, _count_explosions())
+	_check(max_explosions >= 2, "na derrota saem explosões em sequência (%d juntas)" % max_explosions)
+	_check(is_instance_valid(_boss), "o chefe ainda está na tela durante a explosão")
+	for i: int in 300:
+		if not is_instance_valid(_boss):
+			break
+		await _frames(1)
 
 
 func _place_player(position: Vector2, facing: int) -> void:

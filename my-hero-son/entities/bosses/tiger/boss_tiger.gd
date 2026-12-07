@@ -16,6 +16,17 @@ const CONTACT_SHRINK: float = 4.0
 const POSE_IDLE: StringName = &"idle"
 const POSE_CROUCH: StringName = &"crouch"
 const POSE_CHARGE: StringName = &"charge"
+## Canhão no quadril (tiro baixo: pule) e no ombro (tiro alto: fique no chão).
+const POSE_CANNON_LOW: StringName = &"cannon_low"
+const POSE_CANNON_HIGH: StringName = &"cannon_high"
+## Garra erguida (aviso) e garra depois do golpe.
+const POSE_CLAW_WINDUP: StringName = &"claw_windup"
+const POSE_CLAW_STRIKE: StringName = &"claw_strike"
+## Cor do brilho de aviso (âmbar, a cor das garras e do canhão).
+const GLINT_COLOR: Color = Color(1.0, 0.75, 0.25)
+const SPARK_COLOR: Color = Color(1.0, 0.8, 0.45)
+## Cor da poeira ao pousar.
+const DUST_COLOR: Color = Color(0.7, 0.68, 0.75)
 
 @export_group("Comportamento")
 ## Pausa (s) entre ataques.
@@ -46,26 +57,44 @@ const POSE_CHARGE: StringName = &"charge"
 @export var pounce_telegraph_time: float = 0.35
 @export var pounce_jump_velocity: float = 520.0
 @export var pounce_max_horizontal_speed: float = 300.0
+## Segurança: tempo máximo (s) no ar.
+@export var pounce_max_time: float = 2.0
+## Tremor de tela ao pousar (px, s).
+@export var pounce_shake_strength: float = 3.0
+@export var pounce_shake_time: float = 0.25
 @export var shockwave_scene: PackedScene
 
 @export_group("Canhão")
 @export var cannon_shot_scene: PackedScene
 @export var cannon_telegraph_time: float = 0.55
 @export var enraged_cannon_telegraph_time: float = 0.4
-@export var cannon_shot_interval: float = 0.5
+## Pausa (s) entre o tiro baixo e o alto (furioso): dá tempo de pousar
+## do pulo sobre o tiro baixo antes de o alto chegar.
+@export var cannon_shot_interval: float = 0.75
 @export var cannon_recover_time: float = 0.4
-## Distância (px) do centro do chefe até a boca do canhão.
+## Boca do canhão no quadril (pose `cannon_low`): distância (px) do
+## centro e altura acima do chão do tiro baixo (pular por cima)...
 @export var cannon_muzzle_x: float = 54.0
-## Altura (px acima do chão) do tiro baixo (pular por cima)...
 @export var cannon_low_height: float = 30.0
-## ...e do tiro alto (passa por cima do herói em pé).
-@export var cannon_high_height: float = 66.0
+## ...e no ombro (pose `cannon_high`): o tiro alto passa por cima do herói em pé.
+@export var cannon_high_muzzle_x: float = 76.0
+@export var cannon_high_height: float = 84.0
 
 @export_group("Garras")
-@export var claw_telegraph_time: float = 0.25
+@export var claw_telegraph_time: float = 0.35
 @export var claw_active_time: float = 0.15
 @export var claw_recover_time: float = 0.35
 @export var claw_lunge_speed: float = 120.0
+## Risco das garras (efeito) e onde ele aparece (olhando para a direita).
+@export var claw_swipe_scene: PackedScene
+@export var claw_swipe_offset: Vector2 = Vector2(40, -56)
+## Onde brilha o aviso da garra (na garra erguida da pose `claw_windup`).
+@export var claw_glint_point: Vector2 = Vector2(31, -113)
+
+@export_group("Impactos")
+## Tremor de tela ao bater na parede na investida (px, s).
+@export var wall_hit_shake_strength: float = 4.0
+@export var wall_hit_shake_time: float = 0.3
 
 var _base_contact_damage: int = 0
 var _on_all_fours: bool = false
@@ -75,7 +104,6 @@ var _on_all_fours: bool = false
 @onready var _visual: Node2D = $Visual
 @onready var _sprite: AnimatedSprite2D = $Visual/Sprite
 @onready var _cannon_glow: ColorRect = $Visual/CannonGlow
-@onready var _claw_visual: ColorRect = $Visual/Claw
 @onready var _body_shape: CollisionShape2D = $CollisionShape2D
 @onready var _hurtbox_shape: CollisionShape2D = $Hurtbox/CollisionShape2D
 @onready var _contact_shape: CollisionShape2D = $ContactHitbox/CollisionShape2D
@@ -86,6 +114,7 @@ var _on_all_fours: bool = false
 func _ready() -> void:
 	super()
 	flash_target = _sprite
+	shake_target = _visual
 	for child: Node in _state_machine.get_children():
 		var state: BossTigerState = child as BossTigerState
 		if state:
@@ -95,6 +124,7 @@ func _ready() -> void:
 	set_cannon_glow(false)
 	_apply_posture()
 	set_facing(facing)
+	_state_label.visible = show_state_label
 	_state_machine.state_changed.connect(_on_state_changed)
 	_state_machine.start()
 
@@ -121,7 +151,11 @@ func set_claw_active(on: bool) -> void:
 	claw_hitbox.active = on
 	if on:
 		claw_hitbox.reset_hits()
-	_claw_visual.visible = on
+	if on and claw_swipe_scene:
+		var swipe: OneShotEffect = claw_swipe_scene.instantiate() as OneShotEffect
+		swipe.global_position = to_world_point(claw_swipe_offset)
+		swipe.face(facing)
+		get_parent().add_child(swipe)
 
 
 ## Em pé (padrão) ou sobre as 4 patas (investida). Troca visual e colisão.
@@ -136,25 +170,45 @@ func is_on_all_fours() -> bool:
 	return _on_all_fours
 
 
-## Pose do sprite: &"idle" (em pé), &"crouch" (inclinado, aviso da investida)
-## ou &"charge" (abaixado, correndo).
+## Pose do sprite: &"idle" (em pé), &"crouch" (inclinado, aviso da investida),
+## &"charge" (abaixado, correndo), canhão (POSE_CANNON_*) ou garra (POSE_CLAW_*).
 func set_pose(pose: StringName) -> void:
 	if _sprite.animation != pose:
 		_sprite.play(pose)
 
 
-func set_cannon_glow(on: bool) -> void:
+## Brilho na boca do canhão. `high` = canhão no ombro (tiro alto).
+func set_cannon_glow(on: bool, high: bool = false) -> void:
 	_cannon_glow.visible = on
+	if on:
+		var muzzle: Vector2 = get_cannon_muzzle(high)
+		_cannon_glow.position = muzzle - _cannon_glow.size / 2.0
 
 
-## Dispara um tiro reto na altura pedida (px acima do chão).
-func fire_cannon_shot(height: float) -> void:
+## Boca do canhão (olhando para a direita, origem nos pés).
+func get_cannon_muzzle(high: bool) -> Vector2:
+	if high:
+		return Vector2(cannon_high_muzzle_x, -cannon_high_height)
+	return Vector2(cannon_muzzle_x, -cannon_low_height)
+
+
+## Mira o canhão: pose, brilho na boca e estrelinha de aviso.
+func aim_cannon(high: bool) -> void:
+	set_pose(POSE_CANNON_HIGH if high else POSE_CANNON_LOW)
+	set_cannon_glow(true, high)
+	spawn_glint(get_cannon_muzzle(high), GLINT_COLOR)
+
+
+## Dispara um tiro reto do canhão baixo ou alto.
+func fire_cannon_shot(high: bool) -> void:
 	if cannon_shot_scene == null:
 		return
 	var shot: Projectile = cannon_shot_scene.instantiate() as Projectile
 	shot.direction = facing
-	shot.global_position = global_position + Vector2(facing * cannon_muzzle_x, -height)
-	get_parent().add_child(shot)
+	shot.global_position = to_world_point(get_cannon_muzzle(high))
+	add_projectile(shot)
+	spawn_sparks(shot.global_position, Vector2(facing, 0.0), SPARK_COLOR, 6)
+	shake(1.0, 0.08)
 
 
 ## Durante a investida o contato machuca mais.
@@ -173,7 +227,21 @@ func spawn_shockwaves() -> void:
 		var wave: Projectile = shockwave_scene.instantiate() as Projectile
 		wave.direction = direction
 		wave.global_position = global_position
-		get_parent().add_child(wave)
+		add_projectile(wave)
+
+
+## Pousou de um salto: tremor e poeira nos pés.
+func land_impact() -> void:
+	request_screen_shake(pounce_shake_strength, pounce_shake_time)
+	shake(2.0, 0.12)
+	for side: int in [-1, 1]:
+		spawn_sparks(global_position + Vector2(side * 16.0, -2.0), Vector2(side, -0.6), DUST_COLOR, 6)
+
+
+## Bateu na parede na investida: tremor forte e faíscas na parede.
+func wall_impact() -> void:
+	request_screen_shake(wall_hit_shake_strength, wall_hit_shake_time)
+	spawn_sparks(to_world_point(Vector2(all_fours_body_size.x / 2.0, -36.0)), Vector2(-facing, -0.5), SPARK_COLOR, 12)
 
 
 func _apply_posture() -> void:

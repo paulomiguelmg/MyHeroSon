@@ -1,7 +1,7 @@
 extends BossGiraffeState
 
 ## Cai do alto, pousa e pisca antes de a luta começar.
-## Enquanto isso não leva dano.
+## Enquanto isso não leva dano nem machuca por contato.
 
 const BLINK_TIME: float = 0.1
 
@@ -11,6 +11,7 @@ var _landed: bool = false
 
 func enter(_previous_state: StringName, _data: Dictionary) -> void:
 	boss.health.invulnerable = true
+	boss.contact_hitbox.active = false
 	_timer = boss.intro_time
 	_landed = false
 
@@ -23,6 +24,7 @@ func physics_update(delta: float) -> void:
 			_landed = true
 			boss.floor_y = boss.global_position.y
 			boss.face_target()
+			boss.ground_impact()
 		return
 	_timer -= delta
 	boss.set_telegraph(fmod(_timer, BLINK_TIME * 2.0) > BLINK_TIME)
@@ -33,4 +35,5 @@ func physics_update(delta: float) -> void:
 func exit() -> void:
 	boss.set_telegraph(false)
 	boss.health.invulnerable = false
+	boss.contact_hitbox.active = true
 	boss.begin_fight()

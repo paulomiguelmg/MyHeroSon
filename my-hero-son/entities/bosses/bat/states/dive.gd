@@ -1,8 +1,9 @@
 extends BossBatState
 
 ## Rasante em "V":
-##   1. aviso: para no ar, vermelho, a mira acompanha o herói;
-##   2. trava a mira e mergulha em linha reta até a altura do herói;
+##   1. aviso: para no ar, vermelho, olhos brilhando, e uma linha de mira
+##      acompanha o herói; no fim do aviso a linha trava (fica clara);
+##   2. mergulha em linha reta na mira travada, deixando rastro;
 ##   3. sobe espelhado até a altura de voo (ou, se for a vez, pousa).
 ## Quem sai da linha depois da trava escapa.
 ## Data opcional: {"land": true/false} força pousar ou não (testes).
@@ -17,6 +18,8 @@ var _timer: float = 0.0
 var _direction: Vector2 = Vector2.ZERO
 var _bottom_y: float = 0.0
 var _land: bool = false
+var _aim_point: Vector2 = Vector2.ZERO
+var _locked: bool = false
 
 
 func enter(_previous_state: StringName, data: Dictionary) -> void:
@@ -24,6 +27,8 @@ func enter(_previous_state: StringName, data: Dictionary) -> void:
 	_timer = boss.dive_telegraph_time
 	boss.velocity = Vector2.ZERO
 	boss.set_telegraph(true)
+	boss.spawn_glint(boss.eyes_point, BossBat.GLINT_COLOR)
+	_locked = false
 	if data.has("land"):
 		_land = data["land"]
 	else:
@@ -37,16 +42,22 @@ func physics_update(delta: float) -> void:
 	match _phase:
 		Phase.TELEGRAPH:
 			boss.velocity = Vector2.ZERO
-			boss.face_target()
 			_timer -= delta
+			if not _locked:
+				boss.face_target()
+				_aim_point = _get_aim_point()
+				_locked = _timer <= boss.dive_lock_time
+			boss.show_dive_sight(_aim_point, _locked)
 			if _timer <= 0.0:
 				_start_dive()
 		Phase.DOWN:
 			boss.velocity = _direction * boss.dive_speed * boss.get_speed_multiplier()
+			boss.update_afterimages(delta)
 			_timer -= delta
 			if boss.global_position.y >= _bottom_y or boss.is_on_floor() or boss.is_on_wall() \
 					or _timer <= 0.0:
 				if _land:
+					boss.heavy_impact()
 					change_state(LANDED)
 				else:
 					_phase = Phase.UP
@@ -62,17 +73,25 @@ func physics_update(delta: float) -> void:
 
 func exit() -> void:
 	boss.set_telegraph(false)
+	boss.hide_dive_sight()
 	boss.play_pose(BossBat.POSE_HOVER)
 
 
-## Trava a mira no peito do herói. Indo pousar, mira no chão aos pés dele.
-func _start_dive() -> void:
-	boss.set_telegraph(false)
+## Para onde o rasante vai: o peito do herói. Indo pousar, o chão aos pés dele.
+func _get_aim_point() -> Vector2:
 	var aim: Vector2 = boss.get_target_point()
 	var lowest: float = boss.floor_y - _get_half_height() - FLOOR_MARGIN
 	if _land:
 		aim.y = lowest
-	_bottom_y = minf(aim.y, lowest)
+	return Vector2(aim.x, minf(aim.y, lowest))
+
+
+## Mergulha na mira travada.
+func _start_dive() -> void:
+	boss.set_telegraph(false)
+	boss.hide_dive_sight()
+	var aim: Vector2 = _aim_point
+	_bottom_y = aim.y
 	_direction = (aim - boss.global_position).normalized()
 	if _direction.y < 0.2:
 		# herói mais alto que o Morcego: mergulho raso, só para a frente
