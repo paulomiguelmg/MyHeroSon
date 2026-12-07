@@ -18,6 +18,7 @@ func enter(_previous_state: StringName, _data: Dictionary) -> void:
 	player.is_dash_jumping = false
 	player.air_dashes_left = player.form.max_air_dashes
 	player.velocity.y = 0.0
+	player.mark_wall_contact(_wall_side)
 
 
 func physics_update(delta: float) -> void:
@@ -31,5 +32,6 @@ func physics_update(delta: float) -> void:
 		change_state(FALL)
 		return
 
+	player.mark_wall_contact(_wall_side)
 	player.velocity.x = _wall_side * WALL_STICK_SPEED
 	player.apply_gravity(delta, player.form.wall_slide_speed)

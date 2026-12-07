@@ -16,6 +16,8 @@ extends Resource
 ## Boca do canhão em cada pose de tiro (animação → posição em relação aos
 ## pés, olhando para a direita). Sem entrada, o canhão usa a posição padrão.
 @export var muzzle_offsets: Dictionary[StringName, Vector2] = {}
+## Cor do rastro (afterimage) do dash e do rasante: a energia da Forma.
+@export var trail_color: Color = Color(1.0, 0.25, 0.3, 0.8)
 
 @export_group("Corpo")
 ## Tamanho da colisão em pixels (largura, altura). A origem fica nos pés.

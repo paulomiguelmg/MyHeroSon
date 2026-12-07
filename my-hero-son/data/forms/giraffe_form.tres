@@ -10,6 +10,7 @@ id = &"giraffe"
 display_name = "Girafa"
 sprite_frames = ExtResource("3_frames")
 placeholder_color = Color(0.95, 0.78, 0.35, 1)
+trail_color = Color(1, 0.55, 0.15, 0.8)
 body_size = Vector2(16, 52)
 hurtbox_size = Vector2(14, 48)
 run_speed = 120.0
