@@ -14,6 +14,8 @@ func enter(_previous_state: StringName, _data: Dictionary) -> void:
 	boss.contact_hitbox.active = false
 	_timer = boss.intro_time
 	_landed = false
+	# cai do alto com as patas encolhidas; o pouso assenta o corpo
+	boss.set_pose(BossGiraffe.POSE_LEAP)
 
 
 func physics_update(delta: float) -> void:
