@@ -150,6 +150,10 @@ const DIVE_SIGHT_LOCK_COLOR: Color = Color(1.0, 0.85, 0.95, 0.9)
 @export var dive_open_time: float = 0.3
 @export var dive_exit_brake_distance: float = 70.0
 @export_range(0.0, 1.0) var dive_exit_min_ratio: float = 0.3
+## O tronco não desce mais que isto (px) acima do chão no rasante: as botas
+## ficam ~100 px abaixo do tronco, e assim a pose quase não entra no chão.
+## O corpo (contato) ainda alcança o peito do herói em pé.
+@export var dive_floor_clearance: float = 84.0
 
 @export_group("Pouso e decolagem")
 ## Rasante de pouso: desce até o tronco ficar esta altura (px) acima do
