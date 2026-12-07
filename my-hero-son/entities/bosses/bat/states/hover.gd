@@ -1,6 +1,8 @@
 extends BossBatState
 
 ## Paira ao lado do herói e escolhe o próximo ataque.
+## Voa com peso (acelera e freia aos poucos), deriva de leve, inclina o corpo
+## na direção do voo e só vira quando o herói passa um pouco para o outro lado.
 ## Ondas sonoras e rasantes; furioso, às vezes solta o enxame
 ## (nunca duas vezes seguidas e só se houver espaço para mais morceguinhos).
 
@@ -16,8 +18,9 @@ func enter(_previous_state: StringName, _data: Dictionary) -> void:
 
 
 func physics_update(delta: float) -> void:
-	boss.fly_toward(boss.get_hover_point(delta), boss.hover_speed * boss.get_speed_multiplier(), delta)
-	boss.face_target()
+	boss.steer_toward(boss.get_hover_point(delta), boss.hover_speed * boss.get_speed_multiplier(), delta)
+	boss.face_target_lazy()
+	boss.update_flight_pose()
 	_timer -= delta
 	if _timer <= 0.0 and boss.target != null:
 		change_state(_choose_attack())
