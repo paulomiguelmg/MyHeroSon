@@ -1,7 +1,7 @@
 extends BossBatState
 
-## Onda sonora: para no ar, fica vermelho (aviso), solta o leque de ondas
-## na direção do herói e se recupera um instante.
+## Onda sonora: para no ar, abre bem as asas (pose do grito), a boca brilha
+## (aviso), solta o leque de ondas na direção do herói e se recupera.
 
 enum Phase { TELEGRAPH, RECOVER }
 
@@ -15,6 +15,8 @@ func enter(_previous_state: StringName, _data: Dictionary) -> void:
 	boss.velocity = Vector2.ZERO
 	boss.face_target()
 	boss.set_telegraph(true)
+	boss.play_pose(BossBat.POSE_SCREAM)
+	boss.spawn_glint(boss.mouth_point, BossBat.GLINT_COLOR)
 
 
 func physics_update(delta: float) -> void:
@@ -25,6 +27,7 @@ func physics_update(delta: float) -> void:
 	if _phase == Phase.TELEGRAPH:
 		boss.set_telegraph(false)
 		boss.emit_sonic_waves()
+		boss.shake(1.5, 0.15)
 		_phase = Phase.RECOVER
 		_timer = boss.wave_recover_time
 	else:
@@ -33,3 +36,4 @@ func physics_update(delta: float) -> void:
 
 func exit() -> void:
 	boss.set_telegraph(false)
+	boss.play_pose(BossBat.POSE_HOVER)
