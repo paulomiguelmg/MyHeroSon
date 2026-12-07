@@ -18,7 +18,8 @@ func _ready() -> void:
 
 
 func _on_player_died() -> void:
-	await get_tree().create_timer(restart_delay).timeout
+	# timer pausável: com o menu de pausa aberto, a sala espera
+	await get_tree().create_timer(restart_delay, false).timeout
 	get_tree().reload_current_scene()
 
 

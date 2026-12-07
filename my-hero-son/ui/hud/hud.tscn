@@ -2,21 +2,32 @@
 
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://ui/hud/segment_bar.gd" id="2_bar"]
+[ext_resource type="PackedScene" path="res://ui/menus/pause_menu.tscn" id="3_pause"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hint"]
+content_margin_left = 6.0
+content_margin_top = 3.0
+content_margin_right = 6.0
+content_margin_bottom = 3.0
+bg_color = Color(0.05, 0.04, 0.12, 0.8)
+border_width_bottom = 1
+border_color = Color(0.42, 0.44, 0.62, 1)
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1_hud")
 
-[node name="Controls" type="Label" parent="."]
-anchors_preset = 10
-anchor_right = 1.0
-offset_left = 4.0
-offset_top = 2.0
-offset_right = -4.0
-offset_bottom = 14.0
+[node name="ControlsHint" type="PanelContainer" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 6.0
 grow_horizontal = 2
-theme_override_font_sizes/font_size = 8
-text = "Mover: setas/WASD  Pular: Z  Dash: X  Tiro: J (segure p/ carregar)  Golpe: K  Forma: C/Q"
-horizontal_alignment = 1
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hint")
+
+[node name="Keys" type="HBoxContainer" parent="ControlsHint"]
+layout_mode = 2
+theme_override_constants/separation = 4
 
 [node name="PlayerBar" type="Control" parent="."]
 layout_mode = 3
@@ -70,3 +81,5 @@ theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 theme_override_font_sizes/font_size = 16
 text = "FORMA OBTIDA!"
 horizontal_alignment = 1
+
+[node name="PauseMenu" parent="." instance=ExtResource("3_pause")]
