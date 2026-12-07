@@ -32,9 +32,8 @@ POSES = [
     # As de 192 px já têm a origem no meio (x = 96).
     ('tiger/gen/claw_windup_raw.png', 'tiger/tiger_claw_windup.png', 192, 128, 0, 0),
     ('tiger/gen/claw_strike_raw.png', 'tiger/tiger_claw_strike.png', 192, 128, 0, 0),
-    # Girafa: a pose de mira saiu com o corpo 16 px para a esquerda; no quadro
-    # de 160 (origem no meio, x = 80) entra com +16 de folga +16 de correção.
-    ('giraffe/gen/aim_raw.png', 'giraffe/giraffe_aim.png', 160, 128, 32, 0),
+    # Girafa: a pose de mira (giraffe_aim.png) agora sai de
+    # tools/build_giraffe_boss.py, ampliada para o tamanho da pose parada.
     # Salto (no ar, não precisa casar os pés): +8 centraliza o corpo.
     ('giraffe/gen/leap_raw.png', 'giraffe/giraffe_leap.png', 128, 128, 8, 0),
     # Morcego: grito sônico (asas bem abertas), mesmo quadro da pose de pairar.
