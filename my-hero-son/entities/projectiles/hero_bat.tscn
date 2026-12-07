@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/projectiles/hero_bat.gd" id="1_bat"]
+[ext_resource type="Script" path="res://components/hitbox_component.gd" id="2_hitbox"]
+[ext_resource type="SpriteFrames" path="res://entities/projectiles/hero_bat_frames.tres" id="3_frames"]
+[ext_resource type="PackedScene" path="res://entities/effects/hit_spark.tscn" id="4_spark"]
+
+[sub_resource type="RectangleShape2D" id="Shape_hit"]
+size = Vector2(12, 10)
+
+[sub_resource type="CircleShape2D" id="Shape_sense"]
+radius = 110.0
+
+[node name="HeroBat" type="Area2D"]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("1_bat")
+explosion_scene = ExtResource("4_spark")
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 64
+script = ExtResource("2_hitbox")
+damage = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("Shape_hit")
+
+[node name="Sense" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 64
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Sense"]
+shape = SubResource("Shape_sense")
+
+[node name="Visual" type="AnimatedSprite2D" parent="."]
+z_index = 2
+sprite_frames = ExtResource("3_frames")
+animation = &"fly"

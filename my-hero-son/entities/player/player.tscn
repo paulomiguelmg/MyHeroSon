@@ -27,6 +27,8 @@
 [ext_resource type="Resource" path="res://data/attacks/slash_3.tres" id="25_slash_3"]
 [ext_resource type="Resource" path="res://data/attacks/slash_air.tres" id="26_slash_air"]
 [ext_resource type="Resource" path="res://data/forms/giraffe_form.tres" id="27_giraffe"]
+[ext_resource type="Resource" path="res://data/forms/bat_form.tres" id="30_bat"]
+[ext_resource type="Script" path="res://entities/player/states/swoop.gd" id="31_swoop"]
 [ext_resource type="Script" path="res://entities/player/sniper_component.gd" id="28_sniper"]
 [ext_resource type="Script" path="res://entities/player/periscope_component.gd" id="29_periscope"]
 
@@ -35,6 +37,9 @@ size = Vector2(14, 30)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
 size = Vector2(14, 44)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_swoop"]
+size = Vector2(32, 40)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_melee"]
 size = Vector2(66, 72)
@@ -104,13 +109,16 @@ script = ExtResource("10_wall_jump")
 [node name="Hurt" type="Node" parent="StateMachine"]
 script = ExtResource("14_hurt")
 
+[node name="Swoop" type="Node" parent="StateMachine"]
+script = ExtResource("31_swoop")
+
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(0, -24)
 
 [node name="FormComponent" type="Node" parent="." node_paths=PackedStringArray("body")]
 script = ExtResource("12_form_component")
 body = NodePath("..")
-forms = Array[ExtResource("13_form_data")]([ExtResource("2_form"), ExtResource("11_tiger"), ExtResource("27_giraffe")])
+forms = Array[ExtResource("13_form_data")]([ExtResource("2_form"), ExtResource("11_tiger"), ExtResource("27_giraffe"), ExtResource("30_bat")])
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("15_health")
@@ -158,3 +166,14 @@ damage = 3
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Melee/Hitbox"]
 shape = SubResource("RectangleShape2D_melee")
+
+[node name="SwoopHitbox" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 64
+script = ExtResource("17_hitbox")
+active = false
+damage = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SwoopHitbox"]
+position = Vector2(0, -24)
+shape = SubResource("RectangleShape2D_swoop")
