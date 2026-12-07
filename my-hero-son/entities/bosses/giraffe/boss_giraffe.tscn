@@ -17,6 +17,7 @@
 [ext_resource type="SpriteFrames" path="res://entities/bosses/giraffe/giraffe_frames.tres" id="14_frames"]
 [ext_resource type="Script" path="res://entities/bosses/giraffe/states/perch.gd" id="15_perch"]
 [ext_resource type="Script" path="res://entities/bosses/giraffe/states/descend.gd" id="16_descend"]
+[ext_resource type="PackedScene" path="res://entities/effects/dust_land.tscn" id="17_dust"]
 
 [sub_resource type="RectangleShape2D" id="Shape_body"]
 size = Vector2(56, 100)
@@ -40,6 +41,7 @@ display_name = "GIRAFA"
 max_fall_speed = 900.0
 shot_scene = ExtResource("2_shot")
 shockwave_scene = ExtResource("3_wave")
+dust_scene = ExtResource("17_dust")
 defeat_area = Rect2(-48, -116, 96, 108)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]

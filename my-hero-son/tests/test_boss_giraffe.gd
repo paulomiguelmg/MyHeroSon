@@ -54,9 +54,13 @@ func _run() -> void:
 	# 2. Mira: o laser aparece e segue o herói.
 	_place_player(Vector2(200, FLOOR_Y))
 	_boss.get_node("StateMachine").transition_to(&"Snipe")
-	await _frames(5)
+	await _frames(1)
+	_check(_pose() == &"aim_in", "da pose parada para a mira passa por uma transição (aim_in)")
+	await _frames(4)
 	_check(_laser.visible, "mirando, o laser aparece")
+	await _frames(_animation_frames(&"aim_in"))
 	_check(_pose() == BossGiraffe.POSE_AIM, "mirando, ela apoia o rifle no ombro (pose aim)")
+	_check_aim_matches_idle()
 	_check(_laser.width == BossGiraffe.LASER_AIM_WIDTH, "mirando, o laser é fino")
 	var first_end: Vector2 = _laser.to_global(_laser.points[1])
 	_place_player(Vector2(120, FLOOR_Y))
@@ -108,8 +112,29 @@ func _run() -> void:
 	_place_player(Vector2(180, FLOOR_Y))
 	var x_start: float = _boss.global_position.x
 	_boss.get_node("StateMachine").transition_to(&"Trot")
-	await _frames(20)
+	await _frames(2)
+	_check(_boss.velocity.x > 0.0 and _boss.velocity.x < _boss.get_trot_speed(), "sai trotando acelerando, não na velocidade máxima de uma vez (%.0f)" % _boss.velocity.x)
+	await _frames(18)
 	_check(_boss.global_position.x > x_start + 20.0, "trota para longe do herói")
+	_check_trot_sync("trotando")
+	# furiosa: mais rápida, e as patas acompanham
+	_boss.health.current_health = int(_boss.health.max_health * _boss.enrage_health_ratio)
+	await _frames(15)
+	_check_trot_sync("trotando furiosa")
+	_check(absf(_boss.velocity.x) > _boss.trot_speed + 1.0, "furiosa, trota mais rápido (%.0f)" % _boss.velocity.x)
+	_boss.health.current_health = _boss.health.max_health
+	# frenagem: não para de uma vez
+	var braked: bool = false
+	var last_speed: float = absf(_boss.velocity.x)
+	for i: int in 200:
+		await _frames(1)
+		if _state() != &"Trot":
+			break
+		var speed: float = absf(_boss.velocity.x)
+		if speed > 0.0 and speed < last_speed - 1.0 and speed < _boss.trot_speed * 0.9:
+			braked = true
+		last_speed = speed
+	_check(braked or _boss.is_on_wall(), "freia aos poucos ao parar de trotar")
 	await _wait_idle()
 
 	# 8. Encurralada na parede: salta por cima do herói sem encostar nele.
@@ -120,11 +145,14 @@ func _run() -> void:
 	before = _player.get_health().current_health
 	_boss.contact_hitbox.active = true
 	_boss.get_node("StateMachine").transition_to(&"Trot")
-	await _frames(10)
+	await _frames(2)
+	_check(_pose() == BossGiraffe.POSE_CROUCH and _boss.is_on_floor(), "encurralada, agacha antes de saltar (antecipação)")
+	await _frames(int(_boss.leap_anticipation_time * 60.0) + 8)
 	_check(not _boss.is_on_floor(), "encurralada, salta")
 	_check(_pose() == BossGiraffe.POSE_LEAP, "no salto, encolhe as patas (pose leap)")
 	await _wait_idle()
 	_boss.contact_hitbox.active = false
+	_check(_pose() == BossGiraffe.POSE_LAND or _pose() == BossGiraffe.POSE_IDLE, "depois do pouso, o corpo assenta (pose land) e volta ao parado")
 	_check(_boss.global_position.x < _player.global_position.x - 20.0, "o salto passa para o outro lado do herói (x %.0f)" % _boss.global_position.x)
 	_check(_player.get_health().current_health == before, "o salto passa por cima sem encostar no herói parado")
 
@@ -197,6 +225,51 @@ func _run() -> void:
 	_check(GameState.is_boss_defeated(&"giraffe"), "Girafa marcada como derrotada")
 	_check(not is_instance_valid(_boss), "a Girafa some depois da morte")
 	_check(_arena.exit_hint.visible, "a mensagem de vitória aparece")
+
+
+## Trotando, o ritmo da animação bate com a velocidade: o casco apoiado
+## anda `trot_stride_per_frame` px por quadro, então fica parado no chão.
+func _check_trot_sync(label: String) -> void:
+	var sprite: AnimatedSprite2D = _boss.get_node("Visual/Sprite") as AnimatedSprite2D
+	var fps: float = sprite.sprite_frames.get_animation_speed(BossGiraffe.POSE_TROT) * sprite.speed_scale
+	var feet_speed: float = fps * _boss.trot_stride_per_frame
+	var speed: float = absf(_boss.get_real_velocity().x)
+	_check(_pose() == BossGiraffe.POSE_TROT and speed > 10.0 and absf(feet_speed - speed) < 1.0,
+		"%s, os cascos acompanham a velocidade (patas %.0f px/s, corpo %.0f px/s)" % [label, feet_speed, speed])
+
+
+## A pose de mira tem a mesma altura e os cascos no mesmo lugar da pose
+## parada (a troca não dá "pulinho").
+func _check_aim_matches_idle() -> void:
+	var frames: SpriteFrames = (_boss.get_node("Visual/Sprite") as AnimatedSprite2D).sprite_frames
+	var idle: Image = frames.get_frame_texture(BossGiraffe.POSE_IDLE, 0).get_image()
+	var aim: Image = frames.get_frame_texture(BossGiraffe.POSE_AIM, 0).get_image()
+	var idle_rect: Rect2i = idle.get_used_rect()
+	var aim_rect: Rect2i = aim.get_used_rect()
+	_check(absi(idle_rect.size.y - aim_rect.size.y) <= 1 and idle_rect.end.y == aim_rect.end.y,
+		"a pose de mira tem a altura da parada (%d x %d px)" % [aim_rect.size.y, idle_rect.size.y])
+	# cascos: meio da última linha, medido a partir da origem (centro do quadro)
+	var idle_feet: float = _feet_center(idle) - idle.get_width() / 2.0
+	var aim_feet: float = _feet_center(aim) - aim.get_width() / 2.0
+	_check(absf(idle_feet - aim_feet) <= 2.0, "na mira os cascos não saem do lugar (%.1f x %.1f)" % [aim_feet, idle_feet])
+
+
+func _feet_center(image: Image) -> float:
+	var y: int = image.get_height() - 1
+	var first: int = -1
+	var last: int = -1
+	for x: int in image.get_width():
+		if image.get_pixel(x, y).a > 0.0:
+			if first < 0:
+				first = x
+			last = x
+	return (first + last) / 2.0
+
+
+## Quantos quadros de física (60/s) dura uma animação inteira.
+func _animation_frames(animation: StringName) -> int:
+	var frames: SpriteFrames = (_boss.get_node("Visual/Sprite") as AnimatedSprite2D).sprite_frames
+	return ceili(frames.get_frame_count(animation) / frames.get_animation_speed(animation) * 60.0) + 1
 
 
 ## Quantos brilhos de aviso (BossGlint) estão na cena agora.
