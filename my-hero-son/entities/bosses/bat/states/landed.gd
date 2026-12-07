@@ -13,6 +13,7 @@ var _timer: float = 0.0
 func enter(_previous_state: StringName, _data: Dictionary) -> void:
 	_timer = boss.landed_time
 	boss.velocity = Vector2.ZERO
+	boss.play_pose(BossBat.POSE_LANDED)
 
 
 func physics_update(delta: float) -> void:
@@ -25,3 +26,4 @@ func physics_update(delta: float) -> void:
 
 func exit() -> void:
 	boss.set_telegraph(false)
+	boss.play_pose(BossBat.POSE_HOVER)

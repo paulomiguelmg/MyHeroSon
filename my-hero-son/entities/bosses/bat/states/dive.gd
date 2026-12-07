@@ -50,6 +50,7 @@ func physics_update(delta: float) -> void:
 					change_state(LANDED)
 				else:
 					_phase = Phase.UP
+					boss.play_pose(BossBat.POSE_HOVER)
 					_direction.y = -_direction.y
 					_timer = boss.dive_max_time
 		Phase.UP:
@@ -61,6 +62,7 @@ func physics_update(delta: float) -> void:
 
 func exit() -> void:
 	boss.set_telegraph(false)
+	boss.play_pose(BossBat.POSE_HOVER)
 
 
 ## Trava a mira no peito do herói. Indo pousar, mira no chão aos pés dele.
@@ -78,6 +80,7 @@ func _start_dive() -> void:
 	boss.set_facing(int(signf(_direction.x)))
 	_phase = Phase.DOWN
 	_timer = boss.dive_max_time
+	boss.play_pose(BossBat.POSE_DIVE)
 
 
 func _get_half_height() -> float:

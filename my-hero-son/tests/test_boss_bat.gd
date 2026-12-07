@@ -35,9 +35,15 @@ func _ready() -> void:
 func _run() -> void:
 	# 1. Apresentação: desce até a altura de voo e a luta começa.
 	var frames: int = 0
+	var saw_missile: bool = false
+	var saw_open: bool = false
 	while _state() == &"Intro" and frames < INTRO_TIMEOUT_FRAMES:
 		await _frames(1)
 		frames += 1
+		saw_missile = saw_missile or (_boss.get_pose() == BossBat.POSE_DIVE and _boss.velocity.length() > 100.0)
+		saw_open = saw_open or _boss.get_pose() == BossBat.POSE_ARRIVE
+	_check(saw_missile, "ela chega como míssil, de asas fechadas")
+	_check(saw_open, "ao parar ela abre as asas (pose arrive)")
 	_check(frames < INTRO_TIMEOUT_FRAMES, "o Morcego sai da apresentação")
 	_check(not _boss.health.invulnerable, "o Morcego pode levar dano depois da apresentação")
 	_check(absf(_boss.global_position.y - _boss.hover_y) < 12.0,
@@ -57,6 +63,8 @@ func _run() -> void:
 
 	# 3. Onda sonora: leque de 3 ondas que acerta o herói parado.
 	await _hover_at(Vector2(350, _boss.hover_y), Vector2(200, FLOOR_Y))
+	# Ondas de um ataque anterior (antes de o teste segurar o chefe) atrapalham a contagem.
+	_clear_waves()
 	var health_before: int = _player.get_health().current_health
 	_go(&"Sonic")
 	await _wait_waves()
@@ -81,11 +89,15 @@ func _run() -> void:
 	health_before = _player.get_health().current_health
 	_go(&"Dive", {"land": false})
 	var lowest: float = _boss.global_position.y
+	var saw_dive_pose: bool = false
 	for i: int in 150:
 		await _frames(1)
 		lowest = maxf(lowest, _boss.global_position.y)
+		saw_dive_pose = saw_dive_pose or _boss.get_pose() == BossBat.POSE_DIVE
 		if _state() == &"Hover":
 			break
+	_check(saw_dive_pose, "no mergulho ela fecha as asas (pose dive)")
+	_check(_boss.get_pose() == BossBat.POSE_HOVER, "de volta ao ar, as asas abrem (%s)" % _boss.get_pose())
 	_check(_player.get_health().current_health < health_before, "o rasante acerta o herói parado")
 	_check(lowest > FLOOR_Y - 50.0, "o rasante desce até perto do chão (y %.0f)" % lowest)
 	_check(_state() == &"Hover" and _boss.global_position.y <= _boss.hover_y + 2.0,
@@ -113,6 +125,7 @@ func _run() -> void:
 	await _frames(10)
 	_check(_state() == &"Landed", "o rasante de pouso termina no chão")
 	_check(_boss.is_on_floor(), "pousado, ele encosta no chão (y %.0f)" % _boss.global_position.y)
+	_check(_boss.get_pose() == BossBat.POSE_LANDED, "pousada, ela fica agachada (%s)" % _boss.get_pose())
 	_place_player(Vector2(_boss.global_position.x - 120.0, FLOOR_Y))
 	var boss_health: int = _boss.health.current_health
 	await _tap(&"shoot")

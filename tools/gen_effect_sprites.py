@@ -248,6 +248,95 @@ def claw_x_frames() -> list:
     return frames
 
 
+## Energia sônica da Forma Morcego (vermelha, como a armadura dela).
+SONIC_CORE = (255, 232, 226, 255)
+SONIC = (255, 96, 90, 255)
+SONIC_DARK = (214, 30, 44, 255)
+SONIC_DEEP = (120, 14, 34, 255)
+
+
+def scream_frames(size: int, arcs: int, spread: float, phase_count: int = 3) -> list:
+    """Grito sônico: arcos ")))" separados, abrindo para a direita e andando para fora."""
+    frames = []
+    c = size / 2 - 0.5
+    gap = (size / 2 - 2) / arcs
+    for f in range(phase_count):
+        im = Image.new('RGBA', (size, size))
+        for a in range(arcs):
+            r = gap * (a + 1) + gap * f / phase_count - gap * 0.3
+            outer = a == arcs - 1
+            color = SONIC_CORE if outer else (SONIC if a == arcs - 2 else SONIC_DARK)
+            for y in range(size):
+                for x in range(size):
+                    dx, dy = x - c, y - c
+                    if dx < 0 or abs(math.degrees(math.atan2(dy, dx))) > spread:
+                        continue
+                    d = math.hypot(dx, dy)
+                    if abs(d - r) < 0.7:
+                        im.putpixel((x, y), color)
+                    elif outer and abs(d - (r - 1.2)) < 0.5:
+                        im.putpixel((x, y), SONIC)
+        frames.append(im)
+    return frames
+
+
+def sonic() -> None:
+    strip(scream_frames(24, 3, 55)).save(os.path.join(OUT, 'scream_small.png'))
+    strip(scream_frames(32, 4, 60)).save(os.path.join(OUT, 'scream_medium.png'))
+    strip(scream_frames(40, 5, 65)).save(os.path.join(OUT, 'scream_large.png'))
+    # Clarão do grito na boca: anel que abre.
+    flash = []
+    for r in (3.0, 5.5, 7.5):
+        im = Image.new('RGBA', (16, 16))
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x - 7.5, y - 7.5)
+                if abs(d - r) < 0.8:
+                    im.putpixel((x, y), SONIC_CORE if r < 5 else SONIC)
+                elif abs(d - r + 1.3) < 0.5:
+                    im.putpixel((x, y), SONIC_DARK)
+        flash.append(im)
+    strip(flash).save(os.path.join(OUT, 'scream_flash.png'))
+
+
+GRAPHITE = (70, 72, 88, 255)
+GRAPHITE_LIGHT = (112, 116, 138, 255)
+OUTLINE = (24, 20, 34, 255)
+
+
+def hero_bat() -> None:
+    """Morceguinho do enxame do Max (16x16, 4 quadros de asa, olhando p/ direita)."""
+    wing_tips = [-5, -2, 2, -1]  # altura da ponta da asa em cada quadro
+    frames = []
+    for tip in wing_tips:
+        im = Image.new('RGBA', (16, 16))
+        px = im.putpixel
+        # asas (membrana violeta com borda escura), simétricas em volta do corpo
+        for side in (-1, 1):
+            for i in range(1, 7):
+                x = 8 + side * (i + 1)
+                y_top = 8 + round(tip * i / 6)
+                y_bot = 8 + (1 if i < 5 else 0) + round(tip * i / 6 * 0.4)
+                for y in range(min(y_top, y_bot), max(y_top, y_bot) + 1):
+                    if 0 <= x < 16 and 0 <= y < 16:
+                        px((x, y), SONIC_DARK if y > y_top else SONIC_DEEP)
+                if 0 <= x < 16 and 0 <= y_top - 1 < 16:
+                    px((x, y_top - 1), OUTLINE)
+        # corpo grafite e orelhas
+        for y in range(6, 12):
+            for x in range(6, 11):
+                if (x, y) in ((6, 6), (10, 6), (6, 11), (10, 11)):
+                    continue
+                px((x, y), GRAPHITE_LIGHT if y < 8 else GRAPHITE)
+        px((7, 5), GRAPHITE)
+        px((9, 5), GRAPHITE)
+        # olho rosa (olhando para a direita)
+        px((9, 7), SONIC_CORE)
+        px((10, 7), SONIC)
+        frames.append(im)
+    strip(frames).save(os.path.join(OUT, 'hero_bat.png'))
+
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     shots()
@@ -255,4 +344,6 @@ if __name__ == '__main__':
     hit_spark()
     slash_arcs()
     claw_arcs()
+    sonic()
+    hero_bat()
     print('efeitos gerados em', os.path.normpath(OUT))

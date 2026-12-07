@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="FormData" format=3]
+
+[ext_resource type="Script" path="res://resources/form_data.gd" id="1_form"]
+[ext_resource type="Resource" path="res://data/weapons/sonic_scream.tres" id="2_scream"]
+[ext_resource type="SpriteFrames" path="res://data/forms/bat_frames.tres" id="3_frames"]
+
+[resource]
+script = ExtResource("1_form")
+id = &"bat"
+display_name = "Morcego"
+sprite_frames = ExtResource("3_frames")
+placeholder_color = Color(0.75, 0.2, 0.25, 1)
+muzzle_offsets = Dictionary[StringName, Vector2]({
+&"shoot": Vector2(10, -36),
+&"shoot_air": Vector2(10, -37),
+&"shoot_run": Vector2(12, -36),
+&"shoot_wall": Vector2(12, -37)
+})
+body_size = Vector2(16, 48)
+hurtbox_size = Vector2(14, 44)
+run_speed = 140.0
+jump_velocity = 470.0
+gravity = 1200.0
+max_fall_speed = 420.0
+jump_cut_multiplier = 0.3
+dash_speed = 315.0
+dash_duration = 0.4
+max_air_dashes = 2
+can_wall_jump = true
+wall_slide_speed = 110.0
+wall_jump_velocity = Vector2(225, 440)
+wall_jump_lock_time = 0.12
+buster = ExtResource("2_scream")
+swoop_speed = 360.0
+swoop_duration = 0.5
+swoop_drop_speed = 360.0
+swoop_damage = 3
+swoop_hitbox_size = Vector2(32, 40)
+abilities = Array[StringName]([&"echo"])

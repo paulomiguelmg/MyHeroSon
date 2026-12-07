@@ -18,6 +18,8 @@ func physics_update(delta: float) -> void:
 	if Input.is_action_just_pressed(&"dash"):
 		change_state(DASH)
 		return
+	if try_swoop():
+		return
 	if player.get_input_direction() != 0 and not player.is_movement_locked():
 		change_state(RUN)
 		return
