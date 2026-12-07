@@ -75,16 +75,28 @@ func _run() -> void:
 	_boss.contact_hitbox.active = false
 	await _frames(70)
 
-	# 5b. Canhão: o tiro baixo acerta o herói em pé; o alto passa por cima.
-	_place_player(Vector2(200, 240), 1)
+	# 5b. Pisão: a onda pelo chão passa por baixo de quem pula e acerta quem fica no chão.
 	_boss.set_facing(-1)
+	var quake: TigerQuake = (_boss.quake_wave_scene.instantiate() as TigerQuake)
+	var shockwave: Node = (load("res://entities/projectiles/shockwave.tscn") as PackedScene).instantiate()
+	var shockwave_height: float = (shockwave.get_node("Hitbox/CollisionShape2D").shape as RectangleShape2D).size.y
+	shockwave.free()
+	_check(quake.height > shockwave_height * 1.5,
+		"a onda do pisão é bem mais alta que a do pouso (%.0f px x %.0f px)" % [quake.height, shockwave_height])
+	quake.free()
+	_place_player(Vector2(200, 240), 1)
+	await _frames(2)
 	player_before = _player.get_health().current_health
-	_boss.fire_cannon_shot(true)
+	_boss.spawn_quake_wave()
+	await _frames(6)
+	await _hold(&"jump", 24)
+	await _frames(50)
+	_check(_player.get_health().current_health == player_before, "pulando, a onda do pisão passa por baixo do herói")
+	_place_player(Vector2(200, 240), 1)
+	await _frames(2)
+	_boss.spawn_quake_wave()
 	await _frames(40)
-	_check(_player.get_health().current_health == player_before, "tiro alto do canhão passa por cima do herói em pé")
-	_boss.fire_cannon_shot(false)
-	await _frames(40)
-	_check(_player.get_health().current_health < player_before, "tiro baixo do canhão machuca o herói")
+	_check(_player.get_health().current_health < player_before, "no chão, a onda do pisão acerta o herói")
 	await _frames(70)
 
 	# 5c. Postura: sobre 4 patas fica mais baixo; volta a ficar em pé.
@@ -122,24 +134,92 @@ func _run() -> void:
 	await _frames(60)
 	_check(_pose() == BossTiger.POSE_IDLE, "depois da garra volta à pose parada")
 
-	# 6c. Canhão furioso: quadril (tiro baixo) e depois ombro (tiro alto).
+	# 6c. Pisão: se ergue (aviso com brilho), bate e a onda vai na direção do herói.
+	machine.transition_to(&"Idle")
+	await _frames(2)
+	machine.transition_to(&"Stomp")
+	_check(_pose() == BossTiger.POSE_STOMP_RISE, "pisão: se ergue no aviso (%s)" % _pose())
+	var rise_frames: int = int(_boss.stomp_telegraph_time * 0.66 * 60.0) + 2
+	await _frames(rise_frames)
+	_check(_pose() == BossTiger.POSE_STOMP_HOLD, "pisão: segura no alto tremendo (%s)" % _pose())
+	_check(_count_glints() > 0, "pisão: brilho de aviso nas garras erguidas")
+	_check(_quakes().is_empty(), "pisão: a onda só sai depois do aviso")
+	await _frames(int((_boss.stomp_telegraph_time + _boss.stomp_slam_time) * 60.0) + 3 - rise_frames)
+	var quakes: Array = _quakes()
+	_check(quakes.size() == 1, "pisão: solta uma onda (%d)" % quakes.size())
+	if quakes.size() > 0:
+		_check((quakes[0] as TigerQuake).direction == -1, "pisão: a onda vai na direção do herói")
+	_check(_pose() == BossTiger.POSE_RECOVER, "pisão: levanta devagar depois de bater (%s)" % _pose())
+	await _frames(int(_boss.stomp_recover_time * 60.0) + 5)
+	_check(machine.current_state.name == &"Idle", "pisão: volta ao parado depois da recuperação")
+	_check(_pose() == BossTiger.POSE_IDLE, "pisão: termina na pose parada (%s)" % _pose())
+	await _frames(120)
+
+	# 6d. Pisão furioso: dois pisões, com tempo de pousar de um pulo entre as ondas.
 	_boss.health.current_health = _boss.health.max_health / 2
-	machine.transition_to(&"Cannon")
-	_check(_pose() == BossTiger.POSE_CANNON_LOW, "canhão: mira no quadril para o tiro baixo")
-	_check(_count_glints() > 0, "canhão: brilho de aviso na boca")
-	await _frames(int(_boss.enraged_cannon_telegraph_time * 60.0) + 3)
-	_check(_pose() == BossTiger.POSE_CANNON_HIGH, "canhão: depois do tiro baixo ergue para o alto (%s)" % _pose())
-	# Tempo para pousar de um pulo inteiro antes do tiro alto (justo).
+	var first_wave_frame: int = -1
+	var second_wave_frame: int = -1
+	machine.transition_to(&"Stomp")
+	for f: int in 150:
+		await _frames(1)
+		var count: int = _quakes().size()
+		if count >= 1 and first_wave_frame < 0:
+			first_wave_frame = f
+		if count >= 2 and second_wave_frame < 0:
+			second_wave_frame = f
+	_check(second_wave_frame > 0, "pisão furioso: dois pisões (duas ondas)")
 	var jump: float = _player.get_form_component().get_current_form().jump_velocity
-	var air_time: float = 2.0 * jump / _boss.gravity
-	_check(_boss.cannon_shot_interval >= air_time * 0.95,
-		"dá tempo de pousar do pulo antes do tiro alto (%.2f s, pulo %.2f s)" % [_boss.cannon_shot_interval, air_time])
+	var air_time: float = 2.0 * jump / _player.get_form_component().get_current_form().gravity
+	var interval: float = (second_wave_frame - first_wave_frame) / 60.0
+	_check(interval >= air_time * 1.05,
+		"pisão furioso: dá tempo de pousar do pulo antes da 2ª onda (%.2f s, pulo %.2f s)" % [interval, air_time])
+	_check(_boss.stomp_followup_telegraph_time < _boss.enraged_stomp_telegraph_time + 0.001,
+		"pisão furioso: o 2º aviso não é mais lento que o 1º")
+	await _frames(60)
+
+	# 6e. Virada: com o herói do outro lado, reage e vira com a pose de virada.
+	_boss.health.current_health = _boss.health.max_health
+	machine.transition_to(&"Idle")
+	await _frames(int(_boss.turn_time * 60.0) + 30)
+	_boss.set_facing(-1)
+	_place_player(Vector2(420, 240), 1)
+	await _frames(int(_boss.turn_delay * 60.0) + 3)
+	_check(_boss.facing == 1, "virada: o chefe vira para o herói")
+	_check(_pose() == BossTiger.POSE_TURN, "virada: com a pose de virada (%s)" % _pose())
+
+	# 6f. Investida: cai sobre as 4 patas, arranca acelerando, corre com a
+	# animação casada com a velocidade e, ao bater na parede, fica tonto sem
+	# ficar virando de lado.
+	_place_player(Vector2(150, 240), 1)
+	_boss.global_position = Vector2(300, 240)
+	_boss.set_facing(-1)
+	machine.transition_to(&"Dash")
+	_check(_pose() == BossTiger.POSE_DROP, "investida: transição para as 4 patas (%s)" % _pose())
+	await _frames(int(_boss.dash_telegraph_time * 60.0) + 3)
+	_check(_pose() == BossTiger.POSE_RUN, "investida: animação de corrida (%s)" % _pose())
+	var early_speed: float = absf(_boss.velocity.x)
+	_check(early_speed > 0.0 and early_speed < _boss.dash_speed, "investida: arranca acelerando (%.0f px/s)" % early_speed)
+	await _frames(int(_boss.dash_accel_time * 60.0) + 2)
+	var sprite: AnimatedSprite2D = _boss.get_node("Visual/Sprite") as AnimatedSprite2D
+	var anim_fps: float = sprite.sprite_frames.get_animation_speed(BossTiger.POSE_RUN) * sprite.speed_scale
+	var stride_speed: float = anim_fps / sprite.sprite_frames.get_frame_count(BossTiger.POSE_RUN) * _boss.run_stride
+	_check(absf(stride_speed - absf(_boss.velocity.x)) < 2.0,
+		"investida: a passada casa com a velocidade (%.0f x %.0f px/s)" % [stride_speed, absf(_boss.velocity.x)])
+	var stunned: bool = false
+	var flipped: bool = false
+	for f: int in 120:
+		await _frames(1)
+		if machine.current_state.name == &"Stunned":
+			stunned = true
+			flipped = flipped or _boss.facing != -1
+	_check(stunned, "investida: bate na parede e fica tonto")
+	_check(not flipped, "tonto: não fica virando de lado")
 	await _frames(90)
 	_player.get_health().invulnerable = false
 	_boss.health.current_health = _boss.health.max_health
 
 	# 7. Derrotar o chefe desbloqueia a Forma Tigre.
-	await _check_defeat(func() -> void: _boss.fire_cannon_shot(false))
+	await _check_defeat(func() -> void: _boss.spawn_quake_wave())
 	_check(GameState.is_boss_defeated(&"tiger"), "chefe marcado como derrotado")
 	_check(not is_instance_valid(_boss), "chefe some depois da morte")
 	_check(GameState.is_form_unlocked(load("res://data/forms/tiger_form.tres")), "Forma Tigre desbloqueada")
@@ -157,6 +237,11 @@ func _run() -> void:
 ## Quantos brilhos de aviso (BossGlint) estão na cena agora.
 func _count_glints() -> int:
 	return _arena.get_children().filter(func(n: Node) -> bool: return n is BossGlint).size()
+
+
+## Ondas do pisão na cena agora.
+func _quakes() -> Array:
+	return _arena.get_children().filter(func(n: Node) -> bool: return n is TigerQuake)
 
 
 ## Quantas explosões estão na cena agora.

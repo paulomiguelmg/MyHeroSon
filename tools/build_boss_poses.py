@@ -25,13 +25,7 @@ OUT = ROOT / 'my-hero-son' / 'assets' / 'sprites'
 # (fonte, saída, largura do quadro, altura, deslocamento x, deslocamento y)
 # O deslocamento é onde o canto da imagem crua entra no quadro novo.
 POSES = [
-    # Tigre (origem no meio do quadro 128x128 original).
-    # As fontes de 176 px têm o tigre 16 px para a direita (origem em x = 80):
-    # no quadro de 192 entram com +16 (origem em x = 96, o meio).
-    ('tiger/gen/cannon_raw.png', 'tiger/tiger_cannon_high.png', 192, 128, 16, 0),
-    # As de 192 px já têm a origem no meio (x = 96).
-    ('tiger/gen/claw_windup_raw.png', 'tiger/tiger_claw_windup.png', 192, 128, 0, 0),
-    ('tiger/gen/claw_strike_raw.png', 'tiger/tiger_claw_strike.png', 192, 128, 0, 0),
+    # Tigre: as poses dele agora vêm de tools/build_tiger_anims.py.
     # Girafa: a pose de mira saiu com o corpo 16 px para a esquerda; no quadro
     # de 160 (origem no meio, x = 80) entra com +16 de folga +16 de correção.
     ('giraffe/gen/aim_raw.png', 'giraffe/giraffe_aim.png', 160, 128, 32, 0),

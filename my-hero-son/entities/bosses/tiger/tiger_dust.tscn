@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/effects/one_shot_effect.gd" id="1_fx"]
+[ext_resource type="SpriteFrames" path="res://entities/bosses/tiger/tiger_dust_frames.tres" id="2_frames"]
+
+[node name="TigerDust" type="AnimatedSprite2D"]
+z_index = 5
+sprite_frames = ExtResource("2_frames")
+offset = Vector2(0, -16)
+script = ExtResource("1_fx")
