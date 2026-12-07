@@ -204,7 +204,7 @@ Jogo Antigravit/
 ├── tools/run_tests.sh               # roda todos os testes (tests/test_*.tscn)
 ├── Godot_v4.6.1-stable_win64.exe/   # engine (pasta com o .exe)
 ├── my-hero-son/                     # projeto Godot
-│   ├── project.godot                # main scene: levels/rooms/room_city_01.tscn (fase de entrada)
+│   ├── project.godot                # main scene: ui/menus/title_screen.tscn (tela de título); tema global em gui/theme/custom
 │   ├── addons/github_updater/       # plugin: Projeto > Ferramentas > "Atualizar do GitHub (Dev)" (baixa o zip da Dev e substitui os arquivos)
 │   ├── autoload/
 │   │   ├── event_bus.gd             # EventBus: Forma, vida do herói, chefe, mensagens da HUD
@@ -227,10 +227,12 @@ Jogo Antigravit/
 │   ├── assets/sprites/hero/hero_idle.png      # idle de respiração (2 quadros: pose base e corpo acima do quadril 1 px abaixo)
 │   ├── assets/sprites/hero/hero_<anim>.png    # run (8), jump, fall, wall_jump, hurt (2 cada), dash e wall_slide (1 cada): API v2 + recolor
 │   ├── assets/sprites/hero/hero_shoot*.png    # poses de tiro (braço vira canhão): shoot, shoot_air, shoot_run (8, 96 px), shoot_wall (96 px); hero_slash_1/2/3 (combo: corte descendo, corte subindo, estocada longa) e hero_slash_air (giro), quadros de 128×64
-│   ├── assets/sprites/effects/      # shot_small/medium/large, muzzle_flash, hit_spark, slash_arc (+ _down, _up, _spin), scream_* (grito sônico), hero_bat (gerados por tools/gen_effect_sprites.py)
+│   ├── assets/sprites/effects/      # shot_small/medium/large, muzzle_flash, hit_spark, slash_arc (+ _down, _up, _spin), scream_* (grito sônico), hero_bat, dust_land, dust_puff, wall_spark (gerados por tools/gen_effect_sprites.py)
 │   ├── assets/tilesets/city_tiles.png  # atlas 16x16 do piso (topo, recheio, plataforma de metal), usado pelo GreyboxLayout
+│   ├── assets/tilesets/city_tileset.png + city_tileset.tres  # TileSet 16x16 da cidade: terrenos "Concreto"/"Metal" (modo lados, bordas automáticas no editor), colisão na camada 1 (gerados por tools/gen_level_sprites.py)
+│   ├── assets/fonts/                # press_start_2p.ttf (título e botões) e silkscreen.ttf (textos pequenos), licença OFL (*_OFL.txt), sem anti-aliasing
 │   ├── assets/sprites/turret/       # torre inimiga: turret_base (40x56), turret_barrel (2 quadros: normal e aceso), turret_shot
-│   ├── assets/sprites/props/        # street_lamp, lamp_glow (luz somada), rubble
+│   ├── assets/sprites/props/        # street_lamp, lamp_glow (luz somada), rubble, car_wreck e shop_facade(_dark) (PixelLab escurecidos), sign_danger, sign_arrow, fence (repete na horizontal), barricade, puddle(_lit)
 │   ├── assets/backgrounds/          # camadas de fundo (parallax): city_ruins_far (céu e prédios ao longe), city_ruins_mid (ruínas perto)
 │   ├── assets/sprites/hero_tiger/   # Max na Forma Tigre (capacete fechado prata/laranja, visor âmbar): idle, run (8), jump, fall, wall_jump, hurt (2 cada), dash, wall_slide; claw_1..4 (garras, quadros 96×128)
 │   ├── assets/sprites/hero_giraffe/ # Max na Forma Girafa (capacete creme com manchas, chifrinhos, óculos laranja): idle, run (8), jump, fall, wall_jump, hurt (2 cada), dash, wall_slide; periscope (7 quadros 64×128, pescoço esticando, gerado por tools/build_giraffe_neck.py); aim (corpo da pose de mira, sem o rifle) e rifle (faixa de 7 quadros 128×128: rifle + mão da frente girados de -45° a 45°), ambos de tools/build_giraffe_rifle.py
@@ -256,9 +258,11 @@ Jogo Antigravit/
 │   │   ├── rifle_materialize.gdshader  # rifle se materializando a partir da mão (borda de energia)
 │   │   ├── periscope_component.gd   # pescoço periscópio: segura especial = câmera desliza (FormData.periscope_distance)
 │   │   ├── melee_component.gd       # golpes da lâmina: combo de 3 no chão (para e dá um passinho) e giro no ar
+│   │   ├── player_camera.gd         # PlayerCamera: olha à frente, folga vertical, tremor (EventBus.screen_shake_requested); mexe só na position
+│   │   ├── movement_fx_component.gd # poeira, faíscas no wall-slide e rastro do dash/rasante
 │   │   └── states/                  # player_state.gd + idle, run, jump, fall, dash, wall_slide, wall_jump, hurt, swoop (rasante)
 │   ├── entities/projectiles/        # projectile.gd (impact_scene opcional), buster_shot.tscn + buster_shot_frames.tres, shockwave.tscn, tiger_shot.tscn, sniper_shot.tscn (rifle da Girafa), sonic_wave.tscn (onda do Morcego: atravessa paredes), giraffe_shot.tscn (tiro mirado em diagonal: `aim_direction`), scream_shot.* (grito sônico que cresce), hero_bat.* (morceguinho da revoada do Max: vai atrás do inimigo mais perto)
-│   ├── entities/effects/            # explosion.* (círculos), one_shot_effect.gd (OneShotEffect: toca uma vez e some), muzzle_flash, hit_spark, slash_arc(_down, _up, _spin), claw_swipe_(down, up, x, spin) (riscos âmbar das garras)
+│   ├── entities/effects/            # explosion.* (círculos), one_shot_effect.gd (OneShotEffect: toca uma vez e some), muzzle_flash, hit_spark, slash_arc(_down, _up, _spin), claw_swipe_(down, up, x, spin) (riscos âmbar das garras), dust_land, dust_puff, wall_spark (OneShotEffect), afterimage.gd/.gdshader (rastro na cor FormData.trail_color)
 │   ├── entities/enemies/mini_bat/   # morceguinho do enxame do Morcego: persegue o herói, 1 de vida, estoura ao encostar
 │   ├── entities/enemies/turret/     # torre: gira o cano (passos de 22,5°) para o herói perto e à vista, acende e atira (turret_shot); 5 de vida
 │   ├── entities/enemies/soldier_walker/  # soldado andador: anda, vira na borda/parede, dano por contato, 3 de vida
@@ -273,15 +277,19 @@ Jogo Antigravit/
 │   │   ├── props/breakable_block.*  # bloco rachado: quebra com dash + tag de habilidade (break_blocks)
 │   │   ├── props/street_lamp.tscn   # poste de luz com brilho (enfeite)
 │   │   ├── props/scene_door.*       # SceneDoor: porta provisória que troca de cena quando o herói encosta (`active`; a BossArena liga a `exit_door` na vitória)
-│   │   └── rooms/                   # room_city_01 (fase de entrada: soldados, torres, porta para o Tigre), room_test_01 (movimento), room_boss_tiger (protótipo do chefe), room_boss_giraffe, room_boss_bat
-│   ├── ui/hud/                      # hud.gd/.tscn, segment_bar.gd (barras de vida)
+│   │   └── rooms/                   # room_city_01 (fase de entrada: TileMapLayer `Ground` com chão em y = 352, 3200 px, fachadas no Parallax2D `NearBuildings`, soldados, torres, porta para o Tigre), room_test_01 (movimento), room_boss_tiger (protótipo do chefe), room_boss_giraffe, room_boss_bat
+│   ├── ui/hud/                      # hud.gd/.tscn, segment_bar.gd (barras de vida), aviso de controles em teclas desenhadas (some sozinho) e o menu de pausa
+│   ├── ui/menus/                    # menu_list.gd (MenuList: botões por teclado, controle, mouse e toque), title_screen.* (TitleScreen), pause_menu.* (PauseMenu, instanciado pela HUD)
+│   ├── ui/theme/game_theme.tres     # tema global (fonte pixel, botões com faixa vermelha no foco)
 │   ├── tests/test_boss_tiger.*      # teste automático do protótipo do Tigre
 │   ├── tests/test_boss_giraffe.*    # teste automático da Girafa (mira, desvio, pisão, trote, rajada, vitória)
 │   ├── tests/test_giraffe_form.*    # teste automático da Forma Girafa (pulo, mira, tiro que atravessa, recarga, periscópio)
 │   ├── tests/test_bat_form.*        # teste automático da Forma Morcego (grito, espera, limite, revoada)
 │   ├── tests/test_boss_bat.*        # teste automático do Morcego (pairar, ondas, rasante, pouso, degrau, enxame, vitória)
 │   ├── tests/test_turret.*          # teste automático da torre (gira, avisa, atira, parede no meio, limite da mira, explode)
-│   ├── tests/test_movement.*        # teste automático de pulo, dash, coyote, buffer e parede
+│   ├── tests/test_movement.*        # teste automático de pulo, dash, coyote, buffer, parede, tolerâncias, câmera, tremor, hit-stop e efeitos
+│   ├── tests/test_room_city.*       # fase de entrada (TileMap, inimigos no chão, porta, câmera)
+│   ├── tests/test_menus.*           # tela de título e pausa
 │   ├── tests/test_enemy_walker.*    # teste automático do soldado andador
 │   └── tests/test_hero_attacks.*    # teste automático das poses e efeitos de tiro e golpe
 └── reference/                       # arte de referência (fora do projeto Godot para ele ficar leve no Xogot gratuito)
@@ -365,7 +373,7 @@ O dono tem pouco tempo. O Claude trabalha de forma **autônoma** pelo `ROADMAP.m
 - Validação na nuvem (sessões no tablet): usar o ambiente de nuvem **MyHeroSon**, cujo script de setup instala o Godot 4.6.1 em `/opt/godot` com o comando `godot` no PATH. Se `godot` não existir (outro ambiente), baixar o zip Linux da release 4.6.1 no GitHub. Validar com `godot --headless --path my-hero-son --import`. Para ver uma imagem do jogo: `xvfb-run` com `--rendering-method gl_compatibility --write-movie`.
 - Versão web (para jogar no navegador do tablet): preset `Web` em `my-hero-son/export_presets.cfg` (sem threads, não precisa de cabeçalhos especiais no servidor). Exportar com `--headless --path my-hero-son --export-release "Web" ../build/web/index.html`; a pasta `build/` não vai para o git. O zip da pasta é enviado ao itch.io como projeto HTML em rascunho (privado).
 - Testar no iPad (Xogot): o Xogot gratuito só **clona** o repositório (pega a branch padrão do GitHub) e não atualiza sozinho. Para testar uma versão nova: no editor do Xogot, **Projeto > Ferramentas > Atualizar do GitHub (Dev)** (plugin `addons/github_updater`, ativado no `project.godot`). Ele baixa o zip da `Dev` (repo público, sem senha), escreve só o que mudou (pula `.godot/` e `reference/`) e lista arquivos que sumiram do GitHub. Alternativas: abrir a cena `addons/github_updater/update_button.tscn` e apertar o botão "Atualizar do GitHub (Dev)" no Inspetor; ou abrir `run_update.gd` e Arquivo > Executar. O plugin usa `preload` (não `class_name`) para funcionar na primeira abertura de um clone. Se nada disso funcionar, apagar e clonar de novo.
-- Protótipo do chefe Tigre (dez/2026): a cena principal é `room_boss_tiger.tscn`. Teclas: J/V tiro (segurar carrega), K/F golpe, L/G especial (ação criada, sem uso ainda), Esc/P pausa (ação criada, sem menu ainda). No controle: X tiro, RT golpe, LT especial, Start pausa.
+- Protótipo do chefe Tigre (dez/2026): a cena principal era `room_boss_tiger.tscn` (hoje é a tela de título). Teclas: J/V tiro (segurar carrega), K/F golpe, L/G especial (ação criada, sem uso ainda), Esc/P pausa (ação criada, sem menu ainda). No controle: X tiro, RT golpe, LT especial, Start pausa.
 - Testes automáticos: `bash tools/run_tests.sh` roda todas as cenas `tests/test_*.tscn` (cada uma imprime PASSOU/FALHOU e sai com código 1 se falhar). Rodar antes de cada commit. Os valores esperados do teste de movimento vêm da `FormData`, então ajustes de física não quebram o teste.
 - Bloco quebrável: quebra se o herói tem a tag e está em dash ou acabou de sair dele (0,1 s de tolerância, `is_dash_impact()`).
 - Sprite do Tigre (dez/2026): pose A gerada pela API a partir de `reference/bosses/tiger/` com a paleta `tiger_palette.png`. Idle = pose base + corpo acima do quadril (linha 72) descido 1 px. `crouch` (aviso do salto e da investida) e `charge` (investida) vieram do modo esqueleto. Garras e canhão ainda usam a pose parada + brilho/retângulo.
@@ -383,9 +391,12 @@ O dono tem pouco tempo. O Claude trabalha de forma **autônoma** pelo `ROADMAP.m
 - Fase de entrada (dez/2026, pedido do dono: "tela inicial" com mais inimigos, uma torre e estética melhor): `room_city_01` virou a cena principal (antes era a arena do Tigre) e termina numa porta para o Tigre. Até o TileMap (2.7), os blocos do greybox são pintados com um atlas de 16×16 feito por código (`tools/gen_level_sprites.py`, paleta noturna azul-arroxeada do fundo); blocos de até 12 px de altura viram vigas de metal. Postes de luz com brilho somado (`CanvasItemMaterial` add) e entulho como enfeite. A câmera fica presa na sala (`Room.camera_limits`). O texto do estado em cima do herói só aparece com `Player.show_state_label`. **Torre** (2.6): parada, gira o cano em passos de 22,5° (robótico) na direção do peito do herói se ele estiver a até 280 px e sem parede no meio (`RayCast2D`); acende a ponta (`warn_time` 0,4 s) e atira a cada 1,8 s; mira para cima e até 30° abaixo da horizontal (`max_below_horizon`), para acertar o herói no chão quando está num pedestal. Acha o herói pelo grupo `Player.GROUP`.
 - Ações de input que faltam (dez/2026): no Xogot o `project.godot` pode ficar velho (o editor guarda as configurações na memória e regrava a versão antiga por cima da baixada), e a ação `special` sumiu lá. Por isso o Player chama `input_defaults.gd` no `_ready`: se `shoot`, `melee`, `special` ou `pause` não existirem, são criadas com as teclas padrão (e um aviso no Output). Ao adicionar uma ação nova ao jogo, incluir ela também em `DEFAULTS`.
 - Pasta `reference/` fora do projeto (dez/2026): o Xogot gratuito recusou o projeto por tamanho. A `reference/` (~18 MB, 90% do projeto) saiu de `my-hero-son/` para a raiz do repositório; o projeto Godot ficou com ~2 MB. **Nada de arte crua, fontes ou imagens grandes dentro de `my-hero-son/`**: só o que o jogo usa. Fontes da PixelLab e conceitos vão em `reference/` na raiz.
+- Sensação de movimento (dez/2026): tolerâncias extras no Player (wall-jump até 0,1 s depois de soltar a parede, correção de quina de 4 px na cabeça e no pé, flutuada no topo do pulo segurando o botão, queda rápida segurando baixo), todas em `@export` e desligáveis. A câmera do herói (`PlayerCamera`) só mexe na `position`; o `offset` é do periscópio e da `BossArena`. Tremor de tela pelo `EventBus.screen_shake_requested(strength, duration)`. O hit-stop usa `Engine.time_scale` 0,05 (não 0, porque há código que divide pelo delta) com timer em tempo real; o Player volta a escala para 1 ao sair da árvore. Rastro do dash na cor `FormData.trail_color`. Squash/stretch descartado (deformaria o pixel art).
+- Tile de 16×16 (dez/2026): o herói tem 48 px de colisão (3 tiles) e pula ~85 px (5 tiles), então o grid fino dá degraus e plataformas em mais alturas (com 32×32 o pulo seria só 2,6 tiles). O chão das salas com TileMap fica numa linha do grid (`room_city_01`: y = 352). O `GreyboxLayout` continua nas salas de teste e de chefe; salas novas usam TileMapLayer + `city_tileset.tres`. O chão escurece para baixo com um degradê (`GroundShade`) por cima do TileMap, e abaixo dele há um `ColorRect` escuro (`Underground`) para buracos não mostrarem o céu.
+- Menus (dez/2026): a tela de título é a cena principal; "Jogar" vai para a `room_city_01`. A pausa vive na HUD (`process_mode` Always), então vale em todas as salas; ela e o título despausam no `_ready` por segurança. Continuar solta o jogo depois de `resume_delay` (0,08 s), para o botão de pulo que confirmou não virar pulo. A navegação é do `MenuList` (aceita `ui_*` e `move_up/move_down/jump`). O aviso de controles aparece uma vez por sessão (`static var` na HUD); a lista completa fica na pausa. Fontes pixel livres (OFL); tema global por `gui/theme/custom`. "VOLTAR AO TITULO" sem acento: o Í da Press Start 2P parece minúsculo.
+- Trabalho com agentes (dez/2026): o Claude pode dividir o trabalho em frentes, cada uma num agente com worktree própria (`.claude/worktrees/`, fora do git). Os agentes fazem commits locais e não mexem no `CLAUDE.md`/`ROADMAP.md`; o Claude junta cada frente na `Dev` com `--no-ff`, roda todos os testes, confere imagens e atualiza os documentos.
 - Ordem do frame do Player: buffer de pulo → estado decide velocidade → `move_and_slide()` → atualiza chão/coyote. A `StateMachine` não se processa sozinha; o dono chama `physics_update`.
 
 ## 6. Decisões em aberto
 - **Idle do herói (provisório):** respiração feita a partir de 1 quadro (pose base + corpo acima do quadril descido 1 px, 2 quadros a 2,2 FPS). Regra para animações: rosto/cabeça idênticos entre quadros (só deslocados), o movimento fica no corpo. Depois dá para enriquecer com idle do PixelLab (cabelo balançando, brilho do circuito), conferindo quadro a quadro.
-- Tamanho do tile (16×16 sugerido; com o herói de ~60 px, 24×24 ou 32×32 pode combinar melhor).
 - Lista de chefes e Formas, com a habilidade de exploração de cada uma.

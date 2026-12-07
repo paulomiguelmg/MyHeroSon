@@ -33,7 +33,8 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 - [x] **2.6 Inimigo atirador (torre):** mira no herói e atira em intervalos. 🎨
 
 ### Mundo
-- [ ] **2.7 Tiles e salas:** decidir o tamanho do tile (aberto na seção 6 do `CLAUDE.md`), criar um TileSet greybox e converter a sala de teste. 🎨
+- [x] **2.7 Tiles e salas:** decidir o tamanho do tile (aberto na seção 6 do `CLAUDE.md`), criar um TileSet greybox e converter a sala de teste. 🎨
+  - Tile de 16×16. TileSet `city_tileset.tres` com terrenos (bordas automáticas no editor); a fase de entrada foi convertida. A `room_test_01` e as arenas seguem com o `GreyboxLayout`.
   - Provisório (dez/2026): o `GreyboxLayout` pinta os blocos com um atlas de 16×16 desenhado por código (`city_tiles.png`). Falta o TileMap de verdade.
 - [ ] **2.8 Transição entre salas:** portas ou bordas levam para outra cena de sala, com o herói entrando na posição certa e câmera presa aos limites da sala.
 - [ ] **2.9 `GameState` e checkpoint:** autoload com salas visitadas, Formas desbloqueadas e último checkpoint. Morrer volta ao checkpoint.
@@ -47,7 +48,8 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 
 ### Controles e acesso
 - [ ] **2.14 Botões de toque na tela:** direcional, pulo, dash, tiro, golpe e troca de Forma. Aparecem só em telas de toque. 🎮
-- [ ] **2.15 Pausa simples:** pausar, continuar e reiniciar a sala.
+- [x] **2.15 Pausa simples:** pausar, continuar e reiniciar a sala.
+  - Com tela de título e volta ao título. Falta o botão de pausa por toque (vem com a 2.14).
 
 ### Fechamento do marco
 - [ ] **2.16 Revisão da fatia vertical:** o dono joga do começo ao chefe e anota as impressões. O Claude transforma as notas em tarefas. 🎮
@@ -109,3 +111,5 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 | 2026-12-05 | Forma Morcego: **rasante** no especial (L/G, no chão ou no ar): mergulha em "V" para a frente e sobe, intocável e dando 3 de dano em quem estiver no caminho, um por pulo. Grito e morceguinhos agora vermelhos | Na Forma Morcego, apertar L/G no ar perto de um inimigo: o "V" é fundo/rápido o bastante? Dá para atravessar o chefe sem tomar dano: forte demais? 🎮 |
 | 2026-12-05 | Forma Morcego com arte (PixelLab, 4 gerações: 2 opções da pose base + 2 folhas): meia máscara com orelhas de morcego, visor e linhas vermelhas; boca feita por código, que abre no grito | Trocar para a Forma Morcego: o visual agradou correndo, pulando e na parede? A boca abrindo no grito aparece? 🎨 |
 | 2026-12-06 | **Fase de entrada** `room_city_01` (agora é a primeira tela do jogo): cidade em ruínas de 2560 px com piso de concreto e vigas de metal (textura desenhada por código), postes de luz, entulho, 6 soldados, 3 **torres** novas e um buraco; a câmera não sai da fase e a porta no fim leva ao Tigre. **Torre (2.6):** gira o cano para o herói quando ele está perto e à vista, acende a ponta laranja como aviso e atira (2 de dano, 5 de vida). O texto de debug em cima do herói ("Idle") sumiu | Abrir o jogo e atravessar a fase até a porta: as torres são justas (dá tempo de ver o aviso)? Muitos ou poucos inimigos? O piso e os postes combinam com o fundo? 🎨🎮 |
+| 2026-12-07 | Movimento e efeitos do Max: wall-jump até 0,1 s depois de soltar a parede, correção de quina (4 px), flutuada no topo do pulo segurando o botão, queda rápida segurando baixo; poeira, faíscas na parede, rastro no dash/rasante na cor da Forma; câmera que olha à frente com folga vertical; tremor de tela e hit-stop curto ao tomar dano e em golpe forte | Pular, cair segurando baixo, soltar a parede e pular, bater a cabeça na quina: está mais gostoso? A câmera ao virar e pular incomoda? Tremor e congelada do golpe: fortes ou fracos? Os efeitos nas 4 Formas 🎮🎨 |
+| 2026-12-07 | Tela de título, menu de pausa, fase de entrada com TileMap (16×16), nova ordem de inimigos e cenário (carros, lojas com janelas acesas, placas, grades, poças), aviso de controles que some (2 gerações da PixelLab) | Abrir o jogo: título com JOGAR/SAIR (setas + Z/Enter, ou clique). Jogar a fase até a porta: o ritmo soldado → torre → combinações está bom? Esc/P/Start pausa: Continuar, Recomeçar sala, Voltar ao título. O aviso de teclas no topo some depois de uns segundos? 🎨🎮 |
