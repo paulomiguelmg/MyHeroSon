@@ -10,7 +10,9 @@ extends StaticBody2D
 ## pintado com células de 16x16 em vez da cor lisa: a primeira linha usa o
 ## piso com borda (se não houver outro bloco logo acima) e o resto, o
 ## recheio. Blocos finos (até 12 px) viram plataforma de metal.
-## Até o TileMap de verdade (tarefa 2.7), é assim que a sala ganha cara.
+## Salas novas devem usar um TileMapLayer com o TileSet
+## assets/tilesets/city_tileset.tres (como a room_city_01); o greybox
+## continua nas salas de teste e de chefe.
 
 const TILE: int = 16
 ## Células do atlas (coluna, linha) de 16x16.

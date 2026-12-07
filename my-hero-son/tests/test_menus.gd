@@ -1,0 +1,120 @@
+extends Node
+
+## Teste automático da tela de título e do menu de pausa:
+##   godot --headless --path my-hero-son res://tests/test_menus.tscn
+## Confere: título com Jogar em foco e navegação; pausa abre/fecha com a
+## ação `pause`, congela o jogo, navega com cima/baixo, "Continuar" com o
+## botão de pulo não faz o herói pular, e o aviso de controles some.
+
+const TITLE_SCENE: PackedScene = preload("res://ui/menus/title_screen.tscn")
+const ROOM_SCENE: PackedScene = preload("res://levels/rooms/room_city_01.tscn")
+## Quadros de física para tudo assentar no chão.
+const SETTLE_FRAMES: int = 30
+
+var _failures: int = 0
+
+
+func _ready() -> void:
+	# o teste roda mesmo com o jogo pausado
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	await _test_title()
+	await _test_pause()
+	get_tree().paused = false
+	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
+	get_tree().quit(1 if _failures > 0 else 0)
+
+
+func _test_title() -> void:
+	var title: TitleScreen = TITLE_SCENE.instantiate() as TitleScreen
+	add_child(title)
+	await _frames(3)
+	var play: Button = title.get_node("UI/Menu/Play") as Button
+	var quit: Button = title.get_node("UI/Menu/Quit") as Button
+	_check(play.has_focus(), "título: JOGAR começa em foco")
+	await _press(&"move_down")
+	_check(quit.has_focus(), "título: baixo vai para SAIR")
+	await _press(&"move_down")
+	_check(play.has_focus(), "título: a lista dá a volta")
+	_check(ResourceLoader.exists(title.first_scene), "título: JOGAR leva a uma sala que existe")
+	title.queue_free()
+	await _frames(2)
+
+
+func _test_pause() -> void:
+	var room: Room = ROOM_SCENE.instantiate() as Room
+	# como sala principal do jogo: para quando o jogo pausa (o teste não)
+	room.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(room)
+	await _physics_frames(SETTLE_FRAMES)
+	var menu: PauseMenu = room.get_node("Hud/PauseMenu") as PauseMenu
+	var hint: Control = room.get_node("Hud/ControlsHint") as Control
+	var player: Player = get_tree().get_first_node_in_group(Player.GROUP) as Player
+	var walker: SoldierWalker = room.get_node("SoldierWalker1") as SoldierWalker
+	_check(not menu.visible and not get_tree().paused, "pausa: começa fechada")
+
+	await _press(&"pause")
+	_check(menu.visible and get_tree().paused, "pausa: a ação pause abre e pausa o jogo")
+	_check(not hint.visible, "pausa: o aviso de controles some")
+	var continue_button: Button = menu.get_node("Center/Panel/Content/Menu/Continue") as Button
+	var restart_button: Button = menu.get_node("Center/Panel/Content/Menu/Restart") as Button
+	var title_button: Button = menu.get_node("Center/Panel/Content/Menu/Title") as Button
+	_check(continue_button.has_focus(), "pausa: CONTINUAR começa em foco")
+	var frozen_x: float = walker.global_position.x
+	await _physics_frames(20)
+	_check(is_equal_approx(walker.global_position.x, frozen_x), "pausa: o soldado para")
+
+	await _press(&"move_down")
+	_check(restart_button.has_focus(), "pausa: baixo vai para RECOMEÇAR")
+	await _press(&"move_up")
+	await _press(&"move_up")
+	_check(title_button.has_focus(), "pausa: cima no primeiro dá a volta")
+
+	await _press(&"pause")
+	_check(not menu.visible, "pausa: a ação pause fecha")
+	await _physics_frames(10)
+	_check(not get_tree().paused, "pausa: o jogo volta")
+	await _physics_frames(10)
+	_check(not is_equal_approx(walker.global_position.x, frozen_x), "pausa: o soldado volta a andar")
+
+	# Continuar com o botão de pulo: fecha sem o herói pular.
+	await _press(&"pause")
+	_check(continue_button.has_focus(), "pausa: reabre com CONTINUAR em foco")
+	await _press(&"jump")
+	await _physics_frames(10)
+	_check(not menu.visible and not get_tree().paused, "pausa: pulo/confirmar em CONTINUAR fecha")
+	_check(player.is_on_floor(), "pausa: confirmar não vira pulo do herói")
+	_check(ResourceLoader.exists(menu.title_scene), "pausa: o título existe")
+	room.queue_free()
+	await _frames(2)
+
+
+## Aperta e solta uma ação (como um toque de tecla).
+func _press(action: StringName) -> void:
+	var down: InputEventAction = InputEventAction.new()
+	down.action = action
+	down.pressed = true
+	Input.parse_input_event(down)
+	await _frames(2)
+	var up: InputEventAction = InputEventAction.new()
+	up.action = action
+	up.pressed = false
+	Input.parse_input_event(up)
+	await _frames(2)
+
+
+func _frames(count: int) -> void:
+	for i: int in count:
+		await get_tree().process_frame
+
+
+func _physics_frames(count: int) -> void:
+	for i: int in count:
+		await get_tree().physics_frame
+
+
+func _check(condition: bool, label: String) -> void:
+	if condition:
+		print("PASSOU: " + label)
+	else:
+		_failures += 1
+		print("FALHOU: " + label)
