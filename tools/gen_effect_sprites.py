@@ -337,6 +337,78 @@ def hero_bat() -> None:
     strip(frames).save(os.path.join(OUT, 'hero_bat.png'))
 
 
+## Poeira (paleta noturna azul-arroxeada do cenário, para não brigar com o Max).
+DUST_LIGHT = (206, 210, 232, 255)
+DUST = (150, 154, 190, 255)
+DUST_DARK = (96, 98, 138, 255)
+
+
+def puff(im: Image.Image, cx: float, cy: float, r: float, fading: bool = False) -> None:
+    """Bolinha de poeira: miolo claro puxado para cima, borda de baixo escura.
+    `fading`: sem o miolo claro (a poeira já está sumindo)."""
+    if r <= 0.4:
+        return
+    w, h = im.size
+    for y in range(h):
+        for x in range(w):
+            d = math.hypot(x - cx, y - cy)
+            if d > r:
+                continue
+            core = math.hypot(x - (cx - r * 0.25), y - (cy - r * 0.35))
+            if not fading and core < r * 0.55:
+                color = DUST_LIGHT
+            elif y > cy + r * 0.35 or (fading and d > r - 1.0):
+                color = DUST_DARK
+            else:
+                color = DUST
+            im.putpixel((x, y), color)
+
+
+def dust() -> None:
+    # Pouso: 48x16, duas nuvenzinhas que se abrem para os lados a partir dos pés
+    # (pés no meio da última linha).
+    land = []
+    radii = [3.0, 4.0, 4.5, 4.0, 3.0, 2.0]
+    for t, r in enumerate(radii):
+        im = Image.new('RGBA', (48, 16))
+        fading = t >= 3
+        for side in (-1, 1):
+            cx = 23.5 + side * (7 + 3.2 * t)
+            puff(im, cx, 12.5 - 0.5 * t, r, fading)
+            puff(im, 23.5 + side * (2 + 2.0 * t), 13.5 - 0.3 * t, r * 0.6, fading)
+        land.append(im)
+    strip(land).save(os.path.join(OUT, 'dust_land.png'))
+    # Arrancada, virada e dash: 16x16, nuvem que fica para trás (a arte olha para
+    # a direita, então a poeira vai para a esquerda e sobe).
+    puffs = []
+    for t, r in enumerate([2.0, 3.0, 3.4, 2.8, 1.8]):
+        im = Image.new('RGBA', (16, 16))
+        fading = t >= 3
+        puff(im, 10.5 - 1.6 * t, 12.5 - 1.0 * t, r, fading)
+        puff(im, 13.0 - 1.0 * t, 13.5 - 0.5 * t, r * 0.55, fading)
+        puffs.append(im)
+    strip(puffs).save(os.path.join(OUT, 'dust_puff.png'))
+
+
+def wall_sparks() -> None:
+    """Faíscas do wall-slide: 12x12, a parede fica à esquerda (x = 0) e as
+    faíscas saltam para a direita e caem. 4 quadros."""
+    frames = []
+    # (x, y, cor) de cada faísca em cada quadro.
+    paths = [
+        [(1, 5, WHITE), (2, 5, YELLOW), (1, 6, YELLOW)],
+        [(3, 4, WHITE), (4, 5, YELLOW), (2, 7, ORANGE), (5, 3, YELLOW)],
+        [(5, 5, YELLOW), (7, 6, ORANGE), (3, 9, ORANGE), (8, 4, ORANGE)],
+        [(7, 8, ORANGE), (9, 9, RED), (4, 11, DARK_RED), (10, 7, RED)],
+    ]
+    for dots in paths:
+        im = Image.new('RGBA', (12, 12))
+        for x, y, color in dots:
+            im.putpixel((x, y), color)
+        frames.append(im)
+    strip(frames).save(os.path.join(OUT, 'wall_spark.png'))
+
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     shots()
@@ -346,4 +418,6 @@ if __name__ == '__main__':
     claw_arcs()
     sonic()
     hero_bat()
+    dust()
+    wall_sparks()
     print('efeitos gerados em', os.path.normpath(OUT))
