@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bkmh4dmyk4ne6"
-path="res://.godot/imported/tiger_charge.png-9ee820f99133f814c4ede009fef505cd.ctex"
+uid="uid://l3uv5blve0po"
+path="res://.godot/imported/tiger_stomp_rise.png-55c5a093fa0091b6a1f7284d5620817a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/tiger/tiger_charge.png"
-dest_files=["res://.godot/imported/tiger_charge.png-9ee820f99133f814c4ede009fef505cd.ctex"]
+source_file="res://assets/sprites/tiger/tiger_stomp_rise.png"
+dest_files=["res://.godot/imported/tiger_stomp_rise.png-55c5a093fa0091b6a1f7284d5620817a.ctex"]
 
 [params]
 

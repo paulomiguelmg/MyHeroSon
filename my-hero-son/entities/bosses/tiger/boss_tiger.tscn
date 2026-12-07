@@ -14,8 +14,9 @@
 [ext_resource type="Script" path="res://entities/bosses/tiger/states/claw.gd" id="12_claw"]
 [ext_resource type="Script" path="res://entities/bosses/tiger/states/stunned.gd" id="13_stunned"]
 [ext_resource type="Script" path="res://entities/bosses/tiger/states/dead.gd" id="14_dead"]
-[ext_resource type="Script" path="res://entities/bosses/tiger/states/cannon.gd" id="15_cannon"]
-[ext_resource type="PackedScene" path="res://entities/projectiles/tiger_shot.tscn" id="16_shot"]
+[ext_resource type="Script" path="res://entities/bosses/tiger/states/stomp.gd" id="15_stomp"]
+[ext_resource type="PackedScene" path="res://entities/bosses/tiger/tiger_quake.tscn" id="16_quake"]
+[ext_resource type="PackedScene" path="res://entities/bosses/tiger/tiger_dust.tscn" id="19_dust"]
 [ext_resource type="SpriteFrames" path="res://entities/bosses/tiger/tiger_frames.tres" id="17_frames"]
 [ext_resource type="PackedScene" path="res://entities/effects/claw_swipe_down.tscn" id="18_swipe"]
 
@@ -39,7 +40,8 @@ boss_id = &"tiger"
 display_name = "TIGRE"
 reward_form = ExtResource("2_reward")
 shockwave_scene = ExtResource("3_wave")
-cannon_shot_scene = ExtResource("16_shot")
+quake_wave_scene = ExtResource("16_quake")
+dust_scene = ExtResource("19_dust")
 claw_swipe_scene = ExtResource("18_swipe")
 defeat_area = Rect2(-36, -112, 72, 104)
 
@@ -50,19 +52,10 @@ shape = SubResource("Shape_body")
 [node name="Visual" type="Node2D" parent="."]
 
 [node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
-position = Vector2(0, -64)
+position = Vector2(0, -80)
 sprite_frames = ExtResource("17_frames")
 animation = &"idle"
 autoplay = "idle"
-
-[node name="CannonGlow" type="ColorRect" parent="Visual"]
-visible = false
-offset_left = 48.0
-offset_top = -36.0
-offset_right = 58.0
-offset_bottom = -26.0
-mouse_filter = 2
-color = Color(1, 0.95, 0.6, 1)
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("4_health")
@@ -134,5 +127,5 @@ script = ExtResource("13_stunned")
 [node name="Dead" type="Node" parent="StateMachine"]
 script = ExtResource("14_dead")
 
-[node name="Cannon" type="Node" parent="StateMachine"]
-script = ExtResource("15_cannon")
+[node name="Stomp" type="Node" parent="StateMachine"]
+script = ExtResource("15_stomp")

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://wngl035jv84v"
-path="res://.godot/imported/tiger_crouch.png-148a5edc062ecb6e4fbcb9a089823d18.ctex"
+uid="uid://4oeadrip53sm"
+path="res://.godot/imported/tiger_stomp_slam.png-56893827329daa07165d2c0b89d27ce5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/tiger/tiger_crouch.png"
-dest_files=["res://.godot/imported/tiger_crouch.png-148a5edc062ecb6e4fbcb9a089823d18.ctex"]
+source_file="res://assets/sprites/tiger/tiger_stomp_slam.png"
+dest_files=["res://.godot/imported/tiger_stomp_slam.png-56893827329daa07165d2c0b89d27ce5.ctex"]
 
 [params]
 
