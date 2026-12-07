@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/bat/bat_dive.png" id="2_dive"]
 [ext_resource type="Texture2D" path="res://assets/sprites/bat/bat_landed.png" id="3_landed"]
 [ext_resource type="Texture2D" path="res://assets/sprites/bat/bat_arrive.png" id="4_arrive"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bat/bat_scream.png" id="5_scream"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_hover_0"]
 atlas = ExtResource("1_hover")
@@ -166,4 +167,12 @@ animations = [{
 "loop": false,
 "name": &"arrive",
 "speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_scream")
+}],
+"loop": false,
+"name": &"scream",
+"speed": 5.0
 }]
