@@ -9,6 +9,9 @@ extends StaticBody2D
 @export var block_size: Vector2 = Vector2(16.0, 96.0)
 @export var block_color: Color = Color(0.55, 0.42, 0.3)
 @export var crack_color: Color = Color(0.2, 0.14, 0.1)
+## Marca no GameState para o bloco continuar quebrado depois (ao voltar à
+## sala ou morrer). Vazio = o bloco volta sempre que a sala recomeça.
+@export var persist_id: StringName = &""
 ## Folga (px) do detector para fora do bloco, para pegar o herói encostado.
 @export var detector_margin: float = 6.0
 
@@ -17,6 +20,9 @@ extends StaticBody2D
 
 
 func _ready() -> void:
+	if not persist_id.is_empty() and GameState.has_flag(persist_id):
+		queue_free()
+		return
 	var shape: RectangleShape2D = RectangleShape2D.new()
 	shape.size = block_size
 	_shape.shape = shape
@@ -32,6 +38,7 @@ func _physics_process(_delta: float) -> void:
 	for body: Node2D in ($Detector as Area2D).get_overlapping_bodies():
 		var player: Player = body as Player
 		if player and player.is_dash_impact() and player.has_ability(required_ability):
+			GameState.set_flag(persist_id)
 			queue_free()
 			return
 

@@ -5,6 +5,8 @@ Saídas (em my-hero-son/assets/sprites/props/):
 - checkpoint.png: o "farol do pai" (terminal com tela e luz no alto), faixa
   de 3 quadros de 32x56 (apagado, aceso, aceso forte), pés na última linha.
 - checkpoint_glow.png: brilho verde (somado) da tela e da luz quando aceso.
+- health_capsule.png: cápsula de energia (aumenta a vida máxima), faixa de
+  2 quadros de 16x24 (normal e brilhando), com o coração do farol dentro.
 
 Mesma paleta noturna do gen_level_sprites.py (metal grafite da torre) e luz
 verde: cor de "vida/casa", diferente do vermelho do Max, do laranja dos
@@ -113,7 +115,42 @@ def checkpoint_glow() -> None:
     save(glow, 'sprites', 'props', 'checkpoint_glow.png')
 
 
+CAPSULE_W = 16
+CAPSULE_H = 24
+
+
+def capsule_frame(bright: bool) -> Image.Image:
+    """Cápsula de vidro com tampas de metal e energia verde (cor de "vida")."""
+    im = Image.new('RGBA', (CAPSULE_W, CAPSULE_H))
+    p = im.load()
+    # Tampas de metal em cima e embaixo.
+    for y0, y1 in ((1, 4), (19, 22)):
+        rect(p, 3, y0, 12, y1, T_MID)
+        rect(p, 3, y0, 12, y0, T_LIGHT)
+        rect(p, 11, y0, 12, y1, T_DARK)
+    rect(p, 6, 0, 9, 0, T_SHINE)
+    # Vidro com a energia (faixas alternadas) e brilho à esquerda.
+    for y in range(5, 19):
+        rect(p, 4, y, 11, y, GREEN if y % 2 else GREEN_D)
+    rect(p, 4, 6, 4, 17, GREEN_W if bright else GREEN_L)
+    heart_color = GREEN_W if bright else GREEN_L
+    for row, line in enumerate(HEART):
+        for col, cell in enumerate(line):
+            if cell == 'X':
+                p[6 + col, 10 + row] = heart_color
+    outline(im)
+    return im
+
+
+def health_capsule() -> None:
+    strip = Image.new('RGBA', (CAPSULE_W * 2, CAPSULE_H))
+    for index, bright in enumerate((False, True)):
+        strip.paste(capsule_frame(bright), (index * CAPSULE_W, 0))
+    save(strip, 'sprites', 'props', 'health_capsule.png')
+
+
 if __name__ == '__main__':
     checkpoint()
     checkpoint_glow()
+    health_capsule()
     print('props do mundo gerados')

@@ -26,6 +26,9 @@ var checkpoint_scene: String = ""
 var checkpoint_entry: StringName = &""
 ## Forma do herói no último save/checkpoint (para o "Continuar").
 var hero_form_id: StringName = &""
+## Vida máxima extra do herói (soma das cápsulas de energia coletadas).
+## A Room aplica no herói ao abrir a sala.
+var max_health_bonus: int = 0
 ## Chegada pendente: a próxima sala põe o herói aqui (RoomTransition preenche,
 ## a Room consome no _ready).
 var pending_arrival: RoomArrival
@@ -33,6 +36,8 @@ var pending_arrival: RoomArrival
 var _unlocked_form_ids: Array[StringName] = []
 var _defeated_bosses: Array[StringName] = []
 var _visited_rooms: Array[String] = []
+## Marcas do mundo que ficam (ex.: bloco quebrado, cápsula coletada).
+var _flags: Array[StringName] = []
 
 
 func unlock_form(form: FormData) -> void:
@@ -64,6 +69,27 @@ func mark_room_visited(room_path: String) -> void:
 
 func is_room_visited(room_path: String) -> bool:
 	return _visited_rooms.has(room_path)
+
+
+## Marca algo do mundo que deve continuar assim (ex.: `&"city_03_cracked_wall"`).
+func set_flag(flag: StringName) -> void:
+	if not flag.is_empty() and not _flags.has(flag):
+		_flags.append(flag)
+
+
+func has_flag(flag: StringName) -> bool:
+	return _flags.has(flag)
+
+
+## Coleta a cápsula `capsule_id` (aumenta a vida máxima em `amount`) e salva.
+## Retorna false se ela já tinha sido coletada.
+func collect_capsule(capsule_id: StringName, amount: int) -> bool:
+	if has_flag(capsule_id):
+		return false
+	set_flag(capsule_id)
+	max_health_bonus += amount
+	autosave()
+	return true
 
 
 ## Novo checkpoint (sala + entrada). Avisa quem escuta e salva.
@@ -135,6 +161,8 @@ func save_game() -> bool:
 		"unlocked_forms": _to_strings(_unlocked_form_ids),
 		"defeated_bosses": _to_strings(_defeated_bosses),
 		"visited_rooms": _visited_rooms.duplicate(),
+		"flags": _to_strings(_flags),
+		"max_health_bonus": max_health_bonus,
 	}
 	var file: FileAccess = FileAccess.open(save_path, FileAccess.WRITE)
 	if file == null:
@@ -165,6 +193,9 @@ func load_game() -> bool:
 	_defeated_bosses = _to_string_names(data.get("defeated_bosses", []))
 	for room: Variant in data.get("visited_rooms", []):
 		_visited_rooms.append(str(room))
+	# Campos novos (saves antigos não têm: ficam no padrão).
+	_flags = _to_string_names(data.get("flags", []))
+	max_health_bonus = int(data.get("max_health_bonus", 0))
 	return true
 
 
@@ -179,6 +210,8 @@ func reset() -> void:
 	_unlocked_form_ids.clear()
 	_defeated_bosses.clear()
 	_visited_rooms.clear()
+	_flags.clear()
+	max_health_bonus = 0
 	checkpoint_scene = ""
 	checkpoint_entry = &""
 	hero_form_id = &""

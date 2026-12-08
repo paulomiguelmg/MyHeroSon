@@ -25,6 +25,7 @@ func _ready() -> void:
 		player = get_tree().get_first_node_in_group(Player.GROUP) as Player
 	EventBus.player_died.connect(_on_player_died)
 	if player:
+		_apply_health_bonus()
 		var arrival: RoomArrival = GameState.take_arrival(scene_file_path)
 		if arrival:
 			_place_player(arrival)
@@ -86,6 +87,17 @@ func _place_player(arrival: RoomArrival) -> void:
 	camera.snap_to_player()
 	if entry and entry.is_checkpoint:
 		GameState.set_checkpoint(scene_file_path, entry.entry_id, player.form.id)
+
+
+## Cápsulas de energia já coletadas aumentam a vida máxima do herói (o
+## herói nasce com a vida da cena; o bônus vem do GameState).
+func _apply_health_bonus() -> void:
+	if GameState.max_health_bonus <= 0:
+		return
+	var health: HealthComponent = player.get_health()
+	health.max_health += GameState.max_health_bonus
+	health.set_current(health.max_health)
+	EventBus.player_health_changed.emit.call_deferred(health.current_health, health.max_health)
 
 
 func _restore_form(form_id: StringName) -> void:
