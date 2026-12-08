@@ -8,13 +8,15 @@
 [ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_far.png" id="6_bg_far"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_mid.png" id="7_bg_mid"]
 [ext_resource type="PackedScene" path="res://levels/props/scene_door.tscn" id="8_door"]
+[ext_resource type="Script" path="res://levels/room_entry.gd" id="40_entry"]
 
-[node name="RoomBossGiraffe" type="Node2D" node_paths=PackedStringArray("player", "boss", "exit_hint", "exit_door")]
+[node name="RoomBossGiraffe" type="Node2D" node_paths=PackedStringArray("player", "boss", "exit_hint", "exit_door", "doors_after_victory")]
 script = ExtResource("1_arena")
 player = NodePath("Player")
 boss = NodePath("BossGiraffe")
 exit_hint = NodePath("ExitHint")
 exit_door = NodePath("DoorToBat")
+doors_after_victory = [NodePath("DoorToTiger")]
 fight_camera_limits = Rect2i(0, -90, 768, 360)
 open_camera_limits = Rect2i(0, -90, 768, 360)
 
@@ -79,6 +81,7 @@ horizontal_alignment = 1
 [node name="DoorToBat" parent="." instance=ExtResource("8_door")]
 position = Vector2(736, 248)
 target_scene = "res://levels/rooms/room_boss_bat.tscn"
+target_entry = &"start"
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 position = Vector2(300, 248)
@@ -87,5 +90,22 @@ require_form_unlocks = true
 [node name="BossGiraffe" parent="." instance=ExtResource("4_boss")]
 position = Vector2(560, 100)
 perch_points = Array[Vector2]([Vector2(72, 120), Vector2(696, 120)])
+
+[node name="EntryStart" type="Marker2D" parent="."]
+position = Vector2(300, 248)
+script = ExtResource("40_entry")
+entry_id = &"start"
+is_checkpoint = true
+
+[node name="EntryFromBat" type="Marker2D" parent="."]
+position = Vector2(700, 248)
+script = ExtResource("40_entry")
+entry_id = &"from_bat"
+facing = -1
+
+[node name="DoorToTiger" parent="." instance=ExtResource("8_door")]
+position = Vector2(28, 248)
+target_scene = "res://levels/rooms/room_boss_tiger.tscn"
+target_entry = &"from_giraffe"
 
 [node name="Hud" parent="." instance=ExtResource("5_hud")]

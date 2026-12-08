@@ -75,6 +75,10 @@ func snap_to_player() -> void:
 		return
 	_look_ahead = player.facing * look_ahead_distance if look_ahead_enabled else 0.0
 	_focus_y = player.global_position.y
+	# Já no lugar certo neste quadro (a sala nova começa pausada no fade).
+	var hero: Vector2 = player.global_position
+	position = (Vector2(hero.x + _base_position.x + _look_ahead, _focus_y + _base_position.y)).round() - hero
+	reset_smoothing()
 
 
 ## Tremor atual (px) da câmera; 0 = parada.

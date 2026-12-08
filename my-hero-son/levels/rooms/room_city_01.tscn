@@ -21,6 +21,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/props/rubble.png" id="27_decor"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/puddle_lit.png" id="28_decor"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/puddle.png" id="29_decor"]
+[ext_resource type="Script" path="res://levels/room_entry.gd" id="40_entry"]
+[ext_resource type="PackedScene" path="res://levels/props/checkpoint.tscn" id="41_checkpoint"]
 
 [sub_resource type="Gradient" id="Gradient_shade"]
 offsets = PackedFloat32Array(0, 1)
@@ -388,5 +390,21 @@ position = Vector2(2880, 352)
 [node name="ExitDoor" parent="." instance=ExtResource("12_door")]
 position = Vector2(3176, 352)
 target_scene = "res://levels/rooms/room_boss_tiger.tscn"
+target_entry = &"start"
+
+[node name="EntryStart" type="Marker2D" parent="."]
+position = Vector2(72, 352)
+script = ExtResource("40_entry")
+entry_id = &"start"
+
+[node name="EntryFromTiger" type="Marker2D" parent="."]
+position = Vector2(3136, 352)
+script = ExtResource("40_entry")
+entry_id = &"from_tiger"
+facing = -1
+
+[node name="Checkpoint" parent="." instance=ExtResource("41_checkpoint")]
+position = Vector2(1488, 352)
+entry_id = &"middle"
 
 [node name="Hud" parent="." instance=ExtResource("5_hud")]

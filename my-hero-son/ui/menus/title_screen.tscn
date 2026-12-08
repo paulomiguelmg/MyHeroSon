@@ -104,10 +104,15 @@ label_settings = SubResource("LabelSettings_title")
 offset_left = 36.0
 offset_top = 160.0
 offset_right = 196.0
-offset_bottom = 230.0
+offset_bottom = 256.0
 theme = ExtResource("8_theme")
 theme_override_constants/separation = 8
 script = ExtResource("2_menu")
+
+[node name="Continue" type="Button" parent="UI/Menu"]
+layout_mode = 2
+text = "CONTINUAR"
+alignment = 0
 
 [node name="Play" type="Button" parent="UI/Menu"]
 layout_mode = 2
