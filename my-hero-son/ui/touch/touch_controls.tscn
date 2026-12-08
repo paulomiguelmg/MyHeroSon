@@ -1,0 +1,118 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/touch/touch_controls.gd" id="1_controls"]
+[ext_resource type="Script" path="res://ui/touch/touch_dpad.gd" id="2_dpad"]
+[ext_resource type="Script" path="res://ui/touch/touch_button.gd" id="3_button"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/touch/touch_dpad.png" id="4_dpad_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/touch/touch_dpad_arm_lit.png" id="5_arm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/touch/touch_dpad_knob.png" id="6_knob"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/touch/touch_button.png" id="7_button"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/touch/touch_button_lit.png" id="8_button_lit"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/touch/touch_icons.png" id="9_icons"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/touch/touch_pause.png" id="10_pause"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/touch/touch_pause_lit.png" id="11_pause_lit"]
+
+[node name="TouchControls" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_controls")
+
+[node name="Left" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Dpad" type="Node2D" parent="Left"]
+position = Vector2(60, -60)
+script = ExtResource("2_dpad")
+dpad_texture = ExtResource("4_dpad_tex")
+arm_lit_texture = ExtResource("5_arm")
+knob_texture = ExtResource("6_knob")
+
+[node name="Right" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Jump" type="Node2D" parent="Right"]
+position = Vector2(-34, -36)
+script = ExtResource("3_button")
+action = &"jump"
+icon_index = 0
+normal_texture = ExtResource("7_button")
+lit_texture = ExtResource("8_button_lit")
+icons = ExtResource("9_icons")
+
+[node name="Shoot" type="Node2D" parent="Right"]
+position = Vector2(-88, -30)
+script = ExtResource("3_button")
+action = &"shoot"
+icon_index = 2
+normal_texture = ExtResource("7_button")
+lit_texture = ExtResource("8_button_lit")
+icons = ExtResource("9_icons")
+
+[node name="Dash" type="Node2D" parent="Right"]
+position = Vector2(-40, -90)
+script = ExtResource("3_button")
+action = &"dash"
+icon_index = 1
+normal_texture = ExtResource("7_button")
+lit_texture = ExtResource("8_button_lit")
+icons = ExtResource("9_icons")
+
+[node name="Melee" type="Node2D" parent="Right"]
+position = Vector2(-94, -84)
+script = ExtResource("3_button")
+action = &"melee"
+icon_index = 3
+normal_texture = ExtResource("7_button")
+lit_texture = ExtResource("8_button_lit")
+icons = ExtResource("9_icons")
+
+[node name="Special" type="Node2D" parent="Right"]
+position = Vector2(-142, -34)
+script = ExtResource("3_button")
+action = &"special"
+icon_index = 4
+normal_texture = ExtResource("7_button")
+lit_texture = ExtResource("8_button_lit")
+icons = ExtResource("9_icons")
+
+[node name="FormNext" type="Node2D" parent="Right"]
+position = Vector2(-34, -144)
+script = ExtResource("3_button")
+action = &"form_next"
+icon_index = 5
+normal_texture = ExtResource("7_button")
+lit_texture = ExtResource("8_button_lit")
+icons = ExtResource("9_icons")
+
+[node name="Top" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Pause" type="Node2D" parent="Top"]
+position = Vector2(36, 14)
+script = ExtResource("3_button")
+action = &"pause"
+icon_index = 6
+hit_radius = 16.0
+normal_texture = ExtResource("10_pause")
+lit_texture = ExtResource("11_pause_lit")
+icons = ExtResource("9_icons")

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://ui/hud/segment_bar.gd" id="2_bar"]
 [ext_resource type="PackedScene" path="res://ui/menus/pause_menu.tscn" id="3_pause"]
+[ext_resource type="PackedScene" path="res://ui/touch/touch_controls.tscn" id="4_touch"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hint"]
 content_margin_left = 6.0
@@ -81,5 +82,7 @@ theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 theme_override_font_sizes/font_size = 16
 text = "FORMA OBTIDA!"
 horizontal_alignment = 1
+
+[node name="TouchControls" parent="." instance=ExtResource("4_touch")]
 
 [node name="PauseMenu" parent="." instance=ExtResource("3_pause")]
