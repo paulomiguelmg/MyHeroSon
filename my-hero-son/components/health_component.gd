@@ -50,6 +50,13 @@ func take_damage(amount: int, from_position: Vector2) -> bool:
 	return true
 
 
+## Define a vida direto (ex.: o herói chega na sala nova com a vida que
+## tinha). Limitada entre 1 e o máximo; não serve para matar.
+func set_current(value: int) -> void:
+	current_health = clampi(value, 1, max_health)
+	health_changed.emit(current_health, max_health)
+
+
 func heal(amount: int) -> void:
 	if is_dead():
 		return

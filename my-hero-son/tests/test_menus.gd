@@ -8,6 +8,8 @@ extends Node
 
 const TITLE_SCENE: PackedScene = preload("res://ui/menus/title_screen.tscn")
 const ROOM_SCENE: PackedScene = preload("res://levels/rooms/room_city_01.tscn")
+## Save só deste teste (nunca o do dono).
+const TEST_SAVE_PATH: String = "user://test_menus_save.json"
 ## Quadros de física para tudo assentar no chão.
 const SETTLE_FRAMES: int = 30
 
@@ -25,11 +27,15 @@ func _ready() -> void:
 
 
 func _test_title() -> void:
+	# Save só do teste: o save do dono não muda o que o título mostra.
+	GameState.save_path = TEST_SAVE_PATH
+	GameState.delete_save()
 	var title: TitleScreen = TITLE_SCENE.instantiate() as TitleScreen
 	add_child(title)
 	await _frames(3)
 	var play: Button = title.get_node("UI/Menu/Play") as Button
 	var quit: Button = title.get_node("UI/Menu/Quit") as Button
+	_check(not (title.get_node("UI/Menu/Continue") as Button).visible, "título: sem save, sem CONTINUAR")
 	_check(play.has_focus(), "título: JOGAR começa em foco")
 	await _press(&"move_down")
 	_check(quit.has_focus(), "título: baixo vai para SAIR")
@@ -38,6 +44,18 @@ func _test_title() -> void:
 	_check(ResourceLoader.exists(title.first_scene), "título: JOGAR leva a uma sala que existe")
 	title.queue_free()
 	await _frames(2)
+
+	# Com save: CONTINUAR aparece em primeiro e em foco.
+	GameState.save_game()
+	title = TITLE_SCENE.instantiate() as TitleScreen
+	add_child(title)
+	await _frames(3)
+	var continue_button: Button = title.get_node("UI/Menu/Continue") as Button
+	_check(continue_button.visible and continue_button.has_focus(), "título: com save, CONTINUAR em foco")
+	title.queue_free()
+	await _frames(2)
+	GameState.delete_save()
+	GameState.save_path = GameState.DEFAULT_SAVE_PATH
 
 
 func _test_pause() -> void:

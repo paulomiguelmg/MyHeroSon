@@ -9,12 +9,15 @@
 [ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_far.png" id="7_bg_far"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_mid.png" id="8_bg_mid"]
 [ext_resource type="PackedScene" path="res://levels/props/scene_door.tscn" id="9_door"]
+[ext_resource type="Script" path="res://levels/room_entry.gd" id="40_entry"]
 
-[node name="RoomBossTiger" type="Node2D" node_paths=PackedStringArray("player", "boss", "exit_hint")]
+[node name="RoomBossTiger" type="Node2D" node_paths=PackedStringArray("player", "boss", "exit_hint", "exit_door", "doors_after_victory")]
 script = ExtResource("1_arena")
 player = NodePath("Player")
 boss = NodePath("BossTiger")
 exit_hint = NodePath("ExitHint")
+exit_door = NodePath("DoorToGiraffe")
+doors_after_victory = [NodePath("DoorToCity")]
 fight_camera_limits = Rect2i(0, -90, 640, 360)
 open_camera_limits = Rect2i(0, -90, 936, 360)
 
@@ -80,6 +83,7 @@ horizontal_alignment = 1
 [node name="DoorToGiraffe" parent="." instance=ExtResource("9_door")]
 position = Vector2(908, 240)
 target_scene = "res://levels/rooms/room_boss_giraffe.tscn"
+target_entry = &"start"
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 position = Vector2(64, 240)
@@ -87,5 +91,22 @@ require_form_unlocks = true
 
 [node name="BossTiger" parent="." instance=ExtResource("4_boss")]
 position = Vector2(470, 120)
+
+[node name="EntryStart" type="Marker2D" parent="."]
+position = Vector2(64, 240)
+script = ExtResource("40_entry")
+entry_id = &"start"
+is_checkpoint = true
+
+[node name="EntryFromGiraffe" type="Marker2D" parent="."]
+position = Vector2(872, 240)
+script = ExtResource("40_entry")
+entry_id = &"from_giraffe"
+facing = -1
+
+[node name="DoorToCity" parent="." instance=ExtResource("9_door")]
+position = Vector2(28, 240)
+target_scene = "res://levels/rooms/room_city_01.tscn"
+target_entry = &"from_tiger"
 
 [node name="Hud" parent="." instance=ExtResource("6_hud")]

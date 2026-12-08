@@ -1,20 +1,24 @@
 class_name BossArena
-extends Node2D
+extends Room
 
-## Sala de chefe: prende a câmera na arena, liga o chefe ao herói,
-## recomeça a sala quando o herói morre e abre a saída na vitória.
-## Se o chefe já foi derrotado (GameState), a sala começa aberta.
+## Sala de chefe: prende a câmera na arena, liga o chefe ao herói e abre as
+## portas na vitória. Se o chefe já foi derrotado (GameState), a sala começa
+## aberta. A entrada da arena (RoomEntry com `is_checkpoint`) é o ponto de
+## retorno: morrer na arena recomeça a luta na entrada, com a vida cheia
+## (é o que o jogador espera de um chefe), e não no checkpoint da fase.
 
-@export var player: Player
 @export var boss: Boss
 @export var exit_hint: CanvasItem
 ## Porta para a próxima sala, ligada só depois da vitória (opcional).
 @export var exit_door: SceneDoor
+## Outras portas que só abrem depois da vitória (ex.: a volta para a sala
+## anterior; durante a luta ninguém foge da arena).
+@export var doors_after_victory: Array[SceneDoor] = []
+## Entrada onde o herói recomeça a luta ao morrer.
+@export var retry_entry: StringName = &"start"
 ## Limites da câmera durante a luta e depois da vitória (x, y, largura, altura).
 @export var fight_camera_limits: Rect2i = Rect2i(0, -90, 640, 360)
 @export var open_camera_limits: Rect2i = Rect2i(0, -90, 936, 360)
-## Espera (s) antes de recomeçar a sala quando o herói morre.
-@export var restart_delay: float = 1.5
 ## Em arenas largas, a câmera puxa para o lado do chefe (0 = não puxa;
 ## 0.5 = metade do caminho) para os dois aparecerem na tela.
 @export_range(0.0, 1.0) var camera_boss_pull: float = 0.0
@@ -27,17 +31,26 @@ extends Node2D
 
 
 func _ready() -> void:
-	EventBus.player_died.connect(_on_player_died)
+	super._ready()
 	exit_hint.visible = false
-	if exit_door:
-		exit_door.active = false
+	_set_doors_active(false)
 	if GameState.is_boss_defeated(boss.boss_id):
 		boss.queue_free()
 		_open_exit()
 		return
-	_set_camera_limits(fight_camera_limits)
 	boss.target = player
 	boss.defeated.connect(_open_exit)
+
+
+func get_start_camera_limits() -> Rect2i:
+	return open_camera_limits if GameState.is_boss_defeated(boss.boss_id) else fight_camera_limits
+
+
+## Morrer na arena: recomeça a luta na entrada da arena, com a vida cheia.
+func get_respawn_arrival() -> RoomArrival:
+	var arrival: RoomArrival = RoomArrival.to_entry(scene_file_path, retry_entry)
+	arrival.form_id = player.form.id
+	return arrival
 
 
 func _process(delta: float) -> void:
@@ -60,17 +73,11 @@ func _process(delta: float) -> void:
 func _open_exit() -> void:
 	_set_camera_limits(open_camera_limits)
 	exit_hint.visible = true
+	_set_doors_active(true)
+
+
+func _set_doors_active(value: bool) -> void:
 	if exit_door:
-		exit_door.active = true
-
-
-func _set_camera_limits(limits: Rect2i) -> void:
-	_camera.limit_left = limits.position.x
-	_camera.limit_top = limits.position.y
-	_camera.limit_right = limits.end.x
-	_camera.limit_bottom = limits.end.y
-
-
-func _on_player_died() -> void:
-	await get_tree().create_timer(restart_delay).timeout
-	get_tree().reload_current_scene()
+		exit_door.active = value
+	for door: SceneDoor in doors_after_victory:
+		door.active = value
