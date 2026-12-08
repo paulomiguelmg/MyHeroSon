@@ -47,9 +47,9 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 - [x] **2.13 Ganhar a Forma Tigre:** ao vencer, a Forma é desbloqueada (`GameState`), com aviso na tela. A Forma Tigre ganha a investida que quebra blocos.
 
 ### Controles e acesso
-- [ ] **2.14 Botões de toque na tela:** direcional, pulo, dash, tiro, golpe e troca de Forma. Aparecem só em telas de toque. 🎮
+- [x] **2.14 Botões de toque na tela:** direcional, pulo, dash, tiro, golpe e troca de Forma. Aparecem só em telas de toque. 🎮
 - [x] **2.15 Pausa simples:** pausar, continuar e reiniciar a sala.
-  - Com tela de título e volta ao título. Falta o botão de pausa por toque (vem com a 2.14).
+  - Com tela de título e volta ao título; botão de pausa por toque (2.14).
 
 ### Fechamento do marco
 - [ ] **2.16 Revisão da fatia vertical:** o dono joga do começo ao chefe e anota as impressões. O Claude transforma as notas em tarefas. 🎮
@@ -117,3 +117,4 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 | 2026-12-07 | Tigre sem canhão: **pisão** que solta uma onda âmbar pelo chão (furioso: dois seguidos) e movimento vivo (respira com a cauda, vira com reação, investida que arranca e freia escorregando, salto que assenta, garra com preparação e recolhida, rugido na apresentação). Arte nova sem o canhão (16 gerações) | Pular a onda do pisão (furioso: dá para pousar antes da segunda?); investida, virada, salto; as patas deslizam na corrida? (`run_stride`) 🎮🎨 |
 | 2026-12-07 | Girafa sem "patins": trote novo com cascos plantados (patas no ritmo da velocidade, inclusive furiosa), aceleração e frenagem com poeira, agacha antes de saltar e assenta no pouso, transições parada↔mira e do pisão, virada deslizando, parado com cauda/pescoço, mira sem pulinho (3 gerações) | Velocidade do trote (120, furiosa 150), aceleração/frenagem, tempos de antecipação e pouso 🎮; cascos sem patinar, transições 🎨 |
 | 2026-12-07 | Morcego com voo vivo: pairar com peso, inclinação e batida de asas; rasante com antecipação, aceleração e curva de saída; pouso com poeira e decolagem com impulso; grito e enxame com antecipação; queda com peso na derrota (18 gerações) | Peso do voo (`hover_accel`), tempos do rasante e do pouso 🎮; inclinação de 7° (agrada ou fica "tombada"?), asas, poeira 🎨 |
+| 2026-12-08 | 2.14 Botões de toque: direcional que segue o polegar (esquerda), pulo/dash/tiro/golpe/especial/Forma (direita) e pausa (canto de cima); aparecem no primeiro toque e somem com teclado/controle | No iPad (navegador e Xogot): tamanho e posição, correr + pular + atirar juntos, segurar o tiro (carga), wall-slide, mira da Girafa, periscópio, deslizar do tiro para o pulo, pausa por toque 🎮 |
