@@ -1,8 +1,8 @@
 extends CanvasLayer
 
 ## HUD: vida do herói (esquerda), vida do chefe (direita, só na luta),
-## mensagens rápidas no centro, aviso de controles (some sozinho) e o menu
-## de pausa. Só escuta o EventBus.
+## mensagens rápidas no centro, aviso de controles (some sozinho), os
+## controles de toque (só em tela de toque) e o menu de pausa. Só escuta o EventBus.
 
 ## Teclas mostradas no aviso de controles: tecla, ação.
 const HINT_KEYS: Array[Array] = [
@@ -33,11 +33,13 @@ var _hint_tween: Tween
 @onready var _message: Label = $Message
 @onready var _controls_hint: PanelContainer = $ControlsHint
 @onready var _pause_menu: PauseMenu = $PauseMenu
+@onready var _touch_controls: TouchControls = $TouchControls
 
 
 func _ready() -> void:
 	_setup_controls_hint()
 	_pause_menu.toggled.connect(_on_pause_toggled)
+	_touch_controls.touch_mode_changed.connect(_on_touch_mode_changed)
 	_boss_bar.visible = false
 	_boss_name.visible = false
 	_message.visible = false
@@ -95,6 +97,14 @@ func _setup_controls_hint() -> void:
 func _on_pause_toggled(is_open: bool) -> void:
 	# a pausa já mostra a lista completa: o aviso sai de vez
 	if is_open and _controls_hint.visible:
+		if _hint_tween:
+			_hint_tween.kill()
+		_controls_hint.visible = false
+
+
+func _on_touch_mode_changed(active: bool) -> void:
+	# o aviso mostra teclas do teclado: no toque ele só atrapalha
+	if active and _controls_hint.visible:
 		if _hint_tween:
 			_hint_tween.kill()
 		_controls_hint.visible = false
