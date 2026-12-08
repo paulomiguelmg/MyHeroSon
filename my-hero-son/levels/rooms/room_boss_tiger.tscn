@@ -106,7 +106,7 @@ facing = -1
 
 [node name="DoorToCity" parent="." instance=ExtResource("9_door")]
 position = Vector2(28, 240)
-target_scene = "res://levels/rooms/room_city_01.tscn"
+target_scene = "res://levels/rooms/room_city_06.tscn"
 target_entry = &"from_tiger"
 
 [node name="Hud" parent="." instance=ExtResource("6_hud")]

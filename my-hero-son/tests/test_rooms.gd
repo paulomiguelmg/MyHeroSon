@@ -13,6 +13,14 @@ const CITY: String = "res://levels/rooms/room_city_01.tscn"
 const TIGER: String = "res://levels/rooms/room_boss_tiger.tscn"
 const GIRAFFE: String = "res://levels/rooms/room_boss_giraffe.tscn"
 const BAT: String = "res://levels/rooms/room_boss_bat.tscn"
+## Área do Tigre (entre a fase e a arena).
+const AREA_FIRST: String = "res://levels/rooms/room_city_02.tscn"
+const AREA_LAST: String = "res://levels/rooms/room_city_06.tscn"
+const AREA: Array[String] = [
+	"res://levels/rooms/room_city_02.tscn", "res://levels/rooms/room_city_03.tscn",
+	"res://levels/rooms/room_city_04.tscn", "res://levels/rooms/room_city_05.tscn",
+	"res://levels/rooms/room_city_06.tscn", "res://levels/rooms/room_city_secret.tscn",
+]
 ## Save só deste teste (nunca o do dono).
 const TEST_SAVE_PATH: String = "user://test_rooms_save.json"
 const BAT_FORM: FormData = preload("res://data/forms/bat_form.tres")
@@ -107,8 +115,22 @@ func _test_door_to_tiger() -> void:
 	await _wait_transition()
 	_check(_saw_paused, "troca de sala: o jogo fica pausado no meio (ninguém age)")
 	_check(_max_fade >= 0.99, "troca de sala: a tela escurece (fade)")
+	var area_room: Room = get_tree().current_scene as Room
+	_check(area_room != null and area_room.scene_file_path == AREA_FIRST, "a porta da fase leva à área do Tigre")
+	_check(area_room.player.global_position.distance_to(area_room.find_entry(&"from_city_01").global_position) < 2.0,
+		"chega na entrada from_city_01")
+	_check(area_room.player.form.id == BAT_FORM.id and area_room.player.get_health().current_health == 5,
+		"Forma e vida mantidas na área")
+	# Pula o meio da área: vai direto ao prédio da arena e usa a porta do Tigre.
+	RoomTransition.go(get_tree(), RoomArrival.from_player(area_room.player, AREA_LAST, &"from_city_05"))
+	await _wait_transition()
+	room = get_tree().current_scene as Room
+	player = room.player
+	door = room.get_node("DoorToTiger") as SceneDoor
+	player.global_position = door.global_position
+	await _wait_transition()
 	var arena: BossArena = get_tree().current_scene as BossArena
-	_check(arena != null and arena.scene_file_path == TIGER, "a porta da fase leva à arena do Tigre")
+	_check(arena != null and arena.scene_file_path == TIGER, "a porta do prédio da arena leva à arena do Tigre")
 	player = arena.player
 	var entry: RoomEntry = arena.find_entry(&"start")
 	_check(player.global_position.distance_to(entry.global_position) < 2.0, "o herói chega na entrada certa")
@@ -198,10 +220,10 @@ func _test_save_round_trip() -> void:
 	_check(not GameState.has_save(), "save: apagar funciona")
 
 
-## As portas ligam as salas na ordem Fase -> Tigre -> Girafa -> Morcego (e
-## de volta), e cada porta aponta para uma entrada que existe.
+## As portas ligam as salas na ordem Fase -> área do Tigre -> Tigre ->
+## Girafa -> Morcego (e de volta), e cada porta aponta para uma entrada que existe.
 func _test_links() -> void:
-	for path: String in [CITY, TIGER, GIRAFFE, BAT]:
+	for path: String in [CITY, TIGER, GIRAFFE, BAT] + AREA:
 		var room: Node = (load(path) as PackedScene).instantiate()
 		for door: Node in room.find_children("*", "SceneDoor", true, false):
 			var scene_door: SceneDoor = door as SceneDoor

@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/props/health_capsule.gd" id="1_capsule"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/health_capsule.png" id="2_sprite"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/checkpoint_glow.png" id="3_glow"]
+
+[sub_resource type="RectangleShape2D" id="Shape_capsule"]
+size = Vector2(16, 24)
+
+[sub_resource type="CanvasItemMaterial" id="Add"]
+blend_mode = 1
+
+[node name="HealthCapsule" type="Area2D"]
+collision_layer = 128
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_capsule")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_capsule")
+
+[node name="Glow" type="Sprite2D" parent="."]
+material = SubResource("Add")
+texture = ExtResource("3_glow")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_sprite")
+hframes = 2
