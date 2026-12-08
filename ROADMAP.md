@@ -40,7 +40,7 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 - [x] **2.9 `GameState` e checkpoint:** autoload com salas visitadas, Formas desbloqueadas e último checkpoint. Morrer volta ao checkpoint.
   - Portas ligam fase → Tigre → Girafa → Morcego e de volta (as de arena abrem só na vitória); checkpoint no meio da fase; save em `user://` com CONTINUAR no título.
 - [x] **2.10 Portão de habilidade:** bloco quebrável que só abre com a tag `break_blocks` (Forma Tigre).
-- [ ] **2.11 Área do Tigre (greybox):** 5 a 8 salas com plataformas, inimigos, um segredo e a sala do chefe. 🎮
+- [x] **2.11 Área do Tigre (greybox):** 5 a 8 salas com plataformas, inimigos, um segredo e a sala do chefe. 🎮 _5 salas (room_city_02–06) + sala secreta, 2 faróis, parede rachada só da Forma Tigre levando à cápsula de vida máxima; teste com rotas de robô._
 
 ### Chefe
 - [x] **2.12 Chefe Tigre:** vida própria, barra de vida, 2 a 3 ataques (investida, garras, salto), padrões legíveis, intro e morte. 🎨🎮
@@ -119,3 +119,4 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 | 2026-12-07 | Morcego com voo vivo: pairar com peso, inclinação e batida de asas; rasante com antecipação, aceleração e curva de saída; pouso com poeira e decolagem com impulso; grito e enxame com antecipação; queda com peso na derrota (18 gerações) | Peso do voo (`hover_accel`), tempos do rasante e do pouso 🎮; inclinação de 7° (agrada ou fica "tombada"?), asas, poeira 🎨 |
 | 2026-12-08 | 2.14 Botões de toque: direcional que segue o polegar (esquerda), pulo/dash/tiro/golpe/especial/Forma (direita) e pausa (canto de cima); aparecem no primeiro toque e somem com teclado/controle | No iPad (navegador e Xogot): tamanho e posição, correr + pular + atirar juntos, segurar o tiro (carga), wall-slide, mira da Girafa, periscópio, deslizar do tiro para o pulo, pausa por toque 🎮 |
 | 2026-12-08 | 2.8/2.9 Transição, checkpoint e save: fade entre salas mantendo Forma e vida; farol do pai no meio da fase; morrer (e "Recomeçar sala") volta ao checkpoint, na arena recomeça a luta; CONTINUAR no título | Atravessar fase → Tigre com outra Forma e vida baixa; morrer antes e depois do checkpoint; fechar o jogo e CONTINUAR. Duração do fade e espera ao morrer 🎮; visual do farol 🎨 |
+| 2026-12-08 | 2.11 Área do Tigre: 5 salas entre a fase e o Tigre (avenida das torres, poço com escalada, telhados com cratera, túnel, prédio da arena) + sala secreta com cápsula de vida máxima (0 gerações) | Jogar da fase até o Tigre; escalada do poço (03), vãos dos telhados (04), vigas do prédio (06), quantidade de inimigos 🎮; vencer o Tigre, voltar à parede rachada da 03, quebrar com a investida da Forma Tigre e pegar a cápsula (a barra cresce); visual greybox dos prédios 🎨 |
