@@ -506,9 +506,8 @@ def room_04() -> RoomDef:
     r.fill(0, 16, 20, 29)             # prédio 1
     # vão 1 (64 px): quem cai sobe escalando as paredes
     r.fill(25, 14, 40, 29)            # prédio 2
-    r.girder(44, 46, 26)              # vão 2: vigas para subir da rua
-    r.girder(41, 42, 22)
-    r.girder(43, 44, 18)              # pedra de apoio entre os prédios
+    # vão 2 (96 px): pedra de apoio no meio; quem cai sobe escalando
+    r.girder(43, 44, 18)
     r.fill(47, 18, 62, 29)            # prédio 3
     # prédio 4: oco, telhado com dois buracos
     r.fill(63, 16, 84, 17)
@@ -598,12 +597,14 @@ def room_06() -> RoomDef:
     r.fill(0, 2, 1, 34)               # paredes
     r.fill(46, 2, 47, 34)
     r.fill(0, 35, 47, 39)             # térreo
-    r.fill(2, 27, 39, 28)             # 2º andar
+    # Cada andar deixa 2 colunas livres ao lado da viga do vão (dá para
+    # pular reto ao lado dela sem bater a cabeça no andar de cima).
+    r.fill(2, 27, 38, 28)             # 2º andar
     # vigas estreitas nos vãos: dá para pular ao lado delas e subir
     r.girder(41, 42, 31)
-    r.fill(8, 19, 45, 20)             # 3º andar
+    r.fill(9, 19, 45, 20)             # 3º andar
     r.girder(5, 6, 23)
-    r.fill(2, 11, 39, 12)             # 4º andar (topo)
+    r.fill(2, 11, 38, 12)             # 4º andar (topo)
     r.girder(41, 42, 15)
     r.start = foot(5, 35)
     r.entry('EntryFromCity05', 'from_city_05', foot(5, 35))
