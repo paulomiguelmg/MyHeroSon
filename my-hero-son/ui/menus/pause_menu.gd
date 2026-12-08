@@ -81,6 +81,11 @@ func close() -> void:
 
 func _on_restart_pressed() -> void:
 	get_tree().paused = false
+	# Numa sala de verdade, recomeça do jeito de quem morreu: volta ao último
+	# checkpoint (na arena, à entrada da luta) com a mesma Forma.
+	var room: Room = get_tree().current_scene as Room
+	if room and RoomTransition.go(get_tree(), room.get_respawn_arrival()):
+		return
 	get_tree().reload_current_scene()
 
 

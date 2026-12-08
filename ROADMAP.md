@@ -36,9 +36,9 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 - [x] **2.7 Tiles e salas:** decidir o tamanho do tile (aberto na seção 6 do `CLAUDE.md`), criar um TileSet greybox e converter a sala de teste. 🎨
   - Tile de 16×16. TileSet `city_tileset.tres` com terrenos (bordas automáticas no editor); a fase de entrada foi convertida. A `room_test_01` e as arenas seguem com o `GreyboxLayout`.
   - Provisório (dez/2026): o `GreyboxLayout` pinta os blocos com um atlas de 16×16 desenhado por código (`city_tiles.png`). Falta o TileMap de verdade.
-- [ ] **2.8 Transição entre salas:** portas ou bordas levam para outra cena de sala, com o herói entrando na posição certa e câmera presa aos limites da sala.
-- [ ] **2.9 `GameState` e checkpoint:** autoload com salas visitadas, Formas desbloqueadas e último checkpoint. Morrer volta ao checkpoint.
-  - Parcial: o `GameState` já guarda Formas desbloqueadas e chefes vencidos (só na memória). Faltam salas visitadas, checkpoint e save.
+- [x] **2.8 Transição entre salas:** portas ou bordas levam para outra cena de sala, com o herói entrando na posição certa e câmera presa aos limites da sala.
+- [x] **2.9 `GameState` e checkpoint:** autoload com salas visitadas, Formas desbloqueadas e último checkpoint. Morrer volta ao checkpoint.
+  - Portas ligam fase → Tigre → Girafa → Morcego e de volta (as de arena abrem só na vitória); checkpoint no meio da fase; save em `user://` com CONTINUAR no título.
 - [x] **2.10 Portão de habilidade:** bloco quebrável que só abre com a tag `break_blocks` (Forma Tigre).
 - [ ] **2.11 Área do Tigre (greybox):** 5 a 8 salas com plataformas, inimigos, um segredo e a sala do chefe. 🎮
 
@@ -118,3 +118,4 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 | 2026-12-07 | Girafa sem "patins": trote novo com cascos plantados (patas no ritmo da velocidade, inclusive furiosa), aceleração e frenagem com poeira, agacha antes de saltar e assenta no pouso, transições parada↔mira e do pisão, virada deslizando, parado com cauda/pescoço, mira sem pulinho (3 gerações) | Velocidade do trote (120, furiosa 150), aceleração/frenagem, tempos de antecipação e pouso 🎮; cascos sem patinar, transições 🎨 |
 | 2026-12-07 | Morcego com voo vivo: pairar com peso, inclinação e batida de asas; rasante com antecipação, aceleração e curva de saída; pouso com poeira e decolagem com impulso; grito e enxame com antecipação; queda com peso na derrota (18 gerações) | Peso do voo (`hover_accel`), tempos do rasante e do pouso 🎮; inclinação de 7° (agrada ou fica "tombada"?), asas, poeira 🎨 |
 | 2026-12-08 | 2.14 Botões de toque: direcional que segue o polegar (esquerda), pulo/dash/tiro/golpe/especial/Forma (direita) e pausa (canto de cima); aparecem no primeiro toque e somem com teclado/controle | No iPad (navegador e Xogot): tamanho e posição, correr + pular + atirar juntos, segurar o tiro (carga), wall-slide, mira da Girafa, periscópio, deslizar do tiro para o pulo, pausa por toque 🎮 |
+| 2026-12-08 | 2.8/2.9 Transição, checkpoint e save: fade entre salas mantendo Forma e vida; farol do pai no meio da fase; morrer (e "Recomeçar sala") volta ao checkpoint, na arena recomeça a luta; CONTINUAR no título | Atravessar fase → Tigre com outra Forma e vida baixa; morrer antes e depois do checkpoint; fechar o jogo e CONTINUAR. Duração do fade e espera ao morrer 🎮; visual do farol 🎨 |

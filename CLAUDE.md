@@ -206,6 +206,7 @@ Jogo Antigravit/
 ├── tools/build_bat_motion.py      # monta as animações de voo da chefe Morcego (bater de asas, pairar inclinada por RotSprite, grito, decolagem/pouso) a partir de reference/bosses/bat/gen/
 ├── tools/gen_boss_effects.py       # desenha por código a onda do pisão do Tigre (tiger_quake) e a poeira grande (tiger_dust)
 ├── tools/build_boss_poses.py       # alinha as poses dos chefes da PixelLab (fontes em reference/bosses/<chefe>/gen/) com a origem do chefe e salva em assets/sprites/<chefe>/
+├── tools/gen_world_props.py       # desenha por código os props do mundo: checkpoint (farol do pai, 3 quadros 32×56) e o brilho dele
 ├── tools/gen_touch_sprites.py      # desenha por código os controles de toque (botões, ícones, direcional, pausa)
 ├── tools/run_tests.sh               # roda todos os testes (tests/test_*.tscn)
 ├── Godot_v4.6.1-stable_win64.exe/   # engine (pasta com o .exe)
@@ -214,7 +215,7 @@ Jogo Antigravit/
 │   ├── addons/github_updater/       # plugin: Projeto > Ferramentas > "Atualizar do GitHub (Dev)" (baixa o zip da Dev e substitui os arquivos)
 │   ├── autoload/
 │   │   ├── event_bus.gd             # EventBus: Forma, vida do herói, chefe, mensagens da HUD
-│   │   └── game_state.gd            # GameState: Formas desbloqueadas e chefes vencidos (só memória, sem save)
+│   │   └── game_state.gd            # GameState: Formas, chefes vencidos, salas visitadas, checkpoint, chegada pendente e save JSON versionado em user://
 │   ├── components/
 │   │   ├── state.gd                 # State (base genérica)
 │   │   ├── state_machine.gd         # StateMachine (o dono chama start/physics_update)
@@ -238,7 +239,7 @@ Jogo Antigravit/
 │   ├── assets/tilesets/city_tileset.png + city_tileset.tres  # TileSet 16x16 da cidade: terrenos "Concreto"/"Metal" (modo lados, bordas automáticas no editor), colisão na camada 1 (gerados por tools/gen_level_sprites.py)
 │   ├── assets/fonts/                # press_start_2p.ttf (título e botões) e silkscreen.ttf (textos pequenos), licença OFL (*_OFL.txt), sem anti-aliasing
 │   ├── assets/sprites/turret/       # torre inimiga: turret_base (40x56), turret_barrel (2 quadros: normal e aceso), turret_shot
-│   ├── assets/sprites/props/        # street_lamp, lamp_glow (luz somada), rubble, car_wreck e shop_facade(_dark) (PixelLab escurecidos), sign_danger, sign_arrow, fence (repete na horizontal), barricade, puddle(_lit)
+│   ├── assets/sprites/props/        # street_lamp, lamp_glow (luz somada), rubble, checkpoint e checkpoint_glow (farol do pai), car_wreck e shop_facade(_dark) (PixelLab escurecidos), sign_danger, sign_arrow, fence (repete na horizontal), barricade, puddle(_lit)
 │   ├── assets/backgrounds/          # camadas de fundo (parallax): city_ruins_far (céu e prédios ao longe), city_ruins_mid (ruínas perto)
 │   ├── assets/sprites/hero_tiger/   # Max na Forma Tigre (capacete fechado prata/laranja, visor âmbar): idle, run (8), jump, fall, wall_jump, hurt (2 cada), dash, wall_slide; claw_1..4 (garras, quadros 96×128)
 │   ├── assets/sprites/hero_giraffe/ # Max na Forma Girafa (capacete creme com manchas, chifrinhos, óculos laranja): idle, run (8), jump, fall, wall_jump, hurt (2 cada), dash, wall_slide; periscope (7 quadros 64×128, pescoço esticando, gerado por tools/build_giraffe_neck.py); aim (corpo da pose de mira, sem o rifle) e rifle (faixa de 7 quadros 128×128: rifle + mão da frente girados de -45° a 45°), ambos de tools/build_giraffe_rifle.py
@@ -280,11 +281,15 @@ Jogo Antigravit/
 │   ├── entities/bosses/tiger/       # boss_tiger.gd/.tscn, tiger_frames.tres (sprite), tiger_quake.* (TigerQuake, onda do pisão), tiger_dust.tscn + states/ (intro, idle, stomp, dash, pounce, claw, stunned, dead)
 │   ├── levels/
 │   │   ├── greybox_layout.gd        # GreyboxLayout: blocos sólidos a partir de Array[Rect2] (opção one_way; `tile_texture` pinta com tiles 16x16)
-│   │   ├── boss_arena.gd            # BossArena: câmera, saída aberta ao vencer, reinício ao morrer
-│   │   ├── room.gd                  # Room: sala comum, recomeça quando o herói morre; `camera_limits` prende a câmera na sala
+│   │   ├── room.gd                  # Room: põe o herói na entrada da chegada, prende a câmera (`camera_limits`), marca a visita; morrer volta ao checkpoint
+│   │   ├── room_entry.gd            # RoomEntry: ponto de entrada nomeado (pés do herói, lado, borda, checkpoint)
+│   │   ├── room_arrival.gd          # RoomArrival: Forma, vida e movimento levados para a sala nova
+│   │   ├── room_transition.gd/.tscn # RoomTransition: fade com o jogo pausado, sobrevive à troca de cena
+│   │   ├── boss_arena.gd            # BossArena (herda de Room): câmera da luta; morrer recomeça na entrada da arena; portas abrem na vitória
 │   │   ├── props/breakable_block.*  # bloco rachado: quebra com dash + tag de habilidade (break_blocks)
 │   │   ├── props/street_lamp.tscn   # poste de luz com brilho (enfeite)
-│   │   ├── props/scene_door.*       # SceneDoor: porta provisória que troca de cena quando o herói encosta (`active`; a BossArena liga a `exit_door` na vitória)
+│   │   ├── props/scene_door.*       # SceneDoor: saída (porta ou borda) para `target_scene` + `target_entry` (`active`; a BossArena liga as portas na vitória)
+│   │   ├── props/checkpoint.*       # Checkpoint: farol do pai, acende, avisa na HUD e grava
 │   │   └── rooms/                   # room_city_01 (fase de entrada: TileMapLayer `Ground` com chão em y = 352, 3200 px, fachadas no Parallax2D `NearBuildings`, soldados, torres, porta para o Tigre), room_test_01 (movimento), room_boss_tiger (protótipo do chefe), room_boss_giraffe, room_boss_bat
 │   ├── ui/hud/                      # hud.gd/.tscn, segment_bar.gd (barras de vida), aviso de controles em teclas desenhadas (some sozinho), o menu de pausa e os controles de toque
 │   ├── ui/menus/                    # menu_list.gd (MenuList: botões por teclado, controle, mouse e toque), title_screen.* (TitleScreen), pause_menu.* (PauseMenu, instanciado pela HUD)
@@ -299,6 +304,7 @@ Jogo Antigravit/
 │   ├── tests/test_movement.*        # teste automático de pulo, dash, coyote, buffer, parede, tolerâncias, câmera, tremor, hit-stop e efeitos
 │   ├── tests/test_room_city.*       # fase de entrada (TileMap, inimigos no chão, porta, câmera)
 │   ├── tests/test_touch_controls.*  # controles de toque (direcional, multitoque, carga, deslizar, pausa, esconder)
+│   ├── tests/test_rooms.*           # portas, entradas, fade, checkpoint, morte, arena, borda e save
 │   ├── tests/test_menus.*           # tela de título e pausa
 │   ├── tests/test_enemy_walker.*    # teste automático do soldado andador
 │   └── tests/test_hero_attacks.*    # teste automático das poses e efeitos de tiro e golpe
@@ -407,6 +413,9 @@ O dono tem pouco tempo. O Claude trabalha de forma **autônoma** pelo `ROADMAP.m
 - Movimento do Morcego (dez/2026, "chefes travados"): o voo tem peso (`steer_toward` com aceleração, freada perto do ponto, deriva e o corpo subindo na batida das asas, `flap_lift`, deslocando só o Sprite). Ela inclina 7° na direção do voo com quadros feitos por RotSprite (`get_pose()` trata as variações inclinadas como `hover`). Cada ataque tem antecipação e recuperação: rasante = `tuck` (a `arrive` ao contrário), mergulho que acelera, curva no fundo e `arrive` freando; grito e enxame = `scream_windup` e depois `scream_recover`. Pouso e decolagem usam a mesma folha (`takeoff`; `land` = ao contrário), com a origem da pose agachada; a pose em pé tem o tronco 80 px acima (`STAND_TORSO_RISE`). O rasante para a `dive_floor_clearance` (84 px) do chão, porque as botas ficam ~100 px abaixo do tronco. Poeira por `BossBat.spawn_dust`. Na derrota ela cai com gravidade e desaba agachada. 18 gerações (5 descartadas).
 - Custo real da PixelLab (dez/2026): o `animate-with-text-v3` cobra por quadro, cerca de 1 geração a cada 2 quadros (4 a 5 por animação), e não 1 por chamada. Contar assim ao planejar.
 - Ideia para depois: `play_pose`, `sync_run_animation`/`speed_scale` pela passada, `steer_toward` e `spawn_dust` hoje vivem em cada chefe; podem subir para a base `Boss` quando o 4º chefe precisar.
+- Salas (dez/2026): cada sala tem `RoomEntry` com id. Uma `SceneDoor` aponta para `cena + entrada`. A `RoomTransition` escurece com o jogo pausado e guarda a `RoomArrival` no `GameState.pending_arrival`; a `Room` nova a consome no `_ready`. O herói mantém Forma e vida; em entrada de borda (`keep_air_motion`) mantém também a velocidade vertical. O `snap_to_player` da câmera já posiciona no 1º quadro. Ligação atual: fase (`start`, `from_tiger`) → Tigre (`start`, `from_giraffe`) → Girafa (`start`, `from_bat`) → Morcego (`start`), e de volta; portas de arena abrem só na vitória. EventBus: `room_entered(room_path)` e `checkpoint_activated(room_path, entry_id)`. "Recomeçar sala" da pausa faz o mesmo que morrer (volta ao checkpoint; na arena, à entrada da luta).
+- **Como criar uma sala:** (1) raiz Node2D com `room.gd` (ou `boss_arena.gd` para chefe) e `camera_limits`; (2) instanciar `player.tscn` e `hud.tscn`; (3) um Marker2D com `room_entry.gd` para cada lugar de chegada (id único, `facing` para dentro da sala, posição = pés); (4) para cada saída, `scene_door.tscn` com `target_scene` + `target_entry` (borda: `show_frame` desligado e `size` alto; a entrada do outro lado fica fora da área da saída, senão o herói volta na hora); (5) checkpoint: `checkpoint.tscn` com `entry_id` único; (6) incluir a sala na lista do `_test_links` do `test_rooms`, que confere se toda porta aponta para uma entrada que existe.
+- Checkpoint e save (dez/2026): morrer numa sala comum volta ao último checkpoint com vida cheia e a mesma Forma; numa arena recomeça a luta na entrada dela (`retry_entry`, que também é checkpoint). O checkpoint não cura ao encostar (só a volta ao morrer). Save JSON em `user://save.json` (`SAVE_VERSION` 1; recusa versão mais nova), grava ao ativar checkpoint e ao vencer chefe, só em jogo começado pelo título (`GameState.autosave_enabled`), então testes e salas abertas direto no editor não apagam o save do dono (testes usam `GameState.save_path` próprio). Título: CONTINUAR (só com save, em 1º) e JOGAR (do zero; o save antigo só é substituído no próximo checkpoint). Vida máxima fora do save (sem upgrades ainda).
 - Controles de toque (dez/2026): ficam na HUD (`TouchControls`), escondidos no PC; aparecem no primeiro toque na tela e somem ao usar teclado ou controle (o estado vale para a sessão). Cada botão envia um `InputEventAction` (`Input.parse_input_event`), então o jogo não sabe de onde veio o aperto. Cada dedo fica ligado a um controle (multitoque); deslizar troca de botão; escorregar para um lugar vazio mantém o botão apertado (para não perder a carga). Direcional: d-pad fixo no canto que segue o polegar (tocando perto aperta direto; tocando longe pula para o dedo; passando de `follow_radius` o centro vai junto); cima/baixo pedem um ângulo maior que esquerda/direita. Ao pausar, os controles somem e soltam tudo. Forçar a exibição: `TouchControls.force_visible` ou `-- --touch-controls`. Nos testes, a posição do toque vai em coordenadas da janela (`get_viewport().get_screen_transform() * ponto`).
 - Sensação de movimento (dez/2026): tolerâncias extras no Player (wall-jump até 0,1 s depois de soltar a parede, correção de quina de 4 px na cabeça e no pé, flutuada no topo do pulo segurando o botão, queda rápida segurando baixo), todas em `@export` e desligáveis. A câmera do herói (`PlayerCamera`) só mexe na `position`; o `offset` é do periscópio e da `BossArena`. Tremor de tela pelo `EventBus.screen_shake_requested(strength, duration)`. O hit-stop usa `Engine.time_scale` 0,05 (não 0, porque há código que divide pelo delta) com timer em tempo real; o Player volta a escala para 1 ao sair da árvore. Rastro do dash na cor `FormData.trail_color`. Squash/stretch descartado (deformaria o pixel art).
 - Tile de 16×16 (dez/2026): o herói tem 48 px de colisão (3 tiles) e pula ~85 px (5 tiles), então o grid fino dá degraus e plataformas em mais alturas (com 32×32 o pulo seria só 2,6 tiles). O chão das salas com TileMap fica numa linha do grid (`room_city_01`: y = 352). O `GreyboxLayout` continua nas salas de teste e de chefe; salas novas usam TileMapLayer + `city_tileset.tres`. O chão escurece para baixo com um degradê (`GroundShade`) por cima do TileMap, e abaixo dele há um `ColorRect` escuro (`Underground`) para buracos não mostrarem o céu.
