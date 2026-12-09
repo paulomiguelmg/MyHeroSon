@@ -1,0 +1,172 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/boss_arena.gd" id="1_arena"]
+[ext_resource type="Script" path="res://levels/greybox_layout.gd" id="2_layout"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://entities/bosses/rhino/boss_rhino.tscn" id="4_boss"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="5_hud"]
+[ext_resource type="Texture2D" path="res://assets/tilesets/city_tiles.png" id="7_tiles"]
+[ext_resource type="PackedScene" path="res://levels/props/scene_door.tscn" id="8_door"]
+[ext_resource type="Texture2D" path="res://assets/sprites/rhino/rhino_crate.png" id="9_crate"]
+[ext_resource type="Texture2D" path="res://assets/sprites/rhino/rhino_ore.png" id="10_ore"]
+[ext_resource type="Script" path="res://levels/room_entry.gd" id="40_entry"]
+
+[node name="RoomBossRhino" type="Node2D" node_paths=PackedStringArray("player", "boss", "exit_hint", "doors_after_victory")]
+script = ExtResource("1_arena")
+player = NodePath("Player")
+boss = NodePath("BossRhino")
+exit_hint = NodePath("ExitHint")
+doors_after_victory = [NodePath("DoorToMine")]
+fight_camera_limits = Rect2i(0, -90, 640, 360)
+open_camera_limits = Rect2i(0, -90, 640, 360)
+
+[node name="Background" type="ColorRect" parent="."]
+z_index = -10
+offset_left = -400.0
+offset_top = -400.0
+offset_right = 1200.0
+offset_bottom = 600.0
+mouse_filter = 2
+color = Color(0.09, 0.075, 0.075, 1)
+
+[node name="BackWall" type="StaticBody2D" parent="."]
+z_index = -9
+modulate = Color(0.5, 0.4, 0.36, 1)
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("2_layout")
+tile_texture = ExtResource("7_tiles")
+block_color = Color(0.22, 0.18, 0.17, 1)
+outline_color = Color(0.3, 0.25, 0.23, 1)
+blocks = Array[Rect2]([Rect2(16, -74, 608, 322)])
+
+[node name="Beams" type="Node2D" parent="."]
+z_index = -5
+
+[node name="BeamLeft" type="ColorRect" parent="Beams"]
+offset_left = 72.0
+offset_top = -74.0
+offset_right = 84.0
+offset_bottom = 248.0
+mouse_filter = 2
+color = Color(0.27, 0.18, 0.12, 1)
+
+[node name="BeamMid" type="ColorRect" parent="Beams"]
+offset_left = 314.0
+offset_top = -74.0
+offset_right = 326.0
+offset_bottom = 248.0
+mouse_filter = 2
+color = Color(0.27, 0.18, 0.12, 1)
+
+[node name="BeamRight" type="ColorRect" parent="Beams"]
+offset_left = 556.0
+offset_top = -74.0
+offset_right = 568.0
+offset_bottom = 248.0
+mouse_filter = 2
+color = Color(0.27, 0.18, 0.12, 1)
+
+[node name="Crossbar" type="ColorRect" parent="Beams"]
+offset_left = 16.0
+offset_top = -6.0
+offset_right = 624.0
+offset_bottom = 4.0
+mouse_filter = 2
+color = Color(0.22, 0.15, 0.1, 1)
+
+[node name="Lamp1" type="ColorRect" parent="Beams"]
+offset_left = 194.0
+offset_top = 4.0
+offset_right = 198.0
+offset_bottom = 10.0
+mouse_filter = 2
+color = Color(1, 0.86, 0.5, 1)
+
+[node name="Lamp2" type="ColorRect" parent="Beams"]
+offset_left = 442.0
+offset_top = 4.0
+offset_right = 446.0
+offset_bottom = 10.0
+mouse_filter = 2
+color = Color(1, 0.86, 0.5, 1)
+
+[node name="Decor" type="Node2D" parent="."]
+z_index = -4
+
+[node name="Crate1" type="Sprite2D" parent="Decor"]
+position = Vector2(232, 238)
+texture = ExtResource("9_crate")
+
+[node name="Crate2" type="Sprite2D" parent="Decor"]
+position = Vector2(254, 238)
+texture = ExtResource("9_crate")
+
+[node name="Crate3" type="Sprite2D" parent="Decor"]
+position = Vector2(243, 218)
+texture = ExtResource("9_crate")
+
+[node name="Crate4" type="Sprite2D" parent="Decor"]
+position = Vector2(500, 238)
+texture = ExtResource("9_crate")
+
+[node name="Ore1" type="Sprite2D" parent="Decor"]
+position = Vector2(380, 241)
+texture = ExtResource("10_ore")
+
+[node name="Ore2" type="Sprite2D" parent="Decor"]
+position = Vector2(140, 241)
+texture = ExtResource("10_ore")
+flip_h = true
+
+[node name="Ore3" type="Sprite2D" parent="Decor"]
+position = Vector2(590, 241)
+texture = ExtResource("10_ore")
+
+[node name="Layout" type="StaticBody2D" parent="."]
+modulate = Color(0.85, 0.72, 0.62, 1)
+script = ExtResource("2_layout")
+tile_texture = ExtResource("7_tiles")
+block_color = Color(0.22, 0.18, 0.17, 1)
+outline_color = Color(0.4, 0.33, 0.3, 1)
+blocks = Array[Rect2]([Rect2(0, 248, 640, 22), Rect2(0, -90, 16, 338), Rect2(624, -90, 16, 338), Rect2(16, -90, 608, 16)])
+
+[node name="Steps" type="StaticBody2D" parent="."]
+z_index = -1
+collision_layer = 256
+collision_mask = 0
+script = ExtResource("2_layout")
+blocks = Array[Rect2]([Rect2(96, 172, 80, 6), Rect2(464, 172, 80, 6)])
+one_way = true
+block_color = Color(0.36, 0.26, 0.18, 1)
+outline_color = Color(0.62, 0.46, 0.3, 1)
+
+[node name="ExitHint" type="Label" parent="."]
+offset_left = 170.0
+offset_top = 40.0
+offset_right = 470.0
+offset_bottom = 70.0
+theme_override_font_sizes/font_size = 8
+text = "RINOCERONTE DERROTADO!
+(a Forma Rinoceronte vem depois)"
+horizontal_alignment = 1
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+position = Vector2(120, 248)
+require_form_unlocks = true
+
+[node name="BossRhino" parent="." instance=ExtResource("4_boss")]
+position = Vector2(470, 30)
+
+[node name="EntryStart" type="Marker2D" parent="."]
+position = Vector2(120, 248)
+script = ExtResource("40_entry")
+entry_id = &"start"
+is_checkpoint = true
+
+[node name="DoorToMine" parent="." instance=ExtResource("8_door")]
+position = Vector2(28, 248)
+target_scene = "res://levels/rooms/room_mine_05.tscn"
+target_entry = &"from_rhino"
+
+[node name="Hud" parent="." instance=ExtResource("5_hud")]
