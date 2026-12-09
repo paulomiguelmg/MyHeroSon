@@ -58,6 +58,7 @@ func _ready() -> void:
 	hitbox.active = false
 	_hit_shape = RectangleShape2D.new()
 	_hit_collision.shape = _hit_shape
+	hitbox.hit_landed.connect(_on_hit_landed)
 
 
 func _physics_process(delta: float) -> void:
@@ -190,6 +191,11 @@ func _begin(attack: MeleeAttackData, on_ground: bool) -> void:
 	_time = 0.0
 	_cut_started = false
 	_cut_ended = false
+	# Já leva a área (ainda desligada) para o lugar do corte: a física só
+	# atualiza quem encosta no quadro seguinte, e assim o golpe não acerta
+	# quem estava no lugar do golpe anterior.
+	_hit_shape.size = attack.hitbox_size
+	_place_hitbox()
 	swung.emit(attack.animation, attack.duration)
 	if attack.startup_time <= 0.0:
 		_start_cut()
@@ -251,7 +257,27 @@ func _can_stay_on_ground() -> bool:
 
 func _place_hitbox() -> void:
 	var facing: int = _attack_facing if _is_ground_attack else player.facing
-	hitbox.position = Vector2(_attack.hitbox_offset.x * facing, _attack.hitbox_offset.y)
+	var offset: Vector2 = _hitbox_offset_now()
+	hitbox.position = Vector2(offset.x * facing, offset.y)
+
+
+## Centro da área de dano agora (olhando para a direita): fixo ou seguindo o
+## `hitbox_path` do golpe ao longo do corte.
+func _hitbox_offset_now() -> Vector2:
+	var path: PackedVector2Array = _attack.hitbox_path
+	if path.is_empty():
+		return _attack.hitbox_offset
+	if path.size() == 1 or _attack.active_time <= 0.0:
+		return path[0]
+	var t: float = clampf((_time - _attack.startup_time) / _attack.active_time, 0.0, 1.0)
+	var position: float = t * (path.size() - 1)
+	var index: int = mini(int(position), path.size() - 2)
+	return path[index].lerp(path[index + 1], position - index)
+
+
+func _on_hit_landed(_hurtbox: HurtboxComponent) -> void:
+	if _attack and _attack.hit_shake.x > 0.0:
+		EventBus.screen_shake_requested.emit(_attack.hit_shake.x, _attack.hit_shake.y)
 
 
 ## O arco é filho deste nó, então acompanha o herói enquanto some.

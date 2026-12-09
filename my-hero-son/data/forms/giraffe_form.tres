@@ -3,6 +3,11 @@
 [ext_resource type="Script" path="res://resources/form_data.gd" id="1_form"]
 [ext_resource type="Resource" path="res://data/weapons/giraffe_rifle.tres" id="2_rifle"]
 [ext_resource type="SpriteFrames" path="res://data/forms/giraffe_frames.tres" id="3_frames"]
+[ext_resource type="Script" path="res://resources/melee_attack_data.gd" id="4_attack"]
+[ext_resource type="Resource" path="res://data/attacks/neck_1.tres" id="5_neck_1"]
+[ext_resource type="Resource" path="res://data/attacks/neck_2.tres" id="6_neck_2"]
+[ext_resource type="Resource" path="res://data/attacks/neck_3.tres" id="7_neck_3"]
+[ext_resource type="Resource" path="res://data/attacks/neck_air.tres" id="8_neck_air"]
 
 [resource]
 script = ExtResource("1_form")
@@ -27,4 +32,6 @@ wall_jump_velocity = Vector2(225, 480)
 wall_jump_lock_time = 0.12
 sniper = ExtResource("2_rifle")
 periscope_distance = 240.0
+melee_combo = Array[ExtResource("4_attack")]([ExtResource("5_neck_1"), ExtResource("6_neck_2"), ExtResource("7_neck_3")])
+melee_air_attack = ExtResource("8_neck_air")
 abilities = Array[StringName]([&"long_shot"])

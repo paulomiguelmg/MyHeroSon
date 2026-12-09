@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MeleeAttackData" format=3]
+
+[ext_resource type="Script" path="res://resources/melee_attack_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+animation = &"neck_air"
+effect_offset = Vector2(0, -32)
+damage = 2
+hitbox_size = Vector2(32, 32)
+hitbox_offset = Vector2(0, -40)
+hitbox_path = PackedVector2Array(39, -46, 34, -17, 9, 2, -23, -3, -43, -26, -38, -56, -13, -74, 19, -69)
+startup_time = 0.04
+active_time = 0.32
+duration = 0.36
+combo_window = 0.0
+step_speed = 0.0
+step_time = 0.0
