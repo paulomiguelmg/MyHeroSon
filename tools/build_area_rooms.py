@@ -587,7 +587,8 @@ def room_05() -> RoomDef:
 def room_06() -> RoomDef:
     """Prédio da arena: quatro andares ligados por vigas, alternando os
     lados (como uma escada). Torres e soldados nos andares de baixo; o
-    último andar é seguro, com o farol e a porta do Tigre."""
+    último andar é seguro, com o farol e a porta para a selva (que leva
+    ao Tigre)."""
     r = RoomDef('room_city_06', 48, 40, 'Prédio da arena')
     r.outdoor = False
     r.backwall(2, 2, 45, 34)
@@ -608,9 +609,10 @@ def room_06() -> RoomDef:
     r.girder(41, 42, 15)
     r.start = foot(5, 35)
     r.entry('EntryFromCity05', 'from_city_05', foot(5, 35))
-    r.entry('EntryFromTiger', 'from_tiger', foot(8, 11))
+    r.entry('EntryFromJungle01', 'from_jungle_01', foot(8, 11))
     r.door('DoorToCity05', foot(2, 35), 'room_city_05', 'from_city_06')
-    r.door('DoorToTiger', foot(3, 11), 'room_boss_tiger', 'start')
+    # a porta de cima leva à selva (room_jungle_01), que leva ao Tigre
+    r.door('DoorToJungle', foot(3, 11), 'room_jungle_01', 'from_city_06')
     r.checkpoint('Checkpoint', foot(22, 11), 'top', facing=-1)
     r.soldier('SoldierWalker1', foot(24, 35))
     r.turret('Turret1', foot(10, 27))

@@ -6,10 +6,12 @@
 [ext_resource type="PackedScene" path="res://entities/bosses/tiger/boss_tiger.tscn" id="4_boss"]
 [ext_resource type="PackedScene" path="res://levels/props/breakable_block.tscn" id="5_block"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="6_hud"]
-[ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_far.png" id="7_bg_far"]
-[ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_mid.png" id="8_bg_mid"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/jungle_ruins_far.png" id="7_bg_far"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/jungle_ruins_mid.png" id="8_bg_mid"]
 [ext_resource type="PackedScene" path="res://levels/props/scene_door.tscn" id="9_door"]
 [ext_resource type="Script" path="res://levels/room_entry.gd" id="40_entry"]
+[ext_resource type="Texture2D" path="res://assets/tilesets/jungle_tiles.png" id="41_jungle_tiles"]
+[ext_resource type="PackedScene" path="res://levels/props/jungle_arena_decor.tscn" id="42_jungle_decor"]
 
 [node name="RoomBossTiger" type="Node2D" node_paths=PackedStringArray("player", "boss", "exit_hint", "exit_door", "doors_after_victory")]
 script = ExtResource("1_arena")
@@ -17,7 +19,7 @@ player = NodePath("Player")
 boss = NodePath("BossTiger")
 exit_hint = NodePath("ExitHint")
 exit_door = NodePath("DoorToGiraffe")
-doors_after_victory = [NodePath("DoorToCity")]
+doors_after_victory = [NodePath("DoorToJungle")]
 fight_camera_limits = Rect2i(0, -90, 640, 360)
 open_camera_limits = Rect2i(0, -90, 936, 360)
 
@@ -28,16 +30,16 @@ offset_top = -400.0
 offset_right = 1400.0
 offset_bottom = 600.0
 mouse_filter = 2
-color = Color(0.098, 0.09, 0.27, 1)
+color = Color(0.184, 0.294, 0.259, 1)
 
 [node name="FarCity" type="Parallax2D" parent="."]
 z_index = -9
 scroll_scale = Vector2(0.15, 1)
-repeat_size = Vector2(544, 0)
+repeat_size = Vector2(640, 0)
 repeat_times = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="FarCity"]
-position = Vector2(0, -34)
+position = Vector2(0, -60)
 texture = ExtResource("7_bg_far")
 centered = false
 
@@ -48,15 +50,18 @@ repeat_size = Vector2(640, 0)
 repeat_times = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="MidRuins"]
-position = Vector2(0, 24)
+position = Vector2(0, 40)
 texture = ExtResource("8_bg_mid")
 centered = false
 
 [node name="Layout" type="StaticBody2D" parent="."]
 script = ExtResource("2_layout")
+tile_texture = ExtResource("41_jungle_tiles")
 block_color = Color(0.2, 0.21, 0.28, 1)
 outline_color = Color(0.36, 0.38, 0.48, 1)
 blocks = Array[Rect2]([Rect2(0, 240, 936, 30), Rect2(0, -90, 16, 330), Rect2(16, -90, 608, 16), Rect2(624, -90, 312, 234), Rect2(920, 144, 16, 96)])
+
+[node name="JungleDecor" parent="." instance=ExtResource("42_jungle_decor")]
 
 [node name="BreakableBlock" parent="." instance=ExtResource("5_block")]
 position = Vector2(624, 144)
@@ -104,9 +109,9 @@ script = ExtResource("40_entry")
 entry_id = &"from_giraffe"
 facing = -1
 
-[node name="DoorToCity" parent="." instance=ExtResource("9_door")]
+[node name="DoorToJungle" parent="." instance=ExtResource("9_door")]
 position = Vector2(28, 240)
-target_scene = "res://levels/rooms/room_city_06.tscn"
+target_scene = "res://levels/rooms/room_jungle_05.tscn"
 target_entry = &"from_tiger"
 
 [node name="Hud" parent="." instance=ExtResource("6_hud")]
