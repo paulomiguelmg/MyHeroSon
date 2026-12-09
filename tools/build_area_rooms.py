@@ -523,7 +523,8 @@ def room_03() -> RoomDef:
 def room_04() -> RoomDef:
     """Telhados: prédios com vãos entre eles (cair leva à rua, de onde se
     sobe pelas vigas ou escalando), um prédio com buracos no telhado e, no
-    fim, a cratera na rua que leva ao subterrâneo (saída por baixo)."""
+    fim, a cratera na rua que leva ao subterrâneo (saída por baixo). No
+    alto do prédio 2, a porta da escada para a base aérea (room_airbase_01)."""
     r = RoomDef('room_city_04', 110, 34, 'Telhados')
     r.street_y = 30 * TS
     r.fill(0, 30, 99, 33)             # rua (cratera nas colunas 100-107)
@@ -550,6 +551,10 @@ def room_04() -> RoomDef:
     r.entry('EntryFromCity05', 'from_city_05', foot(95, 30), facing=-1)
     r.edge_door('ExitLeft', 'left', 10, 15, 'room_city_03', 'from_city_04')
     r.door('ExitCrater', (104 * TS, 34 * TS), 'room_city_05', 'from_city_04', (8 * TS, 3 * TS))
+    # No alto do prédio 2: a escada que leva à base aérea (área da Águia).
+    r.entry('EntryFromAirbase', 'from_airbase', foot(30, 14))
+    r.door('DoorToAirbase', foot(27, 14), 'room_airbase_01', 'from_city')
+    r.sprite('sign_arrow', 29 * TS, 14 * TS, True)
     r.turret('Turret1', foot(38, 14))
     r.turret('Turret2', foot(81, 30))
     r.soldier('SoldierWalker1', foot(17, 16))
