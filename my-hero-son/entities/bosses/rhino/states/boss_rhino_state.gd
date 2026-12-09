@@ -9,6 +9,7 @@ const CHARGE: StringName = &"Charge"
 const STUNNED: StringName = &"Stunned"
 const LEAP: StringName = &"Leap"
 const ROCKS: StringName = &"Rocks"
+const BURROW: StringName = &"Burrow"
 const DEAD: StringName = &"Dead"
 
 ## Preenchido pelo BossRhino no _ready.

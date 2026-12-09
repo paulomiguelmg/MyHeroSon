@@ -16,6 +16,9 @@ extends Boss
 ## - Salto: pousa soltando duas ondas pelo chão, uma para cada lado. Pule.
 ## - Pedras do teto: crava a broca no chão; as pedras caem onde a sombra e a
 ##   poeira marcaram e ficam um tempo no chão como obstáculo.
+## - Cavar (braços de broca): crava as brocas, afunda no chão, anda por baixo
+##   da terra (rastro de poeira) até o herói, o chão treme no lugar e ele sai
+##   rasgando o chão para cima. Saia de cima quando o chão tremer.
 ## Furioso (metade da vida): duas investidas seguidas (vira no meio) e mais pedras.
 ##
 ## Animação: `play_pose(a, b)` toca `a` e emenda `b` quando `a` acaba, para não
@@ -38,6 +41,9 @@ const POSE_RUN: StringName = &"run"
 const POSE_LEAP: StringName = &"leap"
 ## Broca cravada no chão (chamando as pedras).
 const POSE_DRILL: StringName = &"drill"
+## Afunda no chão girando as brocas e sai dele com as brocas para cima.
+const POSE_DIG: StringName = &"dig"
+const POSE_EMERGE: StringName = &"emerge"
 ## Tonto (corpo baixo; o balanço e as estrelinhas são por código).
 const POSE_STUNNED: StringName = &"stunned"
 ## Derrota: desaba.
@@ -84,8 +90,8 @@ const CRYSTAL_COLOR: Color = Color(0.55, 0.9, 1.0)
 @export var run_stride_per_frame: float = 9.0
 ## Uma nuvem de poeira atrás da pata a cada tantos segundos de aviso.
 @export var scrape_dust_interval: float = 0.2
-## Onde brilha o aviso (na ponta da broca da pose `charge`).
-@export var drill_tip_point: Vector2 = Vector2(60, -66)
+## Onde brilha o aviso (na ponta da broca da frente na pose `charge`).
+@export var drill_tip_point: Vector2 = Vector2(70, -39)
 ## Furioso: pausa (s) entre bater na parede e virar para a 2ª investida, e
 ## aviso (s) da 2ª investida.
 @export var charge_turn_time: float = 0.45
@@ -142,14 +148,37 @@ const CRYSTAL_COLOR: Color = Color(0.55, 0.9, 1.0)
 ## Limites (x no mundo) onde as pedras podem cair; a arena preenche.
 @export var arena_left: float = 16.0
 @export var arena_right: float = 624.0
-## Onde a broca encosta no chão na pose `drill` (faíscas).
-@export var drill_ground_point: Vector2 = Vector2(42, -4)
+## Onde a broca da frente entra no chão na pose `drill` (faíscas).
+@export var drill_ground_point: Vector2 = Vector2(35, -2)
+
+@export_group("Cavar")
+## Aviso (s): brocas cravadas girando antes de afundar.
+@export var burrow_telegraph_time: float = 0.45
+## Tempo (s) afundando (animação `dig`).
+@export var burrow_sink_time: float = 0.42
+## Velocidade (px/s) por baixo da terra indo até o herói (furioso: mais rápido).
+@export var burrow_speed: float = 170.0
+## Tempo máximo (s) por baixo da terra antes de sair.
+@export var burrow_max_time: float = 2.0
+## Para de andar quando chega a essa distância (px) do herói.
+@export var burrow_arrive_distance: float = 6.0
+## Aviso (s): o chão treme e solta pedrinhas onde ele vai sair.
+@export var burrow_warn_time: float = 0.6
+@export var enraged_burrow_warn_time: float = 0.45
+## Velocidade (px/s) do pulo ao sair do chão e dano de quem estiver em cima.
+@export var emerge_jump_velocity: float = 420.0
+@export var emerge_damage: int = 3
+## Tempo (s) levantando depois de pousar (janela para o herói bater).
+@export var burrow_recover_time: float = 0.7
+## Uma nuvem de poeira no rastro a cada tantos segundos.
+@export var burrow_trail_interval: float = 0.1
 
 @export_group("Impactos")
 ## Poeira grande (pouso, arrancada, parede).
 @export var dust_scene: PackedScene
 
 var _base_contact_damage: int = 0
+var _underground: bool = false
 var _charging: bool = false
 ## Animação que entra quando a atual acabar (vazio = nenhuma).
 var _queued_pose: StringName = &""
@@ -211,6 +240,50 @@ func set_charging(on: bool) -> void:
 
 func is_charging() -> bool:
 	return _charging
+
+
+## Embaixo da terra: o desenho some e ele não leva nem dá dano.
+func set_underground(on: bool) -> void:
+	_underground = on
+	_visual.visible = not on
+	_hurtbox_shape.set_deferred(&"disabled", on)
+	_contact_shape.set_deferred(&"disabled", on)
+
+
+func is_underground() -> bool:
+	return _underground
+
+
+## Dano do contato ao sair do chão (0 = volta ao normal).
+func set_emerge_damage(on: bool) -> void:
+	contact_hitbox.damage = emerge_damage if on else (charge_damage if _charging else _base_contact_damage)
+
+
+## Rastro por baixo da terra: poeira e pedrinhas pulando do chão.
+## `big`: também uma nuvem de poeira grande.
+func burrow_trail(big: bool) -> void:
+	spawn_sparks(global_position, Vector2(0.0, -1.0), DUST_COLOR, 9)
+	spawn_sparks(global_position, Vector2(-facing, -0.8), CRYSTAL_COLOR, 2)
+	if big:
+		spawn_dust(global_position)
+
+
+## Aviso de saída: o chão racha e solta pedras e faíscas no lugar.
+## `big`: também uma nuvem de poeira grande (no começo do aviso).
+func burrow_warning(big: bool) -> void:
+	spawn_sparks(global_position, Vector2(0.0, -1.0), DUST_COLOR, 12)
+	spawn_sparks(global_position, Vector2(facing, -1.0), SPARK_COLOR, 6)
+	spawn_sparks(global_position, Vector2(-facing, -1.0), SPARK_COLOR, 6)
+	if big:
+		spawn_dust(global_position)
+
+
+## Sai do chão: tremor, poeira, faíscas e cristais voando.
+func emerge_impact() -> void:
+	request_screen_shake(land_shake_strength, land_shake_time)
+	spawn_dust(global_position)
+	spawn_sparks(global_position, Vector2(0.0, -1.0), DUST_COLOR, 14)
+	spawn_sparks(global_position, Vector2(facing, -1.0), CRYSTAL_COLOR, 6)
 
 
 ## Pose do sprite (uma das POSE_*). Não reinicia se já estiver tocando.

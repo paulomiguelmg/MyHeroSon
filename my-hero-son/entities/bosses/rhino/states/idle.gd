@@ -6,7 +6,7 @@ extends BossRhinoState
 ## Nunca repete um ataque mais de duas vezes seguidas.
 
 const MAX_REPEATS: int = 2
-const ATTACKS: Array[StringName] = [&"Charge", &"Charge", &"Leap", &"Rocks"]
+const ATTACKS: Array[StringName] = [&"Charge", &"Charge", &"Leap", &"Rocks", &"Burrow"]
 
 var _timer: float = 0.0
 ## Quanto tempo (s) o herói está do outro lado.

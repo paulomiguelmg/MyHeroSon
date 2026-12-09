@@ -82,15 +82,16 @@ def feet_center(im: Image.Image, rows: int = 3) -> float:
     return (min(xs) + max(xs)) / 2.0
 
 
-def align(im: Image.Image, dx: int | None = None) -> Image.Image:
-    """Pés na última linha e (se dx não vier) meio dos pés no meio do quadro."""
+def align(im: Image.Image, dx: int | None = None, width: int = FRAME) -> Image.Image:
+    """Pés na última linha e (se dx não vier) meio dos pés no meio do quadro.
+    `width` > 128: quadro mais largo (a origem continua no meio)."""
     box = im.getbbox()
-    out = Image.new('RGBA', (FRAME, FRAME))
-    out.alpha_composite(im, (0, FRAME - box[3]))
+    out = Image.new('RGBA', (width, FRAME))
+    out.alpha_composite(im, ((width - im.width) // 2, FRAME - box[3]))
     if dx is None:
-        dx = round(FRAME / 2 - feet_center(out))
-    moved = Image.new('RGBA', (FRAME, FRAME))
-    moved.alpha_composite(out, (dx, 0)) if dx >= 0 else moved.alpha_composite(out.crop((-dx, 0, FRAME, FRAME)), (0, 0))
+        dx = round(width / 2 - feet_center(out))
+    moved = Image.new('RGBA', (width, FRAME))
+    moved.alpha_composite(out, (dx, 0)) if dx >= 0 else moved.alpha_composite(out.crop((-dx, 0, width, FRAME)), (0, 0))
     return moved
 
 
@@ -151,21 +152,147 @@ def strip(frames: list, path: Path) -> None:
     print('ok', path.relative_to(ROOT), len(frames))
 
 
-def build_rhino() -> None:
-    base = align(load('base.png'))
-    charge = align(load('charge.png'))
-    run_dx = round(FRAME / 2 - feet_center(align(load('run_00.png'), 0)))
-    run = [align(load(f'run_{i:02d}.png'), run_dx) for i in range(RUN_FRAMES)]
-    leap = align(load('leap_raw.png'))
-    drill = align(load('drill_down_raw.png'))
+# --- Visual novo (dez/2026): conceito 2 do dono com braços de broca ---------
+# Fontes em reference/bosses/rhino/gen/:
+#   concept2_drills_raw.png: pose parada (pixflux, init = conceito 2 espelhado
+#     com as brocas rabiscadas; gen_concept2_drills.py). As brocas dela saíram
+#     chapadas e são redesenhadas aqui (`paint_drills`), girando.
+#   c2_charge_raw.png: investida, brocas para a frente (edit-image-pixen).
+#   c2_run_00..07.png: corrida (animate-with-text-v3, 1º = último = investida).
+# O salto e a saída do chão são a investida girada para cima (RotSprite).
+DRILL_OUTLINE = (26, 24, 32, 255)
+DRILL_STEELS = ((70, 72, 84, 255), (100, 102, 116, 255), (136, 140, 152, 255),
+                (176, 180, 190, 255), (214, 218, 224, 255))
+DRILL_ORANGES = ((120, 60, 20, 255), (200, 96, 28, 255), (240, 140, 40, 255),
+                 (255, 196, 90, 255), (255, 214, 130, 255))
+# Brocas dos braços na pose parada (coordenadas da fonte crua):
+# (x esquerdo, x direito, y do colar, ponta x, ponta y).
+ARM_DRILLS = [(16, 42, 80, 29, 119), (89, 111, 84, 100, 119)]
+DRILL_COLLAR_H = 5
+DRILL_STRIPE_W = 3
+# Fases da rosca (px) para a broca girando.
+SPIN_PHASES = (0, 2, 4)
+# Quadro mais largo para a investida e a corrida (as brocas vão à frente).
+WIDE_FRAME = 160
+CHARGE_SCRAPE_BOX = (40, 112, 74, 128)
+# Agachar para cavar: o corpo desce e as brocas entram no chão.
+DIG_DEPTH = 10
+DIG_DRILL_SINK = 16
+# Afundar no chão (quadros) e sair dele.
+SINK_STEPS = (0, 20, 44, 72, 104)
+EMERGE_STEPS = (96, 56, 20, 0)
+LEAP_ANGLE = -30
+EMERGE_ANGLE = -50
 
-    strip([base, lower_above(base, HIP_Y, 1)], OUT / 'rhino_idle.png')
-    strip([lower_above(base, KNEE_Y, d) for d in CROUCH_DEPTHS], OUT / 'rhino_crouch.png')
-    strip([spin_drill(shift_region(charge, BACK_FOOT_BOX, dx, 0), i * DRILL_SPIN_STEP)
-           for i, dx in enumerate(SCRAPE_STEPS)], OUT / 'rhino_charge.png')
-    strip([spin_drill(f, i * DRILL_SPIN_STEP) for i, f in enumerate(run)], OUT / 'rhino_run.png')
+
+def clear_arm_drills(im: Image.Image) -> Image.Image:
+    """Apaga as brocas chapadas da fonte (cone + colar, 1 px de folga)."""
+    out = im.copy()
+    mask = Image.new('L', im.size, 0)
+    md = ImageDraw.Draw(mask)
+    for left, right, top, tip_x, tip_y in ARM_DRILLS:
+        md.rectangle((left - 1, top - 1, right + 1, top + DRILL_COLLAR_H + 1), fill=255)
+        md.polygon([(left - 1, top + DRILL_COLLAR_H), (right + 1, top + DRILL_COLLAR_H), (tip_x, tip_y + 1)], fill=255)
+    out.paste((0, 0, 0, 0), (0, 0), mask)
+    return out
+
+
+def paint_drills(im: Image.Image, dy: int = 0, phase: int = 0, extend: int = 0) -> None:
+    """Desenha as brocas dos braços com volume (luz à esquerda, sombra à
+    direita), rosca laranja em espiral (`phase` anda a rosca: broca girando) e
+    colar de aço com rebites. `dy` desce as brocas; o que passa do quadro some.
+    `extend` > 0: as brocas descem num pistão de aço que sai do braço."""
+    px = im.load()
+
+    def put(x: int, y: int, c: tuple) -> None:
+        if 0 <= x < im.width and 0 <= y < im.height:
+            px[x, y] = c
+
+    for left, right, top, tip_x, tip_y in ARM_DRILLS:
+        top += dy
+        tip_y += dy
+        cone_top = top + DRILL_COLLAR_H
+        for y in range(cone_top, tip_y + 1):
+            t = (y - cone_top) / max(1, tip_y - cone_top)
+            lx = left + (tip_x - left) * t
+            rx = right + (tip_x - right) * t
+            x0, x1 = round(lx), round(rx)
+            for x in range(x0, x1 + 1):
+                if x in (x0, x1) or y == tip_y:
+                    put(x, y, DRILL_OUTLINE)
+                    continue
+                u = (x - lx) / max(1.0, rx - lx)
+                shade = 3 if u < 0.3 else (2 if u < 0.6 else (1 if u < 0.85 else 0))
+                if 0.18 < u < 0.3:
+                    shade = 4
+                band = ((y - dy - phase) + round(u * 4)) // DRILL_STRIPE_W
+                put(x, y, (DRILL_ORANGES if band % 2 == 0 else DRILL_STEELS)[shade])
+        rod_l, rod_r = left + 6, right - 6
+        for y in range(top - extend, top):
+            for x in range(rod_l, rod_r + 1):
+                if x in (rod_l, rod_r):
+                    put(x, y, DRILL_OUTLINE)
+                else:
+                    u = (x - rod_l) / max(1, rod_r - rod_l)
+                    put(x, y, DRILL_STEELS[4 if u < 0.3 else (3 if u < 0.6 else 1)])
+        for y in range(top, top + DRILL_COLLAR_H):
+            for x in range(left - 1, right + 2):
+                edge = y in (top, top + DRILL_COLLAR_H - 1) or x in (left - 1, right + 1)
+                c = DRILL_OUTLINE if edge else (DRILL_STEELS[4] if y == top + 1 else
+                                                (DRILL_STEELS[1] if y == top + DRILL_COLLAR_H - 2 else DRILL_STEELS[2]))
+                put(x, y, c)
+        for x in range(left + 2, right - 1, 5):
+            put(x, top + 2, DRILL_ORANGES[2])
+
+
+def body_frame(body: Image.Image, cut: int, depth: int, drill_dy: int, phase: int, extend: int = 0) -> Image.Image:
+    out = lower_above(body, cut, depth) if depth else body.copy()
+    paint_drills(out, drill_dy, phase, extend)
+    return out
+
+
+def sink(frame: Image.Image, dy: int) -> Image.Image:
+    """Desce o quadro `dy` px; o que passa da última linha (o chão) some."""
+    out = Image.new('RGBA', frame.size)
+    out.alpha_composite(frame.crop((0, 0, frame.width, frame.height - dy)), (0, dy))
+    return out
+
+
+def rotated(pose: Image.Image, degrees: float) -> Image.Image:
+    from build_giraffe_rifle import rotate_pixel_art
+    pad = 32
+    big = Image.new('RGBA', (pose.width + pad * 2, pose.height + pad * 2))
+    big.alpha_composite(pose, (pad, pad))
+    r = rotate_pixel_art(big, degrees)
+    return r.crop(r.getbbox())
+
+
+def build_rhino() -> None:
+    body = clear_arm_drills(load('concept2_drills_raw.png'))
+    first = body_frame(body, 0, 0, 0, 0)
+    base_dx = round(FRAME / 2 - feet_center(align(first, 0)))
+
+    def stand(depth: int, drill_dy: int, phase: int, cut: int = KNEE_Y, extend: int = 0) -> Image.Image:
+        return align(body_frame(body, cut, depth, drill_dy, phase, extend), base_dx)
+
+    idle = [stand(0, 0, 0), stand(1, 1, 0, HIP_Y)]
+    crouch = [stand(d, d, 0) for d in CROUCH_DEPTHS]
+    dig = [stand(DIG_DEPTH, DIG_DEPTH + DIG_DRILL_SINK, ph, extend=DIG_DRILL_SINK) for ph in SPIN_PHASES]
+    strip(idle, OUT / 'rhino_idle.png')
+    strip(crouch, OUT / 'rhino_crouch.png')
+    strip(dig, OUT / 'rhino_drill.png')
+    strip([sink(dig[i % len(dig)], d) for i, d in enumerate(SINK_STEPS)], OUT / 'rhino_dig.png')
+
+    charge_raw = load('c2_charge_raw.png')
+    charge = align(charge_raw, None, WIDE_FRAME)
+    strip([shift_region(charge, CHARGE_SCRAPE_BOX, dx, 0) for dx in SCRAPE_STEPS], OUT / 'rhino_charge.png')
+    run_dx = round(WIDE_FRAME / 2 - feet_center(align(load('c2_run_00.png'), 0, WIDE_FRAME)))
+    strip([align(load(f'c2_run_{i:02d}.png'), run_dx, WIDE_FRAME) for i in range(RUN_FRAMES)], OUT / 'rhino_run.png')
+
+    leap = align(rotated(charge_raw.crop(charge_raw.getbbox()), LEAP_ANGLE))
     strip([leap], OUT / 'rhino_leap.png')
-    strip([drill, lower_above(drill, KNEE_Y, 1)], OUT / 'rhino_drill.png')
+    up = align(rotated(charge_raw.crop(charge_raw.getbbox()), EMERGE_ANGLE))
+    strip([sink(up, d) for d in EMERGE_STEPS], OUT / 'rhino_emerge.png')
 
 
 def build_rock() -> None:
@@ -229,8 +356,13 @@ ANIMATIONS = [
     ('charge', 'rhino_charge', [0, 1, 2, 3], 14.0, True),
     ('run', 'rhino_run', list(range(RUN_FRAMES)), 10.0, True),
     ('leap', 'rhino_leap', [0], 1.0, False),
-    ('drill', 'rhino_drill', [0, 1], 16.0, True),
+    ('drill', 'rhino_drill', [0, 1, 2], 16.0, True),
+    ('dig', 'rhino_dig', [0, 1, 2, 3, 4], 12.0, False),
+    ('emerge', 'rhino_emerge', [0, 1, 2, 3], 16.0, False),
 ]
+
+# Largura do quadro de cada faixa (as que não estão aqui têm FRAME).
+FRAME_WIDTHS = {'rhino_charge': WIDE_FRAME, 'rhino_run': WIDE_FRAME}
 
 
 def write_frames() -> None:
@@ -246,7 +378,7 @@ def write_frames() -> None:
     for f, k in used:
         lines += [f'[sub_resource type="AtlasTexture" id="{f}_{k}"]',
                   f'atlas = ExtResource("{files.index(f) + 1}_{f}")',
-                  f'region = Rect2({k * FRAME}, 0, {FRAME}, {FRAME})', '']
+                  f'region = Rect2({k * FRAME_WIDTHS.get(f, FRAME)}, 0, {FRAME_WIDTHS.get(f, FRAME)}, {FRAME})', '']
     lines.append('[resource]')
     anims = []
     for name, f, idx, fps, loop in ANIMATIONS:

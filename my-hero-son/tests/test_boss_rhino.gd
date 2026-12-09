@@ -60,6 +60,8 @@ func _run() -> void:
 	await _test_waves()
 	await _test_leap()
 	await _test_rocks()
+	await _test_burrow(false)
+	await _test_burrow(true)
 	await _test_enraged_charge()
 	await _test_victory()
 
@@ -317,6 +319,61 @@ func _test_victory() -> void:
 	_check(door.active, "vencer abre a porta de volta para a mina")
 	_check(door.target_entry == &"from_rhino", "a porta leva à entrada from_rhino da mina")
 	_check(GameState.is_boss_defeated(&"rhino"), "o GameState marca o Rinoceronte como derrotado")
+
+
+## Cavar: crava as brocas, afunda e some (sem levar nem dar dano), vai por
+## baixo da terra até o herói, o chão treme e ele sai rasgando para cima.
+## `dodge`: o herói sai de cima durante o tremor e não leva dano.
+func _test_burrow(dodge: bool) -> void:
+	await _clear_rocks()
+	await _reset_boss(Vector2(460, FLOOR_Y), -1)
+	_place_player(Vector2(250, FLOOR_Y), 1)
+	await _wait_player_ready()
+	var tag: String = "cavar (desvia)" if dodge else "cavar"
+	_go(&"Burrow")
+	await _frames(int(_boss.burrow_telegraph_time * 60.0) + 2)
+	_check(_pose() == BossRhino.POSE_DIG, "%s: afunda no chão girando as brocas (%s)" % [tag, _pose()])
+	for f: int in 60:
+		if _boss.is_underground():
+			break
+		await _frames(1)
+	await _frames(2)
+	_check(_boss.is_underground(), "%s: some embaixo da terra" % tag)
+	var hurt_shape: CollisionShape2D = _boss.get_node("Hurtbox/CollisionShape2D") as CollisionShape2D
+	_check(hurt_shape.disabled and not _boss.get_node("Visual").visible,
+		"%s: embaixo da terra não aparece nem leva dano" % tag)
+	var start_x: float = _boss.global_position.x
+	var moved: bool = false
+	for f: int in 180:
+		await _frames(1)
+		moved = moved or absf(_boss.global_position.x - start_x) > 40.0
+		if moved and _boss.velocity.x == 0.0:
+			break
+	_check(moved, "%s: anda por baixo da terra até o herói" % tag)
+	_check(absf(_boss.global_position.x - _player.global_position.x) <= _boss.burrow_arrive_distance + 6.0,
+		"%s: para embaixo do herói (%.0f px)" % [tag, absf(_boss.global_position.x - _player.global_position.x)])
+	_check(_boss.is_underground(), "%s: avisa (chão tremendo) antes de sair" % tag)
+	var before: int = _player.get_health().current_health
+	if dodge:
+		_place_player(Vector2(_player.global_position.x - 120.0, FLOOR_Y), -1)
+	var went_up: bool = false
+	for f: int in 120:
+		await _frames(1)
+		went_up = went_up or (not _boss.is_underground() and _boss.global_position.y < FLOOR_Y - 30.0)
+		if went_up:
+			break
+	_check(went_up, "%s: sai do chão pulando para cima" % tag)
+	await _frames(5)
+	if dodge:
+		_check(_player.get_health().current_health == before, "cavar: quem sai de cima no tremor não leva dano")
+	else:
+		_check(_player.get_health().current_health <= before - _boss.emerge_damage,
+			"cavar: quem fica em cima leva dano ao sair do chão (%d -> %d)" % [before, _player.get_health().current_health])
+	await _wait_state(&"Idle", 180)
+	_check(_state() == &"Idle", "%s: pousa, levanta e volta ao parado" % tag)
+	_check(_boss.contact_hitbox.damage != _boss.emerge_damage or _boss.emerge_damage == _boss.charge_damage,
+		"%s: o dano de contato volta ao normal" % tag)
+	await _frames(30)
 
 
 ## Tamanho na tela: menos de 35% da altura e bem maior que o herói.
