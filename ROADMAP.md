@@ -55,6 +55,9 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 - [ ] **2.16 Revisão da fatia vertical:** o dono joga do começo ao chefe e anota as impressões. O Claude transforma as notas em tarefas. 🎮
 
 ## Marco 3: rumo à 1.0 (detalhar ao fim do Marco 2)
+- [ ] **3.1 Área da Selva (Tigre):** cidade tomada pela selva entre a cidade e a arena do Tigre; arena com visual de selva; espaço reservado para um subchefe (ideia do dono, a decidir). _Em andamento (dez/2026)._
+- [ ] **3.2 Arranha-céu (Girafa):** invadir um arranha-céu, subindo andar por andar, até a luta com a Girafa na cobertura. _Pedido do dono (dez/2026)._
+- [ ] **3.3 Área da Cidade vira da Morcega:** decidir com o dono (ideia: a cidade atual leva à Morcega).
 - Laboratório do pai (base: save, conversas, upgrades).
 - Áreas e chefes: Águia, Rinoceronte, Morcego. Área final e chefe vilão.
 - Rival (mini-chefe recorrente).
