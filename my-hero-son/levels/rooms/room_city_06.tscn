@@ -105,20 +105,20 @@ position = Vector2(88, 560)
 script = ExtResource("entry")
 entry_id = &"from_city_05"
 
-[node name="EntryFromTiger" type="Marker2D" parent="."]
+[node name="EntryFromJungle01" type="Marker2D" parent="."]
 position = Vector2(136, 176)
 script = ExtResource("entry")
-entry_id = &"from_tiger"
+entry_id = &"from_jungle_01"
 
 [node name="DoorToCity05" parent="." instance=ExtResource("door")]
 position = Vector2(40, 560)
 target_scene = "res://levels/rooms/room_city_05.tscn"
 target_entry = &"from_city_06"
 
-[node name="DoorToTiger" parent="." instance=ExtResource("door")]
+[node name="DoorToJungle" parent="." instance=ExtResource("door")]
 position = Vector2(56, 176)
-target_scene = "res://levels/rooms/room_boss_tiger.tscn"
-target_entry = &"start"
+target_scene = "res://levels/rooms/room_jungle_01.tscn"
+target_entry = &"from_city_06"
 
 [node name="Checkpoint" parent="." instance=ExtResource("checkpoint")]
 position = Vector2(360, 176)
