@@ -26,6 +26,12 @@ const AREA: Array[String] = [
 	"res://levels/rooms/room_jungle_03.tscn", "res://levels/rooms/room_jungle_04.tscn",
 	"res://levels/rooms/room_jungle_05.tscn",
 ]
+## Arranha-céu (entre a arena do Tigre e a cobertura da Girafa).
+const TOWER: Array[String] = [
+	"res://levels/rooms/room_tower_01.tscn", "res://levels/rooms/room_tower_02.tscn",
+	"res://levels/rooms/room_tower_03.tscn", "res://levels/rooms/room_tower_04.tscn",
+	"res://levels/rooms/room_tower_05.tscn",
+]
 ## Save só deste teste (nunca o do dono).
 const TEST_SAVE_PATH: String = "user://test_rooms_save.json"
 const BAT_FORM: FormData = preload("res://data/forms/bat_form.tres")
@@ -228,7 +234,7 @@ func _test_save_round_trip() -> void:
 ## As portas ligam as salas na ordem Fase -> área do Tigre -> Tigre ->
 ## Girafa -> Morcego (e de volta), e cada porta aponta para uma entrada que existe.
 func _test_links() -> void:
-	for path: String in [CITY, TIGER, GIRAFFE, BAT] + AREA:
+	for path: String in [CITY, TIGER, GIRAFFE, BAT] + AREA + TOWER:
 		var room: Node = (load(path) as PackedScene).instantiate()
 		for door: Node in room.find_children("*", "SceneDoor", true, false):
 			var scene_door: SceneDoor = door as SceneDoor
@@ -250,7 +256,7 @@ func _test_doors_after_victory() -> void:
 	var arena: BossArena = (load(GIRAFFE) as PackedScene).instantiate() as BossArena
 	add_child(arena)
 	await _physics_frames(2)
-	var back: SceneDoor = arena.get_node("DoorToTiger") as SceneDoor
+	var back: SceneDoor = arena.get_node("DoorToTower") as SceneDoor
 	_check(arena.exit_door.active and back.active, "chefe vencido: as portas da arena ficam abertas")
 	arena.queue_free()
 	await _physics_frames(2)
