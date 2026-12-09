@@ -7,7 +7,7 @@ mid_raw.png) e grava em my-hero-son/assets/backgrounds/<fundo>_far.png e _mid.pn
 
 O que faz:
 - amplia 2x (pixels maiores = parece mais longe e cobre a tela de 480x270);
-- tira um pouco da saturação e escurece, para o fundo não brigar com o Max;
+- tira um pouco da saturação e escurece, para o fundo não brigar com o Miguel;
 - na camada do meio, mistura uma neblina azul (as janelas laranja ficam
   apagadas e não confundem com a energia vermelha do herói).
 """

@@ -1,4 +1,4 @@
-"""Monta as animações de golpe do Max com a lâmina desenhada por código.
+"""Monta as animações de golpe do Miguel com a lâmina desenhada por código.
 
 Por quê: a lâmina gerada pela PixelLab muda de tamanho entre os quadros e o
 arco de efeito não acompanhava a ponta. Aqui a PixelLab fornece só o CORPO

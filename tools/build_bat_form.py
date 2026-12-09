@@ -4,7 +4,7 @@ Uso: python tools/build_bat_form.py
 Entrada: reference/hero_bat/ (pose base com boca e folhas *_out.png)
 Saída: my-hero-son/assets/sprites/hero_bat/hero_bat_<anim>.png
 
-- Cada quadro repintado é alinhado pelos pés com o quadro original do Max.
+- Cada quadro repintado é alinhado pelos pés com o quadro original do Miguel.
 - idle: pose base + corpo acima do quadril 1 px abaixo (respiração).
 - shoot: pose base com a boca aberta (o grito sônico sai dela).
 """
@@ -28,7 +28,7 @@ def cells(path: str, cols: int, n: int) -> list:
 
 
 def align(new: Image.Image, ref: Image.Image) -> Image.Image:
-    """Pés na mesma linha do quadro original do Max."""
+    """Pés na mesma linha do quadro original do Miguel."""
     dy = ref.getbbox()[3] - new.getbbox()[3]
     out = Image.new('RGBA', (64, 64))
     out.alpha_composite(new, (0, max(dy, 0)), (0, max(-dy, 0)))

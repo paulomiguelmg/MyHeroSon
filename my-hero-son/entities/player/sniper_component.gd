@@ -28,7 +28,7 @@ var _aiming: bool = false
 var _aim_angle: float = 0.0
 var _cooldown_timer: float = 0.0
 var _hold_timer: float = 0.0
-## O rifle está sumindo (o Max segura a pose até ele sumir).
+## O rifle está sumindo (o Miguel segura a pose até ele sumir).
 var _vanish_timer: float = 0.0
 var _laser: Line2D
 var _rifle: Sprite2D
@@ -88,7 +88,7 @@ func is_aiming() -> bool:
 	return _aiming
 
 
-## Mirando ou logo depois do tiro: o Max segura o rifle (pose de mira).
+## Mirando ou logo depois do tiro: o Miguel segura o rifle (pose de mira).
 func is_holding_rifle() -> bool:
 	return get_data() != null and (_aiming or _hold_timer > 0.0 or _vanish_timer > 0.0)
 
@@ -199,7 +199,7 @@ func _update_rifle(data: SniperData) -> void:
 	_rifle.position = Vector2(data.rifle_pivot.x * player.facing, data.rifle_pivot.y)
 
 
-## Fim do tiro: o rifle some voltando para a mão (o Max segura a pose até lá).
+## Fim do tiro: o rifle some voltando para a mão (o Miguel segura a pose até lá).
 func _start_vanish(data: SniperData) -> void:
 	_vanish_timer = data.materialize_time
 	if _rifle_tween:

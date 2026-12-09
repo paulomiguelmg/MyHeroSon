@@ -1,10 +1,10 @@
-"""Gera os sprites de efeito do Max em pixel art (sem PixelLab).
+"""Gera os sprites de efeito do Miguel em pixel art (sem PixelLab).
 
 Uso: python tools/gen_effect_sprites.py
 Saída: my-hero-son/assets/sprites/effects/*.png (faixas horizontais).
 
 Tudo é desenhado pixel a pixel, sem anti-aliasing, com a paleta de
-energia vermelha do Max (vermelho -> laranja -> branco na carga máxima).
+energia vermelha do Miguel (vermelho -> laranja -> branco na carga máxima).
 """
 import math
 import os
@@ -175,7 +175,7 @@ def sweep_frames(size: int, radius: float, start: float, end: float, thick: floa
 
 
 def slash_arcs() -> None:
-    """Arcos dos golpes do Max (128x128, olhando para a direita)."""
+    """Arcos dos golpes do Miguel (128x128, olhando para a direita)."""
     arcs = {
         # golpe 1: corte descendo, do alto-frente até baixo-frente
         'slash_arc_down.png': (50.0, -75.0, 70.0, 12.0),
@@ -305,7 +305,7 @@ OUTLINE = (24, 20, 34, 255)
 
 
 def hero_bat() -> None:
-    """Morceguinho do enxame do Max (16x16, 4 quadros de asa, olhando p/ direita)."""
+    """Morceguinho do enxame do Miguel (16x16, 4 quadros de asa, olhando p/ direita)."""
     wing_tips = [-5, -2, 2, -1]  # altura da ponta da asa em cada quadro
     frames = []
     for tip in wing_tips:
@@ -337,7 +337,7 @@ def hero_bat() -> None:
     strip(frames).save(os.path.join(OUT, 'hero_bat.png'))
 
 
-## Poeira (paleta noturna azul-arroxeada do cenário, para não brigar com o Max).
+## Poeira (paleta noturna azul-arroxeada do cenário, para não brigar com o Miguel).
 DUST_LIGHT = (206, 210, 232, 255)
 DUST = (150, 154, 190, 255)
 DUST_DARK = (96, 98, 138, 255)

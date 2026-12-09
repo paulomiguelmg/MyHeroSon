@@ -1,7 +1,7 @@
 class_name HeroBat
 extends Area2D
 
-## Morceguinho da revoada do Max (tiro carregado da Forma Morcego).
+## Morceguinho da revoada do Miguel (tiro carregado da Forma Morcego).
 ## Sai voando para a frente em leque e, quando sente um inimigo perto
 ## (a área `Sense`), vira para ele. Estoura ao acertar. Voa por cima do
 ## cenário, como os morceguinhos do chefe.

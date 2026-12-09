@@ -64,7 +64,7 @@ extends Resource
 @export var melee_air_attack: MeleeAttackData
 
 @export_group("Tiro do braço")
-## Tiro desta Forma (ex.: grito sônico). Vazio = canhão padrão do Max.
+## Tiro desta Forma (ex.: grito sônico). Vazio = canhão padrão do Miguel.
 @export var buster: BusterData
 
 @export_group("Rifle e periscópio")

@@ -3,7 +3,7 @@ extends Resource
 
 ## Tiro do braço de uma Forma (ex.: grito sônico da Forma Morcego).
 ## Sem este recurso na FormData, o BusterComponent usa o canhão padrão do
-## Max (os valores exportados nele). Os níveis são 0 = normal,
+## Miguel (os valores exportados nele). Os níveis são 0 = normal,
 ## 1 = carga média e 2 = carga máxima.
 
 ## Cena do tiro (um Projectile com Hitbox e um AnimatedSprite2D "Visual"

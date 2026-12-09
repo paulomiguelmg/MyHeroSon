@@ -1,7 +1,7 @@
 """Separa o rifle da pose de mira da Forma Girafa e gera o rifle girado.
 
 Entrada: reference/hero_giraffe/hero_giraffe_aim_full.png
-  (quadro de 192x64 com o Max segurando o rifle reto; pés na linha 63, centro x=96).
+  (quadro de 192x64 com o Miguel segurando o rifle reto; pés na linha 63, centro x=96).
 Saídas (em my-hero-son/assets/sprites/hero_giraffe/):
   - hero_giraffe_aim.png: o corpo sem o rifle (64x64, mesma posição dos pés).
   - hero_giraffe_rifle.png: faixa com o rifle (+ mão da frente) girado de

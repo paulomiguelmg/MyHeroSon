@@ -8,7 +8,7 @@ extends Node2D
 ## Funciona em qualquer estado, menos tomando dano.
 ## Avisa o Player com `fired` para ele mostrar a pose de tiro.
 ##
-## Os valores exportados aqui são o canhão padrão do Max. Uma Forma com
+## Os valores exportados aqui são o canhão padrão do Miguel. Uma Forma com
 ## `FormData.buster` troca tudo isso (ex.: grito sônico da Forma Morcego,
 ## com menos tiros, espera entre eles e revoada de morcegos na carga máxima).
 

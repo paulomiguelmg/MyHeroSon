@@ -9,7 +9,7 @@ Saídas (em my-hero-son/assets/sprites/props/):
   2 quadros de 16x24 (normal e brilhando), com o coração do farol dentro.
 
 Mesma paleta noturna do gen_level_sprites.py (metal grafite da torre) e luz
-verde: cor de "vida/casa", diferente do vermelho do Max, do laranja dos
+verde: cor de "vida/casa", diferente do vermelho do Miguel, do laranja dos
 perigos e do ciano dos soldados. Sem anti-aliasing.
 """
 import os
@@ -31,7 +31,7 @@ GREEN_L = (168, 252, 188, 255)
 GREEN_W = (232, 255, 238, 255)
 LAMP_OFF = (70, 74, 92, 255)
 
-## Coração na tela (o laço do pai com o Max), 5x4.
+## Coração na tela (o laço do pai com o Miguel), 5x4.
 HEART = (
     '.X.X.',
     'XXXXX',

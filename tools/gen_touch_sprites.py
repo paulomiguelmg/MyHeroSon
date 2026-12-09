@@ -3,7 +3,7 @@
 Uso: python tools/gen_touch_sprites.py
 Saída: my-hero-son/assets/sprites/ui/touch/
 - touch_button.png / touch_button_lit.png: botão redondo de 44x44 (normal e
-  apertado, com o vermelho do Max).
+  apertado, com o vermelho do Miguel).
 - touch_icons.png: faixa de ícones de 20x20, na ordem de ICONS (pulo, dash,
   tiro, golpe, especial, Forma, pausa).
 - touch_pause.png / touch_pause_lit.png: botão pequeno de pausa (22x22).

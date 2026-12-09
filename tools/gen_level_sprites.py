@@ -13,7 +13,7 @@ Saídas:
   (reference/props/*_raw.png, gerados por reference/props/gen_props.py) e
   aqui só são escurecidos para ficar atrás da ação.
 
-Paleta noturna azul-arroxeada, no tom do fundo, para o Max (vermelho) e os
+Paleta noturna azul-arroxeada, no tom do fundo, para o Miguel (vermelho) e os
 soldados (branco e ciano) se destacarem. Sem anti-aliasing.
 """
 import os
@@ -578,7 +578,7 @@ def darken_raw(src: Image.Image, keep: float, tint=(30, 28, 62)) -> Image.Image:
                 lum = (r + g) / 510
                 px[x, y] = (int(200 + 55 * lum), int(140 + 70 * lum), int(70 + 40 * lum), a)
                 continue
-            if r > g + 30 and r > b:  # ferrugem/vermelho: menos saturado (não brigar com o Max)
+            if r > g + 30 and r > b:  # ferrugem/vermelho: menos saturado (não brigar com o Miguel)
                 m = (r + g + b) // 3
                 r, g, b = (r + m) // 2, (g + m) // 2, (b + m) // 2 + 6
             px[x, y] = (int(r * keep + tint[0] * (1 - keep)), int(g * keep + tint[1] * (1 - keep)),

@@ -120,7 +120,7 @@ const LASER_LOCK_WIDTH: float = 2.0
 ## Quanto (px) o salto sobe acima do ponto mais alto (partida ou chegada).
 @export var leap_apex_margin: float = 40.0
 ## No salto por cima do herói, o arco é mais baixo (não bate embaixo do
-## poleiro). A barriga já passa por cima da cabeça do Max.
+## poleiro). A barriga já passa por cima da cabeça do Miguel.
 @export var leap_over_apex_margin: float = 16.0
 ## Segurança: tempo máximo (s) de qualquer salto.
 @export var leap_max_time: float = 2.5

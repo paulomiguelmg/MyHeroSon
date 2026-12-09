@@ -1,7 +1,7 @@
 class_name TitleScreen
 extends Node2D
 
-## Tela de título: fundo da cidade andando devagar, o Max no telhado e o
+## Tela de título: fundo da cidade andando devagar, o Miguel no telhado e o
 ## menu (Continuar / Jogar / Sair). "Continuar" só aparece se houver save e
 ## leva ao último checkpoint; "Jogar" começa do zero. As duas escurecem a
 ## tela antes de abrir a sala.

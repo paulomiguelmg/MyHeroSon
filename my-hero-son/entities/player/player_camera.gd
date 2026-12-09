@@ -2,7 +2,7 @@ class_name PlayerCamera
 extends Camera2D
 
 ## Câmera do herói (filha do Player):
-## - olha um pouco à frente, para o lado em que o Max está virado;
+## - olha um pouco à frente, para o lado em que o Miguel está virado;
 ## - folga vertical: não sobe a cada pulo; só acompanha ao pousar, ao cair
 ##   abaixo do último chão ou ao subir além da folga (ex.: escalando parede);
 ## - tremor de tela pedido por `EventBus.screen_shake_requested`.
