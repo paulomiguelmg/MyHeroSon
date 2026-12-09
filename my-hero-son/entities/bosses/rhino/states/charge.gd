@@ -4,8 +4,9 @@ extends BossRhinoState
 ## 1. Aviso: abaixa a cabeça com a broca para a frente, raspa a pata (poeira
 ##    atrás) e a broca gira e brilha.
 ## 2. Corrida: arranca acelerando, com a animação casada com a velocidade
-##    (pés presos ao chão). O corpo fica baixo: dá para pular por cima ou
-##    esperar num degrau. Pedras caídas no caminho são arrebentadas.
+##    (pés presos ao chão). O corpo fica mais baixo, mas ainda alto demais
+##    para pular: escape subindo no degrau de cima de um andaime.
+##    Pedras caídas no caminho são arrebentadas.
 ## 3. Bate na parede: tremor, pedras caem do teto e fica tonto (Stunned).
 ## Furioso: depois da 1ª batida, vira e faz uma 2ª investida (aviso mais curto).
 
@@ -32,13 +33,13 @@ func physics_update(delta: float) -> void:
 			_dust_timer -= delta
 			if _dust_timer <= 0.0:
 				_dust_timer = boss.scrape_dust_interval
-				boss.spawn_dust(boss.to_world_point(Vector2(-28.0, 0.0)), -boss.facing)
+				boss.spawn_dust(boss.to_world_point(Vector2(-BossRhino.SCRAPE_DUST_OFFSET, 0.0)), -boss.facing)
 			if _timer <= 0.0:
 				_phase = Phase.RUN
 				_run_timer = boss.charge_max_time
 				boss.set_telegraph(false)
 				boss.set_pose(BossRhino.POSE_RUN)
-				boss.spawn_dust(boss.to_world_point(Vector2(-24.0, 0.0)), boss.facing)
+				boss.spawn_dust(boss.to_world_point(Vector2(-BossRhino.LAUNCH_DUST_OFFSET, 0.0)), boss.facing)
 		Phase.RUN:
 			_run_timer -= delta
 			# só conta como parede depois de arrancar (no 1º quadro a velocidade é 0)

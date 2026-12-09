@@ -6,12 +6,18 @@ extends Node
 
 const ARENA_SCENE: PackedScene = preload("res://levels/rooms/room_boss_rhino.tscn")
 const INTRO_TIMEOUT_FRAMES: int = 300
-## Chão da arena e topo do degrau da esquerda (camada hero_platform).
+## Chão da arena e degraus do andaime da esquerda (camada hero_platform):
+## o de baixo e o de cima. STEP_X fica embaixo dos dois (sobe só pulando).
 const FLOOR_Y: float = 248.0
-const STEP_TOP_Y: float = 172.0
-const STEP_X: float = 136.0
+const STEP_LOW_Y: float = 172.0
+const STEP_TOP_Y: float = 104.0
+const STEP_X: float = 116.0
+## Andaime do meio (degraus um em cima do outro).
+const MID_SCAFFOLD_X: float = 384.0
 ## Tamanho máximo do chefe na tela (fração da altura) e mínimo em relação ao herói.
-const MAX_SCREEN_HEIGHT_RATIO: float = 0.35
+## O Rinoceronte é um brutamontes: em pé passa da metade da tela; no salto
+## (investida girada) chega a ~63%.
+const MAX_SCREEN_HEIGHT_RATIO: float = 0.65
 const HERO_SPRITE_HEIGHT: float = 60.0
 const MIN_HERO_RATIO: float = 1.5
 
@@ -55,8 +61,10 @@ func _run() -> void:
 	_boss.enraged_idle_time = 999.0
 
 	await _test_charge_hits_wall()
-	await _test_jump_over_charge()
+	await _test_climb_scaffold()
+	await _test_jump_does_not_dodge_charge()
 	await _test_step_dodges_charge()
+	await _test_climb_escapes_charge()
 	await _test_waves()
 	await _test_leap()
 	await _test_rocks()
@@ -74,7 +82,7 @@ func _test_charge_hits_wall() -> void:
 	_place_player(Vector2(200, FLOOR_Y), 1)
 	await _frames(2)
 	_go(&"Charge")
-	_check(_boss.is_charging(), "investida: o corpo fica baixo para dar para pular")
+	_check(_boss.is_charging(), "investida: o corpo fica mais baixo (corpo da investida)")
 	_check(_count_glints() > 0, "investida: brilho de aviso na broca")
 	await _frames(12)
 	_check(_pose() == BossRhino.POSE_CHARGE, "investida: raspa a pata com a broca girando (%s)" % _pose())
@@ -107,14 +115,36 @@ func _test_charge_hits_wall() -> void:
 	_player.get_health().invulnerable = false
 
 
-## Quem pula a investida na hora certa não leva dano; quem fica parado leva.
-func _test_jump_over_charge() -> void:
-	await _reset_boss(Vector2(540, FLOOR_Y), -1)
-	_place_player(Vector2(240, FLOOR_Y), 1)
+## O herói sobe no andaime com dois pulos (o degrau de baixo e o de cima são
+## de mão única) e chega lá em cima antes de o chefe terminar o aviso e a
+## arrancada da investida.
+func _test_climb_scaffold() -> void:
+	await _reset_boss(Vector2(600, FLOOR_Y), -1)
+	_place_player(Vector2(STEP_X, FLOOR_Y), -1)
+	await _wait_player_ready()
+	var start_frame: int = Engine.get_physics_frames()
+	var low: bool = await _jump_onto(STEP_LOW_Y)
+	_check(low, "andaime: do chão o herói alcança o degrau de baixo (y = %.0f)" % _player.global_position.y)
+	var top: bool = await _jump_onto(STEP_TOP_Y)
+	_check(top, "andaime: do degrau de baixo alcança o de cima (y = %.0f)" % _player.global_position.y)
+	var climb_time: float = (Engine.get_physics_frames() - start_frame) / 60.0
+	var windup: float = _boss.charge_telegraph_time + _boss.charge_accel_time
+	_check(climb_time < windup,
+		"andaime: sobe os dois degraus (%.2f s) antes do aviso + arrancada da investida (%.2f s)" % [climb_time, windup])
+	var body_top: float = FLOOR_Y - _boss.charge_body_size.y
+	_check(STEP_TOP_Y < body_top,
+		"andaime: o degrau de cima (y = %.0f) fica acima do corpo da investida (y = %.0f)" % [STEP_TOP_Y, body_top])
+	_check(STEP_LOW_Y > body_top, "andaime: o degrau de baixo não basta (a investida alcança)")
+
+
+## O chefe é alto demais: pular a investida não adianta; parado no chão também
+## leva dano.
+func _test_jump_does_not_dodge_charge() -> void:
+	await _reset_boss(Vector2(640, FLOOR_Y), -1)
+	_place_player(Vector2(260, FLOOR_Y), 1)
 	await _wait_player_ready()
 	var before: int = _player.get_health().current_health
 	_go(&"Charge")
-	# pula quando o chefe chega perto (o topo do pulo cai na passagem)
 	for f: int in 200:
 		await _frames(1)
 		if _boss.global_position.x - _player.global_position.x < 112.0:
@@ -123,17 +153,16 @@ func _test_jump_over_charge() -> void:
 	await _frames(30)
 	Input.action_release(&"jump")
 	await _frames(20)
-	_check(_boss.global_position.x < _player.global_position.x, "pulo: o chefe passou por baixo do herói")
-	_check(_player.get_health().current_health == before, "pulando por cima da investida não leva dano")
+	_check(_player.get_health().current_health < before, "pular por cima da investida não adianta (o chefe é alto demais)")
 	await _wait_state(&"Idle", 240)
 	await _clear_rocks()
 
-	await _reset_boss(Vector2(540, FLOOR_Y), -1)
-	_place_player(Vector2(240, FLOOR_Y), 1)
+	await _reset_boss(Vector2(640, FLOOR_Y), -1)
+	_place_player(Vector2(260, FLOOR_Y), 1)
 	await _wait_player_ready()
 	before = _player.get_health().current_health
 	_go(&"Charge")
-	for f: int in 150:
+	for f: int in 200:
 		await _frames(1)
 		if _player.get_health().current_health < before:
 			break
@@ -143,17 +172,50 @@ func _test_jump_over_charge() -> void:
 	await _clear_rocks()
 
 
-## Em cima do degrau fino (hero_platform), a investida passa por baixo.
+## Começando no chão ao pé do andaime do meio no meio do aviso da investida,
+## o herói sobe a tempo e a investida passa por baixo sem machucar.
+func _test_climb_escapes_charge() -> void:
+	await _reset_boss(Vector2(620, FLOOR_Y), -1)
+	_place_player(Vector2(MID_SCAFFOLD_X, FLOOR_Y), 1)
+	await _wait_player_ready()
+	var before: int = _player.get_health().current_health
+	_go(&"Charge")
+	await _frames(int(_boss.charge_telegraph_time * 30.0))
+	var low: bool = await _jump_onto(STEP_LOW_Y)
+	var top: bool = await _jump_onto(STEP_TOP_Y)
+	_check(low and top, "fugir subindo: o herói chega ao degrau de cima do andaime do meio")
+	await _wait_state(&"Stunned", 240)
+	_check(_boss.global_position.x < MID_SCAFFOLD_X, "fugir subindo: a investida passa por baixo do andaime")
+	_check(_player.get_health().current_health == before, "fugir subindo: o herói não leva dano")
+	await _wait_state(&"Idle", 240)
+	await _clear_rocks()
+
+
+## Em cima do degrau de cima do andaime (hero_platform), a investida passa por
+## baixo; no degrau de baixo ela ainda pega.
 func _test_step_dodges_charge() -> void:
-	await _reset_boss(Vector2(540, FLOOR_Y), -1)
+	await _reset_boss(Vector2(600, FLOOR_Y), -1)
 	_place_player(Vector2(STEP_X, STEP_TOP_Y), 1)
 	await _wait_player_ready()
-	_check(_player.is_on_floor() and absf(_player.global_position.y - STEP_TOP_Y) < 1.0, "o herói fica em pé no degrau")
+	_check(_player.is_on_floor() and absf(_player.global_position.y - STEP_TOP_Y) < 1.0, "o herói fica em pé no degrau de cima")
 	var before: int = _player.get_health().current_health
 	_go(&"Charge")
 	await _wait_state(&"Stunned", 200)
 	_check(_boss.global_position.x < STEP_X, "degrau: o chefe passou por baixo do degrau")
-	_check(_player.get_health().current_health == before, "no degrau a investida não pega o herói")
+	_check(_player.get_health().current_health == before, "no degrau de cima a investida não pega o herói")
+	await _wait_state(&"Idle", 240)
+	await _clear_rocks()
+
+	await _reset_boss(Vector2(600, FLOOR_Y), -1)
+	_place_player(Vector2(STEP_X + 40.0, STEP_LOW_Y), 1)
+	await _wait_player_ready()
+	before = _player.get_health().current_health
+	_go(&"Charge")
+	for f: int in 200:
+		await _frames(1)
+		if _player.get_health().current_health < before:
+			break
+	_check(_player.get_health().current_health < before, "no degrau de baixo a investida ainda pega o herói")
 	await _wait_state(&"Idle", 240)
 	await _clear_rocks()
 
@@ -376,7 +438,8 @@ func _test_burrow(dodge: bool) -> void:
 	await _frames(30)
 
 
-## Tamanho na tela: menos de 35% da altura e bem maior que o herói.
+## Tamanho na tela: brutamontes (mais da metade da tela em pé), mas abaixo de
+## MAX_SCREEN_HEIGHT_RATIO, e bem maior que o herói.
 func _check_size() -> void:
 	var sprite: AnimatedSprite2D = _boss.get_node("Visual/Sprite") as AnimatedSprite2D
 	var screen_h: float = ProjectSettings.get_setting("display/window/size/viewport_height")
@@ -445,6 +508,19 @@ func _count_glints() -> int:
 
 func _pose() -> StringName:
 	return (_boss.get_node("Visual/Sprite") as AnimatedSprite2D).animation
+
+
+## Pula (segurando o botão) e espera pousar num degrau na altura `top_y`.
+## Devolve se pousou lá.
+func _jump_onto(top_y: float) -> bool:
+	Input.action_press(&"jump")
+	await _frames(20)
+	Input.action_release(&"jump")
+	for f: int in 60:
+		if _player.is_on_floor():
+			break
+		await _frames(1)
+	return _player.is_on_floor() and absf(_player.global_position.y - top_y) < 1.0
 
 
 func _place_player(position: Vector2, facing: int) -> void:
