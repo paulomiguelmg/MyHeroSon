@@ -51,7 +51,8 @@ A ordem dos chefes é livre (estilo Mega Man), mas o mapa deve ter caminhos que 
 ## 6. Mundo
 - Salas conectadas (uma cena por sala), mapa revelado ao visitar.
 - **Áreas:** 1 área inicial (tutorial) + 4 áreas (uma por chefe) + 1 área final (vilão). Total: 6.
-- **Área do Tigre: cidade à noite em ruínas** (prédios destruídos, outdoor quebrado, lua), lembrando o atentado (dez/2026). Ela termina num **pedaço da cidade tomado pela selva** (ruínas engolidas por árvores, raízes, cipós, neblina verde), onde fica a arena do Tigre. A clareira da selva é o lugar pensado para um subchefe (❓ qual).
+- **Área do Tigre: cidade à noite em ruínas** (prédios destruídos, outdoor quebrado, lua), lembrando o atentado (dez/2026). Ela termina num **pedaço da cidade tomado pela selva** (ruínas engolidas por árvores, raízes, cipós, neblina verde), onde fica a arena do Tigre. A clareira da selva tem um **subchefe: a Planta-mãe** (dez/2026, escolha do dono), uma planta monstro enraizada, mãe das plantas cuspidoras: só leva dano com o núcleo aberto depois de cada ataque.
+- **Porco samurai** (ideia, dez/2026): guardado para algo maior que um subchefe; ideias: rival duelista que volta em 2–3 áreas, ou chefe de uma área própria. A decidir.
 - **Área da Girafa: arranha-céu** (dez/2026). O Miguel invade o arranha-céu-sede da organização do vilão, à noite, subindo do térreo pelos escritórios, pelo poço do elevador e pelos andaimes da fachada (vento forte) até a cobertura, onde enfrenta a Girafa no heliponto.
 - Inimigos comuns: soldados robôs (`reference/enemies/`).
 - Cachorros (`reference/allies/`): **fora da 1.0**, guardados para depois.
