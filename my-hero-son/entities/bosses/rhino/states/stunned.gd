@@ -7,6 +7,8 @@ extends BossRhinoState
 ## Uma estrelinha de tontura a cada tantos segundos.
 const STAR_INTERVAL: float = 0.25
 const STAR_COLOR: Color = Color(1.0, 0.95, 0.6)
+## Espalhamento (px) das estrelinhas em volta de `stun_star_point`.
+const STAR_JITTER: Vector2 = Vector2(24.0, 12.0)
 ## Desaceleração do quique, em múltiplos da velocidade do quique por segundo.
 const BOUNCE_FRICTION: float = 4.0
 
@@ -35,7 +37,7 @@ func physics_update(delta: float) -> void:
 	_star_timer -= delta
 	if _star_timer <= 0.0:
 		_star_timer = STAR_INTERVAL
-		var jitter := Vector2(randf_range(-12.0, 12.0), randf_range(-6.0, 0.0))
+		var jitter := Vector2(randf_range(-STAR_JITTER.x, STAR_JITTER.x), randf_range(-STAR_JITTER.y, 0.0))
 		boss.spawn_glint(boss.stun_star_point + jitter, STAR_COLOR)
 	if _timer <= 0.0:
 		change_state(IDLE)
