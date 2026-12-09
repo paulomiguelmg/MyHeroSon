@@ -32,6 +32,8 @@ func physics_update(delta: float) -> void:
 		return
 	if try_air_actions():
 		return
+	if _lock_timer <= 0.0 and try_wall_climb(player.get_input_direction()):
+		return
 
 	player.apply_jump_cut()
 	if _lock_timer <= 0.0:

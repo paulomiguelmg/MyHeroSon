@@ -22,7 +22,7 @@ func enter(_previous_state: StringName, _data: Dictionary) -> void:
 	boss.clear_minions()
 	boss.sink = 0.0
 	_falling = true
-	# A queda usa a pose em pé do pouso (origem agachada, 24 px acima dos pés):
+	# A queda usa a pose em pé do pouso (origem agachada, 15 px acima dos pés):
 	# o corpo desce junto para o desenho não pular de lugar.
 	var crouch_offset: float = BossBat.STAND_TORSO_RISE
 	var lowest: float = boss.floor_y - _get_half_height()

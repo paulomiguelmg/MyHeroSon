@@ -33,6 +33,7 @@
 [ext_resource type="Script" path="res://entities/player/periscope_component.gd" id="29_periscope"]
 [ext_resource type="Script" path="res://entities/player/player_camera.gd" id="32_camera"]
 [ext_resource type="Script" path="res://entities/player/movement_fx_component.gd" id="33_movement_fx"]
+[ext_resource type="Script" path="res://entities/player/states/wall_climb.gd" id="34_wall_climb"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(14, 30)
@@ -113,6 +114,9 @@ script = ExtResource("14_hurt")
 
 [node name="Swoop" type="Node" parent="StateMachine"]
 script = ExtResource("31_swoop")
+
+[node name="WallClimb" type="Node" parent="StateMachine"]
+script = ExtResource("34_wall_climb")
 
 [node name="Camera2D" type="Camera2D" parent="." node_paths=PackedStringArray("player")]
 position = Vector2(0, -24)

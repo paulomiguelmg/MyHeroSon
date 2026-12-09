@@ -28,6 +28,10 @@ const TRAIL_STATES: Array[StringName] = [PlayerState.DASH, PlayerState.SWOOP]
 @export var wall_spark_interval: float = 0.09
 ## Altura (px, acima dos pés) onde o herói raspa na parede.
 @export var wall_spark_height: float = 8.0
+## Escalando: intervalo (s) e altura (px, acima dos pés) das faíscas onde
+## as garras cravam. Elas saem na cor de energia da Forma (`trail_color`).
+@export var climb_spark_interval: float = 0.12
+@export var climb_spark_height: float = 44.0
 @export_group("Rastro")
 ## Intervalo (s) entre as cópias do rastro.
 @export var afterimage_interval: float = 0.06
@@ -74,20 +78,24 @@ func spawn_puff() -> void:
 
 
 func _update_wall_sparks(state: StringName, delta: float) -> void:
-	if state != PlayerState.WALL_SLIDE or player.velocity.y <= 0.0:
+	var climbing: bool = state == PlayerState.WALL_CLIMB and not is_zero_approx(player.velocity.y)
+	if not climbing and (state != PlayerState.WALL_SLIDE or player.velocity.y <= 0.0):
 		_spark_timer = 0.0
 		return
 	_spark_timer -= delta
 	if _spark_timer > 0.0:
 		return
-	_spark_timer = wall_spark_interval
+	_spark_timer = climb_spark_interval if climbing else wall_spark_interval
 	# No wall-slide o herói olha para fora da parede: a parede fica atrás.
 	var wall_side: int = -player.facing
 	# A arte (12 px) tem a parede na borda esquerda: o centro fica meio quadro
 	# para fora da parede, e ela vira quando a parede está à direita.
 	var contact: Vector2 = player.global_position + Vector2(
-		wall_side * (player.form.body_size.x / 2.0 - WALL_SPARK_HALF_WIDTH), -wall_spark_height)
-	_spawn_effect(WALL_SPARK_SCENE, contact, -wall_side, false)
+		wall_side * (player.form.body_size.x / 2.0 - WALL_SPARK_HALF_WIDTH),
+		-(climb_spark_height if climbing else wall_spark_height))
+	var spark: OneShotEffect = _spawn_effect(WALL_SPARK_SCENE, contact, -wall_side, false)
+	if climbing and spark:
+		spark.modulate = player.form.trail_color
 
 
 func _update_trail(state: StringName, delta: float) -> void:
@@ -103,10 +111,11 @@ func _update_trail(state: StringName, delta: float) -> void:
 	_add_to_world(afterimage, sprite.global_position, true)
 
 
-func _spawn_effect(scene: PackedScene, world_position: Vector2, direction: int, behind: bool) -> void:
+func _spawn_effect(scene: PackedScene, world_position: Vector2, direction: int, behind: bool) -> OneShotEffect:
 	var effect: OneShotEffect = scene.instantiate() as OneShotEffect
 	effect.face(direction)
 	_add_to_world(effect, world_position, behind)
+	return effect if is_instance_valid(effect) else null
 
 
 ## Põe o efeito no mundo, ao lado do herói. `behind`: desenha atrás dele.

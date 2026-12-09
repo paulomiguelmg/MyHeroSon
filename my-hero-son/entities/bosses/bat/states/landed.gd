@@ -23,7 +23,7 @@ func enter(_previous_state: StringName, _data: Dictionary) -> void:
 	_phase = Phase.LAND
 	_timer = boss.land_time
 	_pushed = false
-	# A pose do pouso usa a origem agachada (tronco a 24 px do chão); a
+	# A pose do pouso usa a origem agachada (tronco a 15 px do chão); a
 	# pose em pé do 1º quadro fica onde o corpo estava.
 	var crouch_y: float = boss.floor_y - _get_half_height()
 	boss.global_position.y = crouch_y

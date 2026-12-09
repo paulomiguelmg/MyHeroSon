@@ -21,6 +21,8 @@ const CONTROLS: Array[Array] = [
 	["Trocar Forma", "C / Q", "Y / LB"],
 	["Pausa", "Esc / P", "Start"],
 ]
+## Linha do especial na lista: o texto muda com a Forma atual.
+const SPECIAL_ROW: String = "Especial"
 const HEADER_COLOR: Color = Color(1, 0.55, 0.45)
 const ACTION_COLOR: Color = Color(0.72, 0.74, 0.88)
 
@@ -35,6 +37,9 @@ const ACTION_COLOR: Color = Color(0.72, 0.74, 0.88)
 @onready var _restart_button: Button = $Center/Panel/Content/Menu/Restart
 @onready var _title_button: Button = $Center/Panel/Content/Menu/Title
 @onready var _controls: GridContainer = $Center/Panel/Content/Controls
+
+## Rótulo do especial (mostra o que ele faz na Forma atual).
+var _special_label: Label
 
 
 func _ready() -> void:
@@ -66,6 +71,7 @@ func open() -> void:
 	visible = true
 	get_tree().paused = true
 	_menu.focus_first()
+	_update_special_label()
 	toggled.emit(true)
 
 
@@ -98,9 +104,22 @@ func _fill_controls() -> void:
 	for header: String in ["", "Teclado", "Controle"]:
 		_controls.add_child(_make_label(header, HEADER_COLOR))
 	for row: Array in CONTROLS:
-		_controls.add_child(_make_label(str(row[0]), ACTION_COLOR))
+		var action_label: Label = _make_label(str(row[0]), ACTION_COLOR)
+		if row[0] == SPECIAL_ROW:
+			_special_label = action_label
+		_controls.add_child(action_label)
 		_controls.add_child(_make_label(str(row[1]), Color.WHITE))
 		_controls.add_child(_make_label(str(row[2]), Color.WHITE))
+
+
+## "Especial: Escalar (na parede)" com a Forma atual do herói.
+func _update_special_label() -> void:
+	if _special_label == null:
+		return
+	_special_label.text = SPECIAL_ROW
+	var player: Player = get_tree().get_first_node_in_group(Player.GROUP) as Player
+	if player and player.form and not player.form.special_hint.is_empty():
+		_special_label.text = "%s: %s" % [SPECIAL_ROW, player.form.special_hint]
 
 
 func _make_label(text: String, color: Color) -> Label:

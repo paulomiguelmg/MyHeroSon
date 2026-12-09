@@ -35,3 +35,4 @@ periscope_distance = 240.0
 melee_combo = Array[ExtResource("4_attack")]([ExtResource("5_neck_1"), ExtResource("6_neck_2"), ExtResource("7_neck_3")])
 melee_air_attack = ExtResource("8_neck_air")
 abilities = Array[StringName]([&"long_shot"])
+special_hint = "Periscópio (parado)"

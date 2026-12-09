@@ -28,7 +28,9 @@ func physics_update(delta: float) -> void:
 	if player.wants_jump():
 		change_state(WALL_JUMP)
 		return
-	if player.get_input_direction() != _wall_side or not player.is_touching_wall(_wall_side):
+	if try_wall_climb(_wall_side):
+		return
+	if player.get_input_direction() != _wall_side or not player.can_grip_wall(_wall_side):
 		change_state(FALL)
 		return
 
