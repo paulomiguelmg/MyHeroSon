@@ -78,6 +78,11 @@ class JungleRoom(RoomDef):
             self.cells.setdefault((self.w, y), EARTH)
 
     # -- enfeites ------------------------------------------------------------
+    def spitter(self, name: str, pos: tuple) -> None:
+        """Planta cuspidora (JungleSpitter), pés em `pos` (chão ou galho)."""
+        self.add(f'[node name="{name}" parent="." instance=ExtResource("spitter")]\n'
+                 f'position = Vector2({pos[0]}, {pos[1]})')
+
     def vine(self, x: int, y_top: int, length: int, variant: int = 0) -> None:
         """Cipó pendurado a partir de y_top (px), com `length` px e a ponta."""
         self.vines.append((x, y_top, length, variant % 3))
@@ -156,6 +161,7 @@ EXT = [
     ('PackedScene', 'res://levels/props/checkpoint.tscn', 'checkpoint'),
     ('PackedScene', 'res://entities/enemies/soldier_walker/soldier_walker.tscn', 'walker'),
     ('PackedScene', 'res://entities/enemies/turret/turret.tscn', 'turret'),
+    ('PackedScene', 'res://entities/enemies/jungle_spitter/jungle_spitter.tscn', 'spitter'),
     ('PackedScene', 'res://levels/props/jungle_fireflies.tscn', 'fireflies'),
     ('PackedScene', 'res://levels/props/smooth_wall.tscn', 'smooth'),
     ('Texture2D', 'res://assets/backgrounds/jungle_ruins_far.png', 'bg_far'),
@@ -377,6 +383,7 @@ def jungle_01() -> JungleRoom:
     r.soldier('SoldierWalker2', foot(46, 17))
     r.soldier('SoldierWalker3', foot(72, 17))
     r.soldier('SoldierWalker4', foot(59, 11), 1)
+    r.spitter('JungleSpitter1', foot(47, 10))   # no galho da esquerda
     r.tree(9 * TS, 17 * TS)
     r.tree(33 * TS, 17 * TS, True)
     r.tree(70 * TS, 17 * TS)
@@ -436,6 +443,7 @@ def jungle_02() -> JungleRoom:
     r.soldier('SoldierWalker1', foot(24, 43))
     r.soldier('SoldierWalker2', foot(26, 31), 1)
     r.turret('Turret1', foot(34, 10))
+    r.spitter('JungleSpitter1', foot(7, 12))    # galho da esquerda, no alto
     r.sprite('roots', 12 * TS, 43 * TS)
     r.sprite('fern', 33 * TS, 43 * TS)
     r.sprite('mushrooms', 29 * TS, 43 * TS)
@@ -488,6 +496,7 @@ def jungle_03() -> JungleRoom:
     r.soldier('SoldierWalker2', foot(70, 10), 1)
     r.soldier('SoldierWalker3', foot(44, 26))
     r.soldier('SoldierWalker4', foot(93, 20))
+    r.spitter('JungleSpitter1', foot(56, 26))   # chão da floresta, cospe nos galhos
     r.tree(27 * TS, 26 * TS, True)
     r.tree(60 * TS, 26 * TS)
     for x0 in (19, 36, 52, 68):           # copas no alto, acima dos troncos
@@ -582,6 +591,7 @@ def jungle_05() -> JungleRoom:
     r.turret('Turret1', foot(17, 13))
     r.soldier('SoldierWalker1', foot(9, 17))
     r.soldier('SoldierWalker2', foot(28, 17))
+    r.spitter('JungleSpitter1', foot(24, 12))   # no galho por cima
     r.tree(36 * TS, 17 * TS)
     r.sprite('roots', 11 * TS, 17 * TS)
     r.sprite('fern', 22 * TS, 17 * TS)

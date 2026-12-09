@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://levels/props/checkpoint.tscn" id="checkpoint"]
 [ext_resource type="PackedScene" path="res://entities/enemies/soldier_walker/soldier_walker.tscn" id="walker"]
 [ext_resource type="PackedScene" path="res://entities/enemies/turret/turret.tscn" id="turret"]
+[ext_resource type="PackedScene" path="res://entities/enemies/jungle_spitter/jungle_spitter.tscn" id="spitter"]
 [ext_resource type="PackedScene" path="res://levels/props/jungle_fireflies.tscn" id="fireflies"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/jungle_ruins_far.png" id="bg_far"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/jungle_ruins_mid.png" id="bg_mid"]
@@ -281,6 +282,9 @@ start_direction = -1
 [node name="SoldierWalker2" parent="." instance=ExtResource("walker")]
 position = Vector2(456, 272)
 start_direction = -1
+
+[node name="JungleSpitter1" parent="." instance=ExtResource("spitter")]
+position = Vector2(392, 192)
 
 [node name="FrontLeaves" type="Node2D" parent="."]
 z_index = 6
