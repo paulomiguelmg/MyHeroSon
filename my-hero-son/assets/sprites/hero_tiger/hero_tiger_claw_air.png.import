@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cgnwohnkkxo1"
-path="res://.godot/imported/hero_tiger_claw_4.png-4c873a9a6e75460e32d260ce5874fae8.ctex"
+uid="uid://wylg08nwvujl"
+path="res://.godot/imported/hero_tiger_claw_air.png-c74f38997bf8cb9609ac96a0dfec293d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/hero_tiger/hero_tiger_claw_4.png"
-dest_files=["res://.godot/imported/hero_tiger_claw_4.png-4c873a9a6e75460e32d260ce5874fae8.ctex"]
+source_file="res://assets/sprites/hero_tiger/hero_tiger_claw_air.png"
+dest_files=["res://.godot/imported/hero_tiger_claw_air.png-c74f38997bf8cb9609ac96a0dfec293d.ctex"]
 
 [params]
 
