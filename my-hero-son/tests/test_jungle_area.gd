@@ -136,7 +136,7 @@ func _test_rooms_sanity() -> void:
 		for child: Node in _room.get_children():
 			if child is SoldierWalker:
 				_check((child as SoldierWalker).is_on_floor(), "%s: %s em pé no chão" % [label, child.name])
-			elif child is Turret:
+			elif child is Turret or child is JungleSpitter:
 				_check(_solid_below(ground, (child as Node2D).global_position),
 					"%s: %s apoiada num tile" % [label, child.name])
 		await _close()
@@ -344,7 +344,7 @@ func _open(path: String, quiet: bool) -> void:
 	_player = _room.player
 	if quiet:
 		for child: Node in _room.get_children():
-			if child is SoldierWalker or child is Turret:
+			if child is SoldierWalker or child is Turret or child is JungleSpitter:
 				child.queue_free()
 			elif child is SceneDoor:
 				(child as SceneDoor).active = false
