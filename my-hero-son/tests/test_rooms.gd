@@ -13,13 +13,18 @@ const CITY: String = "res://levels/rooms/room_city_01.tscn"
 const TIGER: String = "res://levels/rooms/room_boss_tiger.tscn"
 const GIRAFFE: String = "res://levels/rooms/room_boss_giraffe.tscn"
 const BAT: String = "res://levels/rooms/room_boss_bat.tscn"
-## Área do Tigre (entre a fase e a arena).
+## Área do Tigre (entre a fase e a arena): a cidade (02 a 06) e a selva.
 const AREA_FIRST: String = "res://levels/rooms/room_city_02.tscn"
-const AREA_LAST: String = "res://levels/rooms/room_city_06.tscn"
+const AREA_LAST: String = "res://levels/rooms/room_jungle_05.tscn"
+## Entrada da última sala usada para pular o meio da área.
+const AREA_LAST_ENTRY: StringName = &"from_jungle_04"
 const AREA: Array[String] = [
 	"res://levels/rooms/room_city_02.tscn", "res://levels/rooms/room_city_03.tscn",
 	"res://levels/rooms/room_city_04.tscn", "res://levels/rooms/room_city_05.tscn",
 	"res://levels/rooms/room_city_06.tscn", "res://levels/rooms/room_city_secret.tscn",
+	"res://levels/rooms/room_jungle_01.tscn", "res://levels/rooms/room_jungle_02.tscn",
+	"res://levels/rooms/room_jungle_03.tscn", "res://levels/rooms/room_jungle_04.tscn",
+	"res://levels/rooms/room_jungle_05.tscn",
 ]
 ## Arranha-céu (entre a arena do Tigre e a cobertura da Girafa).
 const TOWER: Array[String] = [
@@ -127,8 +132,8 @@ func _test_door_to_tiger() -> void:
 		"chega na entrada from_city_01")
 	_check(area_room.player.form.id == BAT_FORM.id and area_room.player.get_health().current_health == 5,
 		"Forma e vida mantidas na área")
-	# Pula o meio da área: vai direto ao prédio da arena e usa a porta do Tigre.
-	RoomTransition.go(get_tree(), RoomArrival.from_player(area_room.player, AREA_LAST, &"from_city_05"))
+	# Pula o meio da área: vai direto ao portão da selva e usa a porta do Tigre.
+	RoomTransition.go(get_tree(), RoomArrival.from_player(area_room.player, AREA_LAST, AREA_LAST_ENTRY))
 	await _wait_transition()
 	room = get_tree().current_scene as Room
 	player = room.player
@@ -136,7 +141,7 @@ func _test_door_to_tiger() -> void:
 	player.global_position = door.global_position
 	await _wait_transition()
 	var arena: BossArena = get_tree().current_scene as BossArena
-	_check(arena != null and arena.scene_file_path == TIGER, "a porta do prédio da arena leva à arena do Tigre")
+	_check(arena != null and arena.scene_file_path == TIGER, "a porta do portão da selva leva à arena do Tigre")
 	player = arena.player
 	var entry: RoomEntry = arena.find_entry(&"start")
 	_check(player.global_position.distance_to(entry.global_position) < 2.0, "o herói chega na entrada certa")
@@ -146,7 +151,7 @@ func _test_door_to_tiger() -> void:
 	var camera: Camera2D = player.get_node("Camera2D") as Camera2D
 	_check(camera.limit_right == arena.fight_camera_limits.end.x, "câmera presa nos limites da arena")
 	_check(GameState.is_checkpoint(TIGER, &"start"), "a entrada da arena vira o ponto de retorno")
-	var back: SceneDoor = arena.get_node("DoorToCity") as SceneDoor
+	var back: SceneDoor = arena.get_node("DoorToJungle") as SceneDoor
 	_check(not back.active and not arena.exit_door.active, "portas da arena fechadas durante a luta")
 
 

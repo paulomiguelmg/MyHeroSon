@@ -3,7 +3,8 @@ extends Node
 ## Teste automático da área do Tigre (room_city_02 a 06 e a sala secreta):
 ##   godot --headless --path my-hero-son res://tests/test_tiger_area.tscn
 ## Confere:
-## - a ordem das portas: fase -> 02 -> 03 -> 04 -> 05 -> 06 -> Tigre (e de volta);
+## - a ordem das portas: fase -> 02 -> 03 -> 04 -> 05 -> 06 -> selva (e de volta;
+##   a selva, até o Tigre, tem o próprio teste: test_jungle_area);
 ## - cada entrada fica fora das saídas da própria sala e, se não for de
 ##   borda, em cima de um tile; inimigos em pé no chão ou apoiados;
 ## - os faróis (checkpoints) da subida e do prédio da arena;
@@ -21,7 +22,7 @@ const ROOM_04: String = "res://levels/rooms/room_city_04.tscn"
 const ROOM_05: String = "res://levels/rooms/room_city_05.tscn"
 const ROOM_06: String = "res://levels/rooms/room_city_06.tscn"
 const SECRET: String = "res://levels/rooms/room_city_secret.tscn"
-const TIGER: String = "res://levels/rooms/room_boss_tiger.tscn"
+const JUNGLE_01: String = "res://levels/rooms/room_jungle_01.tscn"
 const AREA: Array[String] = [ROOM_02, ROOM_03, ROOM_04, ROOM_05, ROOM_06, SECRET]
 const TIGER_FORM: FormData = preload("res://data/forms/tiger_form.tres")
 const GIRAFFE_FORM: FormData = preload("res://data/forms/giraffe_form.tres")
@@ -96,8 +97,8 @@ func _test_chain() -> void:
 		[ROOM_05, "DoorToCity04", ROOM_04, &"from_city_05"],
 		[ROOM_05, "DoorToCity06", ROOM_06, &"from_city_05"],
 		[ROOM_06, "DoorToCity05", ROOM_05, &"from_city_06"],
-		[ROOM_06, "DoorToTiger", TIGER, &"start"],
-		[TIGER, "DoorToCity", ROOM_06, &"from_tiger"],
+		[ROOM_06, "DoorToJungle", JUNGLE_01, &"from_city_06"],
+		[JUNGLE_01, "DoorToCity06", ROOM_06, &"from_jungle_01"],
 	]
 	for link: Array in expected:
 		var room: Node = (load(link[0]) as PackedScene).instantiate()
@@ -383,9 +384,9 @@ func _test_routes() -> void:
 	_check_floor(240.0, "06: viga do 3º andar")
 	await _run_to(664.0)
 	await _hop(590.0)
-	_check_floor(176.0, "06: último andar (farol e porta do Tigre)")
+	_check_floor(176.0, "06: último andar (farol e porta da selva)")
 	await _run_to(80.0)
-	_check_at(80.0, 176.0, "06: chega à porta do Tigre")
+	_check_at(80.0, 176.0, "06: chega à porta da selva")
 	# volta da arena: desce até a porta do túnel
 	await _run_to(700.0, false)
 	await _run_to(100.0, false)
