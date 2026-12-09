@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/room.gd" id="1_room"]
+[ext_resource type="Script" path="res://levels/greybox_layout.gd" id="2_layout"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="4_hud"]
+[ext_resource type="Script" path="res://levels/room_entry.gd" id="5_entry"]
+[ext_resource type="PackedScene" path="res://levels/props/scene_door.tscn" id="6_door"]
+
+[node name="RoomBossEagle" type="Node2D"]
+script = ExtResource("1_room")
+camera_limits = Rect2i(0, 0, 640, 360)
+
+[node name="Background" type="ColorRect" parent="."]
+z_index = -10
+offset_left = -400.0
+offset_top = -400.0
+offset_right = 1040.0
+offset_bottom = 760.0
+mouse_filter = 2
+color = Color(0.067, 0.078, 0.169, 1)
+
+[node name="Layout" type="StaticBody2D" parent="."]
+script = ExtResource("2_layout")
+blocks = Array[Rect2]([Rect2(0, 320, 640, 40), Rect2(0, 0, 16, 320), Rect2(624, 0, 16, 320)])
+
+[node name="Label" type="Label" parent="."]
+offset_left = 160.0
+offset_top = 140.0
+offset_right = 480.0
+offset_bottom = 170.0
+text = "ARENA DA AGUIA (provisoria)"
+horizontal_alignment = 1
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+position = Vector2(80, 320)
+
+[node name="EntryStart" type="Marker2D" parent="."]
+position = Vector2(80, 320)
+script = ExtResource("5_entry")
+entry_id = &"start"
+is_checkpoint = true
+
+[node name="DoorToAirbase" parent="." instance=ExtResource("6_door")]
+position = Vector2(32, 320)
+target_scene = "res://levels/rooms/room_airbase_05.tscn"
+target_entry = &"from_eagle"
+
+[node name="Hud" parent="." instance=ExtResource("4_hud")]
