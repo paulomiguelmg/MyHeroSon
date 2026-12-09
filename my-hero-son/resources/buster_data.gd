@@ -26,6 +26,10 @@ extends Resource
 @export var shot_damage: Array[int] = [1, 2, 4]
 @export var shot_size: Array[Vector2] = [Vector2(8, 6), Vector2(14, 10), Vector2(24, 18)]
 @export var shot_speed: Array[float] = [360.0, 380.0, 400.0]
+## Quantos tiros saem de uma vez em cada nível (mais de 1 = leque).
+@export var shot_count: Array[int] = [1, 1, 1]
+## Abertura total do leque (graus) em cada nível.
+@export var shot_spread: Array[float] = [0.0, 0.0, 0.0]
 ## A partir deste nível o tiro atravessa os alvos (2 = só o grande).
 @export_range(0, 2) var pierce_level: int = 2
 

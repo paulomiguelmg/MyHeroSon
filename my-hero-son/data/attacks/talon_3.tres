@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MeleeAttackData" format=3]
+
+[ext_resource type="Script" path="res://resources/melee_attack_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+animation = &"talon_3"
+effect_offset = Vector2(0, -32)
+damage = 4
+hitbox_size = Vector2(30, 30)
+hitbox_offset = Vector2(10, -36)
+hitbox_path = PackedVector2Array(16, -35, 4, -52, -12, -51, -16, -35, -4, -22, 12, -23)
+hit_shake = Vector2(3, 0.15)
+startup_time = 0.15
+active_time = 0.3
+duration = 0.6
+combo_window = 0.0
+step_speed = 160.0
+step_time = 0.15

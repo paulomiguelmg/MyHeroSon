@@ -86,6 +86,15 @@ extends Resource
 ## Área de dano do rasante (largura, altura), em volta do corpo.
 @export var swoop_hitbox_size: Vector2 = Vector2(32.0, 40.0)
 
+@export_group("Planar")
+## Velocidade máxima de queda planando (px/s), segurando o especial no ar.
+## 0 = a Forma não plana. A Forma também precisa da tag `&"glide"`.
+@export var glide_fall_speed: float = 0.0
+## Velocidade horizontal planando (px/s).
+@export var glide_speed: float = 0.0
+## Freada (px/s²) ao abrir as asas caindo rápido, até `glide_fall_speed`.
+@export var glide_brake: float = 1500.0
+
 @export_group("Escalada")
 ## Velocidade subindo a parede com as garras cravadas (px/s), segurando o
 ## especial na parede. 0 = a Forma não escala (só faz wall-slide).
