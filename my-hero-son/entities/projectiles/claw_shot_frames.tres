@@ -1,0 +1,59 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/claw_shot_small.png" id="1_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/claw_shot_medium.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/claw_shot_large.png" id="3_tex"]
+
+[sub_resource type="AtlasTexture" id="small_0"]
+atlas = ExtResource("1_tex")
+region = Rect2(0, 0, 32, 24)
+
+[sub_resource type="AtlasTexture" id="small_1"]
+atlas = ExtResource("1_tex")
+region = Rect2(32, 0, 32, 24)
+
+[sub_resource type="AtlasTexture" id="small_2"]
+atlas = ExtResource("1_tex")
+region = Rect2(64, 0, 32, 24)
+
+[sub_resource type="AtlasTexture" id="medium_0"]
+atlas = ExtResource("2_tex")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="medium_1"]
+atlas = ExtResource("2_tex")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="medium_2"]
+atlas = ExtResource("2_tex")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="large_0"]
+atlas = ExtResource("3_tex")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="large_1"]
+atlas = ExtResource("3_tex")
+region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="large_2"]
+atlas = ExtResource("3_tex")
+region = Rect2(96, 0, 48, 48)
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("small_0")}, {"duration": 1.0, "texture": SubResource("small_1")}, {"duration": 1.0, "texture": SubResource("small_2")}],
+"loop": true,
+"name": &"small",
+"speed": 14.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("medium_0")}, {"duration": 1.0, "texture": SubResource("medium_1")}, {"duration": 1.0, "texture": SubResource("medium_2")}],
+"loop": true,
+"name": &"medium",
+"speed": 14.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("large_0")}, {"duration": 1.0, "texture": SubResource("large_1")}, {"duration": 1.0, "texture": SubResource("large_2")}],
+"loop": true,
+"name": &"large",
+"speed": 14.0
+}]

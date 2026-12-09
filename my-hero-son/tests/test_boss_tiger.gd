@@ -107,13 +107,8 @@ func _run() -> void:
 	_boss.set_on_all_fours(false)
 	_check((_boss.get_node("CollisionShape2D").shape as RectangleShape2D).size.y == standing_height, "volta a ficar em pé")
 
-	# 6. Forma base não quebra o bloco rachado.
-	var block: Node = _arena.get_node("BreakableBlock")
-	_place_player(Vector2(600, 240), 1)
-	await _hold(&"dash", 15)
-	await _frames(10)
-	_check(_player.global_position.x > 605.0, "herói chegou até o bloco")
-	_check(is_instance_valid(block), "Forma base NÃO quebra o bloco")
+	# 6. Sem o Tigre vencido, a Forma base não escala nem troca de Forma.
+	_check(not _player.has_ability(&"wall_climb"), "Forma base não tem a escalada")
 	_check(not _player.get_form_component().cycle(1), "sem desbloqueio não troca de Forma")
 
 	# 6b. Avisos: pose de garra erguida com brilho e depois a pose do golpe.
@@ -224,14 +219,16 @@ func _run() -> void:
 	_check(not is_instance_valid(_boss), "chefe some depois da morte")
 	_check(GameState.is_form_unlocked(load("res://data/forms/tiger_form.tres")), "Forma Tigre desbloqueada")
 
-	# 8. Troca para a Forma Tigre e quebra o bloco com o dash.
+	# 8. Troca para a Forma Tigre: ganha a escalada (e não quebra mais
+	# paredes: isso fica para outra Forma). O caminho para a Girafa é livre.
 	_place_player(Vector2(600, 240), 1)
 	await _frames(2)
 	_check(_player.get_form_component().cycle(1), "troca para a Forma Tigre")
-	_check(_player.has_ability(&"break_blocks"), "Forma Tigre tem break_blocks")
+	_check(_player.has_ability(&"wall_climb") and _player.can_wall_climb(), "Forma Tigre escala paredes")
+	_check(not _player.has_ability(&"break_blocks"), "Forma Tigre não quebra mais blocos")
 	await _hold(&"dash", 15)
 	await _frames(10)
-	_check(not is_instance_valid(block), "Forma Tigre quebra o bloco com o dash")
+	_check(_player.global_position.x > 660.0, "o caminho até a porta da Girafa está livre")
 
 
 ## Quantos brilhos de aviso (BossGlint) estão na cena agora.

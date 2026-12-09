@@ -146,7 +146,7 @@ func _spawn_shot(data: BusterData, level: int, muzzle: Vector2) -> void:
 	var shot: Projectile = data.shot_scene.instantiate() as Projectile
 	shot.direction = player.facing
 	shot.speed = data.shot_speed[level]
-	shot.pierce = level == 2
+	shot.pierce = level >= data.pierce_level
 	shot.global_position = player.global_position + muzzle
 	if level == 0:
 		shot.add_to_group(SMALL_SHOT_GROUP)

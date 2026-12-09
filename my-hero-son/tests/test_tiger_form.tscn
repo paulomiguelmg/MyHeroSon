@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/test_tiger_form.gd" id="1_test"]
+
+[node name="TestTigerForm" type="Node"]
+script = ExtResource("1_test")
