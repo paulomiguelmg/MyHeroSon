@@ -45,6 +45,19 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 
+## Velocidade inicial para sair de `from` e cair em `to` com a gravidade
+## `gravity`: o tempo de voo vem da distância (`flight_speed`), preso entre
+## `min_time` (sempre há arco) e `max_time`; a velocidade é limitada a
+## `max_speed` (alvo longe = cai antes). Usada pelo mineiro da Mina.
+static func solve_arc(from: Vector2, to: Vector2, gravity: float, flight_speed: float,
+		min_time: float, max_time: float, max_speed: float) -> Vector2:
+	var delta_pos: Vector2 = to - from
+	var flight_time: float = clampf(absf(delta_pos.x) / flight_speed, min_time, max_time)
+	var launch: Vector2 = Vector2(delta_pos.x / flight_time,
+		delta_pos.y / flight_time - 0.5 * gravity * flight_time)
+	return launch.limit_length(max_speed)
+
+
 func is_burst() -> bool:
 	return _burst
 

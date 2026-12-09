@@ -32,6 +32,12 @@ const TOWER: Array[String] = [
 	"res://levels/rooms/room_tower_03.tscn", "res://levels/rooms/room_tower_04.tscn",
 	"res://levels/rooms/room_tower_05.tscn",
 ]
+## Mina (área do Rinoceronte, entra-se pelo poço da room_city_05).
+const MINE: Array[String] = [
+	"res://levels/rooms/room_mine_01.tscn", "res://levels/rooms/room_mine_02.tscn",
+	"res://levels/rooms/room_mine_03.tscn", "res://levels/rooms/room_mine_04.tscn",
+	"res://levels/rooms/room_mine_05.tscn", "res://levels/rooms/room_boss_rhino.tscn",
+]
 ## Save só deste teste (nunca o do dono).
 const TEST_SAVE_PATH: String = "user://test_rooms_save.json"
 const BAT_FORM: FormData = preload("res://data/forms/bat_form.tres")
@@ -234,7 +240,7 @@ func _test_save_round_trip() -> void:
 ## As portas ligam as salas na ordem Fase -> área do Tigre -> Tigre ->
 ## Girafa -> Morcego (e de volta), e cada porta aponta para uma entrada que existe.
 func _test_links() -> void:
-	for path: String in [CITY, TIGER, GIRAFFE, BAT] + AREA + TOWER:
+	for path: String in [CITY, TIGER, GIRAFFE, BAT] + AREA + TOWER + MINE:
 		var room: Node = (load(path) as PackedScene).instantiate()
 		for door: Node in room.find_children("*", "SceneDoor", true, false):
 			var scene_door: SceneDoor = door as SceneDoor

@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/mine_digger/mine_digger.gd" id="1_digger"]
+[ext_resource type="PackedScene" path="res://entities/effects/explosion.tscn" id="2_expl"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="3_health"]
+[ext_resource type="Script" path="res://components/hurtbox_component.gd" id="4_hurt"]
+[ext_resource type="Script" path="res://components/hitbox_component.gd" id="5_hit"]
+[ext_resource type="Texture2D" path="res://assets/sprites/mine_digger/mine_digger.png" id="6_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/mine_digger/mine_digger_glow.png" id="7_glow"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(80, 56)
+
+[sub_resource type="RectangleShape2D" id="Shape_hurt"]
+size = Vector2(92, 66)
+
+[sub_resource type="RectangleShape2D" id="Shape_contact"]
+size = Vector2(60, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_bite"]
+size = Vector2(34, 34)
+
+[sub_resource type="CanvasItemMaterial" id="Material_glow"]
+blend_mode = 1
+
+[node name="MineDigger" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+floor_snap_length = 4.0
+script = ExtResource("1_digger")
+explosion_scene = ExtResource("2_expl")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -28)
+shape = SubResource("Shape_body")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Sprite" type="Sprite2D" parent="Visual"]
+texture = ExtResource("6_tex")
+centered = false
+offset = Vector2(-64, -96)
+hframes = 3
+
+[node name="Glow" type="Sprite2D" parent="Visual"]
+visible = false
+z_index = 1
+material = SubResource("Material_glow")
+position = Vector2(21, -50)
+texture = ExtResource("7_glow")
+
+[node name="LedgeRay" type="RayCast2D" parent="."]
+position = Vector2(-40, -2)
+target_position = Vector2(0, 12)
+
+[node name="Sight" type="RayCast2D" parent="."]
+position = Vector2(0, -50)
+target_position = Vector2(0, -100)
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("3_health")
+max_health = 10
+invincibility_time = 0.05
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("4_hurt")
+health = NodePath("../HealthComponent")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(4, -36)
+shape = SubResource("Shape_hurt")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("5_hit")
+damage = 2
+continuous = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+position = Vector2(0, -20)
+shape = SubResource("Shape_contact")
+
+[node name="BiteHitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("5_hit")
+damage = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BiteHitbox"]
+position = Vector2(50, -38)
+shape = SubResource("Shape_bite")
