@@ -13,6 +13,8 @@ const CITY: String = "res://levels/rooms/room_city_01.tscn"
 const TIGER: String = "res://levels/rooms/room_boss_tiger.tscn"
 const GIRAFFE: String = "res://levels/rooms/room_boss_giraffe.tscn"
 const BAT: String = "res://levels/rooms/room_boss_bat.tscn"
+## Arena da Águia (base aérea; a porta de volta leva à room_airbase_05).
+const EAGLE: String = "res://levels/rooms/room_boss_eagle.tscn"
 ## Área do Tigre (entre a fase e a arena): a cidade (02 a 06) e a selva.
 const AREA_FIRST: String = "res://levels/rooms/room_city_02.tscn"
 const AREA_LAST: String = "res://levels/rooms/room_jungle_05.tscn"
