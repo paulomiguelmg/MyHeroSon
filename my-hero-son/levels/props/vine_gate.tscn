@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/props/vine_gate.gd" id="1_gate"]
+[ext_resource type="Texture2D" path="res://assets/sprites/jungle_mother/mother_vine_wall.png" id="2_wall"]
+
+[node name="VineGate" type="StaticBody2D"]
+z_index = 2
+collision_mask = 0
+script = ExtResource("1_gate")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+disabled = true
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture_repeat = 2
+texture = ExtResource("2_wall")
+centered = false
+offset = Vector2(-16, 0)
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 1)

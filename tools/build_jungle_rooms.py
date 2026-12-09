@@ -164,6 +164,9 @@ EXT = [
     ('PackedScene', 'res://entities/enemies/jungle_spitter/jungle_spitter.tscn', 'spitter'),
     ('PackedScene', 'res://levels/props/jungle_fireflies.tscn', 'fireflies'),
     ('PackedScene', 'res://levels/props/smooth_wall.tscn', 'smooth'),
+    ('PackedScene', 'res://entities/bosses/jungle_mother/boss_jungle_mother.tscn', 'mother'),
+    ('PackedScene', 'res://levels/props/vine_gate.tscn', 'vine_gate'),
+    ('Script', 'res://levels/subboss_encounter.gd', 'encounter'),
     ('Texture2D', 'res://assets/backgrounds/jungle_ruins_far.png', 'bg_far'),
     ('Texture2D', 'res://assets/backgrounds/jungle_ruins_mid.png', 'bg_mid'),
     ('Texture2D', 'res://assets/sprites/props/jungle_vine.png', 'vine'),
@@ -524,11 +527,14 @@ def jungle_03() -> JungleRoom:
 
 
 def jungle_04() -> JungleRoom:
-    """Clareira: um espaço largo e plano no meio das árvores (lugar pensado
-    para um subchefe no futuro; hoje só dois soldados). No alto, à
-    esquerda, uma saliência que só se alcança escalando a parede lisa
-    pendurada embaixo dela (Forma Tigre); hoje só tem cogumelos, um lugar
-    pronto para um prêmio futuro."""
+    """Clareira: um espaço largo e plano no meio das árvores, onde mora o
+    subchefe da Selva, a Planta-mãe (enraizada no lado direito). Ao entrar
+    no meio da clareira, paredes de cipós fecham as saídas e a luta começa;
+    na vitória elas abrem e fica a marca `subboss_jungle_mother`. O farol
+    `clearing` fica na entrada, fora da luta. No alto, à esquerda, uma
+    saliência que só se alcança escalando a parede lisa pendurada embaixo
+    dela (Forma Tigre); hoje só tem cogumelos, um lugar pronto para um
+    prêmio futuro."""
     r = JungleRoom('room_jungle_04', 72, 23, 'Clareira')
     r.street_y = 17 * TS
     r.shade_y = r.street_y + 24
@@ -540,25 +546,24 @@ def jungle_04() -> JungleRoom:
     # parede lisa pendurada na saliência (96 px; por baixo passa o herói):
     # do galho ao lado, só a escalada sobe
     r.smooth('SmoothWall', 8, 7, 1, 6)
-    r.branch(9, 13, 13)                   # galhos baixos dos lados
-    r.branch(59, 63, 13)
+    r.branch(9, 13, 13)                   # galho baixo da esquerda
+    # galho no meio da luta: dele o tiro reto acerta o núcleo da Planta-mãe
+    r.branch(MOTHER_BRANCH[0], MOTHER_BRANCH[1], 13)
     r.start = foot(4, 17)
     r.entry('EntryFromJungle03', 'from_jungle_03', foot(4, 17), air=True)
     r.entry('EntryFromJungle05', 'from_jungle_05', foot(67, 17), facing=-1, air=True)
     r.edge_door('ExitLeft', 'left', 11, 16, 'room_jungle_03', 'from_jungle_04')
     r.edge_door('ExitRight', 'right', 11, 16, 'room_jungle_05', 'from_jungle_04')
-    r.soldier('SoldierWalker1', foot(26, 17))
-    r.soldier('SoldierWalker2', foot(46, 17), 1)
+    r.checkpoint('Checkpoint', foot(12, 17), 'clearing')
+    mother_subboss(r)
     r.tree(18 * TS, 17 * TS)
-    r.tree(54 * TS, 17 * TS, True)
     r.sprite('mushrooms', 4 * TS, 7 * TS)
     r.sprite('mushrooms', 6 * TS, 7 * TS)
     r.sprite('fern', 9 * TS, 17 * TS)
     r.sprite('roots', 20 * TS, 17 * TS)
     r.sprite('car', 36 * TS, 17 * TS)
-    r.sprite('roots', 51 * TS, 17 * TS, True)
-    r.sprite('fern', 62 * TS, 17 * TS, True)
-    r.sprite('sign', 66 * TS, 17 * TS)
+    r.sprite('roots', 49 * TS, 17 * TS, True)
+    r.sprite('fern', 66 * TS, 17 * TS, True)
     for x, top, length, v in ((5 * TS, 24, 64, 0), (11 * TS, 24, 136, 1), (20 * TS, 24, 88, 2),
                               (29 * TS, 24, 56, 0), (38 * TS, 24, 104, 1), (47 * TS, 24, 72, 2),
                               (56 * TS, 24, 128, 0), (62 * TS, 24, 64, 1), (66 * TS, 24, 96, 2)):
@@ -566,6 +571,36 @@ def jungle_04() -> JungleRoom:
     r.foliage(6 * TS, 17 * TS)
     r.foliage(67 * TS, 17 * TS, True)
     return r
+
+
+## Luta da Planta-mãe na clareira (colunas e linhas em células de 16 px).
+MOTHER_COL = 59              # pés da Planta-mãe (enraizada, olhando para a esquerda)
+MOTHER_GATES = (26, 63)      # colunas das paredes de cipós (esquerda e direita)
+MOTHER_BRANCH = (34, 38)     # galho no meio da luta
+MOTHER_TRIGGER = (29, 51)    # colunas onde a luta começa
+MOTHER_FLOOR_ROW = 17
+MOTHER_CEILING_ROW = 2       # primeira linha livre abaixo da copa
+
+
+def mother_subboss(r: JungleRoom) -> None:
+    """Planta-mãe, paredes de cipós (fecham as saídas na luta) e o
+    SubbossEncounter que liga tudo (marca `subboss_jungle_mother`)."""
+    floor_y = MOTHER_FLOOR_ROW * TS
+    gate_h = (MOTHER_FLOOR_ROW - MOTHER_CEILING_ROW) * TS
+    r.add(f'[node name="JungleMother" parent="." instance=ExtResource("mother")]\n'
+          f'z_index = -1\nposition = Vector2({MOTHER_COL * TS}, {floor_y})')
+    for name, col in (('VineGateLeft', MOTHER_GATES[0]), ('VineGateRight', MOTHER_GATES[1])):
+        r.add(f'[node name="{name}" parent="." instance=ExtResource("vine_gate")]\n'
+              f'position = Vector2({col * TS + TS // 2}, {floor_y})\nheight = {gate_h}.0')
+    left = MOTHER_GATES[0] * TS - TS
+    r.add('[node name="MotherEncounter" type="Node" parent="." '
+          'node_paths=PackedStringArray("boss", "gates")]\n'
+          'script = ExtResource("encounter")\n'
+          'boss = NodePath("../JungleMother")\n'
+          'gates = [NodePath("../VineGateLeft"), NodePath("../VineGateRight")]\n'
+          'defeated_flag = &"subboss_jungle_mother"\n'
+          f'trigger_area = Rect2({MOTHER_TRIGGER[0] * TS}, 0, {(MOTHER_TRIGGER[1] - MOTHER_TRIGGER[0]) * TS}, {r.h * TS})\n'
+          f'fight_camera_limits = Rect2i({left}, 0, 640, {r.h * TS})')
 
 
 def jungle_05() -> JungleRoom:

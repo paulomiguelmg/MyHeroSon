@@ -1,0 +1,144 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/jungle_mother/boss_jungle_mother.gd" id="1_boss"]
+[ext_resource type="PackedScene" path="res://entities/bosses/jungle_mother/mother_vine_sweep.tscn" id="2_sweep"]
+[ext_resource type="PackedScene" path="res://entities/bosses/jungle_mother/mother_vine_drop.tscn" id="3_drop"]
+[ext_resource type="PackedScene" path="res://entities/enemies/jungle_spitter/spitter_seed.tscn" id="4_seed"]
+[ext_resource type="PackedScene" path="res://entities/enemies/jungle_spitter/jungle_spitter.tscn" id="5_spitter"]
+[ext_resource type="PackedScene" path="res://entities/effects/hit_spark.tscn" id="6_spark"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="7_health"]
+[ext_resource type="Script" path="res://components/hurtbox_component.gd" id="8_hurtbox"]
+[ext_resource type="Script" path="res://components/hitbox_component.gd" id="9_hitbox"]
+[ext_resource type="Script" path="res://components/state_machine.gd" id="10_sm"]
+[ext_resource type="Script" path="res://entities/bosses/jungle_mother/states/intro.gd" id="11_intro"]
+[ext_resource type="Script" path="res://entities/bosses/jungle_mother/states/idle.gd" id="12_idle"]
+[ext_resource type="Script" path="res://entities/bosses/jungle_mother/states/sweep.gd" id="13_sweep"]
+[ext_resource type="Script" path="res://entities/bosses/jungle_mother/states/drop.gd" id="14_drop"]
+[ext_resource type="Script" path="res://entities/bosses/jungle_mother/states/seeds.gd" id="15_seeds"]
+[ext_resource type="Script" path="res://entities/bosses/jungle_mother/states/summon.gd" id="16_summon"]
+[ext_resource type="Script" path="res://entities/bosses/jungle_mother/states/open.gd" id="17_open"]
+[ext_resource type="Script" path="res://entities/bosses/jungle_mother/states/dead.gd" id="18_dead"]
+[ext_resource type="Texture2D" path="res://assets/sprites/jungle_mother/jungle_mother.png" id="19_body"]
+[ext_resource type="Texture2D" path="res://assets/sprites/jungle_mother/jungle_mother_glow.png" id="20_glow"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(40, 100)
+
+[sub_resource type="RectangleShape2D" id="Shape_core"]
+size = Vector2(60, 56)
+
+[sub_resource type="RectangleShape2D" id="Shape_shell"]
+size = Vector2(48, 50)
+
+[sub_resource type="RectangleShape2D" id="Shape_contact"]
+size = Vector2(40, 96)
+
+[sub_resource type="CanvasItemMaterial" id="Material_add"]
+blend_mode = 1
+
+[node name="BossJungleMother" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("1_boss")
+vine_sweep_scene = ExtResource("2_sweep")
+vine_drop_scene = ExtResource("3_drop")
+seed_scene = ExtResource("4_seed")
+spitter_scene = ExtResource("5_spitter")
+block_spark_scene = ExtResource("6_spark")
+boss_id = &"jungle_mother"
+display_name = "PLANTA-MAE"
+defeat_area = Rect2(-48, -116, 96, 108)
+defeat_final_radius = 44.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -50)
+shape = SubResource("Shape_body")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Sprite" type="Sprite2D" parent="Visual"]
+texture = ExtResource("19_body")
+centered = false
+offset = Vector2(-64, -128)
+hframes = 5
+
+[node name="Glow" type="Sprite2D" parent="Visual"]
+visible = false
+material = SubResource("Material_add")
+position = Vector2(-5, -78)
+texture = ExtResource("20_glow")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("7_health")
+max_health = 24
+invincibility_time = 0.06
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("8_hurtbox")
+health = NodePath("../HealthComponent")
+shielded = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -80)
+shape = SubResource("Shape_core")
+
+[node name="Shell" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("8_hurtbox")
+health = NodePath("../HealthComponent")
+shielded = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Shell"]
+position = Vector2(0, -25)
+shape = SubResource("Shape_shell")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("9_hitbox")
+damage = 2
+continuous = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+position = Vector2(0, -48)
+shape = SubResource("Shape_contact")
+
+[node name="StateLabel" type="Label" parent="."]
+offset_left = -40.0
+offset_top = -140.0
+offset_right = 40.0
+offset_bottom = -129.0
+theme_override_font_sizes/font_size = 8
+text = "Intro"
+horizontal_alignment = 1
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("10_sm")
+initial_state = NodePath("Intro")
+
+[node name="Intro" type="Node" parent="StateMachine"]
+script = ExtResource("11_intro")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("12_idle")
+
+[node name="Sweep" type="Node" parent="StateMachine"]
+script = ExtResource("13_sweep")
+
+[node name="Drop" type="Node" parent="StateMachine"]
+script = ExtResource("14_drop")
+
+[node name="Seeds" type="Node" parent="StateMachine"]
+script = ExtResource("15_seeds")
+
+[node name="Summon" type="Node" parent="StateMachine"]
+script = ExtResource("16_summon")
+
+[node name="Open" type="Node" parent="StateMachine"]
+script = ExtResource("17_open")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("18_dead")
