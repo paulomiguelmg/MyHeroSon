@@ -39,7 +39,7 @@ const POSE_HOVER_LEAN_BACK: StringName = &"hover_lean_back"
 ## Recolhe as asas (pairar -> mergulho): antecipação do rasante.
 const POSE_TUCK: StringName = &"tuck"
 ## Agachada -> pairar (decolagem) e o contrário (pouso). Usam a mesma
-## origem da pose `landed` (tronco agachado, pés 24 px abaixo).
+## origem da pose `landed` (tronco agachado, pés 15 px abaixo).
 const POSE_TAKEOFF: StringName = &"takeoff"
 const POSE_LAND: StringName = &"land"
 ## Puxa as asas e abre no grito / volta a pairar depois dele.
@@ -47,7 +47,7 @@ const POSE_SCREAM_WINDUP: StringName = &"scream_windup"
 const POSE_SCREAM_RECOVER: StringName = &"scream_recover"
 ## Na decolagem e no pouso, a pose em pé (`takeoff` no fim, `land` no
 ## começo) tem o tronco esta distância (px) acima da origem agachada.
-const STAND_TORSO_RISE: float = 80.0
+const STAND_TORSO_RISE: float = 50.0
 ## Poeira levantada no chão (pouso, decolagem, queda).
 const DUST_COLOR: Color = Color(0.62, 0.6, 0.72, 0.85)
 ## Cor rosa da energia dela (olhos, núcleo, rastro e avisos).
@@ -60,13 +60,16 @@ const DIVE_SIGHT_COLOR: Color = Color(1.0, 0.35, 0.7, 0.6)
 const DIVE_SIGHT_LOCK_COLOR: Color = Color(1.0, 0.85, 0.95, 0.9)
 
 @export_group("Voo")
-## Altura (y global, centro do corpo) em que ele paira.
-@export var hover_y: float = 110.0
+## Altura (y global, centro do corpo) em que ele paira. Regra da luta: do
+## chão o tiro reto do herói (~35 px acima dos pés, y 213) passa por baixo
+## das botas (65 px abaixo do tronco, mais o sobe e desce); de cima do degrau
+## (tiro em y ~141) ou pulando, acerta a hurtbox.
+@export var hover_y: float = 120.0
 ## Sobe e desce de leve enquanto paira (px e voltas por segundo).
 @export var hover_bob_amplitude: float = 8.0
 @export var hover_bob_speed: float = 0.6
 ## Distância (px) na horizontal que ele mantém do herói.
-@export var hover_offset: float = 150.0
+@export var hover_offset: float = 130.0
 @export var hover_speed: float = 130.0
 ## Aceleração (px/s²) do voo: ela ganha e perde velocidade aos poucos
 ## (com peso), em vez de parar ou arrancar seco.
@@ -78,7 +81,7 @@ const DIVE_SIGHT_LOCK_COLOR: Color = Color(1.0, 0.85, 0.95, 0.9)
 @export var hover_drift_speed: float = 0.23
 ## Quanto (px) o corpo sobe em cada quadro do bater de asas: sobe na batida
 ## para baixo e desce quando as asas voltam (só no desenho).
-@export var flap_lift: Array[float] = [0.0, 1.0, 2.0, 3.0, 2.0, 1.0]
+@export var flap_lift: Array[float] = [0.0, 1.0, 1.0, 2.0, 1.0, 1.0]
 ## Velocidade (px/s) a partir da qual ela inclina o corpo na direção do voo,
 ## e abaixo da qual volta a ficar reta.
 @export var lean_speed: float = 55.0
@@ -111,8 +114,8 @@ const DIVE_SIGHT_LOCK_COLOR: Color = Color(1.0, 0.85, 0.95, 0.9)
 @export_group("Avisos")
 ## Olhos e boca (olhando para a direita, em volta da origem no tronco),
 ## onde brilham os avisos de ataque.
-@export var eyes_point: Vector2 = Vector2(0, -27)
-@export var mouth_point: Vector2 = Vector2(4, -10)
+@export var eyes_point: Vector2 = Vector2(0, -17)
+@export var mouth_point: Vector2 = Vector2(2, -6)
 
 @export_group("Onda sonora")
 @export var wave_scene: PackedScene
@@ -123,6 +126,8 @@ const DIVE_SIGHT_LOCK_COLOR: Color = Color(1.0, 0.85, 0.95, 0.9)
 @export var wave_recover_time: float = 0.4
 ## Coice do grito: ela é empurrada para trás (px/s, freia com attack_brake).
 @export var wave_recoil_speed: float = 70.0
+## Distância (px) do tronco em que as ondas nascem.
+@export var wave_spawn_distance: float = 12.0
 
 @export_group("Rasante")
 @export var dive_telegraph_time: float = 0.5
@@ -150,15 +155,15 @@ const DIVE_SIGHT_LOCK_COLOR: Color = Color(1.0, 0.85, 0.95, 0.9)
 @export var dive_open_time: float = 0.3
 @export var dive_exit_brake_distance: float = 70.0
 @export_range(0.0, 1.0) var dive_exit_min_ratio: float = 0.3
-## O tronco não desce mais que isto (px) acima do chão no rasante: as botas
-## ficam ~100 px abaixo do tronco, e assim a pose quase não entra no chão.
-## O corpo (contato) ainda alcança o peito do herói em pé.
-@export var dive_floor_clearance: float = 84.0
+## O tronco não desce mais que isto (px) acima do chão no rasante: na pose
+## do mergulho as botas ficam ~59 px abaixo do tronco, e assim a pose quase
+## não entra no chão. O corpo (contato) ainda alcança o peito do herói em pé.
+@export var dive_floor_clearance: float = 52.0
 
 @export_group("Pouso e decolagem")
 ## Rasante de pouso: desce até o tronco ficar esta altura (px) acima do
 ## chão e assenta (pose `land`), assim a pose do mergulho não entra no chão.
-@export var land_dive_height: float = 104.0
+@export var land_dive_height: float = 65.0
 ## Tempo (s) da pose do pouso (assentando) e da decolagem.
 @export var land_time: float = 0.35
 @export var takeoff_time: float = 0.6
@@ -167,8 +172,10 @@ const DIVE_SIGHT_LOCK_COLOR: Color = Color(1.0, 0.85, 0.95, 0.9)
 @export var takeoff_push_frame: int = 3
 @export var takeoff_impulse: float = 150.0
 ## Antes de decolar, agacha mais (px) enquanto pisca o aviso.
-@export var takeoff_crouch: float = 2.0
+@export var takeoff_crouch: float = 1.0
 @export var dust_amount: int = 16
+## Meia largura (px) da faixa de chão de onde sai a poeira.
+@export var dust_half_width: float = 14.0
 
 @export_group("Enxame (furioso)")
 @export var minion_scene: PackedScene
@@ -176,6 +183,8 @@ const DIVE_SIGHT_LOCK_COLOR: Color = Color(1.0, 0.85, 0.95, 0.9)
 ## Máximo de morceguinhos vivos ao mesmo tempo.
 @export var max_minions: int = 5
 @export var swarm_telegraph_time: float = 0.6
+## Distância (px) do tronco em que os morceguinhos aparecem.
+@export var swarm_spawn_radius: float = 24.0
 
 ## Rasantes que faltam para o próximo pouso.
 var dives_until_landing: int = 0
@@ -336,7 +345,7 @@ func spawn_dust(x: float, amount: int = -1) -> void:
 	dust.amount = amount if amount > 0 else dust_amount
 	dust.lifetime = 0.55
 	dust.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	dust.emission_rect_extents = Vector2(22.0, 1.0)
+	dust.emission_rect_extents = Vector2(dust_half_width, 1.0)
 	dust.direction = Vector2.UP
 	dust.spread = 80.0
 	dust.initial_velocity_min = 30.0
@@ -449,7 +458,7 @@ func emit_sonic_waves() -> void:
 		wave.aim_direction = direction
 		wave.direction = int(signf(direction.x)) if direction.x != 0.0 else facing
 		wave.rotation = direction.angle()
-		wave.global_position = global_position + direction * 20.0
+		wave.global_position = global_position + direction * wave_spawn_distance
 		add_projectile(wave)
 
 
@@ -460,7 +469,7 @@ func spawn_swarm() -> void:
 	for i: int in count:
 		var minion: Node2D = minion_scene.instantiate() as Node2D
 		var angle: float = PI + PI * (float(i) + 0.5) / float(count)
-		minion.global_position = global_position + Vector2.from_angle(angle) * 36.0
+		minion.global_position = global_position + Vector2.from_angle(angle) * swarm_spawn_radius
 		minion.set(&"target", target)
 		minion.add_to_group(MINION_GROUP)
 		get_parent().add_child(minion)
