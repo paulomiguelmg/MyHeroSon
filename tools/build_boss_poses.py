@@ -30,8 +30,8 @@ POSES = [
     # tools/build_giraffe_boss.py, ampliada para o tamanho da pose parada.
     # Salto (no ar, não precisa casar os pés): +8 centraliza o corpo.
     ('giraffe/gen/leap_raw.png', 'giraffe/giraffe_leap.png', 128, 128, 8, 0),
-    # Morcego: grito sônico (asas bem abertas), mesmo quadro da pose de pairar.
-    ('bat/gen/scream_raw.png', 'bat/bat_scream.png', 176, 192, 0, 0),
+    # Morcego: todas as poses (inclusive o grito) agora saem de
+    # tools/build_bat_motion.py, que também encolhe a arte para o jogo.
 ]
 
 
