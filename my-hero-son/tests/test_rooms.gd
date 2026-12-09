@@ -13,6 +13,8 @@ const CITY: String = "res://levels/rooms/room_city_01.tscn"
 const TIGER: String = "res://levels/rooms/room_boss_tiger.tscn"
 const GIRAFFE: String = "res://levels/rooms/room_boss_giraffe.tscn"
 const BAT: String = "res://levels/rooms/room_boss_bat.tscn"
+## Arena da Águia (base aérea; a porta de volta leva à room_airbase_05).
+const EAGLE: String = "res://levels/rooms/room_boss_eagle.tscn"
 ## Área do Tigre (entre a fase e a arena): a cidade (02 a 06) e a selva.
 const AREA_FIRST: String = "res://levels/rooms/room_city_02.tscn"
 const AREA_LAST: String = "res://levels/rooms/room_jungle_05.tscn"
@@ -240,7 +242,7 @@ func _test_save_round_trip() -> void:
 ## As portas ligam as salas na ordem Fase -> área do Tigre -> Tigre ->
 ## Girafa -> Morcego (e de volta), e cada porta aponta para uma entrada que existe.
 func _test_links() -> void:
-	for path: String in [CITY, TIGER, GIRAFFE, BAT] + AREA + TOWER + MINE:
+	for path: String in [CITY, TIGER, GIRAFFE, BAT, EAGLE] + AREA + TOWER + MINE:
 		var room: Node = (load(path) as PackedScene).instantiate()
 		for door: Node in room.find_children("*", "SceneDoor", true, false):
 			var scene_door: SceneDoor = door as SceneDoor

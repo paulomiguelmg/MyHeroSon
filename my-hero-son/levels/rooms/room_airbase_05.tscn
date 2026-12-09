@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/room.gd" id="1_room"]
+[ext_resource type="Script" path="res://levels/greybox_layout.gd" id="2_layout"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="4_hud"]
+[ext_resource type="Script" path="res://levels/room_entry.gd" id="5_entry"]
+[ext_resource type="PackedScene" path="res://levels/props/scene_door.tscn" id="6_door"]
+
+[node name="RoomAirbase05" type="Node2D"]
+script = ExtResource("1_room")
+camera_limits = Rect2i(0, 0, 640, 368)
+
+[node name="Background" type="ColorRect" parent="."]
+z_index = -10
+offset_left = -400.0
+offset_top = -400.0
+offset_right = 1200.0
+offset_bottom = 800.0
+mouse_filter = 2
+color = Color(0.055, 0.063, 0.15, 1)
+
+[node name="Layout" type="StaticBody2D" parent="."]
+script = ExtResource("2_layout")
+blocks = Array[Rect2]([Rect2(0, 352, 640, 16), Rect2(0, 0, 16, 352), Rect2(624, 0, 16, 352)])
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+position = Vector2(560, 352)
+
+[node name="FromEagle" type="Marker2D" parent="."]
+position = Vector2(560, 352)
+script = ExtResource("5_entry")
+entry_id = &"from_eagle"
+facing = -1
+
+[node name="DoorToEagle" parent="." instance=ExtResource("6_door")]
+position = Vector2(608, 352)
+target_scene = "res://levels/rooms/room_boss_eagle.tscn"
+target_entry = &"start"
+
+[node name="Hud" parent="." instance=ExtResource("4_hud")]
