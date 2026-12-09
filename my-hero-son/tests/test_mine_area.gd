@@ -101,6 +101,7 @@ func _test_chain() -> void:
 		[MINE_04, "ExitRight", MINE_05, &"from_mine_04"],
 		[MINE_05, "ExitLeft", MINE_04, &"from_mine_05"],
 		[MINE_05, "DoorToRhino", RHINO, &"start"],
+		[RHINO, "DoorToMine", MINE_05, &"from_rhino"],
 	]
 	for link: Array in expected:
 		var room: Node = (load(link[0]) as PackedScene).instantiate()
@@ -108,10 +109,7 @@ func _test_chain() -> void:
 		_check(door != null and door.target_scene == link[2] and door.target_entry == link[3],
 			"%s/%s leva a %s (%s)" % [link[0].get_file(), link[1], link[2].get_file(), link[3]])
 		room.free()
-		# A entrada do outro lado existe (a arena só se a cena já existir).
-		if link[2] == RHINO and not ResourceLoader.exists(RHINO):
-			print("PULOU: %s ainda não existe (outra frente)" % RHINO.get_file())
-			continue
+		# A entrada do outro lado existe.
 		_check(_has_entry(link[2], link[3]), "%s tem a entrada %s" % [link[2].get_file(), link[3]])
 	_check(_has_entry(MINE_05, &"from_rhino"), "a última sala da mina tem a entrada from_rhino (volta da arena)")
 
