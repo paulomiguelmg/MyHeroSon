@@ -57,6 +57,9 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 ## Marco 3: rumo à 1.0 (detalhar ao fim do Marco 2)
 - [x] **3.1 Área da Selva (Tigre):** cidade tomada pela selva entre a cidade e a arena do Tigre; arena com visual de selva; espaço reservado para um subchefe (ideia do dono, a decidir). _Feito (dez/2026); subchefe a decidir._
 - [x] **3.2 Arranha-céu (Girafa):** invadir um arranha-céu, subindo andar por andar, até a luta com a Girafa na cobertura. _Feito (dez/2026)._
+- [ ] **3.4 Mina (Rinoceronte):** mina tomada pelo Rinoceronte minerador; mineiros robôs e escavadeiras monstro; entrada pela passagem subterrânea da cidade. _Em andamento (dez/2026)._
+- [ ] **3.5 Chefe Rinoceronte:** minerador com chifre-broca, investida que arrebenta paredes, onda de choque, pedras do teto. _Em andamento (dez/2026)._
+- [ ] **3.6 Forma Rinoceronte:** `heavy` + `break_blocks`, golpes e tiro próprios (depois do chefe).
 - [ ] **3.3 Área da Cidade vira da Morcega:** decidir com o dono (ideia: a cidade atual leva à Morcega).
 - Laboratório do pai (base: save, conversas, upgrades).
 - Áreas e chefes: Águia, Rinoceronte, Morcego. Área final e chefe vilão.
