@@ -6,7 +6,8 @@ extends Node
 ## gritos, limite de 2 na tela, a onda crescendo e dando dano, a revoada
 ## de morceguinhos na carga máxima (indo atrás do inimigo) e a Forma Base
 ## com o canhão de sempre. Rasante: "V" para a frente, intocável, dá dano
-## e só um por pulo.
+## e só um por pulo, tocando a animação `swoop` (asas abertas). Asas:
+## todas as animações de movimento têm as asas dobradas nas costas.
 
 const PLAYER_SCENE: PackedScene = preload("res://entities/player/player.tscn")
 const WALKER_SCENE: PackedScene = preload("res://entities/enemies/soldier_walker/soldier_walker.tscn")
@@ -20,6 +21,16 @@ const BLOCKS: Array[Rect2] = [
 ]
 const ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down",
 	&"jump", &"shoot", &"special"]
+
+## Animações de movimento que precisam mostrar as asas dobradas nas costas
+## (no wall_slide o desenho olha para a esquerda: as costas ficam à direita).
+const WING_ANIMATIONS: Array[StringName] = [&"idle", &"run", &"jump", &"fall", &"wall_jump",
+	&"hurt", &"dash", &"wall_slide", &"shoot"]
+const FACING_LEFT_ANIMATIONS: Array[StringName] = [&"wall_slide"]
+## Cores das asas (membrana, haste e linha vermelha; tools/build_wing_attack.py).
+const WING_COLORS: Array[Color] = [Color8(47, 46, 55), Color8(59, 60, 68), Color8(84, 86, 96), Color8(178, 34, 43)]
+## Mínimo de pixels de asa atrás do ombro em cada quadro (sem asas dá 0 a 10).
+const MIN_WING_PIXELS: int = 15
 
 var _failures: int = 0
 var _player: Player
@@ -140,6 +151,8 @@ func _run() -> void:
 	await _frames(2)
 	Input.action_release(&"special")
 	_check(_player.get_state_name() == &"Swoop", "especial no ar começa o rasante")
+	var sprite: AnimatedSprite2D = _player.get_node("Sprite") as AnimatedSprite2D
+	_check(sprite.animation == &"swoop", "o rasante toca a animação swoop, de asas abertas (%s)" % sprite.animation)
 	_check(_player.get_health().invulnerable, "intocável durante o rasante")
 	var lowest: float = start.y
 	before = walker.health.current_health
@@ -162,6 +175,12 @@ func _run() -> void:
 	if is_instance_valid(walker):
 		walker.queue_free()
 
+	# Asas dobradas nas costas em todas as animações de movimento.
+	_check_folded_wings()
+	var frames: SpriteFrames = BAT_FORM.sprite_frames
+	_check(is_equal_approx(frames.get_frame_count(&"swoop") / frames.get_animation_speed(&"swoop"),
+		BAT_FORM.swoop_duration), "a animação swoop dura o rasante inteiro")
+
 	# 9. De volta à Base: canhão normal de novo e sem rasante.
 	_check(form_component.switch_to(BASE_FORM), "volta para a Forma Base")
 	await _place(Vector2(100, FLOOR_Y))
@@ -169,6 +188,55 @@ func _run() -> void:
 	_check(_count(ScreamShot) == 0 and _count(Projectile) == 1, "Forma Base volta a usar o canhão")
 	await _tap(&"special")
 	_check(_player.get_state_name() != &"Swoop", "a Forma Base não tem rasante")
+
+
+## Em cada quadro: acha o rosto (pele) e conta pixels com as cores da asa
+## atrás da nuca, da altura do queixo até o meio das costas.
+func _check_folded_wings() -> void:
+	var frames: SpriteFrames = BAT_FORM.sprite_frames
+	for animation: StringName in WING_ANIMATIONS:
+		for i: int in frames.get_frame_count(animation):
+			var image: Image = _frame_image(frames.get_frame_texture(animation, i))
+			if FACING_LEFT_ANIMATIONS.has(animation):
+				image.flip_x()
+			var count: int = _wing_pixels_behind_neck(image)
+			_check(count >= MIN_WING_PIXELS, "%s quadro %d tem as asas nas costas (%d px)" % [animation, i, count])
+
+
+func _frame_image(texture: Texture2D) -> Image:
+	var atlas: AtlasTexture = texture as AtlasTexture
+	var full: Image = atlas.atlas.get_image()
+	if full.is_compressed():
+		full.decompress()
+	return full.get_region(Rect2i(atlas.region))
+
+
+func _wing_pixels_behind_neck(image: Image) -> int:
+	var top: int = image.get_used_rect().position.y
+	var face_left: int = image.get_width()
+	var chin: int = -1
+	for y: int in range(top + 12, mini(top + 32, image.get_height())):
+		for x: int in image.get_width():
+			var c: Color = image.get_pixel(x, y)
+			if c.a > 0.0 and c.r8 > 200 and c.g8 > 140 and c.b8 > 100 and c.r8 - c.b8 > 40:
+				face_left = mini(face_left, x)
+				chin = maxi(chin, y)
+	if chin < 0:
+		return 0
+	var count: int = 0
+	for y: int in range(chin - 6, mini(chin + 18, image.get_height())):
+		for x: int in range(0, face_left - 6):
+			var c: Color = image.get_pixel(x, y)
+			if c.a > 0.99 and _is_wing_color(c):
+				count += 1
+	return count
+
+
+func _is_wing_color(c: Color) -> bool:
+	for wing_color: Color in WING_COLORS:
+		if c.r8 == wing_color.r8 and c.g8 == wing_color.g8 and c.b8 == wing_color.b8:
+			return true
+	return false
 
 
 func _spawn_walker(x: float) -> SoldierWalker:
