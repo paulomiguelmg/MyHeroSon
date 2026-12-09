@@ -206,6 +206,7 @@ SPRITES = {
     'fence': ('fence', (0, -32), 0, -4),
     'puddle': ('puddle', (-20, -5), 5, 0),
     'puddle_lit': ('puddle_lit', (-20, -5), 5, 0),
+    'mine_sign': ('mine_sign', (-12, -32), 0, -1),
 }
 
 
@@ -573,7 +574,9 @@ def room_04() -> RoomDef:
 def room_05() -> RoomDef:
     """Passagem subterrânea: túnel de serviço sob a rua. Chega-se caindo da
     cratera; um trecho de teto baixo, uma torre num pedestal e soldados.
-    No fim, a escada (porta) sobe para o prédio da arena."""
+    No fim, a escada (porta) sobe para o prédio da arena. No começo, um poço
+    no chão (3 células, pula-se por cima) desce para a mina (room_mine_01);
+    volta-se pela porta ao pé do poço de lá, que chega ao lado deste."""
     r = RoomDef('room_city_05', 80, 23, 'Passagem subterrânea')
     r.outdoor = False
     r.backwall(0, 0, 79, 16)
@@ -584,13 +587,16 @@ def room_05() -> RoomDef:
     r.fill(50, 14, 52, 16)            # pedestal da torre
     r.girder(57, 63, 11)              # cano grosso (plataforma)
     r.fill(70, 6, 79, 8)              # viga do teto perto da saída
+    r.clear(22, 17, 24, 22)           # poço da mina
     r.start = foot(10, 17)
     r.entry('EntryFromCity04', 'from_city_04', (7 * TS, 2 * TS), air=True)
     r.entry('EntryFromCity06', 'from_city_06', foot(74, 17), facing=-1)
+    r.entry('EntryFromMine01', 'from_mine_01', foot(19, 17), facing=-1)
     r.door('DoorToCity04', foot(1, 17), 'room_city_04', 'from_city_05')
     r.door('DoorToCity06', foot(77, 17), 'room_city_06', 'from_city_05')
+    r.door('ExitMine', (23 * TS + TS // 2, 23 * TS), 'room_mine_01', 'from_city_05', (3 * TS, 4 * TS))
     r.turret('Turret1', foot(51, 14))
-    r.soldier('SoldierWalker1', foot(20, 17))
+    r.soldier('SoldierWalker1', foot(14, 17))
     r.soldier('SoldierWalker2', foot(45, 17))
     r.soldier('SoldierWalker3', foot(68, 17))
     r.sprite('sign_arrow', 3 * TS, 17 * TS)
@@ -603,7 +609,8 @@ def room_05() -> RoomDef:
     r.sprite('puddle_lit', 60 * TS, 17 * TS)
     r.sprite('rubble', 66 * TS, 17 * TS)
     r.sprite('sign_arrow', 75 * TS, 17 * TS)
-    r.lamp(24 * TS, 17 * TS)
+    r.sprite('mine_sign', 21 * TS, 17 * TS)
+    r.lamp(18 * TS, 17 * TS)
     r.lamp(60 * TS, 17 * TS)
     return r
 
