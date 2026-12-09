@@ -22,6 +22,11 @@ const JUNGLE_04: String = "res://levels/rooms/room_jungle_04.tscn"
 const JUNGLE_05: String = "res://levels/rooms/room_jungle_05.tscn"
 const TIGER: String = "res://levels/rooms/room_boss_tiger.tscn"
 const AREA: Array[String] = [JUNGLE_01, JUNGLE_02, JUNGLE_03, JUNGLE_04, JUNGLE_05]
+const TIGER_FORM: FormData = preload("res://data/forms/tiger_form.tres")
+## Saliência da clareira (só escalando a parede lisa) e o galho ao lado.
+const LEDGE_Y: float = 112.0
+const LEDGE_BRANCH_POS: Vector2 = Vector2(156, 208)
+const NO_CLIMB_TRY_FRAMES: int = 240
 const TEST_SAVE_PATH: String = "user://test_jungle_area_save.json"
 const WORLD_LAYER: int = 1
 ## Linha do galho no atlas do jungle_tileset (gen_jungle_sprites.py).
@@ -42,7 +47,7 @@ const ARRIVE_TOLERANCE: float = 3.0
 const FLOOR_TOLERANCE: float = 1.5
 ## O robô olha o chão a esta distância à frente para pular buracos.
 const GAP_PROBE_AHEAD: float = 12.0
-const MOVE_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"jump", &"dash", &"move_up", &"move_down"]
+const MOVE_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"jump", &"dash", &"move_up", &"move_down", &"special"]
 
 var _failures: int = 0
 var _room: Room
@@ -68,6 +73,7 @@ func _run() -> void:
 	await _test_checkpoints()
 	await _test_clearing()
 	await _test_one_way_branch()
+	await _test_ledge_climb()
 	await _test_routes()
 
 
@@ -189,6 +195,39 @@ func _test_one_way_branch() -> void:
 	await _place(Vector2(240, 416))
 	await _hop(240.0)
 	_check_floor(352.0, "03: atravessa o galho por baixo e fica em pé nele")
+	await _close()
+
+
+## Saliência da clareira: a Forma base não chega (parede lisa, sem
+## wall-jump); a Forma Tigre sobe escalando e fica em pé lá em cima.
+func _test_ledge_climb() -> void:
+	await _open(JUNGLE_04, true)
+	_check(_room.get_node_or_null("SmoothWall") is SmoothWall, "04: parede lisa embaixo da saliência")
+	await _place(LEDGE_BRANCH_POS)
+	_check_floor(LEDGE_BRANCH_POS.y, "04: em pé no galho ao lado da parede lisa")
+	var best_y: float = _player.global_position.y
+	for frame: int in NO_CLIMB_TRY_FRAMES:
+		Input.action_press(&"move_left")
+		if frame % 30 < JUMP_HOLD_FRAMES:
+			Input.action_press(&"jump")
+		else:
+			Input.action_release(&"jump")
+		await get_tree().physics_frame
+		best_y = minf(best_y, _player.global_position.y)
+	_release_all()
+	_check(best_y > LEDGE_Y + 4.0, "04: a Forma base não chega à saliência (pés no máximo em y %.0f)" % best_y)
+	_check(_player.get_form_component().switch_to(TIGER_FORM), "troca para a Forma Tigre")
+	await _place(LEDGE_BRANCH_POS)
+	Input.action_press(&"move_left")
+	Input.action_press(&"special")
+	Input.action_press(&"move_up")
+	for frame: int in RUN_TIMEOUT_FRAMES:
+		await get_tree().physics_frame
+		if _player.is_on_floor() and _player.global_position.y < LEDGE_BRANCH_POS.y - 1.0:
+			break
+	_release_all()
+	await _wait_floor()
+	_check_floor(LEDGE_Y, "04: a Forma Tigre escala a parede lisa e sobe na saliência")
 	await _close()
 
 

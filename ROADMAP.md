@@ -55,6 +55,9 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 - [ ] **2.16 Revisão da fatia vertical:** o dono joga do começo ao chefe e anota as impressões. O Claude transforma as notas em tarefas. 🎮
 
 ## Marco 3: rumo à 1.0 (detalhar ao fim do Marco 2)
+- [ ] **3.1 Área da Selva (Tigre):** cidade tomada pela selva entre a cidade e a arena do Tigre; arena com visual de selva; espaço reservado para um subchefe (ideia do dono, a decidir). _Em andamento (dez/2026)._
+- [ ] **3.2 Arranha-céu (Girafa):** invadir um arranha-céu, subindo andar por andar, até a luta com a Girafa na cobertura. _Pedido do dono (dez/2026)._
+- [ ] **3.3 Área da Cidade vira da Morcega:** decidir com o dono (ideia: a cidade atual leva à Morcega).
 - Laboratório do pai (base: save, conversas, upgrades).
 - Áreas e chefes: Águia, Rinoceronte, Morcego. Área final e chefe vilão.
 - Rival (mini-chefe recorrente).
@@ -122,3 +125,4 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 | 2026-12-08 | 2.11 Área do Tigre: 5 salas entre a fase e o Tigre (avenida das torres, poço com escalada, telhados com cratera, túnel, prédio da arena) + sala secreta com cápsula de vida máxima (0 gerações) | Jogar da fase até o Tigre; escalada do poço (03), vãos dos telhados (04), vigas do prédio (06), quantidade de inimigos 🎮; vencer o Tigre, voltar à parede rachada da 03, quebrar com a investida da Forma Tigre e pegar a cápsula (a barra cresce); visual greybox dos prédios 🎨 |
 | 2026-12-09 | Golpes próprios das Formas Girafa (pescoço chicote: chicote por cima, de baixo para cima, cabeçada e giro no ar) e Morcego (Asas-lâmina: asa da frente, asa de trás, giro com as duas asas e giro no ar), cada golpe com pose do corpo; herói renomeado para Miguel Zane; atualizador do Xogot acerta a cena principal (7 gerações) | Golpe (K/F) na Girafa e no Morcego, no chão e no ar 🎨; ritmo e força em `data/attacks/neck_*.tres` e `wing_*.tres`, cabeçada da Girafa, giro do Morcego acertando atrás 🎮; no Xogot, atualizar 2 vezes e rodar o projeto (deve abrir no título) |
 | 2026-12-09 | Forma Morcego com asas sempre dobradas nas costas (golpes desdobram e dobram; rasante com animação própria de asas abertas) e Forma Tigre com garras mais longas e combo mais lento e fluido (3 golpes: descendo, subindo, X com avanço; cambalhota no ar) (3 gerações) | 🎨 asas dobradas no movimento, abrir e fechar nos golpes, rasante; 🎮 ritmo do combo do Tigre (`data/attacks/claw_*.tres`), avanço do X e alcance contra soldados; 🎨 tamanho das garras e rastro |
+| 2026-12-09 | Chefe Morcego menor (62,5%): arte reduzida por código, colisão, voo, rasante e pouso ajustados (0 gerações) | 🎨 a arte menor ficou limpa (rosto, asas no grito)? 🎮 a luta respira? Do chão o tiro passa por baixo, do degrau acerta; rasante e pouso com os pés no chão |

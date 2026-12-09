@@ -157,6 +157,7 @@ EXT = [
     ('PackedScene', 'res://entities/enemies/soldier_walker/soldier_walker.tscn', 'walker'),
     ('PackedScene', 'res://entities/enemies/turret/turret.tscn', 'turret'),
     ('PackedScene', 'res://levels/props/jungle_fireflies.tscn', 'fireflies'),
+    ('PackedScene', 'res://levels/props/smooth_wall.tscn', 'smooth'),
     ('Texture2D', 'res://assets/backgrounds/jungle_ruins_far.png', 'bg_far'),
     ('Texture2D', 'res://assets/backgrounds/jungle_ruins_mid.png', 'bg_mid'),
     ('Texture2D', 'res://assets/sprites/props/jungle_vine.png', 'vine'),
@@ -516,8 +517,9 @@ def jungle_03() -> JungleRoom:
 def jungle_04() -> JungleRoom:
     """Clareira: um espaço largo e plano no meio das árvores (lugar pensado
     para um subchefe no futuro; hoje só dois soldados). No alto, à
-    esquerda, uma saliência lisa que só se alcança escalando (ideia para a
-    escalada da Forma Tigre: hoje é só um enfeite com cogumelos)."""
+    esquerda, uma saliência que só se alcança escalando a parede lisa
+    pendurada embaixo dela (Forma Tigre); hoje só tem cogumelos, um lugar
+    pronto para um prêmio futuro."""
     r = JungleRoom('room_jungle_04', 72, 23, 'Clareira')
     r.street_y = 17 * TS
     r.shade_y = r.street_y + 24
@@ -525,8 +527,11 @@ def jungle_04() -> JungleRoom:
     r.bark(0, 0, 2, 10)                   # árvore da esquerda (acima da saída)
     r.bark(69, 0, 71, 10)                 # árvore da direita
     r.earth(3, 0, 68, 1)                  # copa por cima
-    r.earth(3, 7, 7, 7)                   # saliência alta e lisa (só escalando)
-    r.branch(8, 12, 13)                   # galhos baixos dos lados
+    r.earth(3, 7, 7, 7)                   # saliência alta (só escalando)
+    # parede lisa pendurada na saliência (96 px; por baixo passa o herói):
+    # do galho ao lado, só a escalada sobe
+    r.smooth('SmoothWall', 8, 7, 1, 6)
+    r.branch(9, 13, 13)                   # galhos baixos dos lados
     r.branch(59, 63, 13)
     r.start = foot(4, 17)
     r.entry('EntryFromJungle03', 'from_jungle_03', foot(4, 17), air=True)

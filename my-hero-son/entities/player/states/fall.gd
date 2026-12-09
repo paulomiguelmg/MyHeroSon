@@ -16,12 +16,14 @@ func physics_update(delta: float) -> void:
 		return
 	if try_air_actions():
 		return
+	if try_wall_climb(direction):
+		return
 	# Caindo e segurando na direção de uma parede: desliza nela.
 	if (
 		direction != 0
 		and player.velocity.y > 0.0
 		and player.form.can_wall_jump
-		and player.is_touching_wall(direction)
+		and player.can_grip_wall(direction)
 	):
 		change_state(WALL_SLIDE)
 		return

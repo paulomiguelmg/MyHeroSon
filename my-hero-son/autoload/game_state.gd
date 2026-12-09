@@ -71,7 +71,7 @@ func is_room_visited(room_path: String) -> bool:
 	return _visited_rooms.has(room_path)
 
 
-## Marca algo do mundo que deve continuar assim (ex.: `&"city_03_cracked_wall"`).
+## Marca algo do mundo que deve continuar assim (ex.: `&"capsule_city_secret"`).
 func set_flag(flag: StringName) -> void:
 	if not flag.is_empty() and not _flags.has(flag):
 		_flags.append(flag)

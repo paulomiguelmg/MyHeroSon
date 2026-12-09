@@ -86,6 +86,17 @@ extends Resource
 ## Área de dano do rasante (largura, altura), em volta do corpo.
 @export var swoop_hitbox_size: Vector2 = Vector2(32.0, 40.0)
 
+@export_group("Escalada")
+## Velocidade subindo a parede com as garras cravadas (px/s), segurando o
+## especial na parede. 0 = a Forma não escala (só faz wall-slide).
+## A Forma também precisa da tag `&"wall_climb"` em `abilities`.
+@export var climb_speed: float = 0.0
+## Velocidade descendo a parede escalando (px/s).
+@export var climb_down_speed: float = 0.0
+
 @export_group("Habilidades")
-## Tags de exploração (ex.: &"break_blocks"). Portões checam estas tags.
+## Tags de exploração (ex.: &"wall_climb"). Portões checam estas tags.
 @export var abilities: Array[StringName] = []
+## O que o botão especial faz nesta Forma (aparece na lista de controles da
+## pausa). Vazio = a Forma não tem especial.
+@export var special_hint: String = ""

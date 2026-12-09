@@ -12,7 +12,8 @@ célula de concreto escolhe o tile pelos vizinhos (máscara 1 = cima,
 Atenção: rodar de novo **substitui** as cenas. Ajustes feitos no editor
 se perdem; para mudar a geometria, mude aqui e rode de novo (ou pare de
 usar o script e passe a editar só no editor).
-Com --ascii, só imprime o desenho das salas (# concreto, = viga, ~ fundo).
+Com --ascii, só imprime o desenho das salas (# concreto, = viga, ~ fundo,
+| parede lisa).
 
 Coordenadas: a célula (cx, cy) ocupa x de cx*16 a cx*16+16 e y de cy*16 a
 cy*16+16. `foot(cx, row)` é o ponto dos pés em cima da linha `row`.
@@ -64,6 +65,8 @@ class RoomDef:
         self.title = title
         self.cells = {}
         self.back = set()
+        ## Células cobertas por paredes lisas (SmoothWall, fora do TileMap).
+        self.smooth_cells = set()
         self.nodes = []
         self.decor = []
         self.near = []
@@ -166,6 +169,17 @@ class RoomDef:
                  f'crack_color = Color(0.12, 0.1, 0.16, 1)\n'
                  f'persist_id = &"{persist}"')
 
+    def smooth(self, name: str, cx: int, cy: int, w: int, h: int) -> None:
+        """Parede lisa (SmoothWall): só a escalada (garras) sobe nela. Ocupa
+        as células sem tiles (a colisão é da própria parede)."""
+        self.clear(cx, cy, cx + w - 1, cy + h - 1)
+        for y in range(cy, cy + h):
+            for x in range(cx, cx + w):
+                self.smooth_cells.add((x, y))
+        self.add(f'[node name="{name}" parent="." instance=ExtResource("smooth")]\n'
+                 f'position = Vector2({cx * TS}, {cy * TS})\n'
+                 f'wall_size = Vector2({w * TS}, {h * TS})')
+
     def capsule(self, name: str, pos: tuple, capsule_id: str) -> None:
         self.add(f'[node name="{name}" parent="." instance=ExtResource("capsule")]\n'
                  f'position = Vector2({pos[0]}, {pos[1]})\n'
@@ -255,6 +269,7 @@ EXT = [
     ('PackedScene', 'res://levels/props/checkpoint.tscn', 'checkpoint'),
     ('PackedScene', 'res://levels/props/breakable_block.tscn', 'block'),
     ('PackedScene', 'res://levels/props/health_capsule.tscn', 'capsule'),
+    ('PackedScene', 'res://levels/props/smooth_wall.tscn', 'smooth'),
     ('PackedScene', 'res://entities/enemies/soldier_walker/soldier_walker.tscn', 'walker'),
     ('PackedScene', 'res://entities/enemies/turret/turret.tscn', 'turret'),
     ('PackedScene', 'res://levels/props/street_lamp.tscn', 'lamp'),
@@ -383,7 +398,8 @@ def ascii_map(room: RoomDef) -> str:
         line = ''
         for x in range(room.w):
             kind = room.cells.get((x, y))
-            line += '#' if kind == CONCRETE else '=' if kind == METAL else '~' if (x, y) in room.back else '.'
+            line += '#' if kind == CONCRETE else '=' if kind == METAL else '|' if (x, y) in room.smooth_cells \
+                else '~' if (x, y) in room.back else '.'
         rows.append(f'{y:3d} {line}')
     return f'{room.name} ({room.w}x{room.h}) - {room.title}\n' + '\n'.join(rows)
 
@@ -446,8 +462,11 @@ def room_02() -> RoomDef:
 def room_03() -> RoomDef:
     """Poço do prédio rachado: subida vertical (vigas, uma escalada de
     parede obrigatória e degraus) com um farol no meio. Embaixo à direita,
-    uma parede rachada esconde a passagem para a sala secreta (só a
-    investida da Forma Tigre quebra). Sai pela borda direita lá em cima."""
+    um corredor leva a uma chaminé de paredes lisas (SmoothWall): só a
+    escalada da Forma Tigre sobe os 144 px da parede da direita (mais que
+    o pulo de qualquer Forma; na parede lisa não há wall-slide nem
+    wall-jump) e chega ao túnel da sala secreta. Sai pela borda direita lá
+    em cima."""
     r = RoomDef('room_city_03', 40, 60, 'Poço do prédio rachado')
     r.outdoor = False
     r.backwall(0, 2, 39, 54)
@@ -458,8 +477,14 @@ def room_03() -> RoomDef:
     r.fill(0, 2, 1, 43)               # parede esquerda (abre embaixo: saída)
     r.fill(0, 55, 39, 59)             # chão
     r.fill(38, 2, 39, 3)              # parede direita acima da saída
-    r.fill(38, 10, 39, 50)            # parede direita
-    r.fill(30, 41, 37, 50)            # bloco sobre a passagem secreta
+    r.fill(38, 10, 39, 41)            # parede direita
+    # bloco do canto: corredor embaixo, chaminé lisa e túnel do segredo
+    r.fill(30, 41, 39, 54)
+    r.clear(30, 51, 35, 54)           # corredor (chão da sala)
+    r.clear(33, 42, 35, 50)           # chaminé (48 px de largura)
+    r.clear(36, 42, 39, 45)           # túnel para a sala secreta
+    r.smooth('SmoothWallLeft', 32, 42, 1, 9)
+    r.smooth('SmoothWallRight', 36, 46, 1, 9)   # a escalada: 144 px
     # subida de baixo
     # Regra das subidas: degraus de 64 px com 1 célula de vão entre eles,
     # e nada logo acima de onde se pula (o pulo cheio sobe ~85 px).
@@ -478,11 +503,10 @@ def room_03() -> RoomDef:
     r.start = foot(4, 55)
     r.entry('EntryFromCity02', 'from_city_02', foot(4, 55), air=True)
     r.entry('EntryFromCity04', 'from_city_04', foot(35, 10), facing=-1, air=True)
-    r.entry('EntryFromSecret', 'from_secret', foot(36, 55), facing=-1)
+    r.entry('EntryFromSecret', 'from_secret', foot(37, 46), facing=-1)
     r.edge_door('ExitLeft', 'left', 44, 54, 'room_city_02', 'from_city_03')
     r.edge_door('ExitTop', 'right', 4, 9, 'room_city_04', 'from_city_03')
-    r.edge_door('ExitSecret', 'right', 51, 54, 'room_city_secret', 'from_city_03')
-    r.breakable('CrackedWall', 30, 51, 2, 4, 'city_03_cracked_wall')
+    r.edge_door('ExitSecret', 'right', 42, 45, 'room_city_secret', 'from_city_03')
     r.checkpoint('Checkpoint', foot(24, 20), 'climb')
     r.soldier('SoldierWalker1', foot(22, 55))
     r.turret('Turret1', foot(34, 10))
@@ -632,8 +656,8 @@ def room_06() -> RoomDef:
 
 
 def room_secret() -> RoomDef:
-    """Sala secreta atrás da parede rachada: um depósito escondido com a
-    cápsula de energia (vida máxima +4)."""
+    """Sala secreta no alto da chaminé lisa da 03 (só a escalada chega):
+    um depósito escondido com a cápsula de energia (vida máxima +4)."""
     r = RoomDef('room_city_secret', 40, 23, 'Depósito escondido')
     r.outdoor = False
     r.backwall(0, 4, 37, 16)

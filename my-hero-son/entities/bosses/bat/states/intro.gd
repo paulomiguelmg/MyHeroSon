@@ -8,6 +8,9 @@ extends BossBatState
 
 enum Phase { DIVE, OPEN, PAUSE }
 
+## Distância (px) à frente do tronco onde saem as faíscas da freada.
+const BRAKE_SPARK_DISTANCE: float = 15.0
+
 var _phase: Phase = Phase.DIVE
 var _timer: float = 0.0
 var _goal: Vector2 = Vector2.ZERO
@@ -70,6 +73,6 @@ func exit() -> void:
 
 ## Freou: faíscas para a frente do mergulho, tremor e os olhos acendem.
 func _brake() -> void:
-	boss.spawn_sparks(boss.global_position + _direction * 24.0, _direction, BossBat.SPARK_COLOR, 14)
+	boss.spawn_sparks(boss.global_position + _direction * BRAKE_SPARK_DISTANCE, _direction, BossBat.SPARK_COLOR, 14)
 	boss.heavy_impact()
 	boss.spawn_glint(boss.eyes_point, BossBat.GLINT_COLOR)

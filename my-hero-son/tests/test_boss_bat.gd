@@ -6,7 +6,8 @@ extends Node
 ## (atravessa degraus e acerta), rasante em "V" (acerta quem fica parado,
 ## erra quem sai da linha depois da trava, volta a subir), pouso (fica no
 ## chão e leva tiro do chão), tiro de cima do degrau, enxame furioso
-## (persegue, cai com 1 tiro, estoura no herói) e vitória.
+## (persegue, cai com 1 tiro, estoura no herói), vitória e o tamanho dela na
+## tela (menorzinha, mas maior que o herói).
 
 const ARENA_SCENE: PackedScene = preload("res://levels/rooms/room_boss_bat.tscn")
 const INTRO_TIMEOUT_FRAMES: int = 400
@@ -14,6 +15,12 @@ const FLOOR_Y: float = 248.0
 ## Degrau da esquerda (pés do herói em cima dele).
 const LEFT_STEP: Vector2 = Vector2(136, 176)
 const RECOVER_FRAMES: int = 75
+## Tamanho máximo da chefe na tela (fração da altura e da largura) e quanto
+## maior que o herói (~60 px de arte) ela precisa continuar.
+const MAX_SCREEN_HEIGHT_RATIO: float = 0.35
+const MAX_SCREEN_WIDTH_RATIO: float = 0.2
+const HERO_HEIGHT: float = 60.0
+const MIN_HERO_RATIO: float = 1.4
 
 var _failures: int = 0
 var _arena: BossArena
@@ -54,6 +61,7 @@ func _run() -> void:
 	_check(not _boss.health.invulnerable, "o Morcego pode levar dano depois da apresentação")
 	_check(absf(_boss.global_position.y - _boss.hover_y) < 12.0,
 		"ele chega voando na altura de voo (y %.0f)" % _boss.global_position.y)
+	_check_size()
 	# Daqui em diante ele só ataca quando o teste mandar.
 	_boss.idle_time = 999.0
 	_boss.enraged_idle_time = 999.0
@@ -248,6 +256,27 @@ func _run() -> void:
 			break
 	_check(_arena.exit_hint.visible, "vencer mostra a mensagem de vitória")
 	_check(GameState.is_boss_defeated(&"bat"), "o GameState marca o Morcego como derrotado")
+
+
+## Tamanho na tela: em voo (pairando e no grito, de asas bem abertas) ela
+## ocupa menos que MAX_SCREEN_HEIGHT_RATIO da altura da tela e
+## MAX_SCREEN_WIDTH_RATIO da largura, e continua bem maior que o herói.
+func _check_size() -> void:
+	var sprite: AnimatedSprite2D = _boss.get_node("Visual/Sprite") as AnimatedSprite2D
+	var screen: Vector2 = Vector2(
+		ProjectSettings.get_setting("display/window/size/viewport_width"),
+		ProjectSettings.get_setting("display/window/size/viewport_height"))
+	for pose: StringName in [BossBat.POSE_HOVER, BossBat.POSE_SCREAM]:
+		var used: Rect2i = sprite.sprite_frames.get_frame_texture(pose, 0).get_image().get_used_rect()
+		_check(used.size.y < screen.y * MAX_SCREEN_HEIGHT_RATIO,
+			"em voo (%s) ela tem %d px de altura, menos de %d%% da tela"
+			% [pose, used.size.y, roundi(MAX_SCREEN_HEIGHT_RATIO * 100.0)])
+		_check(used.size.x < screen.x * MAX_SCREEN_WIDTH_RATIO,
+			"em voo (%s) ela tem %d px de largura, menos de %d%% da tela"
+			% [pose, used.size.x, roundi(MAX_SCREEN_WIDTH_RATIO * 100.0)])
+		var biggest: int = maxi(used.size.x, used.size.y)
+		_check(biggest > HERO_HEIGHT * MIN_HERO_RATIO,
+			"ela continua bem maior que o herói (%d px)" % biggest)
 
 
 ## Põe o Morcego pairando em `boss_point` e o herói em `player_point`, parados.
