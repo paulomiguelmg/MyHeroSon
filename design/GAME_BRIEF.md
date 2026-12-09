@@ -38,7 +38,7 @@ Há conceitos de 19 temas em `reference/bosses/`: morcego, abelha, borboleta, ca
 
 | Chefe | Forma | Habilidade de exploração (tag) | Ideia de combate |
 |---|---|---|---|
-| Tigre | Tigre (garras laser âmbar no lugar da lâmina, com as duas mãos como um animal: direita, esquerda, direita e corte em X + giro no ar; mais defesa: depois) | `break_blocks` (investida que quebra blocos) | robô bípede: pisão com onda pelo chão, garras, salto; de vez em quando cai sobre as 4 patas para uma investida |
+| Tigre | Tigre (garras laser âmbar: garra descendo, subindo e corte em X + cambalhota no ar; tiro "garra arremessada", carregado vira um X que atravessa; especial: escalar paredes) | `wall_climb` (crava as garras e sobe paredes lisas; quebrar paredes ficou para o Rinoceronte, dez/2026) | robô bípede: pisão com onda pelo chão, garras, salto; de vez em quando cai sobre as 4 patas para uma investida |
 | Águia | Águia | `glide` (planar) | ataque em mergulho |
 | Rinoceronte | Rinoceronte | `heavy` (afunda em plataformas frágeis, ativa placas de pressão, resiste a empurrões) | chifrada, onda de choque ao pousar |
 | Morcego | Morcego | `echo` (revela paredes falsas e caminhos escondidos) | robô humanoide com asas mecânicas, voador que mergulha: paira ao lado do herói, solta leque de ondas sonoras que atravessam paredes, dá rasantes em "V" e de vez em quando pousa (vulnerável); furioso, solta um enxame de morceguinhos que perseguem e estouram |
