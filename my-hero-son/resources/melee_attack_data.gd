@@ -20,6 +20,13 @@ extends Resource
 @export_group("Área de dano (olhando para a direita, em relação aos pés)")
 @export var hitbox_size: Vector2 = Vector2(56.0, 60.0)
 @export var hitbox_offset: Vector2 = Vector2(26.0, -34.0)
+## Opcional: caminho do centro da área de dano durante o corte (do começo ao
+## fim de `active_time`, em partes iguais). Serve para golpes longos que
+## varrem um arco, como o pescoço da Girafa. Vazio = fica em `hitbox_offset`.
+@export var hitbox_path: PackedVector2Array = PackedVector2Array()
+## Opcional: tremor de tela (força, duração em s) quando o golpe acerta.
+## Zero = sem tremor.
+@export var hit_shake: Vector2 = Vector2.ZERO
 @export_group("Tempo (s)")
 ## Preparação antes de causar dano.
 @export var startup_time: float = 0.033

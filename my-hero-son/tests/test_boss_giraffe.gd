@@ -37,10 +37,13 @@ func _ready() -> void:
 func _run() -> void:
 	# 1. A apresentação termina e a luta começa.
 	var frames: int = 0
+	var contact_in_intro: bool = false
 	while _state() == &"Intro" and frames < INTRO_TIMEOUT_FRAMES:
+		contact_in_intro = contact_in_intro or _boss.contact_hitbox.active
 		await _frames(1)
 		frames += 1
 	_check(frames < INTRO_TIMEOUT_FRAMES, "a Girafa sai da apresentação")
+	_check(not contact_in_intro, "na apresentação, encostar na Girafa não machuca")
 	_check(not _boss.health.invulnerable, "a Girafa pode levar dano depois da apresentação")
 	# Daqui em diante ela só ataca quando o teste mandar.
 	_boss.idle_time = 999.0
@@ -51,8 +54,14 @@ func _run() -> void:
 	# 2. Mira: o laser aparece e segue o herói.
 	_place_player(Vector2(200, FLOOR_Y))
 	_boss.get_node("StateMachine").transition_to(&"Snipe")
-	await _frames(5)
+	await _frames(1)
+	_check(_pose() == &"aim_in", "da pose parada para a mira passa por uma transição (aim_in)")
+	await _frames(4)
 	_check(_laser.visible, "mirando, o laser aparece")
+	await _frames(_animation_frames(&"aim_in"))
+	_check(_pose() == BossGiraffe.POSE_AIM, "mirando, ela apoia o rifle no ombro (pose aim)")
+	_check_aim_matches_idle()
+	_check(_laser.width == BossGiraffe.LASER_AIM_WIDTH, "mirando, o laser é fino")
 	var first_end: Vector2 = _laser.to_global(_laser.points[1])
 	_place_player(Vector2(120, FLOOR_Y))
 	await _frames(3)
@@ -71,6 +80,8 @@ func _run() -> void:
 	_place_player(Vector2(120, FLOOR_Y))
 	_boss.get_node("StateMachine").transition_to(&"Snipe")
 	await _frames(int(_boss.aim_time * 60.0) + 3)
+	_check(_laser.width == BossGiraffe.LASER_LOCK_WIDTH, "travada, o laser fica grosso")
+	_check(_count_glints() > 0, "travada, brilha a boca do rifle")
 	_place_player(Vector2(250, FLOOR_Y))
 	before = _player.get_health().current_health
 	await _frames(int(_boss.lock_time * 60.0) + 40)
@@ -92,6 +103,7 @@ func _run() -> void:
 	await _frames(RECOVER_FRAMES)
 	before = _player.get_health().current_health
 	_boss.get_node("StateMachine").transition_to(&"Stomp")
+	_check(_count_glints() > 0, "pisão: brilho de aviso na pata erguida")
 	await _frames(int(_boss.stomp_telegraph_time * 60.0) + 6)
 	_check(_player.get_health().current_health < before, "o pisão pega quem está embaixo da barriga")
 
@@ -100,8 +112,29 @@ func _run() -> void:
 	_place_player(Vector2(180, FLOOR_Y))
 	var x_start: float = _boss.global_position.x
 	_boss.get_node("StateMachine").transition_to(&"Trot")
-	await _frames(20)
+	await _frames(2)
+	_check(_boss.velocity.x > 0.0 and _boss.velocity.x < _boss.get_trot_speed(), "sai trotando acelerando, não na velocidade máxima de uma vez (%.0f)" % _boss.velocity.x)
+	await _frames(18)
 	_check(_boss.global_position.x > x_start + 20.0, "trota para longe do herói")
+	_check_trot_sync("trotando")
+	# furiosa: mais rápida, e as patas acompanham
+	_boss.health.current_health = int(_boss.health.max_health * _boss.enrage_health_ratio)
+	await _frames(15)
+	_check_trot_sync("trotando furiosa")
+	_check(absf(_boss.velocity.x) > _boss.trot_speed + 1.0, "furiosa, trota mais rápido (%.0f)" % _boss.velocity.x)
+	_boss.health.current_health = _boss.health.max_health
+	# frenagem: não para de uma vez
+	var braked: bool = false
+	var last_speed: float = absf(_boss.velocity.x)
+	for i: int in 200:
+		await _frames(1)
+		if _state() != &"Trot":
+			break
+		var speed: float = absf(_boss.velocity.x)
+		if speed > 0.0 and speed < last_speed - 1.0 and speed < _boss.trot_speed * 0.9:
+			braked = true
+		last_speed = speed
+	_check(braked or _boss.is_on_wall(), "freia aos poucos ao parar de trotar")
 	await _wait_idle()
 
 	# 8. Encurralada na parede: salta por cima do herói sem encostar nele.
@@ -112,10 +145,14 @@ func _run() -> void:
 	before = _player.get_health().current_health
 	_boss.contact_hitbox.active = true
 	_boss.get_node("StateMachine").transition_to(&"Trot")
-	await _frames(10)
+	await _frames(2)
+	_check(_pose() == BossGiraffe.POSE_CROUCH and _boss.is_on_floor(), "encurralada, agacha antes de saltar (antecipação)")
+	await _frames(int(_boss.leap_anticipation_time * 60.0) + 8)
 	_check(not _boss.is_on_floor(), "encurralada, salta")
+	_check(_pose() == BossGiraffe.POSE_LEAP, "no salto, encolhe as patas (pose leap)")
 	await _wait_idle()
 	_boss.contact_hitbox.active = false
+	_check(_pose() == BossGiraffe.POSE_LAND or _pose() == BossGiraffe.POSE_IDLE, "depois do pouso, o corpo assenta (pose land) e volta ao parado")
 	_check(_boss.global_position.x < _player.global_position.x - 20.0, "o salto passa para o outro lado do herói (x %.0f)" % _boss.global_position.x)
 	_check(_player.get_health().current_health == before, "o salto passa por cima sem encostar no herói parado")
 
@@ -183,12 +220,94 @@ func _run() -> void:
 	await _frames(40)
 	_check(_boss.health.current_health == before - 1, "tiro normal acerta a Girafa")
 
-	# 11. Derrota: some, fica marcada e a vitória aparece.
-	_boss.health.take_damage(999, _player.global_position)
-	await _frames(150)
+	# 11. Derrota: explosões, some, fica marcada e a vitória aparece.
+	await _check_defeat(func() -> void: _boss.fire_shot(Vector2.LEFT))
 	_check(GameState.is_boss_defeated(&"giraffe"), "Girafa marcada como derrotada")
 	_check(not is_instance_valid(_boss), "a Girafa some depois da morte")
 	_check(_arena.exit_hint.visible, "a mensagem de vitória aparece")
+
+
+## Trotando, o ritmo da animação bate com a velocidade: o casco apoiado
+## anda `trot_stride_per_frame` px por quadro, então fica parado no chão.
+func _check_trot_sync(label: String) -> void:
+	var sprite: AnimatedSprite2D = _boss.get_node("Visual/Sprite") as AnimatedSprite2D
+	var fps: float = sprite.sprite_frames.get_animation_speed(BossGiraffe.POSE_TROT) * sprite.speed_scale
+	var feet_speed: float = fps * _boss.trot_stride_per_frame
+	var speed: float = absf(_boss.get_real_velocity().x)
+	_check(_pose() == BossGiraffe.POSE_TROT and speed > 10.0 and absf(feet_speed - speed) < 1.0,
+		"%s, os cascos acompanham a velocidade (patas %.0f px/s, corpo %.0f px/s)" % [label, feet_speed, speed])
+
+
+## A pose de mira tem a mesma altura e os cascos no mesmo lugar da pose
+## parada (a troca não dá "pulinho").
+func _check_aim_matches_idle() -> void:
+	var frames: SpriteFrames = (_boss.get_node("Visual/Sprite") as AnimatedSprite2D).sprite_frames
+	var idle: Image = frames.get_frame_texture(BossGiraffe.POSE_IDLE, 0).get_image()
+	var aim: Image = frames.get_frame_texture(BossGiraffe.POSE_AIM, 0).get_image()
+	var idle_rect: Rect2i = idle.get_used_rect()
+	var aim_rect: Rect2i = aim.get_used_rect()
+	_check(absi(idle_rect.size.y - aim_rect.size.y) <= 1 and idle_rect.end.y == aim_rect.end.y,
+		"a pose de mira tem a altura da parada (%d x %d px)" % [aim_rect.size.y, idle_rect.size.y])
+	# cascos: meio da última linha, medido a partir da origem (centro do quadro)
+	var idle_feet: float = _feet_center(idle) - idle.get_width() / 2.0
+	var aim_feet: float = _feet_center(aim) - aim.get_width() / 2.0
+	_check(absf(idle_feet - aim_feet) <= 2.0, "na mira os cascos não saem do lugar (%.1f x %.1f)" % [aim_feet, idle_feet])
+
+
+func _feet_center(image: Image) -> float:
+	var y: int = image.get_height() - 1
+	var first: int = -1
+	var last: int = -1
+	for x: int in image.get_width():
+		if image.get_pixel(x, y).a > 0.0:
+			if first < 0:
+				first = x
+			last = x
+	return (first + last) / 2.0
+
+
+## Quantos quadros de física (60/s) dura uma animação inteira.
+func _animation_frames(animation: StringName) -> int:
+	var frames: SpriteFrames = (_boss.get_node("Visual/Sprite") as AnimatedSprite2D).sprite_frames
+	return ceili(frames.get_frame_count(animation) / frames.get_animation_speed(animation) * 60.0) + 1
+
+
+## Quantos brilhos de aviso (BossGlint) estão na cena agora.
+func _count_glints() -> int:
+	return _arena.get_children().filter(func(n: Node) -> bool: return n is BossGlint).size()
+
+
+## Quantas explosões estão na cena agora.
+func _count_explosions() -> int:
+	return _arena.get_children().filter(func(n: Node) -> bool: return n is Explosion).size()
+
+
+## Pose atual do sprite do chefe.
+func _pose() -> StringName:
+	return (_boss.get_node("Visual/Sprite") as AnimatedSprite2D).animation
+
+
+## Derrota: explosões em sequência, o chefe ainda pisca um tempo, os tiros
+## dele somem e ele some no fim. Devolve quando terminou (ou desistiu).
+func _check_defeat(projectile_maker: Callable) -> void:
+	projectile_maker.call()
+	await _frames(1)
+	var boss_projectiles: int = get_tree().get_nodes_in_group(Boss.PROJECTILE_GROUP).size()
+	_check(boss_projectiles > 0, "antes da derrota há tiro do chefe na tela")
+	_boss.health.take_damage(999, _player.global_position)
+	await _frames(2)
+	_check(get_tree().get_nodes_in_group(Boss.PROJECTILE_GROUP).is_empty(), "na derrota, os tiros do chefe somem")
+	_check(not _boss.contact_hitbox.active, "na derrota, encostar no chefe não machuca")
+	var max_explosions: int = 0
+	for i: int in 40:
+		await _frames(1)
+		max_explosions = maxi(max_explosions, _count_explosions())
+	_check(max_explosions >= 2, "na derrota saem explosões em sequência (%d juntas)" % max_explosions)
+	_check(is_instance_valid(_boss), "o chefe ainda está na tela durante a explosão")
+	for i: int in 300:
+		if not is_instance_valid(_boss):
+			break
+		await _frames(1)
 
 
 func _state() -> StringName:

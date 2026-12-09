@@ -61,7 +61,7 @@ func _run() -> void:
 	var laser: Line2D = _find_laser()
 	_check(laser != null and laser.visible, "a mira laser aparece")
 	var aim_sprite: AnimatedSprite2D = _player.get_node("Sprite") as AnimatedSprite2D
-	_check(aim_sprite.animation == &"aim", "mirando parado o Max segura o rifle (%s)" % aim_sprite.animation)
+	_check(aim_sprite.animation == &"aim", "mirando parado o Miguel segura o rifle (%s)" % aim_sprite.animation)
 	_check(_sniper.is_rifle_shown(), "o rifle se materializa na mão")
 	var level_muzzle: Vector2 = _sniper.get_muzzle_position()
 	Input.action_press(&"move_right")
@@ -103,7 +103,7 @@ func _run() -> void:
 	_check(_sniper.is_rifle_shown(), "logo depois do tiro o rifle ainda está na mão")
 	await _frames(40)
 	_check(not _sniper.is_rifle_shown() and aim_sprite.animation == &"idle",
-		"depois o rifle some e o Max volta a ficar parado (%s)" % aim_sprite.animation)
+		"depois o rifle some e o Miguel volta a ficar parado (%s)" % aim_sprite.animation)
 
 	# 5. Tiro reto atravessa dois soldados (3 de vida cada) e vai longe.
 	await _place(Vector2(100, FLOOR_Y))

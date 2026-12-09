@@ -49,6 +49,8 @@ func _clamp_to_limits(goal: Vector2) -> Vector2:
 		return Vector2.ZERO
 	var base: Vector2 = camera.global_position.clamp(low, high)
 	var reach: Vector2 = half - Vector2.ONE * player_margin
-	var hero: Vector2 = camera.global_position
+	# O herói de verdade (sem o "olhar à frente" e a folga da PlayerCamera).
+	var hero: Vector2 = (camera as PlayerCamera).get_hero_focus() if camera is PlayerCamera \
+		else camera.global_position
 	var center: Vector2 = (base + goal).clamp(hero - reach, hero + reach)
 	return center.clamp(low, high) - base

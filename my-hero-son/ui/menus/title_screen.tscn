@@ -1,0 +1,140 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/menus/title_screen.gd" id="1_title"]
+[ext_resource type="Script" path="res://ui/menus/menu_list.gd" id="2_menu"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_far.png" id="3_far"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_mid.png" id="4_mid"]
+[ext_resource type="TileSet" path="res://assets/tilesets/city_tileset.tres" id="5_tiles"]
+[ext_resource type="SpriteFrames" path="res://data/forms/base_frames.tres" id="6_max"]
+[ext_resource type="FontFile" path="res://assets/fonts/press_start_2p.ttf" id="7_big"]
+[ext_resource type="Theme" path="res://ui/theme/game_theme.tres" id="8_theme"]
+[ext_resource type="PackedScene" path="res://levels/props/street_lamp.tscn" id="9_lamp"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
+font = ExtResource("7_big")
+font_size = 32
+font_color = Color(0.93, 0.94, 1, 1)
+outline_size = 6
+outline_color = Color(0.06, 0.05, 0.12, 1)
+shadow_size = 0
+shadow_color = Color(0.78, 0.1, 0.16, 1)
+shadow_offset = Vector2(3, 3)
+
+[sub_resource type="Gradient" id="Gradient_side"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.04, 0.03, 0.1, 0.75, 0.04, 0.03, 0.1, 0.45, 0.04, 0.03, 0.1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_side"]
+gradient = SubResource("Gradient_side")
+width = 64
+height = 8
+
+[sub_resource type="LabelSettings" id="LabelSettings_hint"]
+font_size = 8
+font_color = Color(0.6, 0.62, 0.78, 1)
+outline_size = 2
+outline_color = Color(0.06, 0.05, 0.12, 1)
+
+[node name="TitleScreen" type="Node2D"]
+script = ExtResource("1_title")
+
+[node name="Sky" type="ColorRect" parent="."]
+z_index = -10
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+color = Color(0.098, 0.09, 0.27, 1)
+
+[node name="FarCity" type="Parallax2D" parent="."]
+z_index = -9
+repeat_size = Vector2(544, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="FarCity"]
+position = Vector2(190, 40)
+texture = ExtResource("3_far")
+centered = false
+
+[node name="MidRuins" type="Parallax2D" parent="."]
+z_index = -8
+repeat_size = Vector2(640, 0)
+autoscroll = Vector2(-9, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="MidRuins"]
+position = Vector2(0, 136)
+texture = ExtResource("4_mid")
+centered = false
+
+[node name="Lamp" parent="." instance=ExtResource("9_lamp")]
+position = Vector2(462, 272)
+
+[node name="Rooftop" type="TileMapLayer" parent="."]
+tile_map_data = PackedByteArray("AAAVABUAAAABAAQAAAAWABUAAAACAAQAAAAXABUAAAADAAQAAAAZABMAAAAGAAAAAAAZABQAAAAHAAAAAAAZABUAAAAHAAAAAAAZABYAAAAHAAAAAAAZABcAAAAHAAAAAAAaABMAAAAGAAEAAAAaABQAAAAHAAEAAAAaABUAAAAHAAEAAAAaABYAAAAHAAEAAAAaABcAAAAHAAEAAAAbABEAAAAGAAAAAAAbABIAAAAHAAAAAAAbABMAAAADAAIAAAAbABQAAAAHAAEAAAAbABUAAAAHAAEAAAAbABYAAAABAAIAAAAbABcAAAADAAIAAAAcABEAAAAGAAEAAAAcABIAAAAHAAEAAAAcABMAAAABAAIAAAAcABQAAAABAAIAAAAcABUAAAAHAAEAAAAcABYAAAAHAAEAAAAcABcAAAAHAAEAAAAdABEAAAAGAAEAAAAdABIAAAAHAAEAAAAdABMAAAADAAIAAAAdABQAAAAAAAIAAAAdABUAAAAHAAEAAAAdABYAAAABAAIAAAAdABcAAAAHAAEAAAAeABEAAAABAAMAAAAeABIAAAAHAAEAAAAeABMAAAAHAAEAAAAeABQAAAAHAAEAAAAeABUAAAAHAAEAAAAeABYAAAAHAAEAAAAeABcAAAAHAAEAAAAfABEAAAAGAAEAAAAfABIAAAAHAAEAAAAfABMAAAAHAAEAAAAfABQAAAAHAAEAAAAfABUAAAAHAAEAAAAfABYAAAABAAIAAAAfABcAAAAHAAEAAAAgABEAAAAGAAEAAAAgABIAAAAHAAEAAAAgABMAAAAHAAEAAAAgABQAAAAHAAEAAAAgABUAAAAHAAEAAAAgABYAAAACAAIAAAAgABcAAAAHAAEAAAAhABEAAAAGAAEAAAAhABIAAAAHAAEAAAAhABMAAAAHAAEAAAAhABQAAAAHAAEAAAAhABUAAAAAAAIAAAAhABYAAAAHAAEAAAAhABcAAAAHAAEAAAAiABEAAAAGAAEAAAAiABIAAAAHAAEAAAAiABMAAAAHAAEAAAAiABQAAAAHAAEAAAAiABUAAAAHAAEAAAAiABYAAAAHAAEAAAAiABcAAAAHAAEAAAAjABEAAAAGAAEAAAAjABIAAAAHAAEAAAAjABMAAAABAAIAAAAjABQAAAAHAAEAAAAjABUAAAAHAAEAAAAjABYAAAAHAAEAAAAjABcAAAAHAAEAAAAkABEAAAAGAAEAAAAkABIAAAAHAAEAAAAkABMAAAACAAIAAAAkABQAAAAHAAEAAAAkABUAAAAAAAIAAAAkABYAAAAHAAEAAAAkABcAAAAHAAEAAAAlABEAAAAGAAEAAAAlABIAAAACAAIAAAAlABMAAAAHAAEAAAAlABQAAAAHAAEAAAAlABUAAAAHAAEAAAAlABYAAAAHAAEAAAAlABcAAAAHAAEAAAAmABEAAAABAAMAAAAmABIAAAAHAAEAAAAmABMAAAAHAAEAAAAmABQAAAAHAAEAAAAmABUAAAAHAAEAAAAmABYAAAADAAIAAAAmABcAAAACAAIAAAAnABEAAAAGAAEAAAAnABIAAAAHAAEAAAAnABMAAAAHAAEAAAAnABQAAAAAAAIAAAAnABUAAAAHAAEAAAAnABYAAAAHAAEAAAAnABcAAAAHAAEAAAAoABEAAAAGAAEAAAAoABIAAAAHAAEAAAAoABMAAAADAAIAAAAoABQAAAADAAIAAAAoABUAAAAHAAEAAAAoABYAAAADAAIAAAAoABcAAAAHAAEAAAApABEAAAAEAAEAAAApABIAAAAFAAEAAAApABMAAAAFAAEAAAApABQAAAAFAAEAAAApABUAAAAFAAEAAAApABYAAAAFAAEAAAApABcAAAAFAAEAAAA=")
+tile_set = ExtResource("5_tiles")
+
+[node name="Miguel" type="AnimatedSprite2D" parent="."]
+position = Vector2(536, 272)
+scale = Vector2(2, 2)
+sprite_frames = ExtResource("6_max")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="SideShade" type="TextureRect" parent="UI"]
+offset_right = 330.0
+offset_bottom = 360.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_side")
+expand_mode = 1
+
+[node name="Title" type="Label" parent="UI"]
+offset_left = 28.0
+offset_top = 48.0
+offset_right = 420.0
+offset_bottom = 90.0
+theme = ExtResource("8_theme")
+text = "MY HERO SON"
+label_settings = SubResource("LabelSettings_title")
+
+[node name="Menu" type="VBoxContainer" parent="UI"]
+offset_left = 36.0
+offset_top = 160.0
+offset_right = 196.0
+offset_bottom = 256.0
+theme = ExtResource("8_theme")
+theme_override_constants/separation = 8
+script = ExtResource("2_menu")
+
+[node name="Continue" type="Button" parent="UI/Menu"]
+layout_mode = 2
+text = "CONTINUAR"
+alignment = 0
+
+[node name="Play" type="Button" parent="UI/Menu"]
+layout_mode = 2
+text = "JOGAR"
+alignment = 0
+
+[node name="Quit" type="Button" parent="UI/Menu"]
+layout_mode = 2
+text = "SAIR"
+alignment = 0
+
+[node name="Hint" type="Label" parent="UI"]
+offset_left = 36.0
+offset_top = 332.0
+offset_right = 400.0
+offset_bottom = 344.0
+theme = ExtResource("8_theme")
+text = "Setas: escolher    Z / Enter: confirmar"
+label_settings = SubResource("LabelSettings_hint")
+
+[node name="Fade" type="ColorRect" parent="UI"]
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+color = Color(0.02, 0.02, 0.05, 1)

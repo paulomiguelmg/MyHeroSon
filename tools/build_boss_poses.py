@@ -1,0 +1,48 @@
+"""Monta as poses novas dos chefes a partir das saídas cruas da PixelLab.
+
+As poses foram geradas com `edit-image-pixen` a partir de um quadro do
+próprio chefe (o rosto e a armadura ficam iguais). Este script só alinha
+cada pose com a origem do chefe no jogo e salva o PNG usado pelo Godot.
+
+Fontes (fora do projeto): reference/bosses/<chefe>/gen/*_raw.png
+Saída: my-hero-son/assets/sprites/<chefe>/<chefe>_<pose>.png
+
+Regra de alinhamento: o quadro é centralizado na origem do Sprite do chefe
+(o Godot centraliza cada quadro), então a origem do chefe fica sempre no
+meio do quadro. Quadros mais largos que o original ganham folga igual dos
+dois lados.
+
+Uso: python tools/build_boss_poses.py
+"""
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+REF = ROOT / 'reference' / 'bosses'
+OUT = ROOT / 'my-hero-son' / 'assets' / 'sprites'
+
+# (fonte, saída, largura do quadro, altura, deslocamento x, deslocamento y)
+# O deslocamento é onde o canto da imagem crua entra no quadro novo.
+POSES = [
+    # Tigre: as poses dele agora vêm de tools/build_tiger_anims.py.
+    # Girafa: a pose de mira (giraffe_aim.png) agora sai de
+    # tools/build_giraffe_boss.py, ampliada para o tamanho da pose parada.
+    # Salto (no ar, não precisa casar os pés): +8 centraliza o corpo.
+    ('giraffe/gen/leap_raw.png', 'giraffe/giraffe_leap.png', 128, 128, 8, 0),
+    # Morcego: todas as poses (inclusive o grito) agora saem de
+    # tools/build_bat_motion.py, que também encolhe a arte para o jogo.
+]
+
+
+def main() -> None:
+    for source, target, width, height, dx, dy in POSES:
+        raw = Image.open(REF / source).convert('RGBA')
+        frame = Image.new('RGBA', (width, height))
+        frame.paste(raw, (dx, dy), raw)
+        frame.save(OUT / target)
+        print('ok', target, frame.size)
+
+
+if __name__ == '__main__':
+    main()

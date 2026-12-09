@@ -7,12 +7,15 @@
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="5_hud"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_far.png" id="6_bg_far"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_mid.png" id="7_bg_mid"]
+[ext_resource type="Script" path="res://levels/room_entry.gd" id="40_entry"]
+[ext_resource type="PackedScene" path="res://levels/props/scene_door.tscn" id="8_door"]
 
-[node name="RoomBossBat" type="Node2D" node_paths=PackedStringArray("player", "boss", "exit_hint")]
+[node name="RoomBossBat" type="Node2D" node_paths=PackedStringArray("player", "boss", "exit_hint", "doors_after_victory")]
 script = ExtResource("1_arena")
 player = NodePath("Player")
 boss = NodePath("BossBat")
 exit_hint = NodePath("ExitHint")
+doors_after_victory = [NodePath("DoorToGiraffe")]
 fight_camera_limits = Rect2i(0, -90, 640, 360)
 open_camera_limits = Rect2i(0, -90, 640, 360)
 
@@ -81,5 +84,16 @@ require_form_unlocks = true
 
 [node name="BossBat" parent="." instance=ExtResource("4_boss")]
 position = Vector2(460, -40)
+
+[node name="EntryStart" type="Marker2D" parent="."]
+position = Vector2(160, 248)
+script = ExtResource("40_entry")
+entry_id = &"start"
+is_checkpoint = true
+
+[node name="DoorToGiraffe" parent="." instance=ExtResource("8_door")]
+position = Vector2(28, 248)
+target_scene = "res://levels/rooms/room_boss_giraffe.tscn"
+target_entry = &"from_bat"
 
 [node name="Hud" parent="." instance=ExtResource("5_hud")]

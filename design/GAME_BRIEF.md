@@ -11,9 +11,9 @@ Um metroidvania 2D em pixel art em que um menino reconstruído como robô pelo p
 - Ele reconstrói o filho como um **robô ciborgue**. O filho é o herói jogável.
 - Pai e filho partem atrás dos responsáveis.
 - **Vilão: uma organização terrorista** que lucra com exércitos privados, drogas sintéticas e jogos de azar. Os soldados robôs e os chefes animais (híbridos de máquina) são produtos dela. ❓ Nome da organização e do líder (o chefe final).
-- **Rival: rival que vira aliado.** Outro menino meio ciborgue, criado pela organização. Enfrenta o Max como mini-chefe recorrente e, no fim, muda de lado. Espelho do Max: o que ele seria sem o pai.
+- **Rival: rival que vira aliado.** Outro menino meio ciborgue, criado pela organização. Enfrenta o Miguel como mini-chefe recorrente e, no fim, muda de lado. Espelho do Miguel: o que ele seria sem o pai.
 - **Pai: base + upgrades.** O laboratório do pai é a base: conversas, save e upgrades (vida, armas). É onde o pilar pai e filho vive no jogo.
-- **Tom: sério e dramático.** Perda, vingança contra justiça, o que restou de humano no Max. Sem violência gráfica: a carga vem da história, não do sangue (pixel art, robôs).
+- **Tom: sério e dramático.** Perda, vingança contra justiça, o que restou de humano no Miguel. Sem violência gráfica: a carga vem da história, não do sangue (pixel art, robôs).
 
 ## 3. Pilares (o que nunca pode faltar)
 1. **Controles precisos e rápidos:** correr, pular, dash e parede no estilo dos clássicos de ação.
@@ -22,12 +22,12 @@ Um metroidvania 2D em pixel art em que um menino reconstruído como robô pelo p
 4. **Coração:** a relação pai e filho. O jogo é uma homenagem.
 
 ## 4. Herói
-- **Nome: Max.**
+- **Nome: Miguel Zane** (era Max até dez/2026). No texto do jogo e nos documentos: "Miguel".
 - **Ataque: os dois.** Tiro do braço (com tiro carregado) para distância e golpe corpo a corpo para perto. Cada Forma pode trocar ou turbinar esses ataques.
   - **Canhão:** ao atirar, a mão direita se recolhe e o antebraço vira um canhão (dez/2026).
   - **Energia vermelha**, combinando com os circuitos da armadura. Carga: vermelho → laranja → branco no nível máximo.
   - **Corpo a corpo: lâmina de energia** vermelha que sai do antebraço e corta num arco.
-  - **Combo de 3 golpes no chão** (corte descendo, corte subindo, estocada final); o Max para e avança um passinho a cada golpe. **No ar: giro** em volta do corpo.
+  - **Combo de 3 golpes no chão** (corte descendo, corte subindo, estocada final); o Miguel para e avança um passinho a cada golpe. **No ar: giro** em volta do corpo.
 - Movimentos base: correr, pular (altura variável), dash (chão e ar), wall-slide, wall-jump.
 
 ## 5. Chefes e Formas
@@ -38,20 +38,20 @@ Há conceitos de 19 temas em `reference/bosses/`: morcego, abelha, borboleta, ca
 
 | Chefe | Forma | Habilidade de exploração (tag) | Ideia de combate |
 |---|---|---|---|
-| Tigre | Tigre (garras laser âmbar no lugar da lâmina, com as duas mãos como um animal: direita, esquerda, direita e corte em X + giro no ar; mais defesa: depois) | `break_blocks` (investida que quebra blocos) | robô bípede: canhão do braço, garras, salto; de vez em quando cai sobre as 4 patas para uma investida |
+| Tigre | Tigre (garras laser âmbar: garra descendo, subindo e corte em X + cambalhota no ar; tiro "garra arremessada", carregado vira um X que atravessa; especial: escalar paredes) | `wall_climb` (crava as garras e sobe paredes lisas; quebrar paredes ficou para o Rinoceronte, dez/2026) | robô bípede: pisão com onda pelo chão, garras, salto; de vez em quando cai sobre as 4 patas para uma investida |
 | Águia | Águia | `glide` (planar) | ataque em mergulho |
 | Rinoceronte | Rinoceronte | `heavy` (afunda em plataformas frágeis, ativa placas de pressão, resiste a empurrões) | chifrada, onda de choque ao pousar |
 | Morcego | Morcego | `echo` (revela paredes falsas e caminhos escondidos) | robô humanoide com asas mecânicas, voador que mergulha: paira ao lado do herói, solta leque de ondas sonoras que atravessam paredes, dá rasantes em "V" e de vez em quando pousa (vulnerável); furioso, solta um enxame de morceguinhos que perseguem e estouram |
 | Girafa | Girafa | `long_shot`: **rifle de precisão** (segurar o tiro mostra a mira laser, cima/baixo mudam o ângulo até 45°, soltar dispara um tiro que atravessa inimigos e vai longe) e **pescoço periscópio** (segurar o especial desliza a câmera para a frente ou para cima, para ver longe). Pula mais alto e corre um pouco mais devagar | centauro-robô: corpo de girafa de patas compridas e tronco de robô com rifle. Atiradora do alto: laser de mira segue o herói, trava e dispara (sair da linha depois da trava); de perto empina e pisoteia, depois trota para longe; furiosa dá rajada de 3 tiros e o pisão solta ondas de choque |
 
-- **Visual das Formas:** o Max continua reconhecível; cada Forma muda armadura e capacete (Tigre: capacete fechado prata e laranja com visor âmbar e orelhinhas, listras laranja na armadura grafite).
+- **Visual das Formas:** o Miguel continua reconhecível; cada Forma muda armadura e capacete (Tigre: capacete fechado prata e laranja com visor âmbar e orelhinhas, listras laranja na armadura grafite).
 
 A ordem dos chefes é livre (estilo Mega Man), mas o mapa deve ter caminhos que sugerem uma ordem natural.
 
 ## 6. Mundo
 - Salas conectadas (uma cena por sala), mapa revelado ao visitar.
 - **Áreas:** 1 área inicial (tutorial) + 4 áreas (uma por chefe) + 1 área final (vilão). Total: 6.
-- **Área do Tigre: cidade à noite em ruínas** (prédios destruídos, outdoor quebrado, lua), lembrando o atentado (dez/2026).
+- **Área do Tigre: cidade à noite em ruínas** (prédios destruídos, outdoor quebrado, lua), lembrando o atentado (dez/2026). Ela termina num **pedaço da cidade tomado pela selva** (ruínas engolidas por árvores, raízes, cipós, neblina verde), onde fica a arena do Tigre. A clareira da selva é o lugar pensado para um subchefe (❓ qual).
 - Inimigos comuns: soldados robôs (`reference/enemies/`).
 - Cachorros (`reference/allies/`): **fora da 1.0**, guardados para depois.
 

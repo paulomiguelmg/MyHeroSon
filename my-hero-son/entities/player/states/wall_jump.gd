@@ -10,7 +10,7 @@ var _lock_timer: float = 0.0
 
 
 func enter(_previous_state: StringName, _data: Dictionary) -> void:
-	_wall_side = player.get_adjacent_wall()
+	_wall_side = player.get_wall_jump_side()
 	if _wall_side == 0:
 		_wall_side = -player.facing
 
@@ -31,6 +31,8 @@ func physics_update(delta: float) -> void:
 		change_state(FALL)
 		return
 	if try_air_actions():
+		return
+	if _lock_timer <= 0.0 and try_wall_climb(player.get_input_direction()):
 		return
 
 	player.apply_jump_cut()

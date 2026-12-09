@@ -21,6 +21,10 @@ const SKIP_PREFIXES: Array[String] = [".godot/", "reference/"]
 const ZIP_PATH: String = "user://github_update.zip"
 const POLL_DELAY_MS: int = 20
 const TIMEOUT_MS: int = 180000
+## Configurações do project.godot que o editor guarda na memória. O Xogot
+## regrava a versão da memória por cima do arquivo baixado, então elas são
+## copiadas para a memória também (ex.: a cena principal).
+const SYNCED_SETTINGS: Array[String] = ["application/run/main_scene"]
 
 
 ## Baixa a branch e aplica em res://. Devolve um resumo em texto.
@@ -105,6 +109,7 @@ static func apply_zip(zip_path: String, target_root: String) -> String:
 	var extra: Array[String] = []
 	_find_extra_files(target_root, "", zip_files, extra)
 	var summary: String = "Atualizado da branch %s: %d arquivo(s) mudaram." % [BRANCH, changed.size()]
+	summary += sync_project_settings(target_root.path_join("project.godot"))
 	for rel: String in changed:
 		summary += "\n  + " + rel
 	if not extra.is_empty():
@@ -112,6 +117,31 @@ static func apply_zip(zip_path: String, target_root: String) -> String:
 		for rel: String in extra:
 			summary += "\n  - " + rel
 	return summary
+
+
+## Copia para a memória do editor as configurações de SYNCED_SETTINGS do
+## project.godot baixado e grava. Sem isso, "Rodar projeto" no Xogot podia
+## abrir a cena principal antiga (a arena do Tigre). Devolve um aviso ou "".
+static func sync_project_settings(project_file: String) -> String:
+	if not Engine.is_editor_hint() or project_file != "res://project.godot":
+		return ""
+	var config := ConfigFile.new()
+	if config.load(project_file) != OK:
+		return ""
+	var notes: String = ""
+	for setting: String in SYNCED_SETTINGS:
+		var section: String = setting.get_slice("/", 0)
+		var key: String = setting.substr(section.length() + 1)
+		if not config.has_section_key(section, key):
+			continue
+		var value: Variant = config.get_value(section, key)
+		if ProjectSettings.get_setting(setting) != value:
+			ProjectSettings.set_setting(setting, value)
+			notes += "\n  * %s = %s" % [setting, str(value)]
+	if notes.is_empty():
+		return ""
+	ProjectSettings.save()
+	return "\nConfigurações do projeto atualizadas:" + notes
 
 
 static func _is_skipped(rel: String) -> bool:

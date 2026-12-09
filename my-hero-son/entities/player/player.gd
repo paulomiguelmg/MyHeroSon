@@ -7,8 +7,9 @@ extends CharacterBody2D
 ## Ordem de cada frame de física:
 ##   1. guarda o aperto de pulo (buffer)
 ##   2. o estado atual decide a velocidade (ou troca de estado)
-##   3. move_and_slide()
-##   4. atualiza chão/coyote com o resultado do movimento
+##   3. correção de quina (escorrega 1-4 px se só a quina bloqueia)
+##   4. move_and_slide()
+##   5. atualiza chão/coyote com o resultado do movimento
 
 ## Distância (px) usada para detectar parede ao lado.
 const WALL_CHECK_DISTANCE: float = 4.0
@@ -25,6 +26,13 @@ const STATE_ANIMATIONS: Dictionary[StringName, StringName] = {
 	&"WallSlide": &"wall_slide",
 	&"WallJump": &"wall_jump",
 	&"Hurt": &"hurt",
+	&"Swoop": &"swoop",
+	&"WallClimb": &"wall_climb",
+}
+## Se a Forma não tiver a animação do estado, usa esta no lugar.
+const ANIMATION_FALLBACKS: Dictionary[StringName, StringName] = {
+	&"swoop": &"dash",
+	&"wall_climb": &"wall_slide",
 }
 ## Pose de tiro de cada estado (o braço vira canhão). Estados fora daqui
 ## (dash, dano) não mudam de pose ao atirar.
@@ -35,6 +43,7 @@ const SHOOT_ANIMATIONS: Dictionary[StringName, StringName] = {
 	&"Fall": &"shoot_air",
 	&"WallSlide": &"shoot_wall",
 	&"WallJump": &"shoot_air",
+	&"WallClimb": &"shoot_wall",
 }
 
 ## Periscópio: animação de subir (pescoço esticando) e de descer.
@@ -55,6 +64,15 @@ const INVINCIBLE_ALPHA: float = 0.3
 ## Tolerância (s) em que o dash ainda "conta" depois de acabar (ex.: para
 ## quebrar um bloco logo que o dash termina encostado nele).
 const DASH_IMPACT_GRACE: float = 0.1
+## Tag de habilidade da escalada (ver FormData.climb_speed).
+const WALL_CLIMB_ABILITY: StringName = &"wall_climb"
+## Quanto (px) a área que procura parede lisa encolhe em cima e embaixo,
+## para não contar o chão ou o teto encostados como parede.
+const WALL_PROBE_INSET: float = 2.0
+## Máximo de corpos olhados ao procurar a parede encostada.
+const WALL_PROBE_MAX_RESULTS: int = 8
+## Grupo do herói (inimigos como a torre acham o alvo por ele).
+const GROUP: StringName = &"player"
 ## Cria ações de input que faltarem num project.godot antigo (ex.: Xogot).
 const InputDefaults: GDScript = preload("res://entities/player/input_defaults.gd")
 
@@ -63,12 +81,46 @@ const InputDefaults: GDScript = preload("res://entities/player/input_defaults.gd
 @export var coyote_time: float = 0.1
 ## Tempo (s) em que um aperto de pulo antecipado fica guardado.
 @export var jump_buffer_time: float = 0.12
+## Tempo (s) em que ainda dá para dar wall-jump depois de soltar a parede
+## (ex.: apertou para longe da parede um instante antes do pulo).
+@export var wall_coyote_time: float = 0.1
+## Correção de quina: ao bater a cabeça (ou o corpo, no ar) só na quina de
+## um bloco, o herói escorrega até `corner_correction_px` para passar.
+@export var corner_correction_enabled: bool = true
+@export_range(0, 8) var corner_correction_px: int = 4
+## "Flutuada" no topo do pulo: segurando o pulo, a gravidade fica menor
+## enquanto a velocidade vertical estiver perto de zero.
+@export var apex_hang_enabled: bool = true
+## Abaixo desta velocidade vertical (px/s, para cima ou para baixo) é "topo".
+@export var apex_hang_threshold: float = 50.0
+## Gravidade no topo (1 = normal).
+@export_range(0.1, 1.0) var apex_gravity_multiplier: float = 0.5
+## Queda rápida: segurar para baixo caindo aumenta a gravidade e a
+## velocidade máxima de queda.
+@export var fast_fall_enabled: bool = true
+@export var fast_fall_gravity_multiplier: float = 1.5
+@export var fast_fall_speed_multiplier: float = 1.3
+@export_group("Impacto")
+## Congelada curtinha (hit-stop) ao tomar dano e ao acertar golpe forte.
+@export var hit_stop_enabled: bool = true
+@export var hit_stop_hurt_time: float = 0.06
+@export var hit_stop_melee_time: float = 0.05
+## Golpes com pelo menos este dano dão hit-stop (ex.: estocada, corte em X).
+@export var hit_stop_min_melee_damage: int = 3
+## Velocidade do jogo durante o hit-stop. Não usar 0: algum código divide
+## pelo delta (ex.: o Morcego) e quebraria.
+@export_range(0.01, 1.0) var hit_stop_time_scale: float = 0.05
+## Tremor de tela (px, s) ao tomar dano e no tiro de carga máxima.
+@export var hurt_shake: Vector2 = Vector2(4.0, 0.25)
+@export var charged_shot_shake: Vector2 = Vector2(2.0, 0.15)
 @export_group("Poses de ataque")
 ## Quanto tempo (s) a pose de tiro fica depois de cada tiro.
 @export var shoot_pose_time: float = 0.3
 @export_group("")
 ## Só a primeira Forma vem liberada; as outras dependem do GameState.
 @export var require_form_unlocks: bool = false
+## Mostra o nome do estado em cima do herói (ajuda a depurar).
+@export var show_state_label: bool = false
 
 ## Forma atual (quem decide é o FormComponent; o Player só aplica).
 var form: FormData
@@ -77,8 +129,20 @@ var facing: int = 1
 var air_dashes_left: int = 0
 ## Verdadeiro durante um dash-jump: no ar, anda na velocidade do dash.
 var is_dash_jumping: bool = false
+## Ainda pode dar rasante neste pulo (volta ao tocar o chão).
+var swoop_ready: bool = true
 
 var _coyote_timer: float = 0.0
+var _wall_coyote_timer: float = 0.0
+var _last_wall_side: int = 0
+## Velocidade de queda logo antes de tocar o chão (para a poeira do pouso).
+var _fall_speed_before_move: float = 0.0
+var _was_on_floor: bool = true
+var _hit_stop_active: bool = false
+## Hora (ms, tempo real) em que o hit-stop atual acaba.
+var _hit_stop_end_msec: int = 0
+## Conta os pedidos: só o timer do último pedido devolve a velocidade normal.
+var _hit_stop_serial: int = 0
 var _jump_buffer_timer: float = 0.0
 var _can_cut_jump: bool = false
 var _current_state_name: StringName = &""
@@ -105,9 +169,14 @@ var _periscope_down_timer: float = 0.0
 @onready var _melee: MeleeComponent = $Melee
 @onready var _sniper: SniperComponent = $Sniper
 @onready var _periscope: PeriscopeComponent = $Periscope
+@onready var _swoop_hitbox: HitboxComponent = $SwoopHitbox
+@onready var _swoop_shape: CollisionShape2D = $SwoopHitbox/CollisionShape2D
+@onready var _movement_fx: MovementFxComponent = $MovementFx
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
+	_state_label.visible = show_state_label
 	InputDefaults.ensure_actions()
 	_form_component.require_unlocks = require_form_unlocks
 	apply_form(_form_component.get_current_form())
@@ -127,6 +196,9 @@ func _ready() -> void:
 	_sniper.fired.connect(_on_fired)
 	_melee.swung.connect(_on_swung)
 	_melee.cancelled.connect(_on_swing_cancelled)
+	_melee.hitbox.hit_landed.connect(_on_melee_hit)
+	_movement_fx.player = self
+	_movement_fx.sprite = _sprite
 	EventBus.player_health_changed.emit.call_deferred(_health.current_health, _health.max_health)
 
 
@@ -139,18 +211,30 @@ func _physics_process(delta: float) -> void:
 	_state_machine.physics_update(delta)
 	_apply_melee_lock()
 	_apply_aim_lock()
+	_apply_corner_correction(delta)
+	_fall_speed_before_move = velocity.y
 	move_and_slide()
 	if is_dashing():
 		_dash_impact_timer = DASH_IMPACT_GRACE
 	else:
 		_dash_impact_timer = maxf(_dash_impact_timer - delta, 0.0)
 	_update_ground_status(delta)
+	_wall_coyote_timer = maxf(_wall_coyote_timer - delta, 0.0)
 	_shoot_pose_timer = maxf(_shoot_pose_timer - delta, 0.0)
 	_slash_pose_timer = maxf(_slash_pose_timer - delta, 0.0)
 	_update_periscope_pose(delta)
 	_update_animation()
+	_update_climb_animation()
 	# Na pose de mira o rifle se materializa na mão; fora dela, some.
 	_sniper.show_rifle(_sprite.visible and _sprite.animation == RIFLE_AIM)
+	_movement_fx.physics_update(delta)
+
+
+func _exit_tree() -> void:
+	# A sala pode recomeçar no meio de um hit-stop: o jogo volta ao normal.
+	if _hit_stop_active:
+		Engine.time_scale = 1.0
+		_hit_stop_active = false
 
 
 ## Aplica uma Forma: tamanho da colisão, visual e atributos.
@@ -190,6 +274,30 @@ func is_movement_locked() -> bool:
 	return _sniper.is_aiming() or _periscope.is_active()
 
 
+## Olhando pelo pescoço periscópio agora? (a câmera do herói para de
+## "olhar à frente" para o periscópio ter o alcance todo)
+func is_periscope_active() -> bool:
+	return _periscope.is_active()
+
+
+## A Forma tem rasante e ele está disponível agora?
+func can_swoop() -> bool:
+	return form.swoop_speed > 0.0 and swoop_ready and can_attack()
+
+
+## Liga/desliga o dano e a intocabilidade do rasante (o estado Swoop chama).
+func set_swoop_active(active: bool) -> void:
+	_health.invulnerable = active
+	_swoop_hitbox.active = active
+	if active:
+		_swoop_hitbox.reset_hits()
+		_swoop_hitbox.damage = form.swoop_damage
+		var shape: RectangleShape2D = RectangleShape2D.new()
+		shape.size = form.swoop_hitbox_size
+		_swoop_shape.shape = shape
+		_swoop_shape.position = Vector2(0.0, -form.body_size.y * 0.5)
+
+
 func is_dashing() -> bool:
 	return _current_state_name == PlayerState.DASH
 
@@ -198,6 +306,11 @@ func is_dashing() -> bool:
 ## Usado por obstáculos que reagem ao impacto do dash.
 func is_dash_impact() -> bool:
 	return is_dashing() or _dash_impact_timer > 0.0
+
+
+## A Forma atual escala paredes (garras cravadas segurando o especial)?
+func can_wall_climb() -> bool:
+	return form.climb_speed > 0.0 and has_ability(WALL_CLIMB_ABILITY) and can_attack()
 
 
 ## A Forma atual tem a habilidade (tag) pedida? Portões usam isto.
@@ -250,9 +363,25 @@ func get_air_speed() -> float:
 	return form.dash_speed if is_dash_jumping else form.run_speed
 
 
+## `max_fall_speed` < 0 = queda livre (com flutuada no topo e queda rápida).
 func apply_gravity(delta: float, max_fall_speed: float = -1.0) -> void:
-	var limit: float = form.max_fall_speed if max_fall_speed < 0.0 else max_fall_speed
-	velocity.y = minf(velocity.y + form.gravity * delta, limit)
+	var limit: float = max_fall_speed
+	var gravity_scale: float = 1.0
+	if limit < 0.0:
+		limit = form.max_fall_speed
+		if _is_apex_hang():
+			gravity_scale = apex_gravity_multiplier
+		elif is_fast_falling():
+			gravity_scale = fast_fall_gravity_multiplier
+			limit *= fast_fall_speed_multiplier
+	velocity.y = minf(velocity.y + form.gravity * gravity_scale * delta, limit)
+
+
+## Caindo e segurando para baixo (a mira do rifle usa cima/baixo: não conta).
+func is_fast_falling() -> bool:
+	return fast_fall_enabled and _current_state_name == PlayerState.FALL \
+		and velocity.y >= 0.0 and Input.is_action_pressed(&"move_down") \
+		and not _sniper.is_aiming()
 
 
 ## Existe um aperto de pulo guardado no buffer?
@@ -269,6 +398,7 @@ func start_jump(vertical_speed: float) -> void:
 	velocity.y = -vertical_speed
 	_jump_buffer_timer = 0.0
 	_coyote_timer = 0.0
+	_wall_coyote_timer = 0.0
 	_can_cut_jump = true
 
 
@@ -284,6 +414,27 @@ func is_touching_wall(side: int) -> bool:
 	return test_move(global_transform, Vector2(side * WALL_CHECK_DISTANCE, 0.0))
 
 
+## Dá para deslizar e dar wall-jump na parede do lado `side`? Precisa
+## encostar numa parede que não seja lisa (SmoothWall): na lisa as mãos
+## escorregam e só a escalada (garras) segura.
+func can_grip_wall(side: int) -> bool:
+	if not is_touching_wall(side):
+		return false
+	var body_shape: RectangleShape2D = _collision_shape.shape as RectangleShape2D
+	var probe: RectangleShape2D = RectangleShape2D.new()
+	probe.size = body_shape.size - Vector2(0.0, WALL_PROBE_INSET * 2.0)
+	var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
+	query.shape = probe
+	query.transform = _collision_shape.global_transform.translated(Vector2(side * WALL_CHECK_DISTANCE, 0.0))
+	query.collision_mask = collision_mask
+	query.exclude = [get_rid()]
+	for hit: Dictionary in get_world_2d().direct_space_state.intersect_shape(query, WALL_PROBE_MAX_RESULTS):
+		var collider: Node = hit.get("collider") as Node
+		if collider and not collider.is_in_group(SmoothWall.GROUP):
+			return true
+	return false
+
+
 ## Lado da parede encostada (-1, 1) ou 0. Prioriza o lado do input.
 func get_adjacent_wall() -> int:
 	var direction: int = get_input_direction()
@@ -296,6 +447,42 @@ func get_adjacent_wall() -> int:
 	return 0
 
 
+## Lado da parede para o wall-jump: a encostada agora ou, por um instante
+## (`wall_coyote_time`), a que o herói acabou de soltar. 0 = nenhuma.
+func get_wall_jump_side() -> int:
+	if not form.can_wall_jump:
+		return 0
+	var side: int = get_adjacent_wall()
+	if side != 0 and not can_grip_wall(side) and _current_state_name != PlayerState.WALL_CLIMB:
+		side = 0
+	if side == 0 and _wall_coyote_timer > 0.0:
+		side = _last_wall_side
+	return side
+
+
+## O estado WallSlide avisa a cada frame que está na parede.
+func mark_wall_contact(side: int) -> void:
+	_last_wall_side = side
+	_wall_coyote_timer = wall_coyote_time
+
+
+## Congela o jogo por um instante (hit-stop). Vários pedidos seguidos
+## valem pelo mais longo. Usa tempo real, então funciona com o jogo lento.
+func request_hit_stop(duration: float) -> void:
+	if not hit_stop_enabled or duration <= 0.0 or not is_inside_tree():
+		return
+	var end_msec: int = Time.get_ticks_msec() + int(duration * 1000.0)
+	if _hit_stop_active and end_msec <= _hit_stop_end_msec:
+		return
+	_hit_stop_end_msec = end_msec
+	_hit_stop_active = true
+	_hit_stop_serial += 1
+	Engine.time_scale = hit_stop_time_scale
+	# process_always, no idle e ignorando a escala de tempo.
+	get_tree().create_timer(duration, true, false, true).timeout.connect(
+		_on_hit_stop_timeout.bind(_hit_stop_serial))
+
+
 func _update_jump_buffer(delta: float) -> void:
 	if Input.is_action_just_pressed(&"jump"):
 		_jump_buffer_timer = jump_buffer_time
@@ -304,16 +491,62 @@ func _update_jump_buffer(delta: float) -> void:
 
 
 func _update_ground_status(delta: float) -> void:
-	if is_on_floor():
+	var on_floor: bool = is_on_floor()
+	if on_floor and not _was_on_floor:
+		_movement_fx.on_landed(_fall_speed_before_move)
+	_was_on_floor = on_floor
+	if on_floor:
 		_coyote_timer = coyote_time
 		air_dashes_left = form.max_air_dashes
 		is_dash_jumping = false
+		if _current_state_name != PlayerState.SWOOP:
+			swoop_ready = true
 		_can_cut_jump = false
 	else:
 		_coyote_timer = maxf(_coyote_timer - delta, 0.0)
 
 
 ## Vira o sprite (a arte olha para a direita) e move o "olho" do greybox.
+## Topo do pulo segurando o botão (só no ar, pulando ou caindo).
+func _is_apex_hang() -> bool:
+	if not apex_hang_enabled or absf(velocity.y) >= apex_hang_threshold:
+		return false
+	if not Input.is_action_pressed(&"jump"):
+		return false
+	return _current_state_name == PlayerState.JUMP or _current_state_name == PlayerState.FALL \
+		or _current_state_name == PlayerState.WALL_JUMP
+
+
+## Correção de quina (antes do move_and_slide):
+## - subindo e batendo a cabeça só na quina: escorrega para o lado;
+## - no ar, andando para o lado e batendo só na quina de cima de um bloco
+##   (o pé raspa na borda): sobe os poucos pixels e passa.
+func _apply_corner_correction(delta: float) -> void:
+	if not corner_correction_enabled or corner_correction_px <= 0 or is_on_floor():
+		return
+	var motion: Vector2 = velocity * delta
+	if velocity.y < 0.0:
+		var up: Vector2 = Vector2(0.0, motion.y)
+		if test_move(global_transform, up):
+			var preferred: int = int(signf(velocity.x)) if velocity.x != 0.0 else facing
+			for step: int in range(1, corner_correction_px + 1):
+				for side: int in [preferred, -preferred]:
+					var shift: Vector2 = Vector2(side * step, 0.0)
+					if not test_move(global_transform, shift) \
+							and not test_move(global_transform.translated(shift), up):
+						global_position.x += shift.x
+						return
+	if velocity.x != 0.0 and velocity.y >= 0.0:
+		var side_motion: Vector2 = Vector2(motion.x, 0.0)
+		if test_move(global_transform, side_motion):
+			for step: int in range(1, corner_correction_px + 1):
+				var lift: Vector2 = Vector2(0.0, -step)
+				if not test_move(global_transform, lift) \
+						and not test_move(global_transform.translated(lift), side_motion):
+					global_position.y -= step
+					return
+
+
 func _update_facing_visual() -> void:
 	_sprite.flip_h = facing < 0
 	_eye.position = Vector2(
@@ -348,7 +581,10 @@ func _pick_animation() -> StringName:
 		var shoot_animation: StringName = SHOOT_ANIMATIONS.get(_current_state_name, &"")
 		if _shoot_pose_timer > 0.0 and frames.has_animation(shoot_animation):
 			return shoot_animation
-	return STATE_ANIMATIONS.get(_current_state_name, &"idle")
+	var animation: StringName = STATE_ANIMATIONS.get(_current_state_name, &"idle")
+	if not frames.has_animation(animation):
+		animation = ANIMATION_FALLBACKS.get(animation, animation)
+	return animation
 
 
 ## `restart`: recomeça mesmo se já for a animação atual (golpe repetido).
@@ -374,14 +610,22 @@ func _update_animation(restart: bool = false) -> void:
 		_sprite.set_frame_and_progress(frame, progress)
 
 
+## Escalando: a animação só anda enquanto o herói se move na parede.
+func _update_climb_animation() -> void:
+	var still: bool = _current_state_name == PlayerState.WALL_CLIMB and velocity.is_zero_approx()
+	_sprite.speed_scale = 0.0 if still else 1.0
+
+
 func _on_state_changed(state_name: StringName) -> void:
 	_current_state_name = state_name
 	_state_label.text = String(state_name)
 	_update_animation()
 
 
-func _on_fired(_level: int) -> void:
+func _on_fired(level: int) -> void:
 	_shoot_pose_timer = shoot_pose_time
+	if level >= BusterComponent.MAX_CHARGE_LEVEL:
+		EventBus.screen_shake_requested.emit(charged_shot_shake.x, charged_shot_shake.y)
 	_update_animation()
 
 
@@ -438,8 +682,23 @@ func _on_form_change_denied(_form: FormData) -> void:
 
 
 func _on_damaged(_amount: int, from_position: Vector2) -> void:
+	EventBus.screen_shake_requested.emit(hurt_shake.x, hurt_shake.y)
+	request_hit_stop(hit_stop_hurt_time)
 	if not _health.is_dead():
 		_state_machine.transition_to(PlayerState.HURT, {"from_position": from_position})
+
+
+## Golpe forte acertou: congela um instante para o impacto "pesar".
+func _on_melee_hit(_hurtbox: HurtboxComponent) -> void:
+	if _melee.hitbox.damage >= hit_stop_min_melee_damage:
+		request_hit_stop(hit_stop_melee_time)
+
+
+func _on_hit_stop_timeout(serial: int) -> void:
+	if not _hit_stop_active or serial != _hit_stop_serial:
+		return
+	_hit_stop_active = false
+	Engine.time_scale = 1.0
 
 
 func _on_died() -> void:

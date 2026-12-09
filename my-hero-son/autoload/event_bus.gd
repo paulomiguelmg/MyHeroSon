@@ -26,6 +26,18 @@ signal boss_health_changed(current: int, maximum: int)
 @warning_ignore("unused_signal")
 signal boss_defeated(boss_id: StringName)
 
+## Pede um tremor de tela: `strength` em px, `duration` em segundos.
+## A câmera do herói (PlayerCamera) atende; chefes e explosões podem pedir.
+@warning_ignore("unused_signal")
+signal screen_shake_requested(strength: float, duration: float)
+
 ## Mensagem curta no centro da tela (avisos, Forma obtida...).
 @warning_ignore("unused_signal")
 signal hud_message(text: String)
+
+## O herói entrou numa sala (o mapa, quando existir, revela a sala).
+@warning_ignore("unused_signal")
+signal room_entered(room_path: String)
+## Um checkpoint novo foi ativado (sala + id da entrada onde o herói volta).
+@warning_ignore("unused_signal")
+signal checkpoint_activated(room_path: String, entry_id: StringName)

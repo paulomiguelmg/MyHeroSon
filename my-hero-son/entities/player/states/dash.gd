@@ -52,7 +52,7 @@ func _air_dash() -> void:
 	if player.is_on_floor():
 		change_state(get_ground_state())
 		return
-	if player.wants_jump() and player.form.can_wall_jump and player.get_adjacent_wall() != 0:
+	if player.wants_jump() and player.get_wall_jump_side() != 0:
 		change_state(WALL_JUMP)
 		return
 	if _timer <= 0.0 or player.is_on_wall():

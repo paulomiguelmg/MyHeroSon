@@ -37,9 +37,11 @@ func physics_update(delta: float) -> void:
 			if _timer <= 0.0:
 				_phase = Phase.LOCK
 				_timer = boss.lock_time
+				# estrelinha na boca do rifle: "travou, saia da linha"
+				boss.spawn_glint(boss.muzzle_offset, BossGiraffe.GLINT_COLOR)
 		Phase.LOCK:
 			# laser travado piscando: é a hora de sair da linha
-			boss.show_laser(_aim, int(_timer / 0.05) % 2 == 0)
+			boss.show_laser(_aim, true, int(_timer / 0.05) % 2 == 0)
 			if _timer <= 0.0:
 				boss.fire_shot(_aim)
 				_shots_left -= 1

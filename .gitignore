@@ -7,3 +7,6 @@ desktop.ini
 .DS_Store
 /build/
 __pycache__/
+
+# Cópias de trabalho dos agentes (worktrees do Claude Code)
+.claude/worktrees/

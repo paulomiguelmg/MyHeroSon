@@ -5,17 +5,47 @@ extends Boss
 ## As decisões ficam nos estados (pasta states/), como no Player.
 ##
 ## Robô-tigre bípede (ver reference/bosses/tiger/). Luta em pé:
-## canhão do braço e salto de longe, garras de perto. De vez em quando
-## cai sobre as 4 patas para a investida (bate na parede e fica tonto).
-## Com metade da vida fica furioso: mais rápido, pausas menores, o canhão
-## dá 2 tiros (baixo e alto) e o salto solta ondas de choque no chão.
+## pisão e salto de longe, garras de perto. De vez em quando cai sobre as
+## 4 patas para a investida (bate na parede e fica tonto).
+## Com metade da vida fica furioso: mais rápido, pausas menores, dá dois
+## pisões seguidos e o salto solta ondas de choque no chão.
+##
+## Animação: cada ataque tem antecipação -> ação -> recuperação, com
+## quadros intermediários (PixelLab). `play_pose(a, b)` toca `a` e emenda
+## `b` quando `a` acaba, para não haver troca seca de pose.
 
 const TELEGRAPH_COLOR: Color = Color(1.0, 0.35, 0.3)
 ## A área de dano por contato é um pouco menor que o corpo (mais justo).
 const CONTACT_SHRINK: float = 4.0
+## Parado: respiração com a cauda balançando (laço).
 const POSE_IDLE: StringName = &"idle"
+## Virada de lado: abaixa o corpo um instante e vira.
+const POSE_TURN: StringName = &"turn"
+## Inclina e cai sobre as 4 patas (aviso da investida e do salto) e o contrário.
+const POSE_DROP: StringName = &"drop"
+const POSE_STAND_UP: StringName = &"stand_up"
+## Abaixado sobre as 4 patas (parado) e correndo sobre as 4 patas (laço).
 const POSE_CROUCH: StringName = &"crouch"
-const POSE_CHARGE: StringName = &"charge"
+const POSE_RUN: StringName = &"run"
+## No ar, esticado para a frente (salto e queda da apresentação).
+const POSE_LEAP: StringName = &"leap"
+## Pisão: se ergue com as garras no alto, segura tremendo, bate no chão e levanta.
+const POSE_STOMP_RISE: StringName = &"stomp_rise"
+const POSE_STOMP_HOLD: StringName = &"stomp_hold"
+const POSE_STOMP_SLAM: StringName = &"stomp_slam"
+## Levantar depois de bater no chão (pisão e pouso do salto).
+const POSE_RECOVER: StringName = &"recover"
+## Garra: ergue (aviso), corta e volta.
+const POSE_CLAW_WINDUP: StringName = &"claw_windup"
+const POSE_CLAW_STRIKE: StringName = &"claw_strike"
+const POSE_CLAW_RECOVER: StringName = &"claw_recover"
+## Derrota: desaba (o levantar ao contrário).
+const POSE_COLLAPSE: StringName = &"collapse"
+## Cor do brilho de aviso (âmbar, a cor das garras e da onda).
+const GLINT_COLOR: Color = Color(1.0, 0.75, 0.25)
+const SPARK_COLOR: Color = Color(1.0, 0.8, 0.45)
+## Cor da poeira das faíscas de chão.
+const DUST_COLOR: Color = Color(0.7, 0.68, 0.75)
 
 @export_group("Comportamento")
 ## Pausa (s) entre ataques.
@@ -23,8 +53,14 @@ const POSE_CHARGE: StringName = &"charge"
 @export var enraged_idle_time: float = 0.45
 ## Distância (px) em que prefere atacar com as garras.
 @export var claw_range: float = 80.0
-## Tempo (s) da apresentação antes da luta.
+## Tempo (s) da apresentação depois de pousar (levanta e ruge).
 @export var intro_time: float = 1.2
+## Tempo (s) do rugido no fim da apresentação (garras no alto).
+@export var intro_roar_time: float = 0.55
+## Reação (s) antes de virar quando o herói passa para o outro lado.
+@export var turn_delay: float = 0.15
+## Duração (s) da pose de virada.
+@export var turn_time: float = 0.14
 
 @export_group("Postura")
 ## Colisão em pé e sobre 4 patas (origem nos pés).
@@ -35,47 +71,89 @@ const POSE_CHARGE: StringName = &"charge"
 @export var dash_telegraph_time: float = 0.5
 @export var enraged_dash_telegraph_time: float = 0.35
 @export var dash_speed: float = 330.0
+## Tempo (s) para chegar à velocidade máxima (arrancada).
+@export var dash_accel_time: float = 0.22
+## Frenagem (px/s²) quando a corrida acaba sem bater: escorrega soltando poeira.
+@export var dash_brake_decel: float = 900.0
 @export var dash_damage: int = 3
 ## Segurança: tempo máximo (s) correndo.
 @export var dash_max_time: float = 3.0
+## Distância (px) que o corpo anda em um ciclo da corrida (8 quadros).
+## A animação acelera junto com a velocidade para as patas não deslizarem.
+@export var run_stride: float = 96.0
+## Uma nuvem de poeira a cada tantos px de escorregão.
+@export var skid_dust_spacing: float = 20.0
 ## Tempo (s) tonto depois de bater na parede.
 @export var stun_time: float = 0.8
 @export var stun_bounce_speed: float = 60.0
+## Balanço (px) e ritmo (s) do corpo tonto, e estrelinhas sobre a cabeça.
+@export var stun_wobble_distance: float = 2.0
+@export var stun_wobble_period: float = 0.3
+@export var stun_star_point: Vector2 = Vector2(20, -80)
 
 @export_group("Salto")
 @export var pounce_telegraph_time: float = 0.35
 @export var pounce_jump_velocity: float = 520.0
 @export var pounce_max_horizontal_speed: float = 300.0
+## Segurança: tempo máximo (s) no ar.
+@export var pounce_max_time: float = 2.0
+## Assentar (s) depois do pouso: janela para o herói bater.
+@export var pounce_recover_time: float = 0.45
+## Tremor de tela ao pousar (px, s).
+@export var pounce_shake_strength: float = 3.0
+@export var pounce_shake_time: float = 0.25
 @export var shockwave_scene: PackedScene
 
-@export_group("Canhão")
-@export var cannon_shot_scene: PackedScene
-@export var cannon_telegraph_time: float = 0.55
-@export var enraged_cannon_telegraph_time: float = 0.4
-@export var cannon_shot_interval: float = 0.5
-@export var cannon_recover_time: float = 0.4
-## Distância (px) do centro do chefe até a boca do canhão.
-@export var cannon_muzzle_x: float = 54.0
-## Altura (px acima do chão) do tiro baixo (pular por cima)...
-@export var cannon_low_height: float = 30.0
-## ...e do tiro alto (passa por cima do herói em pé).
-@export var cannon_high_height: float = 66.0
+@export_group("Pisão")
+## Onda de energia que corre pelo chão (pule por cima).
+@export var quake_wave_scene: PackedScene
+## Aviso (s): se ergue com as garras no alto antes de bater.
+@export var stomp_telegraph_time: float = 0.55
+@export var enraged_stomp_telegraph_time: float = 0.42
+## Descida (s) das garras até o chão (o impacto vem no fim).
+@export var stomp_slam_time: float = 0.12
+## Assentar (s) depois do pisão: janela para o herói bater.
+@export var stomp_recover_time: float = 0.6
+## Furioso: pausa (s) entre o primeiro impacto e o segundo aviso.
+## O intervalo entre as duas ondas precisa dar tempo de pousar de um pulo.
+@export var stomp_followup_time: float = 0.3
+## Aviso (s) do segundo pisão (furioso), mais curto que o primeiro.
+@export var stomp_followup_telegraph_time: float = 0.42
+## Onde a onda nasce (px à frente da origem, nas mãos da pose do pisão).
+@export var stomp_wave_offset_x: float = 36.0
+## Onde brilha o aviso (nas garras erguidas da pose `stomp_rise`).
+@export var stomp_glint_point: Vector2 = Vector2(4, -146)
+@export var stomp_shake_strength: float = 4.0
+@export var stomp_shake_time: float = 0.3
 
 @export_group("Garras")
-@export var claw_telegraph_time: float = 0.25
+@export var claw_telegraph_time: float = 0.35
 @export var claw_active_time: float = 0.15
 @export var claw_recover_time: float = 0.35
 @export var claw_lunge_speed: float = 120.0
+## Risco das garras (efeito) e onde ele aparece (olhando para a direita).
+@export var claw_swipe_scene: PackedScene
+@export var claw_swipe_offset: Vector2 = Vector2(40, -56)
+## Onde brilha o aviso da garra (na garra erguida da pose `claw_windup`).
+@export var claw_glint_point: Vector2 = Vector2(34, -132)
+
+@export_group("Impactos")
+## Poeira grande (pisão, pouso, arrancada e frenagem).
+@export var dust_scene: PackedScene
+## Tremor de tela ao bater na parede na investida (px, s).
+@export var wall_hit_shake_strength: float = 4.0
+@export var wall_hit_shake_time: float = 0.3
 
 var _base_contact_damage: int = 0
 var _on_all_fours: bool = false
+## Animação que entra quando a atual acabar (vazio = nenhuma).
+var _queued_pose: StringName = &""
 
 @onready var contact_hitbox: HitboxComponent = $ContactHitbox
 @onready var claw_hitbox: HitboxComponent = $ClawHitbox
 @onready var _visual: Node2D = $Visual
 @onready var _sprite: AnimatedSprite2D = $Visual/Sprite
-@onready var _cannon_glow: ColorRect = $Visual/CannonGlow
-@onready var _claw_visual: ColorRect = $Visual/Claw
+@onready var _sprite_base_position: Vector2 = _sprite.position
 @onready var _body_shape: CollisionShape2D = $CollisionShape2D
 @onready var _hurtbox_shape: CollisionShape2D = $Hurtbox/CollisionShape2D
 @onready var _contact_shape: CollisionShape2D = $ContactHitbox/CollisionShape2D
@@ -86,15 +164,17 @@ var _on_all_fours: bool = false
 func _ready() -> void:
 	super()
 	flash_target = _sprite
+	shake_target = _visual
 	for child: Node in _state_machine.get_children():
 		var state: BossTigerState = child as BossTigerState
 		if state:
 			state.boss = self
 	_base_contact_damage = contact_hitbox.damage
 	set_claw_active(false)
-	set_cannon_glow(false)
 	_apply_posture()
 	set_facing(facing)
+	_state_label.visible = show_state_label
+	_sprite.animation_finished.connect(_on_animation_finished)
 	_state_machine.state_changed.connect(_on_state_changed)
 	_state_machine.start()
 
@@ -121,10 +201,15 @@ func set_claw_active(on: bool) -> void:
 	claw_hitbox.active = on
 	if on:
 		claw_hitbox.reset_hits()
-	_claw_visual.visible = on
+	if on and claw_swipe_scene:
+		var swipe: OneShotEffect = claw_swipe_scene.instantiate() as OneShotEffect
+		swipe.global_position = to_world_point(claw_swipe_offset)
+		swipe.face(facing)
+		get_parent().add_child(swipe)
 
 
-## Em pé (padrão) ou sobre as 4 patas (investida). Troca visual e colisão.
+## Em pé (padrão) ou sobre as 4 patas (investida). Troca a colisão; a pose
+## fica por conta do estado (para poder ter transição).
 func set_on_all_fours(on: bool) -> void:
 	if on == _on_all_fours:
 		return
@@ -136,25 +221,46 @@ func is_on_all_fours() -> bool:
 	return _on_all_fours
 
 
-## Pose do sprite: &"idle" (em pé), &"crouch" (inclinado, aviso da investida)
-## ou &"charge" (abaixado, correndo).
+## Pose do sprite (uma das POSE_*). Não reinicia se já estiver tocando.
 func set_pose(pose: StringName) -> void:
-	if _sprite.animation != pose:
+	_queued_pose = &""
+	if _sprite.animation != pose or not _sprite.is_playing():
 		_sprite.play(pose)
 
 
-func set_cannon_glow(on: bool) -> void:
-	_cannon_glow.visible = on
+## Toca `pose` do começo e, quando acabar, emenda `then` (se houver).
+## `duration` > 0 ajusta a velocidade para a animação durar esse tempo (s).
+func play_pose(pose: StringName, then: StringName = &"", duration: float = 0.0) -> void:
+	_sprite.speed_scale = 1.0
+	if duration > 0.0:
+		var frames: SpriteFrames = _sprite.sprite_frames
+		var natural: float = frames.get_frame_count(pose) / frames.get_animation_speed(pose)
+		_sprite.speed_scale = natural / duration
+	_sprite.play(pose)
+	_sprite.frame = 0
+	_queued_pose = then
 
 
-## Dispara um tiro reto na altura pedida (px acima do chão).
-func fire_cannon_shot(height: float) -> void:
-	if cannon_shot_scene == null:
-		return
-	var shot: Projectile = cannon_shot_scene.instantiate() as Projectile
-	shot.direction = facing
-	shot.global_position = global_position + Vector2(facing * cannon_muzzle_x, -height)
-	get_parent().add_child(shot)
+func get_pose() -> StringName:
+	return _sprite.animation
+
+
+## Velocidade da animação (1 = normal). A corrida usa para casar a passada.
+func set_pose_speed(scale_value: float) -> void:
+	_sprite.speed_scale = scale_value
+
+
+## Casa a animação de corrida com a velocidade real (patas presas ao chão).
+func sync_run_animation(speed: float) -> void:
+	var frames: SpriteFrames = _sprite.sprite_frames
+	var cycle_fps: float = frames.get_animation_speed(POSE_RUN) / frames.get_frame_count(POSE_RUN)
+	# ciclos por segundo pedidos pela velocidade ÷ ciclos por segundo da animação
+	_sprite.speed_scale = (absf(speed) / run_stride) / cycle_fps
+
+
+## Desloca o desenho (px) sem mexer na física (balanço do tonto).
+func set_sprite_offset(offset: Vector2) -> void:
+	_sprite.position = _sprite_base_position + offset.round()
 
 
 ## Durante a investida o contato machuca mais.
@@ -173,18 +279,74 @@ func spawn_shockwaves() -> void:
 		var wave: Projectile = shockwave_scene.instantiate() as Projectile
 		wave.direction = direction
 		wave.global_position = global_position
-		get_parent().add_child(wave)
+		add_projectile(wave)
+
+
+## Pisão: bate no chão. Tremor, poeira, faíscas e a onda que corre pelo chão
+## para o lado em que ele olha.
+func stomp_impact() -> void:
+	request_screen_shake(stomp_shake_strength, stomp_shake_time)
+	shake(2.0, 0.15)
+	var hands: Vector2 = to_world_point(Vector2(stomp_wave_offset_x, 0.0))
+	spawn_dust(hands)
+	spawn_sparks(hands + Vector2(0.0, -2.0), Vector2(facing, -1.0), SPARK_COLOR, 10)
+	spawn_sparks(hands + Vector2(0.0, -2.0), Vector2(-facing, -1.0), DUST_COLOR, 6)
+	spawn_quake_wave()
+
+
+## Solta a onda de energia pelo chão, das mãos para a frente.
+func spawn_quake_wave() -> Projectile:
+	if quake_wave_scene == null:
+		return null
+	var wave: Projectile = quake_wave_scene.instantiate() as Projectile
+	wave.direction = facing
+	wave.global_position = to_world_point(Vector2(stomp_wave_offset_x, 0.0))
+	add_projectile(wave)
+	return wave
+
+
+## Nuvem de poeira grande num ponto do chão (mundo).
+func spawn_dust(point: Vector2, direction: int = 0) -> void:
+	if dust_scene == null:
+		return
+	var dust: OneShotEffect = dust_scene.instantiate() as OneShotEffect
+	dust.global_position = point
+	if direction != 0:
+		dust.face(direction)
+	get_parent().add_child(dust)
+
+
+## Pousou de um salto: tremor e poeira nos pés.
+func land_impact() -> void:
+	request_screen_shake(pounce_shake_strength, pounce_shake_time)
+	shake(2.0, 0.12)
+	spawn_dust(global_position)
+	for side: int in [-1, 1]:
+		spawn_sparks(global_position + Vector2(side * 16.0, -2.0), Vector2(side, -0.6), DUST_COLOR, 6)
+
+
+## Bateu na parede na investida: tremor forte e faíscas na parede.
+func wall_impact() -> void:
+	request_screen_shake(wall_hit_shake_strength, wall_hit_shake_time)
+	spawn_sparks(to_world_point(Vector2(all_fours_body_size.x / 2.0, -36.0)), Vector2(-facing, -0.5), SPARK_COLOR, 12)
 
 
 func _apply_posture() -> void:
 	var size: Vector2 = all_fours_body_size if _on_all_fours else standing_body_size
-	set_pose(POSE_CHARGE if _on_all_fours else POSE_IDLE)
 	# As formas ficam com a base nos pés (origem do chefe).
 	for shape_node: CollisionShape2D in [_body_shape, _hurtbox_shape, _contact_shape]:
 		var rect: RectangleShape2D = shape_node.shape as RectangleShape2D
 		var shrink: float = CONTACT_SHRINK if shape_node == _contact_shape else 0.0
 		rect.size = size - Vector2(shrink, shrink)
 		shape_node.position = Vector2(0.0, -size.y / 2.0)
+
+
+func _on_animation_finished() -> void:
+	if _queued_pose != &"":
+		var next: StringName = _queued_pose
+		_queued_pose = &""
+		_sprite.speed_scale = 1.0
+		_sprite.play(next)
 
 
 func _on_died() -> void:

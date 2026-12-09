@@ -1,6 +1,7 @@
 extends BossGiraffeState
 
-## Pisão: empina (aviso), bate as patas da frente no chão e depois trota
+## Pisão: firma o corpo e ergue a pata (aviso, `stomp_up`), bate a pata no
+## chão (o corpo afunda com o peso e assenta, pose `land`) e depois trota
 ## para longe. Pega quem está na frente e embaixo da barriga.
 ## Furiosa: o pisão solta ondas de choque para os dois lados (pule).
 
@@ -15,6 +16,7 @@ func enter(_previous_state: StringName, _data: Dictionary) -> void:
 	boss.face_target()
 	boss.set_pose(BossGiraffe.POSE_STOMP)
 	boss.set_telegraph(true)
+	boss.spawn_glint(boss.stomp_glint_point, BossGiraffe.GLINT_COLOR)
 	_phase = Phase.TELEGRAPH
 	_timer = boss.stomp_telegraph_time
 
@@ -28,8 +30,8 @@ func physics_update(delta: float) -> void:
 	match _phase:
 		Phase.TELEGRAPH:
 			boss.set_telegraph(false)
-			boss.set_pose(BossGiraffe.POSE_IDLE)
 			boss.set_stomp_active(true)
+			boss.ground_impact()
 			if boss.is_enraged():
 				boss.spawn_shockwaves()
 			_phase = Phase.ACTIVE

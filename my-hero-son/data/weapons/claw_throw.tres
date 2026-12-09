@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BusterData" format=3]
+
+[ext_resource type="Script" path="res://resources/buster_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://entities/projectiles/claw_shot.tscn" id="2_shot"]
+[ext_resource type="PackedScene" path="res://entities/effects/claw_flash.tscn" id="3_flash"]
+
+[resource]
+script = ExtResource("1_data")
+shot_scene = ExtResource("2_shot")
+muzzle_flash_scene = ExtResource("3_flash")
+max_small_shots = 3
+fire_cooldown = 0.12
+charge_level_1_time = 0.5
+charge_level_2_time = 1.25
+charge_colors = Array[Color]([Color(1, 0.55, 0.12, 1), Color(1, 0.72, 0.22, 1), Color(1, 0.96, 0.84, 1)])
+shot_damage = Array[int]([1, 2, 4])
+shot_size = Array[Vector2]([Vector2(12, 20), Vector2(22, 22), Vector2(34, 34)])
+shot_speed = Array[float]([340.0, 320.0, 300.0])
+pierce_level = 1

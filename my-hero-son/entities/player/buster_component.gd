@@ -7,11 +7,17 @@ extends Node2D
 ## - Soltar carregado: tiro médio (nível 1) ou grande (nível 2).
 ## Funciona em qualquer estado, menos tomando dano.
 ## Avisa o Player com `fired` para ele mostrar a pose de tiro.
+##
+## Os valores exportados aqui são o canhão padrão do Miguel. Uma Forma com
+## `FormData.buster` troca tudo isso (ex.: grito sônico da Forma Morcego,
+## com menos tiros, espera entre eles e revoada de morcegos na carga máxima).
 
 ## Saiu um tiro (0 = normal, 1 = médio, 2 = grande).
 signal fired(level: int)
 
 const SMALL_SHOT_GROUP: StringName = &"player_small_shot"
+## Nível da carga máxima (o tiro grande, ou a revoada do Morcego).
+const MAX_CHARGE_LEVEL: int = 2
 ## Animação do sprite do tiro para cada nível.
 const SHOT_ANIMATIONS: Array[StringName] = [&"small", &"medium", &"large"]
 ## Quantas faíscas giram em volta durante a carga.
@@ -52,12 +58,29 @@ const CHARGE_SPARK_SIZE: float = 2.0
 @export var muzzle_offset: Vector2 = Vector2(16.0, -28.0)
 
 var _charging: bool = false
+## Canhão padrão (montado no _ready com os valores exportados acima).
+var _default_data: BusterData
+var _cooldown: float = 0.0
 var _charge_time: float = 0.0
 var _blink_timer: float = 0.0
 var _blink_on: bool = false
 
 
+func _ready() -> void:
+	_default_data = BusterData.new()
+	_default_data.shot_scene = shot_scene
+	_default_data.muzzle_flash_scene = muzzle_flash_scene
+	_default_data.max_small_shots = max_small_shots
+	_default_data.charge_level_1_time = charge_level_1_time
+	_default_data.charge_level_2_time = charge_level_2_time
+	_default_data.charge_colors = [charge_start_color, charge_level_1_color, charge_level_2_color]
+	_default_data.shot_damage = shot_damage
+	_default_data.shot_size = shot_size
+	_default_data.shot_speed = shot_speed
+
+
 func _physics_process(delta: float) -> void:
+	_cooldown = maxf(_cooldown - delta, 0.0)
 	# Forma com rifle de precisão: quem atira é o SniperComponent.
 	if not player.can_attack() or (player.form and player.form.sniper):
 		_stop_charge()
@@ -80,11 +103,19 @@ func _physics_process(delta: float) -> void:
 func get_charge_level() -> int:
 	if not _charging:
 		return 0
-	if _charge_time >= charge_level_2_time:
-		return 2
-	if _charge_time >= charge_level_1_time:
+	var data: BusterData = get_data()
+	if _charge_time >= data.charge_level_2_time:
+		return MAX_CHARGE_LEVEL
+	if _charge_time >= data.charge_level_1_time:
 		return 1
 	return 0
+
+
+## Tiro da Forma atual (ou o canhão padrão, se ela não tiver um próprio).
+func get_data() -> BusterData:
+	if player.form and player.form.buster:
+		return player.form.buster
+	return _default_data
 
 
 ## Boca do canhão em relação aos pés, já virada para onde o herói olha.
@@ -97,33 +128,54 @@ func get_muzzle_position() -> Vector2:
 
 
 func _fire(level: int) -> void:
-	if level == 0 and get_tree().get_nodes_in_group(SMALL_SHOT_GROUP).size() >= max_small_shots:
-		return
+	var data: BusterData = get_data()
+	if level == 0:
+		if _cooldown > 0.0 or get_tree().get_nodes_in_group(SMALL_SHOT_GROUP).size() >= data.max_small_shots:
+			return
+		_cooldown = data.fire_cooldown
 	var muzzle: Vector2 = get_muzzle_position()
-	var shot: Projectile = shot_scene.instantiate() as Projectile
+	if level == 2 and data.swarm_scene:
+		_release_swarm(data, muzzle)
+	else:
+		_spawn_shot(data, level, muzzle)
+	_spawn_muzzle_flash(data, muzzle)
+	fired.emit(level)
+
+
+func _spawn_shot(data: BusterData, level: int, muzzle: Vector2) -> void:
+	var shot: Projectile = data.shot_scene.instantiate() as Projectile
 	shot.direction = player.facing
-	shot.speed = shot_speed[level]
-	shot.pierce = level == 2
+	shot.speed = data.shot_speed[level]
+	shot.pierce = level >= data.pierce_level
 	shot.global_position = player.global_position + muzzle
 	if level == 0:
 		shot.add_to_group(SMALL_SHOT_GROUP)
 	player.get_parent().add_child(shot)
-	shot.hitbox.damage = shot_damage[level]
+	shot.hitbox.damage = data.shot_damage[level]
 	var hit_shape: RectangleShape2D = RectangleShape2D.new()
-	hit_shape.size = shot_size[level]
+	hit_shape.size = data.shot_size[level]
 	(shot.hitbox.get_node("CollisionShape2D") as CollisionShape2D).shape = hit_shape
 	var visual: AnimatedSprite2D = shot.get_node("Visual") as AnimatedSprite2D
 	visual.flip_h = player.facing < 0
 	visual.play(SHOT_ANIMATIONS[level])
-	_spawn_muzzle_flash(muzzle)
-	fired.emit(level)
+
+
+## Carga máxima com revoada: solta vários (ex.: morceguinhos) em leque.
+func _release_swarm(data: BusterData, muzzle: Vector2) -> void:
+	for i: int in data.swarm_count:
+		var t: float = 0.5 if data.swarm_count < 2 else float(i) / (data.swarm_count - 1)
+		var angle: float = deg_to_rad(lerpf(-data.swarm_spread, data.swarm_spread, t) * 0.5)
+		var bat: Node2D = data.swarm_scene.instantiate() as Node2D
+		bat.set(&"direction", Vector2(player.facing, 0.0).rotated(angle * player.facing))
+		bat.global_position = player.global_position + muzzle
+		player.get_parent().add_child(bat)
 
 
 ## O clarão é filho do canhão, então acompanha o herói enquanto some.
-func _spawn_muzzle_flash(muzzle: Vector2) -> void:
-	if muzzle_flash_scene == null:
+func _spawn_muzzle_flash(data: BusterData, muzzle: Vector2) -> void:
+	if data.muzzle_flash_scene == null:
 		return
-	var flash: OneShotEffect = muzzle_flash_scene.instantiate() as OneShotEffect
+	var flash: OneShotEffect = data.muzzle_flash_scene.instantiate() as OneShotEffect
 	flash.position = muzzle
 	flash.face(player.facing)
 	add_child(flash)
@@ -143,12 +195,7 @@ func _is_charge_visible() -> bool:
 
 
 func _get_charge_color() -> Color:
-	match get_charge_level():
-		2:
-			return charge_level_2_color
-		1:
-			return charge_level_1_color
-	return charge_start_color
+	return get_data().charge_colors[get_charge_level()]
 
 
 ## Pisca o herói na cor da carga e redesenha as faíscas.

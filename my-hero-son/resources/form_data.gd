@@ -16,6 +16,8 @@ extends Resource
 ## Boca do canhão em cada pose de tiro (animação → posição em relação aos
 ## pés, olhando para a direita). Sem entrada, o canhão usa a posição padrão.
 @export var muzzle_offsets: Dictionary[StringName, Vector2] = {}
+## Cor do rastro (afterimage) do dash e do rasante: a energia da Forma.
+@export var trail_color: Color = Color(1.0, 0.25, 0.3, 0.8)
 
 @export_group("Corpo")
 ## Tamanho da colisão em pixels (largura, altura). A origem fica nos pés.
@@ -61,6 +63,10 @@ extends Resource
 ## Golpe no ar desta Forma. Vazio = usa o padrão do herói.
 @export var melee_air_attack: MeleeAttackData
 
+@export_group("Tiro do braço")
+## Tiro desta Forma (ex.: grito sônico). Vazio = canhão padrão do Miguel.
+@export var buster: BusterData
+
 @export_group("Rifle e periscópio")
 ## Rifle de precisão desta Forma. Vazio = usa o canhão do braço.
 @export var sniper: SniperData
@@ -68,6 +74,29 @@ extends Resource
 ## periscópio"). 0 = a Forma não tem periscópio.
 @export var periscope_distance: float = 0.0
 
+@export_group("Rasante")
+## Velocidade para a frente do rasante (px/s). 0 = a Forma não tem rasante.
+@export var swoop_speed: float = 0.0
+## Duração do "V" (s): metade descendo, metade subindo.
+@export var swoop_duration: float = 0.5
+## Velocidade vertical no começo (descendo) e no fim (subindo), px/s.
+@export var swoop_drop_speed: float = 300.0
+## Dano do corpo durante o rasante (o herói fica intocável).
+@export var swoop_damage: int = 3
+## Área de dano do rasante (largura, altura), em volta do corpo.
+@export var swoop_hitbox_size: Vector2 = Vector2(32.0, 40.0)
+
+@export_group("Escalada")
+## Velocidade subindo a parede com as garras cravadas (px/s), segurando o
+## especial na parede. 0 = a Forma não escala (só faz wall-slide).
+## A Forma também precisa da tag `&"wall_climb"` em `abilities`.
+@export var climb_speed: float = 0.0
+## Velocidade descendo a parede escalando (px/s).
+@export var climb_down_speed: float = 0.0
+
 @export_group("Habilidades")
-## Tags de exploração (ex.: &"break_blocks"). Portões checam estas tags.
+## Tags de exploração (ex.: &"wall_climb"). Portões checam estas tags.
 @export var abilities: Array[StringName] = []
+## O que o botão especial faz nesta Forma (aparece na lista de controles da
+## pausa). Vazio = a Forma não tem especial.
+@export var special_hint: String = ""

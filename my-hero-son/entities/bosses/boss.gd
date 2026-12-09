@@ -5,17 +5,25 @@ extends CharacterBody2D
 ## para onde olha, fúria, apresentação na HUD e vitória). Cada chefe
 ## (BossTiger, BossGiraffe...) herda daqui e cuida do próprio corpo e ataques.
 ## A BossArena só conversa com esta parte comum.
+## Também cuida do "suco" comum: piscar branco e tremer ao levar dano,
+## brilho de aviso de ataque, tremor de tela e a derrota com explosões.
 
 ## Derrotado (depois da animação de morte).
 signal defeated
 
 const HIT_FLASH_COLOR: Color = Color(2.5, 2.5, 2.5)
 const HIT_FLASH_TIME: float = 0.08
+## Grupo dos projéteis e ondas dos chefes (somem quando o chefe é derrotado,
+## para nada acertar o herói durante a vitória).
+const PROJECTILE_GROUP: StringName = &"boss_projectile"
+const EXPLOSION_SCENE: PackedScene = preload("res://entities/effects/explosion.tscn")
 
 @export var boss_id: StringName = &""
 @export var display_name: String = ""
 ## Forma que o herói ganha ao vencer (vazio = nenhuma ainda).
 @export var reward_form: FormData
+## Mostra o nome do estado em cima do chefe (só para depurar).
+@export var show_state_label: bool = false
 
 @export_group("Física")
 @export var gravity: float = 1350.0
@@ -26,6 +34,29 @@ const HIT_FLASH_TIME: float = 0.08
 @export_range(0.0, 1.0) var enrage_health_ratio: float = 0.5
 @export var enraged_speed_multiplier: float = 1.25
 
+@export_group("Impacto")
+## Tremida (px) do desenho ao levar dano e quanto tempo (s) dura.
+@export var hit_shake_distance: float = 2.0
+@export var hit_shake_time: float = 0.1
+
+@export_group("Derrota")
+## Tempo (s) piscando e soltando explosões antes de sumir.
+@export var defeat_time: float = 1.8
+## Uma explosão pequena a cada tantos segundos.
+@export var defeat_explosion_interval: float = 0.12
+## Ritmo (s) do pisca-pisca branco.
+@export var defeat_blink_time: float = 0.06
+## Tempo (s) sumindo (transparente) depois da explosão final.
+@export var defeat_fade_time: float = 0.45
+## Onde as explosões aparecem (em volta da origem, olhando para a direita).
+@export var defeat_area: Rect2 = Rect2(-32, -96, 64, 88)
+## Tamanho (px) das explosões pequenas e da final.
+@export var defeat_explosion_radius: float = 14.0
+@export var defeat_final_radius: float = 34.0
+## Tremor de tela durante a derrota (força em px e duração em s, a final).
+@export var defeat_shake_strength: float = 2.0
+@export var defeat_final_shake_strength: float = 6.0
+
 ## 1 = direita, -1 = esquerda.
 var facing: int = -1
 ## Quem o chefe persegue (a arena preenche).
@@ -35,6 +66,16 @@ var last_attack: StringName = &""
 var repeat_count: int = 0
 ## O que pisca branco ao levar dano (o chefe filho preenche).
 var flash_target: CanvasItem
+## O que treme ao levar dano e some na derrota (o "Visual" do chefe filho).
+var shake_target: Node2D
+
+var _shake_timer: float = 0.0
+var _shake_strength: float = 0.0
+var _shake_base: Vector2 = Vector2.ZERO
+var _defeat_timer: float = 0.0
+var _defeat_explosion_timer: float = 0.0
+var _defeat_fade_timer: float = 0.0
+var _defeat_fading: bool = false
 
 @onready var health: HealthComponent = $HealthComponent
 
@@ -43,6 +84,17 @@ func _ready() -> void:
 	health.damaged.connect(_on_damaged)
 	health.health_changed.connect(_on_health_changed)
 	health.died.connect(_on_died)
+
+
+func _process(delta: float) -> void:
+	if shake_target == null or _shake_timer <= 0.0:
+		return
+	_shake_timer -= delta
+	if _shake_timer <= 0.0:
+		shake_target.position = _shake_base
+		return
+	var jitter := Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _shake_strength
+	shake_target.position = _shake_base + jitter.round()
 
 
 func apply_gravity(delta: float) -> void:
@@ -89,6 +141,113 @@ func pick_attack(options: Array[StringName], max_repeats: int) -> StringName:
 	return choice
 
 
+## Faz o desenho do chefe tremer (`strength` px por `duration` s).
+func shake(strength: float, duration: float) -> void:
+	if shake_target == null:
+		return
+	if _shake_timer <= 0.0:
+		_shake_base = shake_target.position
+	_shake_strength = maxf(strength, _shake_strength if _shake_timer > 0.0 else 0.0)
+	_shake_timer = maxf(duration, _shake_timer)
+
+
+## Pede um tremor de tela (impactos fortes). Só funciona se o EventBus
+## tiver o sinal `screen_shake_requested` (criado pela câmera do jogo).
+func request_screen_shake(strength: float, duration: float) -> void:
+	if EventBus.has_signal(&"screen_shake_requested"):
+		EventBus.emit_signal(&"screen_shake_requested", strength, duration)
+
+
+## Ponto do chefe (olhando para a direita) convertido para o mundo,
+## espelhando conforme o lado para onde ele olha.
+func to_world_point(local_point: Vector2) -> Vector2:
+	return global_position + Vector2(local_point.x * facing, local_point.y)
+
+
+## Brilho de aviso ("vai atacar daqui") num ponto do chefe.
+func spawn_glint(local_point: Vector2, color: Color) -> void:
+	var glint: BossGlint = BossGlint.create(color)
+	glint.global_position = to_world_point(local_point)
+	get_parent().add_child(glint)
+
+
+## Faíscas que espirram de `point` (mundo) na direção pedida.
+func spawn_sparks(point: Vector2, direction: Vector2, spark_color: Color, amount: int = 10) -> void:
+	var sparks := CPUParticles2D.new()
+	sparks.one_shot = true
+	sparks.explosiveness = 1.0
+	sparks.amount = amount
+	sparks.lifetime = 0.35
+	sparks.direction = direction
+	sparks.spread = 45.0
+	sparks.initial_velocity_min = 90.0
+	sparks.initial_velocity_max = 200.0
+	sparks.gravity = Vector2(0.0, 420.0)
+	sparks.scale_amount_min = 1.0
+	sparks.scale_amount_max = 2.0
+	sparks.color = spark_color
+	sparks.z_index = 6
+	sparks.global_position = point
+	sparks.finished.connect(sparks.queue_free)
+	get_parent().add_child(sparks)
+	sparks.emitting = true
+
+
+## Põe um projétil/onda do chefe na cena (no grupo que some na derrota).
+func add_projectile(projectile: Node2D) -> void:
+	projectile.add_to_group(PROJECTILE_GROUP)
+	get_parent().add_child(projectile)
+
+
+func clear_projectiles() -> void:
+	for projectile: Node in get_tree().get_nodes_in_group(PROJECTILE_GROUP):
+		projectile.queue_free()
+
+
+## Começa a animação de derrota (o estado de morte chama).
+func begin_defeat() -> void:
+	clear_projectiles()
+	_defeat_timer = defeat_time
+	_defeat_explosion_timer = 0.0
+	_defeat_fading = false
+	shake(1.0, defeat_time)
+	request_screen_shake(defeat_shake_strength, defeat_time)
+
+
+## Avança a derrota: pisca branco soltando explosões, explosão final e
+## some. Devolve true quando terminou (aí o estado chama finish_defeat).
+func update_defeat(delta: float) -> bool:
+	if _defeat_fading:
+		_defeat_fade_timer -= delta
+		if shake_target:
+			shake_target.modulate.a = clampf(_defeat_fade_timer / defeat_fade_time, 0.0, 1.0)
+		return _defeat_fade_timer <= 0.0
+	_defeat_timer -= delta
+	_defeat_explosion_timer -= delta
+	if _defeat_explosion_timer <= 0.0:
+		_defeat_explosion_timer = defeat_explosion_interval
+		var point := Vector2(
+			randf_range(defeat_area.position.x, defeat_area.end.x),
+			randf_range(defeat_area.position.y, defeat_area.end.y))
+		_spawn_explosion(to_world_point(point), defeat_explosion_radius * randf_range(0.7, 1.3))
+	if flash_target:
+		var lit: bool = int(_defeat_timer / defeat_blink_time) % 2 == 0
+		flash_target.modulate = HIT_FLASH_COLOR if lit else Color.WHITE
+	if _defeat_timer <= 0.0:
+		_defeat_fading = true
+		_defeat_fade_timer = defeat_fade_time
+		if flash_target:
+			flash_target.modulate = HIT_FLASH_COLOR
+		_spawn_explosion(to_world_point(defeat_area.get_center()), defeat_final_radius)
+		shake(3.0, defeat_fade_time)
+		request_screen_shake(defeat_final_shake_strength, 0.4)
+	return false
+
+
+func is_defeat_fading() -> bool:
+	return _defeat_fading
+
+
 func begin_fight() -> void:
 	EventBus.boss_fight_started.emit(display_name, health.max_health)
 
@@ -103,11 +262,19 @@ func finish_defeat() -> void:
 
 
 func _on_damaged(_amount: int, _from_position: Vector2) -> void:
-	if flash_target == null:
+	shake(hit_shake_distance, hit_shake_time)
+	if flash_target == null or health.is_dead():
 		return
 	flash_target.modulate = HIT_FLASH_COLOR
 	var tween: Tween = create_tween()
 	tween.tween_property(flash_target, "modulate", Color.WHITE, HIT_FLASH_TIME)
+
+
+func _spawn_explosion(point: Vector2, radius: float) -> void:
+	var explosion: Explosion = EXPLOSION_SCENE.instantiate() as Explosion
+	explosion.max_radius = radius
+	explosion.global_position = point
+	get_parent().add_child(explosion)
 
 
 func _on_health_changed(current: int, maximum: int) -> void:

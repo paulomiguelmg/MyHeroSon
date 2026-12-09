@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/props/jungle_firefly.png" id="1_fly"]
+
+[sub_resource type="CanvasItemMaterial" id="Add"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_blink"]
+offsets = PackedFloat32Array(0, 0.2, 0.35, 0.5, 0.65, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.3, 1, 1, 1, 1, 1, 1, 1, 0.4, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[node name="JungleFireflies" type="CPUParticles2D"]
+z_index = -1
+material = SubResource("Add")
+amount = 20
+lifetime = 7.0
+preprocess = 7.0
+texture = ExtResource("1_fly")
+emission_shape = 3
+emission_rect_extents = Vector2(320, 180)
+direction = Vector2(1, -0.3)
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 4.0
+initial_velocity_max = 12.0
+angular_velocity_min = 0.0
+angular_velocity_max = 0.0
+tangential_accel_min = -6.0
+tangential_accel_max = 6.0
+color_ramp = SubResource("Gradient_blink")
