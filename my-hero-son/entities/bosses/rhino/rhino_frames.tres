@@ -1,0 +1,222 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/rhino/rhino_idle.png" id="1_rhino_idle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/rhino/rhino_crouch.png" id="2_rhino_crouch"]
+[ext_resource type="Texture2D" path="res://assets/sprites/rhino/rhino_charge.png" id="3_rhino_charge"]
+[ext_resource type="Texture2D" path="res://assets/sprites/rhino/rhino_run.png" id="4_rhino_run"]
+[ext_resource type="Texture2D" path="res://assets/sprites/rhino/rhino_leap.png" id="5_rhino_leap"]
+[ext_resource type="Texture2D" path="res://assets/sprites/rhino/rhino_drill.png" id="6_rhino_drill"]
+
+[sub_resource type="AtlasTexture" id="rhino_idle_0"]
+atlas = ExtResource("1_rhino_idle")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="rhino_idle_1"]
+atlas = ExtResource("1_rhino_idle")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="rhino_crouch_0"]
+atlas = ExtResource("2_rhino_crouch")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="rhino_crouch_1"]
+atlas = ExtResource("2_rhino_crouch")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="rhino_crouch_2"]
+atlas = ExtResource("2_rhino_crouch")
+region = Rect2(256, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="rhino_charge_0"]
+atlas = ExtResource("3_rhino_charge")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="rhino_charge_1"]
+atlas = ExtResource("3_rhino_charge")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="rhino_charge_2"]
+atlas = ExtResource("3_rhino_charge")
+region = Rect2(256, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="rhino_charge_3"]
+atlas = ExtResource("3_rhino_charge")
+region = Rect2(384, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="rhino_run_0"]
+atlas = ExtResource("4_rhino_run")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="rhino_run_1"]
+atlas = ExtResource("4_rhino_run")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="rhino_run_2"]
+atlas = ExtResource("4_rhino_run")
+region = Rect2(256, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="rhino_run_3"]
+atlas = ExtResource("4_rhino_run")
+region = Rect2(384, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="rhino_run_4"]
+atlas = ExtResource("4_rhino_run")
+region = Rect2(512, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="rhino_run_5"]
+atlas = ExtResource("4_rhino_run")
+region = Rect2(640, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="rhino_run_6"]
+atlas = ExtResource("4_rhino_run")
+region = Rect2(768, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="rhino_run_7"]
+atlas = ExtResource("4_rhino_run")
+region = Rect2(896, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="rhino_leap_0"]
+atlas = ExtResource("5_rhino_leap")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="rhino_drill_0"]
+atlas = ExtResource("6_rhino_drill")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="rhino_drill_1"]
+atlas = ExtResource("6_rhino_drill")
+region = Rect2(128, 0, 128, 128)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("rhino_idle_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("rhino_idle_1")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 2.5
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("rhino_crouch_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("rhino_crouch_1")
+}],
+"loop": false,
+"name": &"crouch",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("rhino_crouch_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("rhino_crouch_0")
+}],
+"loop": false,
+"name": &"rise",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("rhino_crouch_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("rhino_crouch_0")
+}],
+"loop": false,
+"name": &"turn",
+"speed": 18.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("rhino_crouch_1")
+}],
+"loop": false,
+"name": &"stunned",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("rhino_crouch_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("rhino_crouch_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("rhino_crouch_2")
+}],
+"loop": false,
+"name": &"collapse",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("rhino_charge_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("rhino_charge_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("rhino_charge_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("rhino_charge_3")
+}],
+"loop": true,
+"name": &"charge",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("rhino_run_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("rhino_run_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("rhino_run_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("rhino_run_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("rhino_run_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("rhino_run_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("rhino_run_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("rhino_run_7")
+}],
+"loop": true,
+"name": &"run",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("rhino_leap_0")
+}],
+"loop": false,
+"name": &"leap",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("rhino_drill_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("rhino_drill_1")
+}],
+"loop": true,
+"name": &"drill",
+"speed": 16.0
+}]
