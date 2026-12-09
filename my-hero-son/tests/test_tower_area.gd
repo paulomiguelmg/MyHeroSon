@@ -94,6 +94,7 @@ func _run() -> void:
 ## Cada porta (cena, nó) leva à sala e à entrada esperadas.
 func _test_chain() -> void:
 	var expected: Array = [
+		[TIGER, "DoorToGiraffe", TOWER_01, &"from_tiger"],
 		[TOWER_01, "DoorToTiger", TIGER, &"from_giraffe"],
 		[TOWER_01, "ExitRight", TOWER_02, &"from_tower_01"],
 		[TOWER_02, "ExitBottom", TOWER_01, &"from_tower_02"],

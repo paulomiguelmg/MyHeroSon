@@ -56,7 +56,7 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 
 ## Marco 3: rumo à 1.0 (detalhar ao fim do Marco 2)
 - [x] **3.1 Área da Selva (Tigre):** cidade tomada pela selva entre a cidade e a arena do Tigre; arena com visual de selva; espaço reservado para um subchefe (ideia do dono, a decidir). _Feito (dez/2026); subchefe a decidir._
-- [ ] **3.2 Arranha-céu (Girafa):** invadir um arranha-céu, subindo andar por andar, até a luta com a Girafa na cobertura. _Pedido do dono (dez/2026)._
+- [x] **3.2 Arranha-céu (Girafa):** invadir um arranha-céu, subindo andar por andar, até a luta com a Girafa na cobertura. _Feito (dez/2026)._
 - [ ] **3.3 Área da Cidade vira da Morcega:** decidir com o dono (ideia: a cidade atual leva à Morcega).
 - Laboratório do pai (base: save, conversas, upgrades).
 - Áreas e chefes: Águia, Rinoceronte, Morcego. Área final e chefe vilão.
@@ -129,3 +129,4 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 | 2026-12-09 | Forma Tigre 2: tiro "garra arremessada" (normal + X carregado que atravessa, poses próprias), especial escalar paredes (sobe, desce, sobe na borda), parede lisa e segredo da 03 pela chaminé lisa; quebrar paredes saiu do Tigre (vai para o Rinoceronte) (5 gerações) | 🎮 subir a chaminé lisa na 03 com a Tigre (segurar especial + cima); Base e Girafa não sobem; velocidade da escalada (90 sobe / 150 desce); tiro normal e carregado; texto do especial na pausa |
 | 2026-12-09 | Selva (cidade tomada pela selva): 5 salas entre o prédio da arena e o Tigre, arena do Tigre na selva, faróis `hollow` e `gate`, clareira para subchefe, saliência só da Forma Tigre (3 gerações) | 🎮 caminho 06 → selva → Tigre e volta (poço da 02, copas da 03, voltar depois de cair); galhos de mão única; na 01 os galhos da esquerda e da direita são mirantes sem saída (ok?); 🎨 contraste do Miguel e do Tigre no verde, folhagem da frente, vaga-lumes, arena nova |
 | 2026-12-09 | Planta cuspidora da Selva: inimigo novo que só leva dano com a boca aberta e cospe semente-granada em arco; 4 nas salas da selva (2 gerações) | 🎮 esperar a boca abrir para acertar; ritmo do aviso (0,4 s) e do arco da semente; golpe na planta fechada ("clang" com hit-stop sem dano); 🎨 contraste da planta e da semente no verde |
+| 2026-12-09 | Arranha-céu da Girafa: 5 salas do térreo à cobertura (escritórios, poço do elevador, andaimes com vento, escada de serviço), faróis `shaft` e `roof`, cobertura como arena da Girafa, 2ª cápsula pela escalada do Tigre; a porta do Tigre agora leva ao prédio (3 gerações) | 🎮 vento dos andaimes (forte ou fraco?), escada de vigas da 04, poço do elevador com wall-jump (cansativo?), inimigos; cápsula da 04 com a Forma Tigre; 🎨 tileset do prédio, fundo e cobertura |
