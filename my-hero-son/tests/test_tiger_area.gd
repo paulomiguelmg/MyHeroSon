@@ -180,8 +180,9 @@ func _test_secret_climb() -> void:
 	_check(wall != null and wall.wall_size.y >= 144.0, "a parede lisa da chaminé tem 144 px")
 	# Formas sem escalada: pulam e tentam wall-jump na chaminé, sem chegar.
 	for form: FormData in [_player.form, GIRAFFE_FORM]:
-		_check(_player.get_form_component().switch_to(form), "troca para a Forma %s" % form.display_name)
-		await _place(Vector2(SECRET_WALL_X - 20.0, SECRET_FLOOR_Y))
+		if form != _player.form:
+			_check(_player.get_form_component().switch_to(form), "troca para a Forma %s" % form.display_name)
+		await _place(Vector2(SECRET_WALL_X - form.body_size.x / 2.0 - 1.0, SECRET_FLOOR_Y))
 		_check(_player.is_touching_wall(1) and not _player.can_grip_wall(1),
 			"%s: encosta na parede lisa, mas a mão escorrega" % form.display_name)
 		var best_y: float = await _try_climb_without_claws()
