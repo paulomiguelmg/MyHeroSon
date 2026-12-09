@@ -12,8 +12,11 @@ gen_rhino.py na mesma pasta):
   - drill_down_raw.png: broca cravada no chão (edit-image-pixen a partir da
     charge.png; a 1ª tentativa, drill_down_fail.png, virou a cabeça).
 
-Saídas (my-hero-son/assets/sprites/rhino/), quadros de 128x128 com os pés na
-última linha e o meio dos pés no meio do quadro (origem do chefe):
+Saídas (my-hero-son/assets/sprites/rhino/), quadros montados em 128x128 (160
+de largura na investida, corrida, salto e saída do chão) com os pés na última
+linha e o meio dos pés no meio do quadro (origem do chefe) e, no fim,
+ampliados `SCALE` vezes por vizinho mais próximo (o "brutamontes": quadros de
+256x256 e 320x256 no jogo; a pixel art fica com pixels de 2x2):
   rhino_idle (2: respira), rhino_crouch (3: corpo 3, 6 e 10 px abaixo, por
   código), rhino_charge (4: pose da investida raspando a pata de trás e a broca
   girando), rhino_run (8, broca girando), rhino_leap, rhino_drill (2: broca
@@ -23,9 +26,10 @@ Saídas (my-hero-son/assets/sprites/rhino/), quadros de 128x128 com os pés na
   rhino_ore.png (monte de minério 32x14, enfeite).
 Também reescreve entities/bosses/rhino/rhino_frames.tres.
 
-Passada da corrida (medida nos pés apoiados, últimas linhas do quadro): o pé
-no chão anda ~9 px para trás por quadro. Vai para
-`BossRhino.run_stride_per_frame` (velocidade = 9 px x quadros por segundo).
+Passada da corrida (medida na arte ampliada, pixels nas 6 últimas linhas do
+quadro): o pé da frente pousa no quadro 0 em x = 176 e, apoiado, vai até x = 98
+no quadro 7, ou seja ~11 px para trás por quadro. Vai para
+`BossRhino.run_stride_per_frame` (velocidade = 11 px x quadros por segundo).
 
 Uso: python tools/build_rhino_boss.py
 """
@@ -41,6 +45,9 @@ OUT = ROOT / 'my-hero-son' / 'assets' / 'sprites' / 'rhino'
 FRAMES_TRES = ROOT / 'my-hero-son' / 'entities' / 'bosses' / 'rhino' / 'rhino_frames.tres'
 
 FRAME = 128
+# Ampliação final da arte do chefe (inteira, vizinho mais próximo). A pedra e os
+# enfeites não são ampliados.
+SCALE = 2
 RUN_FRAMES = 8
 # Linha do quadril (o corpo acima dela respira) e abaixo dos joelhos (ao
 # agachar, tudo acima dela desce).
@@ -144,7 +151,15 @@ def spin_drill(im: Image.Image, step: int, box: tuple = DRILL_BOX) -> Image.Imag
     return out
 
 
-def strip(frames: list, path: Path) -> None:
+def upscale(im: Image.Image, factor: int) -> Image.Image:
+    """Amplia por vizinho mais próximo (cada pixel vira um bloco factor x factor)."""
+    return im.resize((im.width * factor, im.height * factor), Image.NEAREST)
+
+
+def strip(frames: list, path: Path, scale: int = 1) -> None:
+    """Salva os quadros numa faixa horizontal; `scale` > 1 amplia cada quadro."""
+    if scale > 1:
+        frames = [upscale(f, scale) for f in frames]
     out = Image.new('RGBA', (frames[0].width * len(frames), frames[0].height))
     for i, f in enumerate(frames):
         out.paste(f, (i * f.width, 0))
@@ -278,21 +293,23 @@ def build_rhino() -> None:
     idle = [stand(0, 0, 0), stand(1, 1, 0, HIP_Y)]
     crouch = [stand(d, d, 0) for d in CROUCH_DEPTHS]
     dig = [stand(DIG_DEPTH, DIG_DEPTH + DIG_DRILL_SINK, ph, extend=DIG_DRILL_SINK) for ph in SPIN_PHASES]
-    strip(idle, OUT / 'rhino_idle.png')
-    strip(crouch, OUT / 'rhino_crouch.png')
-    strip(dig, OUT / 'rhino_drill.png')
-    strip([sink(dig[i % len(dig)], d) for i, d in enumerate(SINK_STEPS)], OUT / 'rhino_dig.png')
+    strip(idle, OUT / 'rhino_idle.png', SCALE)
+    strip(crouch, OUT / 'rhino_crouch.png', SCALE)
+    strip(dig, OUT / 'rhino_drill.png', SCALE)
+    strip([sink(dig[i % len(dig)], d) for i, d in enumerate(SINK_STEPS)], OUT / 'rhino_dig.png', SCALE)
 
     charge_raw = load('c2_charge_raw.png')
     charge = align(charge_raw, None, WIDE_FRAME)
-    strip([shift_region(charge, CHARGE_SCRAPE_BOX, dx, 0) for dx in SCRAPE_STEPS], OUT / 'rhino_charge.png')
+    strip([shift_region(charge, CHARGE_SCRAPE_BOX, dx, 0) for dx in SCRAPE_STEPS], OUT / 'rhino_charge.png', SCALE)
     run_dx = round(WIDE_FRAME / 2 - feet_center(align(load('c2_run_00.png'), 0, WIDE_FRAME)))
-    strip([align(load(f'c2_run_{i:02d}.png'), run_dx, WIDE_FRAME) for i in range(RUN_FRAMES)], OUT / 'rhino_run.png')
+    strip([align(load(f'c2_run_{i:02d}.png'), run_dx, WIDE_FRAME) for i in range(RUN_FRAMES)], OUT / 'rhino_run.png', SCALE)
 
-    leap = align(rotated(charge_raw.crop(charge_raw.getbbox()), LEAP_ANGLE))
-    strip([leap], OUT / 'rhino_leap.png')
-    up = align(rotated(charge_raw.crop(charge_raw.getbbox()), EMERGE_ANGLE))
-    strip([sink(up, d) for d in EMERGE_STEPS], OUT / 'rhino_emerge.png')
+    # Salto e saída do chão em quadro largo: girada, a investida passa de 128 px
+    # à direita dos pés.
+    leap = align(rotated(charge_raw.crop(charge_raw.getbbox()), LEAP_ANGLE), None, WIDE_FRAME)
+    strip([leap], OUT / 'rhino_leap.png', SCALE)
+    up = align(rotated(charge_raw.crop(charge_raw.getbbox()), EMERGE_ANGLE), None, WIDE_FRAME)
+    strip([sink(up, d) for d in EMERGE_STEPS], OUT / 'rhino_emerge.png', SCALE)
 
 
 def build_rock() -> None:
@@ -361,8 +378,10 @@ ANIMATIONS = [
     ('emerge', 'rhino_emerge', [0, 1, 2, 3], 16.0, False),
 ]
 
-# Largura do quadro de cada faixa (as que não estão aqui têm FRAME).
-FRAME_WIDTHS = {'rhino_charge': WIDE_FRAME, 'rhino_run': WIDE_FRAME}
+# Largura do quadro de cada faixa antes de ampliar (as que não estão aqui têm
+# FRAME). No .tres tudo é multiplicado por SCALE.
+FRAME_WIDTHS = {'rhino_charge': WIDE_FRAME, 'rhino_run': WIDE_FRAME,
+                'rhino_leap': WIDE_FRAME, 'rhino_emerge': WIDE_FRAME}
 
 
 def write_frames() -> None:
@@ -376,9 +395,10 @@ def write_frames() -> None:
     lines.append('')
     used = sorted({(f, k) for _, f, idx, _, _ in ANIMATIONS for k in idx}, key=lambda t: (files.index(t[0]), t[1]))
     for f, k in used:
+        w = FRAME_WIDTHS.get(f, FRAME) * SCALE
         lines += [f'[sub_resource type="AtlasTexture" id="{f}_{k}"]',
                   f'atlas = ExtResource("{files.index(f) + 1}_{f}")',
-                  f'region = Rect2({k * FRAME_WIDTHS.get(f, FRAME)}, 0, {FRAME_WIDTHS.get(f, FRAME)}, {FRAME})', '']
+                  f'region = Rect2({k * w}, 0, {w}, {FRAME * SCALE})', '']
     lines.append('[resource]')
     anims = []
     for name, f, idx, fps, loop in ANIMATIONS:

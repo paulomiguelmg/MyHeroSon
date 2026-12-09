@@ -17,8 +17,8 @@ player = NodePath("Player")
 boss = NodePath("BossRhino")
 exit_hint = NodePath("ExitHint")
 doors_after_victory = [NodePath("DoorToMine")]
-fight_camera_limits = Rect2i(0, -90, 640, 360)
-open_camera_limits = Rect2i(0, -90, 640, 360)
+fight_camera_limits = Rect2i(0, -90, 768, 360)
+open_camera_limits = Rect2i(0, -90, 768, 360)
 
 [node name="Background" type="ColorRect" parent="."]
 z_index = -10
@@ -38,7 +38,7 @@ script = ExtResource("2_layout")
 tile_texture = ExtResource("7_tiles")
 block_color = Color(0.22, 0.18, 0.17, 1)
 outline_color = Color(0.3, 0.25, 0.23, 1)
-blocks = Array[Rect2]([Rect2(16, -74, 608, 322)])
+blocks = Array[Rect2]([Rect2(16, -74, 736, 322)])
 
 [node name="Beams" type="Node2D" parent="."]
 z_index = -5
@@ -52,17 +52,17 @@ mouse_filter = 2
 color = Color(0.27, 0.18, 0.12, 1)
 
 [node name="BeamMid" type="ColorRect" parent="Beams"]
-offset_left = 314.0
+offset_left = 378.0
 offset_top = -74.0
-offset_right = 326.0
+offset_right = 390.0
 offset_bottom = 248.0
 mouse_filter = 2
 color = Color(0.27, 0.18, 0.12, 1)
 
 [node name="BeamRight" type="ColorRect" parent="Beams"]
-offset_left = 556.0
+offset_left = 684.0
 offset_top = -74.0
-offset_right = 568.0
+offset_right = 696.0
 offset_bottom = 248.0
 mouse_filter = 2
 color = Color(0.27, 0.18, 0.12, 1)
@@ -70,23 +70,23 @@ color = Color(0.27, 0.18, 0.12, 1)
 [node name="Crossbar" type="ColorRect" parent="Beams"]
 offset_left = 16.0
 offset_top = -6.0
-offset_right = 624.0
+offset_right = 752.0
 offset_bottom = 4.0
 mouse_filter = 2
 color = Color(0.22, 0.15, 0.1, 1)
 
 [node name="Lamp1" type="ColorRect" parent="Beams"]
-offset_left = 194.0
+offset_left = 230.0
 offset_top = 4.0
-offset_right = 198.0
+offset_right = 234.0
 offset_bottom = 10.0
 mouse_filter = 2
 color = Color(1, 0.86, 0.5, 1)
 
 [node name="Lamp2" type="ColorRect" parent="Beams"]
-offset_left = 442.0
+offset_left = 534.0
 offset_top = 4.0
-offset_right = 446.0
+offset_right = 538.0
 offset_bottom = 10.0
 mouse_filter = 2
 color = Color(1, 0.86, 0.5, 1)
@@ -95,15 +95,15 @@ color = Color(1, 0.86, 0.5, 1)
 z_index = -4
 
 [node name="Crate1" type="Sprite2D" parent="Decor"]
-position = Vector2(232, 238)
+position = Vector2(236, 238)
 texture = ExtResource("9_crate")
 
 [node name="Crate2" type="Sprite2D" parent="Decor"]
-position = Vector2(254, 238)
+position = Vector2(258, 238)
 texture = ExtResource("9_crate")
 
 [node name="Crate3" type="Sprite2D" parent="Decor"]
-position = Vector2(243, 218)
+position = Vector2(247, 218)
 texture = ExtResource("9_crate")
 
 [node name="Crate4" type="Sprite2D" parent="Decor"]
@@ -111,17 +111,164 @@ position = Vector2(500, 238)
 texture = ExtResource("9_crate")
 
 [node name="Ore1" type="Sprite2D" parent="Decor"]
-position = Vector2(380, 241)
+position = Vector2(536, 241)
 texture = ExtResource("10_ore")
 
 [node name="Ore2" type="Sprite2D" parent="Decor"]
-position = Vector2(140, 241)
+position = Vector2(196, 241)
 texture = ExtResource("10_ore")
 flip_h = true
 
 [node name="Ore3" type="Sprite2D" parent="Decor"]
-position = Vector2(590, 241)
+position = Vector2(724, 241)
 texture = ExtResource("10_ore")
+
+[node name="Scaffold" type="Node2D" parent="."]
+z_index = -3
+
+[node name="Post1a" type="ColorRect" parent="Scaffold"]
+offset_left = 100.0
+offset_top = 178.0
+offset_right = 104.0
+offset_bottom = 248.0
+mouse_filter = 2
+color = Color(0.3, 0.21, 0.14, 1)
+
+[node name="Post1b" type="ColorRect" parent="Scaffold"]
+offset_left = 168.0
+offset_top = 178.0
+offset_right = 172.0
+offset_bottom = 248.0
+mouse_filter = 2
+color = Color(0.3, 0.21, 0.14, 1)
+
+[node name="Brace1" type="ColorRect" parent="Scaffold"]
+offset_left = 104.0
+offset_top = 213.0
+offset_right = 168.0
+offset_bottom = 216.0
+mouse_filter = 2
+color = Color(0.25, 0.17, 0.11, 1)
+
+[node name="Post2a" type="ColorRect" parent="Scaffold"]
+offset_left = 60.0
+offset_top = 110.0
+offset_right = 64.0
+offset_bottom = 248.0
+mouse_filter = 2
+color = Color(0.3, 0.21, 0.14, 1)
+
+[node name="Post2b" type="ColorRect" parent="Scaffold"]
+offset_left = 128.0
+offset_top = 110.0
+offset_right = 132.0
+offset_bottom = 248.0
+mouse_filter = 2
+color = Color(0.3, 0.21, 0.14, 1)
+
+[node name="Brace2" type="ColorRect" parent="Scaffold"]
+offset_left = 64.0
+offset_top = 179.0
+offset_right = 128.0
+offset_bottom = 182.0
+mouse_filter = 2
+color = Color(0.25, 0.17, 0.11, 1)
+
+[node name="Post3a" type="ColorRect" parent="Scaffold"]
+offset_left = 348.0
+offset_top = 178.0
+offset_right = 352.0
+offset_bottom = 248.0
+mouse_filter = 2
+color = Color(0.3, 0.21, 0.14, 1)
+
+[node name="Post3b" type="ColorRect" parent="Scaffold"]
+offset_left = 416.0
+offset_top = 178.0
+offset_right = 420.0
+offset_bottom = 248.0
+mouse_filter = 2
+color = Color(0.3, 0.21, 0.14, 1)
+
+[node name="Brace3" type="ColorRect" parent="Scaffold"]
+offset_left = 352.0
+offset_top = 213.0
+offset_right = 416.0
+offset_bottom = 216.0
+mouse_filter = 2
+color = Color(0.25, 0.17, 0.11, 1)
+
+[node name="Post4a" type="ColorRect" parent="Scaffold"]
+offset_left = 348.0
+offset_top = 110.0
+offset_right = 352.0
+offset_bottom = 248.0
+mouse_filter = 2
+color = Color(0.3, 0.21, 0.14, 1)
+
+[node name="Post4b" type="ColorRect" parent="Scaffold"]
+offset_left = 416.0
+offset_top = 110.0
+offset_right = 420.0
+offset_bottom = 248.0
+mouse_filter = 2
+color = Color(0.3, 0.21, 0.14, 1)
+
+[node name="Brace4" type="ColorRect" parent="Scaffold"]
+offset_left = 352.0
+offset_top = 179.0
+offset_right = 416.0
+offset_bottom = 182.0
+mouse_filter = 2
+color = Color(0.25, 0.17, 0.11, 1)
+
+[node name="Post5a" type="ColorRect" parent="Scaffold"]
+offset_left = 596.0
+offset_top = 178.0
+offset_right = 600.0
+offset_bottom = 248.0
+mouse_filter = 2
+color = Color(0.3, 0.21, 0.14, 1)
+
+[node name="Post5b" type="ColorRect" parent="Scaffold"]
+offset_left = 664.0
+offset_top = 178.0
+offset_right = 668.0
+offset_bottom = 248.0
+mouse_filter = 2
+color = Color(0.3, 0.21, 0.14, 1)
+
+[node name="Brace5" type="ColorRect" parent="Scaffold"]
+offset_left = 600.0
+offset_top = 213.0
+offset_right = 664.0
+offset_bottom = 216.0
+mouse_filter = 2
+color = Color(0.25, 0.17, 0.11, 1)
+
+[node name="Post6a" type="ColorRect" parent="Scaffold"]
+offset_left = 636.0
+offset_top = 110.0
+offset_right = 640.0
+offset_bottom = 248.0
+mouse_filter = 2
+color = Color(0.3, 0.21, 0.14, 1)
+
+[node name="Post6b" type="ColorRect" parent="Scaffold"]
+offset_left = 704.0
+offset_top = 110.0
+offset_right = 708.0
+offset_bottom = 248.0
+mouse_filter = 2
+color = Color(0.3, 0.21, 0.14, 1)
+
+[node name="Brace6" type="ColorRect" parent="Scaffold"]
+offset_left = 640.0
+offset_top = 179.0
+offset_right = 704.0
+offset_bottom = 182.0
+mouse_filter = 2
+color = Color(0.25, 0.17, 0.11, 1)
 
 [node name="Layout" type="StaticBody2D" parent="."]
 modulate = Color(0.85, 0.72, 0.62, 1)
@@ -129,22 +276,22 @@ script = ExtResource("2_layout")
 tile_texture = ExtResource("7_tiles")
 block_color = Color(0.22, 0.18, 0.17, 1)
 outline_color = Color(0.4, 0.33, 0.3, 1)
-blocks = Array[Rect2]([Rect2(0, 248, 640, 22), Rect2(0, -90, 16, 338), Rect2(624, -90, 16, 338), Rect2(16, -90, 608, 16)])
+blocks = Array[Rect2]([Rect2(0, 248, 768, 22), Rect2(0, -90, 16, 338), Rect2(752, -90, 16, 338), Rect2(16, -90, 736, 16)])
 
 [node name="Steps" type="StaticBody2D" parent="."]
 z_index = -1
 collision_layer = 256
 collision_mask = 0
 script = ExtResource("2_layout")
-blocks = Array[Rect2]([Rect2(96, 172, 80, 6), Rect2(464, 172, 80, 6)])
+blocks = Array[Rect2]([Rect2(96, 172, 80, 6), Rect2(56, 104, 80, 6), Rect2(344, 172, 80, 6), Rect2(344, 104, 80, 6), Rect2(592, 172, 80, 6), Rect2(632, 104, 80, 6)])
 one_way = true
 block_color = Color(0.36, 0.26, 0.18, 1)
 outline_color = Color(0.62, 0.46, 0.3, 1)
 
 [node name="ExitHint" type="Label" parent="."]
-offset_left = 170.0
+offset_left = 234.0
 offset_top = 40.0
-offset_right = 470.0
+offset_right = 534.0
 offset_bottom = 70.0
 theme_override_font_sizes/font_size = 8
 text = "RINOCERONTE DERROTADO!
@@ -156,7 +303,8 @@ position = Vector2(120, 248)
 require_form_unlocks = true
 
 [node name="BossRhino" parent="." instance=ExtResource("4_boss")]
-position = Vector2(470, 30)
+position = Vector2(600, 120)
+z_index = -2
 
 [node name="EntryStart" type="Marker2D" parent="."]
 position = Vector2(120, 248)

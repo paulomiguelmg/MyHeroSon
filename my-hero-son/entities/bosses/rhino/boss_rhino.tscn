@@ -19,13 +19,13 @@
 [ext_resource type="SpriteFrames" path="res://entities/bosses/rhino/rhino_frames.tres" id="18_frames"]
 
 [sub_resource type="RectangleShape2D" id="Shape_body"]
-size = Vector2(48, 92)
+size = Vector2(96, 184)
 
 [sub_resource type="RectangleShape2D" id="Shape_hurt"]
-size = Vector2(48, 92)
+size = Vector2(96, 184)
 
 [sub_resource type="RectangleShape2D" id="Shape_contact"]
-size = Vector2(44, 88)
+size = Vector2(88, 176)
 
 [node name="BossRhino" type="CharacterBody2D"]
 collision_layer = 4
@@ -36,16 +36,18 @@ display_name = "RINOCERONTE"
 quake_wave_scene = ExtResource("15_quake")
 rock_scene = ExtResource("17_rock")
 dust_scene = ExtResource("16_dust")
-defeat_area = Rect2(-40, -100, 80, 92)
+defeat_area = Rect2(-80, -200, 160, 184)
+defeat_explosion_radius = 24.0
+defeat_final_radius = 64.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -46)
+position = Vector2(0, -92)
 shape = SubResource("Shape_body")
 
 [node name="Visual" type="Node2D" parent="."]
 
 [node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
-position = Vector2(0, -64)
+position = Vector2(0, -128)
 sprite_frames = ExtResource("18_frames")
 animation = &"idle"
 autoplay = "idle"
@@ -62,7 +64,7 @@ script = ExtResource("5_hurtbox")
 health = NodePath("../HealthComponent")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
-position = Vector2(0, -46)
+position = Vector2(0, -92)
 shape = SubResource("Shape_hurt")
 
 [node name="ContactHitbox" type="Area2D" parent="."]
@@ -73,14 +75,14 @@ damage = 2
 continuous = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
-position = Vector2(0, -46)
+position = Vector2(0, -92)
 shape = SubResource("Shape_contact")
 
 [node name="StateLabel" type="Label" parent="."]
 offset_left = -40.0
-offset_top = -124.0
+offset_top = -228.0
 offset_right = 40.0
-offset_bottom = -113.0
+offset_bottom = -217.0
 theme_override_font_sizes/font_size = 8
 text = "Intro"
 horizontal_alignment = 1

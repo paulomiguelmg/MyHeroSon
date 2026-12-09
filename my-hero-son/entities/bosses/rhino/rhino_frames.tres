@@ -11,123 +11,123 @@
 
 [sub_resource type="AtlasTexture" id="rhino_idle_0"]
 atlas = ExtResource("1_rhino_idle")
-region = Rect2(0, 0, 128, 128)
+region = Rect2(0, 0, 256, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_idle_1"]
 atlas = ExtResource("1_rhino_idle")
-region = Rect2(128, 0, 128, 128)
+region = Rect2(256, 0, 256, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_crouch_0"]
 atlas = ExtResource("2_rhino_crouch")
-region = Rect2(0, 0, 128, 128)
+region = Rect2(0, 0, 256, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_crouch_1"]
 atlas = ExtResource("2_rhino_crouch")
-region = Rect2(128, 0, 128, 128)
+region = Rect2(256, 0, 256, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_crouch_2"]
 atlas = ExtResource("2_rhino_crouch")
-region = Rect2(256, 0, 128, 128)
+region = Rect2(512, 0, 256, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_charge_0"]
 atlas = ExtResource("3_rhino_charge")
-region = Rect2(0, 0, 160, 128)
+region = Rect2(0, 0, 320, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_charge_1"]
 atlas = ExtResource("3_rhino_charge")
-region = Rect2(160, 0, 160, 128)
+region = Rect2(320, 0, 320, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_charge_2"]
 atlas = ExtResource("3_rhino_charge")
-region = Rect2(320, 0, 160, 128)
+region = Rect2(640, 0, 320, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_charge_3"]
 atlas = ExtResource("3_rhino_charge")
-region = Rect2(480, 0, 160, 128)
+region = Rect2(960, 0, 320, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_run_0"]
 atlas = ExtResource("4_rhino_run")
-region = Rect2(0, 0, 160, 128)
+region = Rect2(0, 0, 320, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_run_1"]
 atlas = ExtResource("4_rhino_run")
-region = Rect2(160, 0, 160, 128)
+region = Rect2(320, 0, 320, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_run_2"]
 atlas = ExtResource("4_rhino_run")
-region = Rect2(320, 0, 160, 128)
+region = Rect2(640, 0, 320, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_run_3"]
 atlas = ExtResource("4_rhino_run")
-region = Rect2(480, 0, 160, 128)
+region = Rect2(960, 0, 320, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_run_4"]
 atlas = ExtResource("4_rhino_run")
-region = Rect2(640, 0, 160, 128)
+region = Rect2(1280, 0, 320, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_run_5"]
 atlas = ExtResource("4_rhino_run")
-region = Rect2(800, 0, 160, 128)
+region = Rect2(1600, 0, 320, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_run_6"]
 atlas = ExtResource("4_rhino_run")
-region = Rect2(960, 0, 160, 128)
+region = Rect2(1920, 0, 320, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_run_7"]
 atlas = ExtResource("4_rhino_run")
-region = Rect2(1120, 0, 160, 128)
+region = Rect2(2240, 0, 320, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_leap_0"]
 atlas = ExtResource("5_rhino_leap")
-region = Rect2(0, 0, 128, 128)
+region = Rect2(0, 0, 320, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_drill_0"]
 atlas = ExtResource("6_rhino_drill")
-region = Rect2(0, 0, 128, 128)
+region = Rect2(0, 0, 256, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_drill_1"]
 atlas = ExtResource("6_rhino_drill")
-region = Rect2(128, 0, 128, 128)
+region = Rect2(256, 0, 256, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_drill_2"]
 atlas = ExtResource("6_rhino_drill")
-region = Rect2(256, 0, 128, 128)
+region = Rect2(512, 0, 256, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_dig_0"]
 atlas = ExtResource("7_rhino_dig")
-region = Rect2(0, 0, 128, 128)
+region = Rect2(0, 0, 256, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_dig_1"]
 atlas = ExtResource("7_rhino_dig")
-region = Rect2(128, 0, 128, 128)
+region = Rect2(256, 0, 256, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_dig_2"]
 atlas = ExtResource("7_rhino_dig")
-region = Rect2(256, 0, 128, 128)
+region = Rect2(512, 0, 256, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_dig_3"]
 atlas = ExtResource("7_rhino_dig")
-region = Rect2(384, 0, 128, 128)
+region = Rect2(768, 0, 256, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_dig_4"]
 atlas = ExtResource("7_rhino_dig")
-region = Rect2(512, 0, 128, 128)
+region = Rect2(1024, 0, 256, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_emerge_0"]
 atlas = ExtResource("8_rhino_emerge")
-region = Rect2(0, 0, 128, 128)
+region = Rect2(0, 0, 320, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_emerge_1"]
 atlas = ExtResource("8_rhino_emerge")
-region = Rect2(128, 0, 128, 128)
+region = Rect2(320, 0, 320, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_emerge_2"]
 atlas = ExtResource("8_rhino_emerge")
-region = Rect2(256, 0, 128, 128)
+region = Rect2(640, 0, 320, 256)
 
 [sub_resource type="AtlasTexture" id="rhino_emerge_3"]
 atlas = ExtResource("8_rhino_emerge")
-region = Rect2(384, 0, 128, 128)
+region = Rect2(960, 0, 320, 256)
 
 [resource]
 animations = [{

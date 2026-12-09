@@ -8,11 +8,17 @@ extends Boss
 ## Este script é o "corpo": física, visual e atalhos. As decisões ficam nos
 ## estados (pasta states/), como no Tigre.
 ##
+## É um brutamontes: a arte é ampliada 2x (quadros de 256x256, ~204 px de
+## altura em pé, mais da metade da tela). Por isso as medidas do corpo abaixo
+## são o dobro das da primeira versão.
+##
 ## Ataques:
-## - Investida com a broca: raspa a pata (broca girando e brilhando), corre até
-##   a parede e bate (tremor, pedras caem do teto) e fica tonto (janela).
-##   Pule por cima (na investida o corpo fica baixo, `charge_body_size`) ou
-##   suba num degrau.
+## - Investida com os braços de broca: raspa a pata (broca girando e
+##   brilhando), corre até a parede e bate (tremor, pedras caem do teto) e fica
+##   tonto (janela). Ele é alto demais para pular por cima: suba num dos três
+##   andaimes da arena (degraus finos `hero_platform`, dois pulos); do degrau
+##   de cima a investida passa por baixo. O aviso é longo e a corrida não é
+##   das mais rápidas para dar tempo de subir.
 ## - Salto: pousa soltando duas ondas pelo chão, uma para cada lado. Pule.
 ## - Pedras do teto: crava a broca no chão; as pedras caem onde a sombra e a
 ##   poeira marcaram e ficam um tempo no chão como obstáculo.
@@ -26,7 +32,12 @@ extends Boss
 
 const TELEGRAPH_COLOR: Color = Color(1.0, 0.45, 0.35)
 ## A área de dano por contato é um pouco menor que o corpo (mais justo).
-const CONTACT_SHRINK: float = 4.0
+const CONTACT_SHRINK: float = 8.0
+## Poeira da pata raspando no aviso e da arrancada (px atrás dos pés).
+const SCRAPE_DUST_OFFSET: float = 56.0
+const LAUNCH_DUST_OFFSET: float = 48.0
+## Faíscas de pedra dos pés no pouso (px de cada lado da origem).
+const LAND_SPARK_OFFSET: float = 36.0
 ## Parado: respira.
 const POSE_IDLE: StringName = &"idle"
 ## Abaixa o corpo (antecipação do salto e da broca) e levanta de volta.
@@ -70,32 +81,33 @@ const CRYSTAL_COLOR: Color = Color(0.55, 0.9, 1.0)
 
 @export_group("Postura")
 ## Colisão em pé e na investida (origem nos pés). Na investida o corpo fica
-## baixo o bastante para o herói passar por cima com um pulo ou do degrau.
-@export var standing_body_size: Vector2 = Vector2(48, 92)
-@export var charge_body_size: Vector2 = Vector2(56, 64)
+## mais baixo (128 px): quem está no degrau de cima dos andaimes (144 px acima
+## do chão) fica acima dele.
+@export var standing_body_size: Vector2 = Vector2(96, 184)
+@export var charge_body_size: Vector2 = Vector2(112, 128)
 
 @export_group("Investida")
 ## Aviso (s): raspa a pata com a broca girando.
-@export var charge_telegraph_time: float = 0.75
-@export var enraged_charge_telegraph_time: float = 0.5
-@export var charge_speed: float = 300.0
+@export var charge_telegraph_time: float = 1.0
+@export var enraged_charge_telegraph_time: float = 0.75
+@export var charge_speed: float = 270.0
 ## Tempo (s) para chegar à velocidade máxima (arrancada).
-@export var charge_accel_time: float = 0.25
+@export var charge_accel_time: float = 0.35
 @export var charge_damage: int = 3
 ## Segurança: tempo máximo (s) correndo.
 @export var charge_max_time: float = 3.5
 ## Distância (px) que o corpo anda por quadro da corrida (medida nos pés
 ## apoiados, ver tools/build_rhino_boss.py). speed_scale = velocidade real /
 ## (passada x fps da animação).
-@export var run_stride_per_frame: float = 9.0
+@export var run_stride_per_frame: float = 11.0
 ## Uma nuvem de poeira atrás da pata a cada tantos segundos de aviso.
 @export var scrape_dust_interval: float = 0.2
 ## Onde brilha o aviso (na ponta da broca da frente na pose `charge`).
-@export var drill_tip_point: Vector2 = Vector2(70, -39)
+@export var drill_tip_point: Vector2 = Vector2(140, -78)
 ## Furioso: pausa (s) entre bater na parede e virar para a 2ª investida, e
 ## aviso (s) da 2ª investida.
-@export var charge_turn_time: float = 0.45
-@export var charge_followup_telegraph_time: float = 0.4
+@export var charge_turn_time: float = 0.5
+@export var charge_followup_telegraph_time: float = 0.6
 ## Quantas pedras caem quando ele bate na parede (normal e furioso).
 @export var wall_rock_count: int = 2
 @export var enraged_wall_rock_count: int = 3
@@ -107,14 +119,14 @@ const CRYSTAL_COLOR: Color = Color(0.55, 0.9, 1.0)
 @export var stun_time: float = 1.4
 @export var stun_bounce_speed: float = 70.0
 ## Balanço (px) e ritmo (s) do corpo tonto, e estrelinhas sobre a cabeça.
-@export var stun_wobble_distance: float = 2.0
+@export var stun_wobble_distance: float = 4.0
 @export var stun_wobble_period: float = 0.32
-@export var stun_star_point: Vector2 = Vector2(10, -100)
+@export var stun_star_point: Vector2 = Vector2(20, -200)
 
 @export_group("Salto")
 ## Aviso (s): abaixa o corpo.
-@export var leap_telegraph_time: float = 0.45
-@export var enraged_leap_telegraph_time: float = 0.32
+@export var leap_telegraph_time: float = 0.55
+@export var enraged_leap_telegraph_time: float = 0.4
 @export var leap_jump_velocity: float = 560.0
 @export var leap_max_horizontal_speed: float = 240.0
 ## Segurança: tempo máximo (s) no ar.
@@ -126,7 +138,7 @@ const CRYSTAL_COLOR: Color = Color(0.55, 0.9, 1.0)
 ## Onda que corre pelo chão (uma para cada lado, ao pousar) e de onde nasce
 ## (px de cada lado da origem).
 @export var quake_wave_scene: PackedScene
-@export var wave_offset_x: float = 26.0
+@export var wave_offset_x: float = 52.0
 
 @export_group("Pedras do teto")
 @export var rock_scene: PackedScene
@@ -147,9 +159,9 @@ const CRYSTAL_COLOR: Color = Color(0.55, 0.9, 1.0)
 @export var rock_drop_height: float = 300.0
 ## Limites (x no mundo) onde as pedras podem cair; a arena preenche.
 @export var arena_left: float = 16.0
-@export var arena_right: float = 624.0
+@export var arena_right: float = 752.0
 ## Onde a broca da frente entra no chão na pose `drill` (faíscas).
-@export var drill_ground_point: Vector2 = Vector2(35, -2)
+@export var drill_ground_point: Vector2 = Vector2(70, -4)
 
 @export_group("Cavar")
 ## Aviso (s): brocas cravadas girando antes de afundar.
@@ -174,8 +186,10 @@ const CRYSTAL_COLOR: Color = Color(0.55, 0.9, 1.0)
 @export var burrow_trail_interval: float = 0.1
 
 @export_group("Impactos")
-## Poeira grande (pouso, arrancada, parede).
+## Poeira grande (pouso, arrancada, parede) e ampliação dela (combina com os
+## pixels 2x do chefe).
 @export var dust_scene: PackedScene
+@export var dust_scale: float = 2.0
 
 var _base_contact_damage: int = 0
 var _underground: bool = false
@@ -333,6 +347,7 @@ func spawn_dust(point: Vector2, direction: int = 0) -> void:
 		return
 	var dust: OneShotEffect = dust_scene.instantiate() as OneShotEffect
 	dust.global_position = point
+	dust.scale = Vector2(dust_scale, dust_scale)
 	if direction != 0:
 		dust.face(direction)
 	get_parent().add_child(dust)
@@ -344,7 +359,7 @@ func land_impact() -> void:
 	shake(2.0, 0.15)
 	spawn_dust(global_position)
 	for side: int in [-1, 1]:
-		spawn_sparks(global_position + Vector2(side * 18.0, -2.0), Vector2(side, -0.6), DUST_COLOR, 8)
+		spawn_sparks(global_position + Vector2(side * LAND_SPARK_OFFSET, -2.0), Vector2(side, -0.6), DUST_COLOR, 8)
 
 
 ## Solta as duas ondas pelo chão, uma para cada lado.
@@ -412,7 +427,7 @@ func drop_rocks(count: int) -> Array[RhinoRock]:
 
 ## Investida: arrebenta as pedras caídas que estiverem no caminho.
 func smash_rocks_in_path() -> void:
-	var half: float = charge_body_size.x / 2.0 + 4.0
+	var half: float = charge_body_size.x / 2.0 + CONTACT_SHRINK
 	for node: Node in get_tree().get_nodes_in_group(PROJECTILE_GROUP):
 		var rock: RhinoRock = node as RhinoRock
 		if rock and rock.is_resting() and absf(rock.global_position.x - global_position.x) < half + rock.half_width:
