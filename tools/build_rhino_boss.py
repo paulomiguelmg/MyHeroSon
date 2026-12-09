@@ -11,13 +11,23 @@ gen_rhino.py na mesma pasta):
   - leap_raw.png: salto com os punhos no alto (edit-image-pixen).
   - drill_down_raw.png: broca cravada no chão (edit-image-pixen a partir da
     charge.png; a 1ª tentativa, drill_down_fail.png, virou a cabeça).
+  Chifre de rinoceronte (dez/2026, o dono achou a broca longa com cara de
+  tamanduá): a broca saiu e virou um chifre curvo com a rosca laranja.
+  - horn_base_raw.png / horn_charge_raw.png: edit-image-pixen sobre um guia
+    desenhado por código (guide_horn_base/charge.png: broca apagada, focinho e
+    chifre rabiscados).
+  - run_horn_00..07.png: a cabeça nova passada para a corrida antiga por
+    transfer_horn.py (deslocamento pela lanterna do capacete).
+  - horn_leap.png: salto da PixelLab (horn_leap_raw.png, saiu sem chifre) +
+    chifre da pose parada colado por add_leap_horn.py.
+  - horn_pound_raw.png: soco duplo no chão (pedras do teto), edit-image-pixen.
 
 Saídas (my-hero-son/assets/sprites/rhino/), quadros de 128x128 com os pés na
 última linha e o meio dos pés no meio do quadro (origem do chefe):
   rhino_idle (2: respira), rhino_crouch (3: corpo 3, 6 e 10 px abaixo, por
-  código), rhino_charge (4: pose da investida raspando a pata de trás e a broca
-  girando), rhino_run (8, broca girando), rhino_leap, rhino_drill (2: broca
-  cravada tremendo).
+  código), rhino_charge (4: pose da investida raspando a pata de trás),
+  rhino_run (8), rhino_leap, rhino_drill (2: socos no chão tremendo; o nome
+  ficou da broca antiga).
   rhino_rock.png: pedra do teto com cristais do minério raro (2 quadros 24x24:
   inteira e rachando), rhino_crate.png (caixote de explosivos 24x20, enfeite) e
   rhino_ore.png (monte de minério 32x14, enfeite).
@@ -94,6 +104,13 @@ def align(im: Image.Image, dx: int | None = None) -> Image.Image:
     return moved
 
 
+def lamp_x(im: Image.Image) -> float:
+    """x médio da lanterna do capacete (amarelo claro), para alinhar poses."""
+    xs = [x for y in range(im.height) for x in range(im.width)
+          if (lambda c: c[3] > 0 and c[0] > 230 and c[1] > 180 and c[2] < 170)(im.getpixel((x, y)))]
+    return sum(xs) / len(xs)
+
+
 def lower_above(im: Image.Image, cut_y: int, depth: int) -> Image.Image:
     out = Image.new('RGBA', im.size)
     out.alpha_composite(im.crop((0, cut_y, im.width, im.height)), (0, cut_y))
@@ -152,18 +169,20 @@ def strip(frames: list, path: Path) -> None:
 
 
 def build_rhino() -> None:
-    base = align(load('base.png'))
-    charge = align(load('charge.png'))
-    run_dx = round(FRAME / 2 - feet_center(align(load('run_00.png'), 0)))
-    run = [align(load(f'run_{i:02d}.png'), run_dx) for i in range(RUN_FRAMES)]
-    leap = align(load('leap_raw.png'))
-    drill = align(load('drill_down_raw.png'))
+    base = align(load('horn_base_raw.png'))
+    charge = align(load('horn_charge_raw.png'))
+    run_dx = round(FRAME / 2 - feet_center(align(load('run_horn_00.png'), 0)))
+    run = [align(load(f'run_horn_{i:02d}.png'), run_dx) for i in range(RUN_FRAMES)]
+    # No salto um pé fica mais alto: alinhar pelos pés deslocaria o corpo.
+    # Alinha pela lanterna do capacete, no mesmo x da pose parada.
+    leap = align(load('horn_leap.png'), 0)
+    leap = align(leap, round(lamp_x(base) - lamp_x(leap)))
+    drill = align(load('horn_pound_raw.png'))
 
     strip([base, lower_above(base, HIP_Y, 1)], OUT / 'rhino_idle.png')
     strip([lower_above(base, KNEE_Y, d) for d in CROUCH_DEPTHS], OUT / 'rhino_crouch.png')
-    strip([spin_drill(shift_region(charge, BACK_FOOT_BOX, dx, 0), i * DRILL_SPIN_STEP)
-           for i, dx in enumerate(SCRAPE_STEPS)], OUT / 'rhino_charge.png')
-    strip([spin_drill(f, i * DRILL_SPIN_STEP) for i, f in enumerate(run)], OUT / 'rhino_run.png')
+    strip([shift_region(charge, BACK_FOOT_BOX, dx, 0) for dx in SCRAPE_STEPS], OUT / 'rhino_charge.png')
+    strip(run, OUT / 'rhino_run.png')
     strip([leap], OUT / 'rhino_leap.png')
     strip([drill, lower_above(drill, KNEE_Y, 1)], OUT / 'rhino_drill.png')
 

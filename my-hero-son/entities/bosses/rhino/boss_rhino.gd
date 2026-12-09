@@ -3,18 +3,18 @@ extends Boss
 
 ## Chefe Rinoceronte, o minerador que tomou a mina da cidade (ver
 ## reference/bosses/rhino/). Robô-rinoceronte bípede e pesado, de chão, com
-## chifre-broca, capacete com lanterna e ombreiras de aço. Ele extrai a pedra
+## chifre de rinoceronte com rosca de broca, capacete com lanterna e ombreiras de aço. Ele extrai a pedra
 ## rara (cristais azuis) que vira armas e bombas para o exército do inimigo.
 ## Este script é o "corpo": física, visual e atalhos. As decisões ficam nos
 ## estados (pasta states/), como no Tigre.
 ##
 ## Ataques:
-## - Investida com a broca: raspa a pata (broca girando e brilhando), corre até
+## - Investida com o chifre: raspa a pata (chifre brilhando), corre até
 ##   a parede e bate (tremor, pedras caem do teto) e fica tonto (janela).
 ##   Pule por cima (na investida o corpo fica baixo, `charge_body_size`) ou
 ##   suba num degrau.
 ## - Salto: pousa soltando duas ondas pelo chão, uma para cada lado. Pule.
-## - Pedras do teto: crava a broca no chão; as pedras caem onde a sombra e a
+## - Pedras do teto: soca o chão com os dois punhos; as pedras caem onde a sombra e a
 ##   poeira marcaram e ficam um tempo no chão como obstáculo.
 ## Furioso (metade da vida): duas investidas seguidas (vira no meio) e mais pedras.
 ##
@@ -31,7 +31,7 @@ const POSE_CROUCH: StringName = &"crouch"
 const POSE_RISE: StringName = &"rise"
 ## Virada de lado: abaixa o corpo um instante e vira.
 const POSE_TURN: StringName = &"turn"
-## Pose da investida (broca para a frente girando, raspando a pata) e corrida.
+## Pose da investida (cabeça baixa, chifre à frente, raspando a pata) e corrida.
 const POSE_CHARGE: StringName = &"charge"
 const POSE_RUN: StringName = &"run"
 ## No ar, punhos no alto.
@@ -69,7 +69,7 @@ const CRYSTAL_COLOR: Color = Color(0.55, 0.9, 1.0)
 @export var charge_body_size: Vector2 = Vector2(56, 64)
 
 @export_group("Investida")
-## Aviso (s): raspa a pata com a broca girando.
+## Aviso (s): raspa a pata.
 @export var charge_telegraph_time: float = 0.75
 @export var enraged_charge_telegraph_time: float = 0.5
 @export var charge_speed: float = 300.0
@@ -84,8 +84,8 @@ const CRYSTAL_COLOR: Color = Color(0.55, 0.9, 1.0)
 @export var run_stride_per_frame: float = 9.0
 ## Uma nuvem de poeira atrás da pata a cada tantos segundos de aviso.
 @export var scrape_dust_interval: float = 0.2
-## Onde brilha o aviso (na ponta da broca da pose `charge`).
-@export var drill_tip_point: Vector2 = Vector2(60, -66)
+## Onde brilha o aviso (na ponta do chifre da pose `charge`).
+@export var drill_tip_point: Vector2 = Vector2(48, -78)
 ## Furioso: pausa (s) entre bater na parede e virar para a 2ª investida, e
 ## aviso (s) da 2ª investida.
 @export var charge_turn_time: float = 0.45
@@ -124,7 +124,7 @@ const CRYSTAL_COLOR: Color = Color(0.55, 0.9, 1.0)
 
 @export_group("Pedras do teto")
 @export var rock_scene: PackedScene
-## Aviso (s): broca cravada antes de as pedras começarem a cair.
+## Aviso (s): socos no chão antes de as pedras começarem a cair.
 @export var drill_telegraph_time: float = 0.5
 ## Quantas pedras (normal e furioso).
 @export var rock_count: int = 3
@@ -134,7 +134,7 @@ const CRYSTAL_COLOR: Color = Color(0.55, 0.9, 1.0)
 @export var rock_wall_margin: float = 40.0
 ## Intervalo (s) entre as pedras começarem a avisar.
 @export var rock_stagger: float = 0.15
-## Tempo (s) com a broca cravada depois das marcas e levantando.
+## Tempo (s) com os punhos no chão depois das marcas e levantando.
 @export var drill_hold_time: float = 0.7
 @export var drill_recover_time: float = 0.4
 ## Altura (px acima do chão) de onde as pedras caem.
@@ -142,8 +142,8 @@ const CRYSTAL_COLOR: Color = Color(0.55, 0.9, 1.0)
 ## Limites (x no mundo) onde as pedras podem cair; a arena preenche.
 @export var arena_left: float = 16.0
 @export var arena_right: float = 624.0
-## Onde a broca encosta no chão na pose `drill` (faíscas).
-@export var drill_ground_point: Vector2 = Vector2(42, -4)
+## Onde os punhos batem no chão na pose `drill` (faíscas).
+@export var drill_ground_point: Vector2 = Vector2(36, -3)
 
 @export_group("Impactos")
 ## Poeira grande (pouso, arrancada, parede).
@@ -288,7 +288,7 @@ func spawn_quake_waves() -> Array[Projectile]:
 	return waves
 
 
-## Bateu na parede na investida: tremor forte, faíscas da broca, cristais
+## Bateu na parede na investida: tremor forte, faíscas do chifre, cristais
 ## voando e pedras caindo do teto.
 func wall_impact() -> void:
 	request_screen_shake(wall_hit_shake_strength, wall_hit_shake_time)
@@ -300,7 +300,7 @@ func wall_impact() -> void:
 	drop_rocks(enraged_wall_rock_count if is_enraged() else wall_rock_count)
 
 
-## A broca cravada no chão: faíscas e pedrinhas.
+## Os punhos batendo no chão: faíscas e pedrinhas.
 func drill_sparks() -> void:
 	var point: Vector2 = to_world_point(drill_ground_point)
 	spawn_sparks(point, Vector2(facing, -1.0), SPARK_COLOR, 6)
