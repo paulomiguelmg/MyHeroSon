@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/rhino/boss_rhino.gd" id="1_boss"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="4_health"]
+[ext_resource type="Script" path="res://components/hurtbox_component.gd" id="5_hurtbox"]
+[ext_resource type="Script" path="res://components/hitbox_component.gd" id="6_hitbox"]
+[ext_resource type="Script" path="res://components/state_machine.gd" id="7_sm"]
+[ext_resource type="Script" path="res://entities/bosses/rhino/states/intro.gd" id="8_intro"]
+[ext_resource type="Script" path="res://entities/bosses/rhino/states/idle.gd" id="9_idle"]
+[ext_resource type="Script" path="res://entities/bosses/rhino/states/charge.gd" id="10_charge"]
+[ext_resource type="Script" path="res://entities/bosses/rhino/states/stunned.gd" id="11_stunned"]
+[ext_resource type="Script" path="res://entities/bosses/rhino/states/leap.gd" id="12_leap"]
+[ext_resource type="Script" path="res://entities/bosses/rhino/states/rocks.gd" id="13_rocks"]
+[ext_resource type="Script" path="res://entities/bosses/rhino/states/dead.gd" id="14_dead"]
+[ext_resource type="PackedScene" path="res://entities/bosses/tiger/tiger_quake.tscn" id="15_quake"]
+[ext_resource type="PackedScene" path="res://entities/bosses/tiger/tiger_dust.tscn" id="16_dust"]
+[ext_resource type="PackedScene" path="res://entities/bosses/rhino/rhino_rock.tscn" id="17_rock"]
+[ext_resource type="SpriteFrames" path="res://entities/bosses/rhino/rhino_frames.tres" id="18_frames"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(48, 92)
+
+[sub_resource type="RectangleShape2D" id="Shape_hurt"]
+size = Vector2(48, 92)
+
+[sub_resource type="RectangleShape2D" id="Shape_contact"]
+size = Vector2(44, 88)
+
+[node name="BossRhino" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_boss")
+boss_id = &"rhino"
+display_name = "RINOCERONTE"
+quake_wave_scene = ExtResource("15_quake")
+rock_scene = ExtResource("17_rock")
+dust_scene = ExtResource("16_dust")
+defeat_area = Rect2(-40, -100, 80, 92)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -46)
+shape = SubResource("Shape_body")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
+position = Vector2(0, -64)
+sprite_frames = ExtResource("18_frames")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("4_health")
+max_health = 32
+invincibility_time = 0.06
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("5_hurtbox")
+health = NodePath("../HealthComponent")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -46)
+shape = SubResource("Shape_hurt")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("6_hitbox")
+damage = 2
+continuous = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+position = Vector2(0, -46)
+shape = SubResource("Shape_contact")
+
+[node name="StateLabel" type="Label" parent="."]
+offset_left = -40.0
+offset_top = -124.0
+offset_right = 40.0
+offset_bottom = -113.0
+theme_override_font_sizes/font_size = 8
+text = "Intro"
+horizontal_alignment = 1
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("7_sm")
+initial_state = NodePath("Intro")
+
+[node name="Intro" type="Node" parent="StateMachine"]
+script = ExtResource("8_intro")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("9_idle")
+
+[node name="Charge" type="Node" parent="StateMachine"]
+script = ExtResource("10_charge")
+
+[node name="Stunned" type="Node" parent="StateMachine"]
+script = ExtResource("11_stunned")
+
+[node name="Leap" type="Node" parent="StateMachine"]
+script = ExtResource("12_leap")
+
+[node name="Rocks" type="Node" parent="StateMachine"]
+script = ExtResource("13_rocks")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("14_dead")
