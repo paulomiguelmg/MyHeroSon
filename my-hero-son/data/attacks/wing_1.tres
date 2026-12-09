@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="MeleeAttackData" format=3]
+
+[ext_resource type="Script" path="res://resources/melee_attack_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+animation = &"wing_1"
+effect_offset = Vector2(0, -32)
+damage = 2
+hitbox_size = Vector2(60, 76)
+hitbox_offset = Vector2(20, -40)
+startup_time = 0.067
+active_time = 0.133
+duration = 0.267
+combo_window = 0.22
+step_speed = 100.0
+step_time = 0.1
