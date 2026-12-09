@@ -62,6 +62,7 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 - [x] **3.7 Área da Águia: base aérea:** 5 salas com tileset e fundo próprios, vento, drone de patrulha, 2 faróis, cápsula secreta do Tigre no hangar, porta nos telhados da cidade 04.
 - [x] **3.8 Chefe Águia:** fiel ao conceito 1 do dono: mergulho de garras que crava no chão, leque de penas-lâmina, ventania.
 - [x] **3.9 Forma Águia:** planar (`glide`), penas-lâmina em leque, garras dos pés e mergulho no ar.
+- [ ] **Bug (backlog): Forma Tigre não consegue pular nas plataformas** (relato do dono, dez/2026). Investigar altura do pulo da Forma Tigre (corpo 20×54) contra as alturas das plataformas e as passarelas de mão única. 🎮
 - [ ] **3.6 Forma Rinoceronte:** `heavy` + `break_blocks`, golpes e tiro próprios (depois do chefe).
 - [ ] **3.3 Área da Cidade vira da Morcega:** decidir com o dono (ideia: a cidade atual leva à Morcega).
 - Laboratório do pai (base: save, conversas, upgrades).
