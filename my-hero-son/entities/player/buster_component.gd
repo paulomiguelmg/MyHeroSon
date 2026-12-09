@@ -137,14 +137,24 @@ func _fire(level: int) -> void:
 	if level == 2 and data.swarm_scene:
 		_release_swarm(data, muzzle)
 	else:
-		_spawn_shot(data, level, muzzle)
+		# Mais de um tiro no nível = leque (ex.: penas da Forma Águia).
+		var count: int = data.shot_count[level] if level < data.shot_count.size() else 1
+		var spread: float = data.shot_spread[level] if level < data.shot_spread.size() else 0.0
+		for i: int in maxi(count, 1):
+			var t: float = 0.5 if count < 2 else float(i) / (count - 1)
+			_spawn_shot(data, level, muzzle, lerpf(-spread, spread, t) * 0.5)
 	_spawn_muzzle_flash(data, muzzle)
 	fired.emit(level)
 
 
-func _spawn_shot(data: BusterData, level: int, muzzle: Vector2) -> void:
+## `angle` (graus): desvio do tiro no leque (negativo = para cima).
+func _spawn_shot(data: BusterData, level: int, muzzle: Vector2, angle: float = 0.0) -> void:
 	var shot: Projectile = data.shot_scene.instantiate() as Projectile
 	shot.direction = player.facing
+	if angle != 0.0:
+		var radians: float = deg_to_rad(angle) * player.facing
+		shot.aim_direction = Vector2(player.facing, 0.0).rotated(radians)
+		shot.rotation = radians
 	shot.speed = data.shot_speed[level]
 	shot.pierce = level >= data.pierce_level
 	shot.global_position = player.global_position + muzzle

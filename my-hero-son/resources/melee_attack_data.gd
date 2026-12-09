@@ -27,6 +27,13 @@ extends Resource
 ## Opcional: tremor de tela (força, duração em s) quando o golpe acerta.
 ## Zero = sem tremor.
 @export var hit_shake: Vector2 = Vector2.ZERO
+@export_group("Mergulho (só no ar)")
+## Velocidade do herói durante o golpe no ar (x = para a frente, y = para
+## baixo), ex.: o mergulho de garras da Águia. Zero = o golpe não mexe no
+## movimento. Com mergulho, tocar o chão encerra o golpe.
+@export var air_velocity: Vector2 = Vector2.ZERO
+## Quique para cima (px/s) quando o mergulho acerta alguém. 0 = sem quique.
+@export var bounce_on_hit: float = 0.0
 @export_group("Tempo (s)")
 ## Preparação antes de causar dano.
 @export var startup_time: float = 0.033

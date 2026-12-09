@@ -19,6 +19,11 @@ extends Node2D
 signal swung(animation: StringName, duration: float)
 ## O golpe foi interrompido (pulo, dash, dano): o Player sai da pose.
 signal cancelled
+## O mergulho tocou o chão (o Player treme a tela e levanta poeira).
+signal dive_landed
+
+## Estados em que o mergulho continua (dash, parede ou dano cancelam).
+const DIVE_STATES: Array[StringName] = [PlayerState.JUMP, PlayerState.FALL]
 
 @export var player: Player
 @export var hitbox: HitboxComponent
@@ -71,7 +76,15 @@ func _physics_process(delta: float) -> void:
 		return
 	if _attack and _is_ground_attack and not _can_stay_on_ground():
 		_cancel()
-	if _combo_index >= 0 and player.form != _attack_form:
+	if (_attack or _combo_index >= 0) and player.form != _attack_form:
+		_cancel()
+	# Mergulho: tocar o chão encerra o golpe na hora; dash, parede e
+	# escalada o cancelam.
+	if is_diving() and player.is_on_floor():
+		_finish_attack()
+		cancelled.emit()
+		dive_landed.emit()
+	elif is_diving() and not DIVE_STATES.has(player.get_state_name()):
 		_cancel()
 	if _attack:
 		_update_attack(delta)
@@ -92,6 +105,18 @@ func is_swinging() -> bool:
 ## Golpe no chão em andamento: o herói fica parado (só o passinho à frente).
 func is_locking_ground() -> bool:
 	return _attack != null and _is_ground_attack
+
+
+## Mergulhando agora (golpe no ar com `air_velocity`)?
+func is_diving() -> bool:
+	return _attack != null and not _is_ground_attack and _attack.air_velocity != Vector2.ZERO
+
+
+## Velocidade do herói no mergulho (já virada para onde ele olha).
+func get_dive_velocity() -> Vector2:
+	if not is_diving():
+		return Vector2.ZERO
+	return Vector2(_attack.air_velocity.x * player.facing, _attack.air_velocity.y)
 
 
 ## Direção travada no começo do golpe no chão.
@@ -278,6 +303,11 @@ func _hitbox_offset_now() -> Vector2:
 func _on_hit_landed(_hurtbox: HurtboxComponent) -> void:
 	if _attack and _attack.hit_shake.x > 0.0:
 		EventBus.screen_shake_requested.emit(_attack.hit_shake.x, _attack.hit_shake.y)
+	# Mergulho que acerta: quica para cima e o golpe acaba.
+	if is_diving() and _attack.bounce_on_hit > 0.0:
+		player.velocity.y = -_attack.bounce_on_hit
+		_finish_attack()
+		cancelled.emit()
 
 
 ## O arco é filho deste nó, então acompanha o herói enquanto some.

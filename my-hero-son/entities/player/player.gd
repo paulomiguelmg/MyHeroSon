@@ -28,11 +28,13 @@ const STATE_ANIMATIONS: Dictionary[StringName, StringName] = {
 	&"Hurt": &"hurt",
 	&"Swoop": &"swoop",
 	&"WallClimb": &"wall_climb",
+	&"Glide": &"glide",
 }
 ## Se a Forma não tiver a animação do estado, usa esta no lugar.
 const ANIMATION_FALLBACKS: Dictionary[StringName, StringName] = {
 	&"swoop": &"dash",
 	&"wall_climb": &"wall_slide",
+	&"glide": &"fall",
 }
 ## Pose de tiro de cada estado (o braço vira canhão). Estados fora daqui
 ## (dash, dano) não mudam de pose ao atirar.
@@ -66,6 +68,10 @@ const INVINCIBLE_ALPHA: float = 0.3
 const DASH_IMPACT_GRACE: float = 0.1
 ## Tag de habilidade da escalada (ver FormData.climb_speed).
 const WALL_CLIMB_ABILITY: StringName = &"wall_climb"
+## Tag de habilidade do planar (ver FormData.glide_fall_speed).
+const GLIDE_ABILITY: StringName = &"glide"
+## Tremor de tela (força, s) quando o mergulho de garras toca o chão.
+const DIVE_LAND_SHAKE: Vector2 = Vector2(2.0, 0.12)
 ## Quanto (px) a área que procura parede lisa encolhe em cima e embaixo,
 ## para não contar o chão ou o teto encostados como parede.
 const WALL_PROBE_INSET: float = 2.0
@@ -196,6 +202,7 @@ func _ready() -> void:
 	_sniper.fired.connect(_on_fired)
 	_melee.swung.connect(_on_swung)
 	_melee.cancelled.connect(_on_swing_cancelled)
+	_melee.dive_landed.connect(_on_dive_landed)
 	_melee.hitbox.hit_landed.connect(_on_melee_hit)
 	_movement_fx.player = self
 	_movement_fx.sprite = _sprite
@@ -210,6 +217,7 @@ func _physics_process(delta: float) -> void:
 	_handle_form_input()
 	_state_machine.physics_update(delta)
 	_apply_melee_lock()
+	_apply_dive()
 	_apply_aim_lock()
 	_apply_corner_correction(delta)
 	_fall_speed_before_move = velocity.y
@@ -311,6 +319,16 @@ func is_dash_impact() -> bool:
 ## A Forma atual escala paredes (garras cravadas segurando o especial)?
 func can_wall_climb() -> bool:
 	return form.climb_speed > 0.0 and has_ability(WALL_CLIMB_ABILITY) and can_attack()
+
+
+## Mergulhando com as garras agora (golpe no ar que manda no movimento)?
+func is_diving() -> bool:
+	return _melee.is_diving()
+
+
+## A Forma atual plana (asas abertas segurando o especial no ar)?
+func can_glide() -> bool:
+	return form.glide_fall_speed > 0.0 and has_ability(GLIDE_ABILITY) and can_attack()
 
 
 ## A Forma atual tem a habilidade (tag) pedida? Portões usam isto.
@@ -662,6 +680,18 @@ func _apply_melee_lock() -> void:
 		return
 	velocity.x = _melee.get_ground_velocity()
 	set_facing(_melee.get_attack_facing())
+
+
+## Mergulho de garras (golpe no ar com `air_velocity`): o golpe manda no
+## movimento até tocar o chão ou acertar alguém.
+func _apply_dive() -> void:
+	if _melee.is_diving():
+		velocity = _melee.get_dive_velocity()
+		is_dash_jumping = false
+
+
+func _on_dive_landed() -> void:
+	EventBus.screen_shake_requested.emit(DIVE_LAND_SHAKE.x, DIVE_LAND_SHAKE.y)
 
 
 ## Mira/periscópio no chão: fica parado e só vira para o lado do input.

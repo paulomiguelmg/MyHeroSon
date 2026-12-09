@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://entities/bosses/eagle/states/gale.gd" id="12_gale"]
 [ext_resource type="Script" path="res://entities/bosses/eagle/states/dead.gd" id="13_dead"]
 [ext_resource type="SpriteFrames" path="res://entities/bosses/eagle/eagle_frames.tres" id="14_frames"]
+[ext_resource type="Resource" path="res://data/forms/eagle_form.tres" id="15_reward"]
 
 [sub_resource type="RectangleShape2D" id="Shape_body"]
 size = Vector2(20, 30)
@@ -33,6 +34,7 @@ collision_mask = 1
 script = ExtResource("1_boss")
 boss_id = &"eagle"
 display_name = "AGUIA"
+reward_form = ExtResource("15_reward")
 feather_scene = ExtResource("2_feather")
 wind_scene = ExtResource("3_wind")
 defeat_area = Rect2(-24, -30, 48, 70)
