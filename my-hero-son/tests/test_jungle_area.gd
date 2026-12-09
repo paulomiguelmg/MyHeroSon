@@ -7,9 +7,11 @@ extends Node
 ##   04 -> 05 -> Tigre, e de volta;
 ## - cada entrada fica fora das saídas da própria sala e, se não for de
 ##   borda, em cima de um tile; inimigos em pé no chão ou apoiados;
-## - os faróis: `hollow` (meio da área, no prédio tomado) e `gate` (antes
+## - os faróis: `hollow` (meio da área, no prédio tomado), `clearing`
+##   (entrada da clareira, antes da Planta-mãe) e `gate` (antes
 ##   da arena);
-## - a clareira (04) é larga e plana (espaço para um subchefe no futuro);
+## - a clareira (04) é larga e plana (lugar da luta da Planta-mãe; os
+##   galhos, de mão única, não contam como obstáculo);
 ## - os galhos são de mão única (sobe-se por baixo, pisa-se por cima);
 ## - as rotas: um "robô" segura as setas e aperta pulo como um jogador e
 ##   atravessa cada sala com a Forma base, ida e volta (sem inimigos).
@@ -151,7 +153,7 @@ func _solid_below(ground: TileMapLayer, feet: Vector2) -> bool:
 # Faróis, clareira e galhos
 # ---------------------------------------------------------------------------
 func _test_checkpoints() -> void:
-	for pair: Array in [[JUNGLE_02, &"hollow"], [JUNGLE_05, &"gate"]]:
+	for pair: Array in [[JUNGLE_02, &"hollow"], [JUNGLE_04, &"clearing"], [JUNGLE_05, &"gate"]]:
 		GameState.reset()
 		await _open(pair[0], false)
 		var checkpoint: Checkpoint = _room.get_node("Checkpoint") as Checkpoint
@@ -170,7 +172,8 @@ func _test_checkpoints() -> void:
 
 
 ## A clareira tem um trecho de chão plano e livre de pelo menos 640 px
-## (cabe uma luta), sem nada sólido até 96 px acima do chão.
+## (cabe uma luta), sem nada sólido até 96 px acima do chão (galhos de
+## mão única não contam: passa-se por baixo deles).
 func _test_clearing() -> void:
 	await _open(JUNGLE_04, false)
 	var ground: TileMapLayer = _room.get_node("Ground") as TileMapLayer
@@ -180,7 +183,9 @@ func _test_clearing() -> void:
 	for x: int in int(_room.camera_limits.size.x / 16):
 		var flat: bool = ground.get_cell_source_id(Vector2i(x, floor_row)) != -1
 		for dy: int in range(1, 7):
-			flat = flat and ground.get_cell_source_id(Vector2i(x, floor_row - dy)) == -1
+			var cell := Vector2i(x, floor_row - dy)
+			flat = flat and (ground.get_cell_source_id(cell) == -1
+				or ground.get_cell_atlas_coords(cell).y == BRANCH_ATLAS_ROW)
 		run = run + 1 if flat else 0
 		best = maxi(best, run)
 	_check(best * 16 >= CLEARING_MIN_WIDTH, "04: clareira com %d px de chão plano e livre" % (best * 16))
@@ -314,7 +319,8 @@ func _test_routes() -> void:
 	_check_floor(160.0, "03: do chão da floresta, sobe de volta às copas")
 	await _close()
 
-	# 04: clareira.
+	# 04: clareira (com a Planta-mãe já vencida; a luta tem teste próprio).
+	GameState.set_flag(&"subboss_jungle_mother")
 	await _open(JUNGLE_04, true)
 	await _place(Vector2(72, 272))
 	await _run_to(1090.0)
