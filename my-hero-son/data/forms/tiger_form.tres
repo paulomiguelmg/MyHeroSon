@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://data/attacks/claw_2.tres" id="5_claw_2"]
 [ext_resource type="Resource" path="res://data/attacks/claw_3.tres" id="6_claw_3"]
 [ext_resource type="Resource" path="res://data/attacks/claw_air.tres" id="7_claw_air"]
+[ext_resource type="Resource" path="res://data/weapons/claw_throw.tres" id="8_throw"]
 
 [resource]
 script = ExtResource("1_form")
@@ -15,6 +16,12 @@ display_name = "Tigre"
 sprite_frames = ExtResource("2_frames")
 placeholder_color = Color(0.95, 0.55, 0.15, 1)
 trail_color = Color(1, 0.69, 0.19, 0.8)
+muzzle_offsets = Dictionary[StringName, Vector2]({
+&"shoot": Vector2(30, -29),
+&"shoot_air": Vector2(34, -39),
+&"shoot_run": Vector2(41, -36),
+&"shoot_wall": Vector2(40, -34)
+})
 body_size = Vector2(20, 54)
 hurtbox_size = Vector2(18, 50)
 run_speed = 180.0
@@ -29,6 +36,7 @@ can_wall_jump = true
 wall_slide_speed = 160.0
 wall_jump_velocity = Vector2(240, 420)
 wall_jump_lock_time = 0.12
+buster = ExtResource("8_throw")
 melee_combo = Array[ExtResource("3_attack")]([ExtResource("4_claw_1"), ExtResource("5_claw_2"), ExtResource("6_claw_3")])
 melee_air_attack = ExtResource("7_claw_air")
 climb_speed = 90.0

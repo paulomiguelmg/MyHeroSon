@@ -7,9 +7,10 @@ extends Node
 ## - cada entrada fica fora das saídas da própria sala e, se não for de
 ##   borda, em cima de um tile; inimigos em pé no chão ou apoiados;
 ## - os faróis (checkpoints) da subida e do prédio da arena;
-## - a parede rachada só quebra com a investida da Forma Tigre e continua
-##   quebrada ao voltar; a cápsula da sala secreta aumenta a vida máxima
-##   (e vale para as próximas salas e no save);
+## - o segredo da 03: a chaminé de paredes lisas só se sobe escalando
+##   (Forma Tigre); as Formas sem escalada (base e Girafa, a que pula mais)
+##   não chegam lá nem com pulo e wall-jump; a cápsula da sala secreta
+##   aumenta a vida máxima (e vale para as próximas salas e no save);
 ## - as rotas: um "robô" segura as setas e aperta pulo como um jogador e
 ##   atravessa cada sala com a Forma base, ida e volta (sem inimigos).
 
@@ -23,6 +24,14 @@ const SECRET: String = "res://levels/rooms/room_city_secret.tscn"
 const TIGER: String = "res://levels/rooms/room_boss_tiger.tscn"
 const AREA: Array[String] = [ROOM_02, ROOM_03, ROOM_04, ROOM_05, ROOM_06, SECRET]
 const TIGER_FORM: FormData = preload("res://data/forms/tiger_form.tres")
+const GIRAFFE_FORM: FormData = preload("res://data/forms/giraffe_form.tres")
+## Chaminé lisa da 03: chão do corredor, chão do túnel do segredo e x da
+## parede lisa da direita (a que se escala).
+const SECRET_FLOOR_Y: float = 880.0
+const SECRET_TUNNEL_Y: float = 736.0
+const SECRET_WALL_X: float = 576.0
+## Quadros tentando subir sem escalada (pulos e wall-jumps).
+const NO_CLIMB_TRY_FRAMES: int = 240
 const TEST_SAVE_PATH: String = "user://test_tiger_area_save.json"
 const WORLD_LAYER: int = 1
 ## Metade da largura e altura do herói (Forma base) para conferir as entradas.
@@ -40,7 +49,7 @@ const ARRIVE_TOLERANCE: float = 3.0
 const FLOOR_TOLERANCE: float = 1.5
 ## O robô olha o chão a esta distância à frente para pular buracos.
 const GAP_PROBE_AHEAD: float = 12.0
-const MOVE_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"jump", &"dash", &"move_up", &"move_down"]
+const MOVE_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"jump", &"dash", &"move_up", &"move_down", &"special"]
 
 var _failures: int = 0
 var _room: Room
@@ -64,7 +73,7 @@ func _run() -> void:
 	_test_chain()
 	await _test_rooms_sanity()
 	await _test_checkpoints()
-	await _test_cracked_wall()
+	await _test_secret_climb()
 	await _test_capsule()
 	await _test_routes()
 
@@ -163,30 +172,59 @@ func _test_checkpoints() -> void:
 	GameState.reset()
 
 
-func _test_cracked_wall() -> void:
+func _test_secret_climb() -> void:
 	GameState.reset()
 	await _open(ROOM_03, true)
-	var wall: BreakableBlock = _room.get_node("CrackedWall") as BreakableBlock
-	# Forma base: a investida não quebra.
-	await _place(Vector2(440, 880))
-	await _dash_right()
-	_check(is_instance_valid(wall) and wall.is_inside_tree(), "parede rachada aguenta a investida da Forma base")
-	_check(_player.global_position.x < wall.global_position.x, "a parede rachada segura o herói")
-	# Forma Tigre: quebra.
+	_check(_room.get_node_or_null("CrackedWall") == null, "a parede rachada saiu da 03")
+	var wall: SmoothWall = _room.get_node("SmoothWallRight") as SmoothWall
+	_check(wall != null and wall.wall_size.y >= 144.0, "a parede lisa da chaminé tem 144 px")
+	# Formas sem escalada: pulam e tentam wall-jump na chaminé, sem chegar.
+	for form: FormData in [_player.form, GIRAFFE_FORM]:
+		_check(_player.get_form_component().switch_to(form), "troca para a Forma %s" % form.display_name)
+		await _place(Vector2(SECRET_WALL_X - 20.0, SECRET_FLOOR_Y))
+		_check(_player.is_touching_wall(1) and not _player.can_grip_wall(1),
+			"%s: encosta na parede lisa, mas a mão escorrega" % form.display_name)
+		var best_y: float = await _try_climb_without_claws()
+		_check(best_y > SECRET_TUNNEL_Y + 4.0,
+			"%s não chega ao túnel do segredo (pés no máximo em y %.0f)" % [form.display_name, best_y])
+		_check(_player.get_state_name() != PlayerState.WALL_SLIDE, "%s não desliza na parede lisa" % form.display_name)
+	# Forma Tigre: segura o especial e sobe escalando até o túnel.
 	_check(_player.get_form_component().switch_to(TIGER_FORM), "troca para a Forma Tigre")
-	await _place(Vector2(440, 880))
-	await _dash_right()
-	_check(not is_instance_valid(wall), "a investida da Forma Tigre quebra a parede rachada")
-	_check(GameState.has_flag(&"city_03_cracked_wall"), "a parede quebrada fica marcada no GameState")
+	await _place(Vector2(SECRET_WALL_X - 20.0, SECRET_FLOOR_Y))
+	Input.action_press(&"move_right")
+	Input.action_press(&"special")
+	Input.action_press(&"move_up")
+	var climbed: bool = false
+	for frame: int in RUN_TIMEOUT_FRAMES:
+		await get_tree().physics_frame
+		climbed = climbed or _player.get_state_name() == PlayerState.WALL_CLIMB
+		if _player.is_on_floor() and _player.global_position.y < SECRET_FLOOR_Y - 1.0:
+			break
+	_release_all()
+	await _wait_floor()
+	_check(climbed, "a Forma Tigre crava as garras na parede lisa")
+	_check_floor(SECRET_TUNNEL_Y, "a Forma Tigre escala e sobe na borda do túnel")
 	await _run_to(600.0)
-	_check(_player.global_position.x > 590.0, "a passagem secreta fica livre")
+	_check_at(600.0, SECRET_TUNNEL_Y, "o túnel leva à saída da sala secreta")
 	await _close()
-	# Voltando à sala: continua quebrada.
-	await _open(ROOM_03, true)
-	await _physics_frames(2)
-	_check(_room.get_node_or_null("CrackedWall") == null, "a parede continua quebrada ao voltar à sala")
-	await _close()
-	GameState.reset()
+
+
+## Robô sem garras: pula, segura contra a parede e aperta pulo de novo
+## (wall-jump) várias vezes. Devolve o ponto mais alto dos pés.
+func _try_climb_without_claws() -> float:
+	_release_all()
+	var best_y: float = _player.global_position.y
+	for frame: int in NO_CLIMB_TRY_FRAMES:
+		Input.action_press(&"move_right")
+		if frame % 30 < JUMP_HOLD_FRAMES:
+			Input.action_press(&"jump")
+		else:
+			Input.action_release(&"jump")
+		await get_tree().physics_frame
+		best_y = minf(best_y, _player.global_position.y)
+	_release_all()
+	await _wait_floor()
+	return best_y
 
 
 func _test_capsule() -> void:
@@ -265,13 +303,17 @@ func _test_routes() -> void:
 	_check_floor(128.0, "03: sobe na passarela de cima")
 	await _run_to(600.0)
 	_check_at(600.0, 160.0, "03: chega à saída do alto")
-	# volta: desce tudo até a parede rachada
+	# volta: desce tudo até o corredor da chaminé lisa
 	await _run_to(300.0, false)
 	await _run_to(560.0, false)
 	await _run_to(60.0, false)
 	_check_floor(880.0, "03: desce de volta até o chão")
-	await _run_to(450.0)
-	_check_at(450.0, 880.0, "03: chega à parede rachada")
+	await _run_to(540.0)
+	_check_at(540.0, 880.0, "03: chega à chaminé lisa do segredo")
+	# do segredo de volta: o túnel desce pela chaminé até o chão
+	await _place(Vector2(600.0, SECRET_TUNNEL_Y))
+	await _run_to(450.0, false)
+	_check_at(450.0, 880.0, "03: da sala secreta, desce pela chaminé até o chão")
 	await _close()
 
 	# 04: telhados, ida (até a cratera) e volta (escada de incêndio).
