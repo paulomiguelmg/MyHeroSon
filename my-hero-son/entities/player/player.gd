@@ -27,10 +27,12 @@ const STATE_ANIMATIONS: Dictionary[StringName, StringName] = {
 	&"WallJump": &"wall_jump",
 	&"Hurt": &"hurt",
 	&"Swoop": &"swoop",
+	&"WallClimb": &"wall_climb",
 }
 ## Se a Forma não tiver a animação do estado, usa esta no lugar.
 const ANIMATION_FALLBACKS: Dictionary[StringName, StringName] = {
 	&"swoop": &"dash",
+	&"wall_climb": &"wall_slide",
 }
 ## Pose de tiro de cada estado (o braço vira canhão). Estados fora daqui
 ## (dash, dano) não mudam de pose ao atirar.
@@ -41,6 +43,7 @@ const SHOOT_ANIMATIONS: Dictionary[StringName, StringName] = {
 	&"Fall": &"shoot_air",
 	&"WallSlide": &"shoot_wall",
 	&"WallJump": &"shoot_air",
+	&"WallClimb": &"shoot_wall",
 }
 
 ## Periscópio: animação de subir (pescoço esticando) e de descer.
@@ -61,6 +64,13 @@ const INVINCIBLE_ALPHA: float = 0.3
 ## Tolerância (s) em que o dash ainda "conta" depois de acabar (ex.: para
 ## quebrar um bloco logo que o dash termina encostado nele).
 const DASH_IMPACT_GRACE: float = 0.1
+## Tag de habilidade da escalada (ver FormData.climb_speed).
+const WALL_CLIMB_ABILITY: StringName = &"wall_climb"
+## Quanto (px) a área que procura parede lisa encolhe em cima e embaixo,
+## para não contar o chão ou o teto encostados como parede.
+const WALL_PROBE_INSET: float = 2.0
+## Máximo de corpos olhados ao procurar a parede encostada.
+const WALL_PROBE_MAX_RESULTS: int = 8
 ## Grupo do herói (inimigos como a torre acham o alvo por ele).
 const GROUP: StringName = &"player"
 ## Cria ações de input que faltarem num project.godot antigo (ex.: Xogot).
@@ -214,6 +224,7 @@ func _physics_process(delta: float) -> void:
 	_slash_pose_timer = maxf(_slash_pose_timer - delta, 0.0)
 	_update_periscope_pose(delta)
 	_update_animation()
+	_update_climb_animation()
 	# Na pose de mira o rifle se materializa na mão; fora dela, some.
 	_sniper.show_rifle(_sprite.visible and _sprite.animation == RIFLE_AIM)
 	_movement_fx.physics_update(delta)
@@ -295,6 +306,11 @@ func is_dashing() -> bool:
 ## Usado por obstáculos que reagem ao impacto do dash.
 func is_dash_impact() -> bool:
 	return is_dashing() or _dash_impact_timer > 0.0
+
+
+## A Forma atual escala paredes (garras cravadas segurando o especial)?
+func can_wall_climb() -> bool:
+	return form.climb_speed > 0.0 and has_ability(WALL_CLIMB_ABILITY) and can_attack()
 
 
 ## A Forma atual tem a habilidade (tag) pedida? Portões usam isto.
@@ -398,6 +414,27 @@ func is_touching_wall(side: int) -> bool:
 	return test_move(global_transform, Vector2(side * WALL_CHECK_DISTANCE, 0.0))
 
 
+## Dá para deslizar e dar wall-jump na parede do lado `side`? Precisa
+## encostar numa parede que não seja lisa (SmoothWall): na lisa as mãos
+## escorregam e só a escalada (garras) segura.
+func can_grip_wall(side: int) -> bool:
+	if not is_touching_wall(side):
+		return false
+	var body_shape: RectangleShape2D = _collision_shape.shape as RectangleShape2D
+	var probe: RectangleShape2D = RectangleShape2D.new()
+	probe.size = body_shape.size - Vector2(0.0, WALL_PROBE_INSET * 2.0)
+	var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
+	query.shape = probe
+	query.transform = _collision_shape.global_transform.translated(Vector2(side * WALL_CHECK_DISTANCE, 0.0))
+	query.collision_mask = collision_mask
+	query.exclude = [get_rid()]
+	for hit: Dictionary in get_world_2d().direct_space_state.intersect_shape(query, WALL_PROBE_MAX_RESULTS):
+		var collider: Node = hit.get("collider") as Node
+		if collider and not collider.is_in_group(SmoothWall.GROUP):
+			return true
+	return false
+
+
 ## Lado da parede encostada (-1, 1) ou 0. Prioriza o lado do input.
 func get_adjacent_wall() -> int:
 	var direction: int = get_input_direction()
@@ -416,6 +453,8 @@ func get_wall_jump_side() -> int:
 	if not form.can_wall_jump:
 		return 0
 	var side: int = get_adjacent_wall()
+	if side != 0 and not can_grip_wall(side) and _current_state_name != PlayerState.WALL_CLIMB:
+		side = 0
 	if side == 0 and _wall_coyote_timer > 0.0:
 		side = _last_wall_side
 	return side
@@ -569,6 +608,12 @@ func _update_animation(restart: bool = false) -> void:
 		_sprite.frame = 0
 	if keep_step:
 		_sprite.set_frame_and_progress(frame, progress)
+
+
+## Escalando: a animação só anda enquanto o herói se move na parede.
+func _update_climb_animation() -> void:
+	var still: bool = _current_state_name == PlayerState.WALL_CLIMB and velocity.is_zero_approx()
+	_sprite.speed_scale = 0.0 if still else 1.0
 
 
 func _on_state_changed(state_name: StringName) -> void:

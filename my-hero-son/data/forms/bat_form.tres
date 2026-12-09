@@ -44,3 +44,4 @@ swoop_hitbox_size = Vector2(32, 40)
 melee_combo = Array[ExtResource("4_attack")]([ExtResource("5_wing_1"), ExtResource("6_wing_2"), ExtResource("7_wing_3")])
 melee_air_attack = ExtResource("8_wing_air")
 abilities = Array[StringName]([&"echo"])
+special_hint = "Rasante"

@@ -4,7 +4,6 @@
 [ext_resource type="Script" path="res://levels/greybox_layout.gd" id="2_layout"]
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://entities/bosses/tiger/boss_tiger.tscn" id="4_boss"]
-[ext_resource type="PackedScene" path="res://levels/props/breakable_block.tscn" id="5_block"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="6_hud"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_far.png" id="7_bg_far"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_mid.png" id="8_bg_mid"]
@@ -58,17 +57,14 @@ block_color = Color(0.2, 0.21, 0.28, 1)
 outline_color = Color(0.36, 0.38, 0.48, 1)
 blocks = Array[Rect2]([Rect2(0, 240, 936, 30), Rect2(0, -90, 16, 330), Rect2(16, -90, 608, 16), Rect2(624, -90, 312, 234), Rect2(920, 144, 16, 96)])
 
-[node name="BreakableBlock" parent="." instance=ExtResource("5_block")]
-position = Vector2(624, 144)
-
 [node name="ExitHint" type="Label" parent="."]
 offset_left = 460.0
 offset_top = 120.0
 offset_right = 620.0
 offset_bottom = 140.0
 theme_override_font_sizes/font_size = 8
-text = "Forma Tigre: dash quebra
-blocos rachados ->"
+text = "Forma Tigre: segure Especial
+na parede para escalar ->"
 horizontal_alignment = 2
 
 [node name="EndLabel" type="Label" parent="."]

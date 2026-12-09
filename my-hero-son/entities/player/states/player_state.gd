@@ -13,6 +13,7 @@ const WALL_SLIDE: StringName = &"WallSlide"
 const WALL_JUMP: StringName = &"WallJump"
 const HURT: StringName = &"Hurt"
 const SWOOP: StringName = &"Swoop"
+const WALL_CLIMB: StringName = &"WallClimb"
 
 ## Preenchido pelo Player no _ready.
 var player: Player
@@ -46,3 +47,17 @@ func try_swoop() -> bool:
 		change_state(SWOOP)
 		return true
 	return false
+
+
+## Escalada (Formas com `climb_speed` > 0, ex.: Tigre): segurando o
+## especial encostado na parede do lado `side`, as garras cravam.
+## No chão, é preciso apertar também para cima. Retorna true se trocou.
+func try_wall_climb(side: int) -> bool:
+	if side == 0 or not player.can_wall_climb() or not Input.is_action_pressed(&"special"):
+		return false
+	if player.is_on_floor() and not Input.is_action_pressed(&"move_up"):
+		return false
+	if not player.is_touching_wall(side):
+		return false
+	change_state(WALL_CLIMB, {"side": side})
+	return true

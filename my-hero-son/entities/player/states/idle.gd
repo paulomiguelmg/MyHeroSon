@@ -20,6 +20,8 @@ func physics_update(delta: float) -> void:
 		return
 	if try_swoop():
 		return
+	if try_wall_climb(player.facing):
+		return
 	if player.get_input_direction() != 0 and not player.is_movement_locked():
 		change_state(RUN)
 		return

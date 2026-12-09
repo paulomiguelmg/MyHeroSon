@@ -17,6 +17,8 @@ func physics_update(delta: float) -> void:
 		return
 	if try_air_actions():
 		return
+	if try_wall_climb(player.get_input_direction()):
+		return
 
 	player.apply_jump_cut()
 	player.move_horizontally(player.get_input_direction(), player.get_air_speed())
