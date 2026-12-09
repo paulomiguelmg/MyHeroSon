@@ -330,8 +330,13 @@ func _test_effects() -> void:
 	Input.action_release(&"dash")
 	await _place(Vector2(40, FLOOR_Y - 200))
 	Input.action_press(&"move_left")
-	await _frames(40)
-	_check(_count_effects(&"WallSpark") > 0, "deslizar na parede solta faíscas")
+	# Cada faísca dura pouco: conta se apareceu alguma durante a descida,
+	# e não só no último quadro (falhava de vez em quando, entre duas faíscas).
+	var saw_spark: bool = false
+	for i: int in 40:
+		await _frames(1)
+		saw_spark = saw_spark or _count_effects(&"WallSpark") > 0
+	_check(saw_spark, "deslizar na parede solta faíscas")
 	Input.action_release(&"move_left")
 	await _wait_ground()
 
