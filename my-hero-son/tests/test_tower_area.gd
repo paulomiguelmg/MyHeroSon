@@ -24,6 +24,15 @@ const TOWER_05: String = "res://levels/rooms/room_tower_05.tscn"
 const TIGER: String = "res://levels/rooms/room_boss_tiger.tscn"
 const GIRAFFE: String = "res://levels/rooms/room_boss_giraffe.tscn"
 const AREA: Array[String] = [TOWER_01, TOWER_02, TOWER_03, TOWER_04, TOWER_05]
+const TIGER_FORM: FormData = preload("res://data/forms/tiger_form.tres")
+## Chapa lisa da 04 (caminho opcional da escalada): chão ao lado e topo.
+const PLATE_FLOOR_Y: float = 688.0
+const PLATE_TOP_Y: float = 336.0
+const PLATE_RIGHT_X: float = 128.0
+## Quadros tentando subir a chapa sem garras (pulos e wall-jumps).
+const NO_CLIMB_TRY_FRAMES: int = 240
+## Quadros subindo reto antes de encostar na chapa (a ponta dela fica no alto).
+const PLATE_GRAB_DELAY_FRAMES: int = 10
 const TEST_SAVE_PATH: String = "user://test_tower_area_save.json"
 const WORLD_LAYER: int = 1
 ## Geometria da luta da Girafa (não pode mudar com o visual novo).
@@ -49,7 +58,7 @@ const ARRIVE_TOLERANCE: float = 3.0
 const FLOOR_TOLERANCE: float = 1.5
 ## O robô olha o chão a esta distância à frente para pular buracos.
 const GAP_PROBE_AHEAD: float = 12.0
-const MOVE_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"jump", &"dash", &"move_up", &"move_down"]
+const MOVE_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"jump", &"dash", &"move_up", &"move_down", &"special"]
 
 var _failures: int = 0
 var _room: Room
@@ -76,6 +85,7 @@ func _run() -> void:
 	await _test_checkpoints()
 	await _test_wind()
 	await _test_routes()
+	await _test_optional_climb()
 
 
 # ---------------------------------------------------------------------------
@@ -220,6 +230,57 @@ func _test_wind() -> void:
 	await _close()
 
 
+## Caminho opcional da 04: a chapa lisa presa à fachada só se sobe com a
+## escalada (Forma Tigre); em cima fica uma cápsula de energia.
+func _test_optional_climb() -> void:
+	GameState.reset()
+	await _open(TOWER_04, true)
+	var plate: SmoothWall = _room.get_node_or_null("SmoothPlate") as SmoothWall
+	var capsule: HealthCapsule = _room.get_node_or_null("HealthCapsule") as HealthCapsule
+	_check(plate != null and capsule != null, "04: chapa lisa com a cápsula em cima")
+	if plate == null or capsule == null:
+		await _close()
+		return
+	# Forma base: pula e tenta wall-jump na chapa, sem chegar.
+	await _place(Vector2(PLATE_RIGHT_X + 9.0, PLATE_FLOOR_Y))
+	var best_y: float = _player.global_position.y
+	for frame: int in NO_CLIMB_TRY_FRAMES:
+		Input.action_press(&"move_left")
+		if frame % 30 < JUMP_HOLD_FRAMES:
+			Input.action_press(&"jump")
+		else:
+			Input.action_release(&"jump")
+		await get_tree().physics_frame
+		best_y = minf(best_y, _player.global_position.y)
+	_release_all()
+	await _wait_floor()
+	_check(best_y > PLATE_TOP_Y + 40.0, "04: sem garras não se sobe a chapa lisa (pés no máximo em y %.0f)" % best_y)
+	_check(is_instance_valid(capsule), "04: a cápsula continua lá")
+	# Forma Tigre: pula, crava as garras e sobe até a cápsula.
+	_check(_player.get_form_component().switch_to(TIGER_FORM), "troca para a Forma Tigre")
+	await _place(Vector2(PLATE_RIGHT_X + 11.0, PLATE_FLOOR_Y))
+	# pula reto e só encosta na chapa no ar (por baixo dela dá para passar)
+	Input.action_press(&"special")
+	Input.action_press(&"move_up")
+	Input.action_press(&"jump")
+	var climbed: bool = false
+	for frame: int in RUN_TIMEOUT_FRAMES:
+		if frame == PLATE_GRAB_DELAY_FRAMES:
+			Input.action_press(&"move_left")
+		if frame == JUMP_HOLD_FRAMES:
+			Input.action_release(&"jump")
+		await get_tree().physics_frame
+		climbed = climbed or _player.get_state_name() == PlayerState.WALL_CLIMB
+		if not is_instance_valid(capsule) or (_player.is_on_floor() and _player.global_position.y < PLATE_TOP_Y + 1.0):
+			break
+	_release_all()
+	await _physics_frames(SETTLE_FRAMES)
+	_check(climbed, "04: a Forma Tigre crava as garras na chapa lisa")
+	_check(not is_instance_valid(capsule), "04: a Forma Tigre escala e pega a cápsula lá em cima")
+	await _close()
+	GameState.reset()
+
+
 # ---------------------------------------------------------------------------
 # Rotas (robô com a Forma base)
 # ---------------------------------------------------------------------------
@@ -268,7 +329,7 @@ func _test_routes() -> void:
 	await _place(Vector2(552, 960))
 	await _run_to(40.0)
 	_check_at(40.0, 960.0, "03: entra no fundo do poço por baixo do pilar")
-	await _wall_climb(-1, 210.0)
+	await _wall_climb(-1, 170.0)
 	await _hold_until_floor(1)
 	_check_floor(224.0, "03: escala o poço até o alto do pilar")
 	await _run_to(310.0)

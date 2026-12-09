@@ -100,6 +100,14 @@ class TowerRoom(RoomDef):
         que repetem, como duto e guarda-corpo)."""
         self.decor_sprites.append((kind, x, y, flip, z, width, height, anchor))
 
+    def smooth_plate(self, name: str, cx: int, cy: int, w: int, h: int) -> None:
+        """Chapa lisa (SmoothWall): ninguém desliza nem dá wall-jump nela, só
+        a escalada (tag `wall_climb`, Forma Tigre) sobe. Caminho opcional."""
+        self.clear(cx, cy, cx + w - 1, cy + h - 1)
+        self.add(f'[node name="{name}" parent="." instance=ExtResource("smooth")]\n'
+                 f'position = Vector2({cx * TS}, {cy * TS})\n'
+                 f'wall_size = Vector2({w * TS}, {h * TS})')
+
     def wind_zone(self, rect: tuple, force: float) -> None:
         self.wind.append((rect, force))
 
@@ -162,6 +170,8 @@ EXT = [
     ('PackedScene', 'res://entities/enemies/turret/turret.tscn', 'turret'),
     ('PackedScene', 'res://levels/props/street_lamp.tscn', 'lamp'),
     ('PackedScene', 'res://levels/props/wind_zone.tscn', 'wind'),
+    ('PackedScene', 'res://levels/props/smooth_wall.tscn', 'smooth'),
+    ('PackedScene', 'res://levels/props/health_capsule.tscn', 'capsule'),
     ('Texture2D', 'res://assets/backgrounds/tower_far.png', 'bg_far'),
     ('Texture2D', 'res://assets/backgrounds/tower_mid.png', 'bg_mid'),
 ] + [('Texture2D', f'res://{PROPS_DIR}/{tex}.png', tex) for tex in sorted(set(SPRITES.values()))]
@@ -514,7 +524,12 @@ def tower_04() -> TowerRoom:
     r.deco('hvac', 20 * TS, 43 * TS)
     r.deco('hvac', 40 * TS, 43 * TS, flip=True)
     r.deco('sign_danger', 8 * TS, 43 * TS)
-    r.wind_zone((6 * TS, 0, 60 * TS, 43 * TS), -1.0)
+    # Opcional: chapa lisa presa à fachada, com a ponta de baixo fora do
+    # alcance do chão; só a escalada da Forma Tigre sobe (pulando e cravando
+    # as garras). Em cima, uma cápsula de energia.
+    r.smooth_plate('SmoothPlate', 6, 21, 2, 16)
+    r.capsule('HealthCapsule', (7 * TS, 21 * TS - 20), 'capsule_tower_ledge')
+    r.wind_zone((8 * TS, 0, 58 * TS, 43 * TS), -60.0)
     return r
 
 

@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" path="res://entities/enemies/soldier_walker/soldier_walker.tscn" id="walker"]
 [ext_resource type="PackedScene" path="res://entities/enemies/turret/turret.tscn" id="turret"]
 [ext_resource type="PackedScene" path="res://levels/props/wind_zone.tscn" id="wind"]
+[ext_resource type="PackedScene" path="res://levels/props/smooth_wall.tscn" id="smooth"]
+[ext_resource type="PackedScene" path="res://levels/props/health_capsule.tscn" id="capsule"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/tower_far.png" id="bg_far"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/tower_mid.png" id="bg_mid"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/sign_danger.png" id="sign_danger"]
@@ -232,9 +234,17 @@ position = Vector2(760, 304)
 [node name="Turret2" parent="." instance=ExtResource("turret")]
 position = Vector2(1000, 688)
 
+[node name="SmoothPlate" parent="." instance=ExtResource("smooth")]
+position = Vector2(96, 336)
+wall_size = Vector2(32, 256)
+
+[node name="HealthCapsule" parent="." instance=ExtResource("capsule")]
+position = Vector2(112, 316)
+capsule_id = &"capsule_tower_ledge"
+
 [node name="Wind1" parent="." instance=ExtResource("wind")]
-position = Vector2(96, 0)
-size = Vector2(960, 688)
-force = -1.0
+position = Vector2(128, 0)
+size = Vector2(928, 688)
+force = -60.0
 
 [node name="Hud" parent="." instance=ExtResource("hud")]
