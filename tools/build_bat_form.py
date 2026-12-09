@@ -2,7 +2,9 @@
 
 Uso: python tools/build_bat_form.py
 Entrada: reference/hero_bat/ (pose base com boca e folhas *_out.png)
-Saída: my-hero-son/assets/sprites/hero_bat/hero_bat_<anim>.png
+Saída: reference/hero_bat/no_wings/hero_bat_<anim>.png (quadros sem as asas);
+depois chama tools/build_bat_wings_folded.py, que põe as asas dobradas nas
+costas e grava my-hero-son/assets/sprites/hero_bat/hero_bat_<anim>.png.
 
 - Cada quadro repintado é alinhado pelos pés com o quadro original do Miguel.
 - idle: pose base + corpo acima do quadril 1 px abaixo (respiração).
@@ -14,7 +16,8 @@ from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 REF = os.path.join(ROOT, 'reference', 'hero_bat')
-OUT = os.path.join(ROOT, 'my-hero-son', 'assets', 'sprites', 'hero_bat')
+## Quadros sem asas (fonte do build_bat_wings_folded.py).
+OUT = os.path.join(REF, 'no_wings')
 HIP = 40
 ## Boca aberta do grito (pose base): pixels escuros e um mais claro no meio.
 MOUTH_DARK = (96, 28, 36, 255)
@@ -69,6 +72,8 @@ def main() -> None:
         scream.putpixel((x, y + shift), MOUTH_DARK)
     scream.putpixel((38, 27 + shift), MOUTH_LIGHT)
     save_strip([scream], 'shoot')
+    import build_bat_wings_folded
+    build_bat_wings_folded.main()
 
 
 if __name__ == '__main__':

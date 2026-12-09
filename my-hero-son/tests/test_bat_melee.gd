@@ -5,7 +5,9 @@ extends Node
 ## Confere: o combo de 3 golpes com pose própria (asa da frente, asa de trás
 ## e o giro com as duas asas), o dano de cada um, o giro acertando também
 ## atrás, o giro de asas no ar, a troca de Forma cancelando o golpe e o
-## rasante continuando a funcionar.
+## rasante continuando a funcionar. Asas: todo golpe começa com as asas
+## dobradas (energia apagada), abre no meio e os golpes do chão terminam
+## dobrados de novo.
 
 const PLAYER_SCENE: PackedScene = preload("res://entities/player/player.tscn")
 const WALKER_SCENE: PackedScene = preload("res://entities/enemies/soldier_walker/soldier_walker.tscn")
@@ -19,6 +21,9 @@ const BLOCKS: Array[Rect2] = [
 ]
 const ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"jump", &"shoot", &"melee", &"special"]
 const COMBO_ANIMATIONS: Array[StringName] = [&"wing_1", &"wing_2", &"wing_3"]
+## Cores quentes da borda da asa aberta (tools/build_wing_attack.py); a asa
+## dobrada não tem nenhuma.
+const HOT_COLORS: Array[Color] = [Color8(236, 70, 72), Color8(255, 196, 186)]
 ## Vida dos alvos de treino (não morrem durante o teste).
 const DUMMY_HEALTH: int = 100
 
@@ -54,6 +59,7 @@ func _run() -> void:
 	_check(_melee.get_air_attack() == _bat_form.melee_air_attack, "no ar, o giro de asas")
 	for animation: StringName in COMBO_ANIMATIONS + [&"wing_air"]:
 		_check(_bat_form.sprite_frames.has_animation(animation), "a Forma Morcego tem a pose %s" % animation)
+		_check_unfolds(animation, COMBO_ANIMATIONS.has(animation))
 
 	# 1. Combo no chão: cada golpe com a pose própria e o seu dano.
 	var front: SoldierWalker = _spawn_dummy(236.0)
@@ -111,7 +117,36 @@ func _run() -> void:
 	Input.action_release(&"jump")
 	await _tap(&"special")
 	_check(_player.get_state_name() == &"Swoop", "o especial no ar ainda faz o rasante")
+	_check(_sprite.animation == &"swoop", "o rasante abre as asas (animação %s)" % _sprite.animation)
 	await _wait_ground()
+
+
+## Asas dobradas no 1º quadro, abertas no meio e (golpes do chão) dobradas no fim.
+func _check_unfolds(animation: StringName, folds_back: bool) -> void:
+	var frames: SpriteFrames = _bat_form.sprite_frames
+	var last: int = frames.get_frame_count(animation) - 1
+	_check(_hot_pixels(frames.get_frame_texture(animation, 0)) == 0, "%s começa com as asas dobradas" % animation)
+	_check(_hot_pixels(frames.get_frame_texture(animation, last / 2)) > 0, "%s abre as asas no meio" % animation)
+	if folds_back:
+		_check(_hot_pixels(frames.get_frame_texture(animation, last)) == 0, "%s termina com as asas dobradas" % animation)
+
+
+func _hot_pixels(texture: Texture2D) -> int:
+	var atlas: AtlasTexture = texture as AtlasTexture
+	var full: Image = atlas.atlas.get_image()
+	if full.is_compressed():
+		full.decompress()
+	var image: Image = full.get_region(Rect2i(atlas.region))
+	var count: int = 0
+	for y: int in image.get_height():
+		for x: int in image.get_width():
+			var c: Color = image.get_pixel(x, y)
+			if c.a < 0.99:
+				continue
+			for hot: Color in HOT_COLORS:
+				if c.r8 == hot.r8 and c.g8 == hot.g8 and c.b8 == hot.b8:
+					count += 1
+	return count
 
 
 ## Alvo de treino parado, com muita vida e sem tempo de invencibilidade.

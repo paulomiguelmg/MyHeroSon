@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/hero_bat/hero_bat_wing_2.png" id="11_wing_2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/hero_bat/hero_bat_wing_3.png" id="12_wing_3"]
 [ext_resource type="Texture2D" path="res://assets/sprites/hero_bat/hero_bat_wing_air.png" id="13_wing_air"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hero_bat/hero_bat_swoop.png" id="14_swoop"]
 
 [sub_resource type="AtlasTexture" id="idle_0"]
 atlas = ExtResource("1_idle")
@@ -228,6 +229,38 @@ region = Rect2(768, 0, 128, 128)
 
 [sub_resource type="AtlasTexture" id="wing_air_7"]
 atlas = ExtResource("13_wing_air")
+region = Rect2(896, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="swoop_0"]
+atlas = ExtResource("14_swoop")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="swoop_1"]
+atlas = ExtResource("14_swoop")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="swoop_2"]
+atlas = ExtResource("14_swoop")
+region = Rect2(256, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="swoop_3"]
+atlas = ExtResource("14_swoop")
+region = Rect2(384, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="swoop_4"]
+atlas = ExtResource("14_swoop")
+region = Rect2(512, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="swoop_5"]
+atlas = ExtResource("14_swoop")
+region = Rect2(640, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="swoop_6"]
+atlas = ExtResource("14_swoop")
+region = Rect2(768, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="swoop_7"]
+atlas = ExtResource("14_swoop")
 region = Rect2(896, 0, 128, 128)
 
 [resource]
@@ -458,4 +491,33 @@ animations = [{
 "loop": false,
 "name": &"wing_air",
 "speed": 30.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("swoop_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("swoop_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("swoop_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("swoop_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("swoop_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("swoop_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("swoop_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("swoop_7")
+}],
+"loop": false,
+"name": &"swoop",
+"speed": 16.0
 }]
