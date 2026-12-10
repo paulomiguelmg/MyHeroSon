@@ -15,9 +15,8 @@ Por código (cores da chefe Águia: grafite, dourado, branco, laranja, azul):
   - asas mecânicas de penas grafite com borda dourada, dobradas nas costas
     em todas as animações de movimento (como as da Forma Morcego) e
     abertas no planar (`glide`);
-  - golpes de garras nos pés (talon_1..3 e talon_air): a perna da frente da
-    pose base é articulada (coxa e canela giradas por RotSprite), garras
-    douradas no pé e rastro dourado que segue as garras;
+  - golpes de garras nos pés (talon_1..3 e talon_air): montados por
+    tools/build_eagle_talon.py (corpos da PixelLab em talon_bodies/);
   - penas-lâmina do tiro (feather_small/medium/large) e brilho da pena.
 
 Saídas: my-hero-son/assets/sprites/hero_eagle/hero_eagle_<anim>.png,
@@ -502,24 +501,10 @@ def build_glide(cell: Image.Image) -> list:
 
 
 # ---- Golpes: garras nos pés ---------------------------------------------------
-## Pose parada no quadro de 128x128 (pés na linha 95, centro em x 64).
-BODY_AT = (32, 32)
-## Pontos da perna da frente na pose parada (quadro de 64x64): quadril,
-## joelho e ponta do pé; e onde a perna é cortada.
-HIP = (37, 46)
-KNEE = (37, 53)
-TOE = (42, 61)
-FRONT_LEG_X = 34
-HIP_Y = 45
-KNEE_Y = 53
-GROUND_ROW = BODY_AT[1] + SIZE - 1
-## Centro do giro do chute giratório (meio do corpo).
-SPIN_CENTER = (64, 72)
-
-
-def _f(p: tuple) -> tuple:
-    """Ponto da pose parada (64x64) no quadro de 128x128."""
-    return p[0] + BODY_AT[0], p[1] + BODY_AT[1]
+# Os chutes (talon_1..3) e o mergulho (talon_air) são montados por
+# tools/build_eagle_talon.py, com o corpo inteiro da PixelLab (refeitos em
+# dez/2026: a versão antiga girava só a perna da pose parada e ficou dura).
+# Aqui ficam as peças que ele reaproveita: o giro RotSprite e as asas.
 
 
 def rotate_about(im: Image.Image, ccw: float, pivot: tuple) -> Image.Image:
@@ -543,237 +528,14 @@ def rotate_about(im: Image.Image, ccw: float, pivot: tuple) -> Image.Image:
     return out
 
 
-def _parts(still: Image.Image) -> dict:
-    """Separa a pose parada em tronco, perna de trás, coxa e canela (128x128)."""
-    parts = {k: Image.new('RGBA', (BIG, BIG)) for k in ('upper', 'back', 'thigh', 'shin')}
-    px = still.load()
-    for y in range(SIZE):
-        for x in range(SIZE):
-            c = px[x, y]
-            if not c[3]:
-                continue
-            if y < HIP_Y:
-                key = 'upper'
-            elif x < FRONT_LEG_X:
-                key = 'back'
-            elif y < KNEE_Y:
-                key = 'thigh'
-            else:
-                key = 'shin'
-            parts[key].putpixel(_f((x, y)), c)
-    return parts
-
-
-def leg_geometry(thigh: float, shin: float) -> tuple:
-    """Joelho e ponta do pé (no quadro 128) para a coxa e a canela giradas
-    (graus anti-horários a partir da perna pendurada: + = para a frente)."""
-    knee = rot_point(_f(KNEE), _f(HIP), thigh)
-    toe = rot_point(_f(TOE), _f(KNEE), shin)
-    return knee, (toe[0] + knee[0] - _f(KNEE)[0], toe[1] + knee[1] - _f(KNEE)[1])
-
-
-def toe_point(pose: dict) -> tuple:
-    _knee, toe = leg_geometry(pose['thigh'], pose['shin'])
-    q = rot_point(toe, SPIN_CENTER, pose.get('spin', 0.0))
-    return q[0], q[1] - pose.get('lift', 0.0)
-
-
-def draw_claws(frame: Image.Image, toe: tuple, foot_dir: float) -> None:
-    """Três garras douradas curvas saindo da ponta do pé (com contorno)."""
-    layer = Image.new('RGBA', frame.size)
-    d = ImageDraw.Draw(layer)
-    for k, spread in enumerate((-35, 0, 35)):
-        base = _pt(toe, foot_dir + spread - 90, 1.5 * (k - 1))
-        mid = _pt(base, foot_dir + spread * 0.5, 4)
-        tip = _pt(mid, foot_dir + spread * 0.5 + 50, 4)
-        d.line([_r(base), _r(mid), _r(tip)], fill=GOLD, width=2)
-        d.line([_r(mid), _r(tip)], fill=GOLD_LIGHT, width=1)
-        d.point(_r(tip), fill=GOLD_CORE)
-    frame.alpha_composite(outline(layer))
-
-
-def leg_pose(parts: dict, pose: dict) -> Image.Image:
-    """Monta um quadro de golpe: asas + perna de trás + tronco (inclinado
-    `lean`) + coxa e canela giradas + garras; depois gira o quadro inteiro
-    `spin` graus em volta do meio do corpo e sobe `lift` px."""
-    hip = _f(HIP)
-    wings_spec = pose.get('wings', FOLDED)
-    upper = with_wings(parts['upper'], _f(IDLE_ROOT), wings_spec, pose.get('far', wings_spec),
-                       far_shift=pose.get('far_shift', FAR_SHIFT))
-    frame = Image.new('RGBA', (BIG, BIG))
-    frame.alpha_composite(parts['back'])
-    frame.alpha_composite(rotate_about(upper, pose.get('lean', 0.0), hip))
-    knee, toe = leg_geometry(pose['thigh'], pose['shin'])
-    frame.alpha_composite(rotate_about(parts['thigh'], pose['thigh'], hip))
-    shin = rotate_about(parts['shin'], pose['shin'], _f(KNEE))
-    kx, ky = round(knee[0] - _f(KNEE)[0]), round(knee[1] - _f(KNEE)[1])
-    moved = Image.new('RGBA', (BIG, BIG))
-    moved.alpha_composite(shin, (max(kx, 0), max(ky, 0)), (max(-kx, 0), max(-ky, 0)))
-    frame.alpha_composite(moved)
-    draw_claws(frame, toe, -pose['shin'])
-    if pose.get('spin', 0.0):
-        frame = rotate_about(frame, pose['spin'], SPIN_CENTER)
-    lift = round(pose.get('lift', 0.0))
-    if lift:
-        moved = Image.new('RGBA', (BIG, BIG))
-        moved.alpha_composite(frame, (0, max(-lift, 0)), (0, max(lift, 0)))
-        frame = moved
-    return frame
-
-
-def _lerp_pose(a: dict, b: dict, t: float) -> dict:
-    return {k: a.get(k, 0.0) + (b.get(k, 0.0) - a.get(k, 0.0)) * t
-            for k in ('thigh', 'shin', 'lean', 'spin', 'lift')}
-
-
-def draw_trail(frame: Image.Image, points: list, ground) -> None:
-    """Rastro dourado seguindo as garras (atrás do corpo): fino e pontilhado
-    no começo, grosso e claro perto da ponta (agora)."""
-    if len(points) < 2:
-        return
-    layer = Image.new('RGBA', frame.size)
-    d = ImageDraw.Draw(layer)
-    n = len(points) - 1
-    for k in range(n):
-        t = (k + 1) / n
-        a, b = _r(points[k]), _r(points[k + 1])
-        if t < 0.3:
-            if k % 2 == 0:
-                d.line([a, b], fill=GOLD_DARK, width=1)
-        elif t < 0.65:
-            d.line([a, b], fill=GOLD, width=2)
-        else:
-            d.line([a, b], fill=GOLD, width=4)
-            d.line([a, b], fill=GOLD_LIGHT, width=2)
-            if t > 0.85:
-                d.line([a, b], fill=GOLD_CORE, width=1)
-    if ground is not None:
-        layer.paste((0, 0, 0, 0), (0, ground + 1, frame.width, frame.height))
-    layer.alpha_composite(frame)
-    frame.paste(layer)
-
-
-## Linhas do tempo dos golpes (20 FPS; o mergulho toca a 10). Cada quadro é
-## uma pose: coxa e canela (graus para a frente), inclinação do tronco
-## (lean), giro do quadro inteiro (spin) e subida (lift). `trail` = o rastro
-## segue as garras desde o começo do corte até este quadro. Cada golpe começa
-## na pose em que o anterior terminou (o joelho meio erguido, CHAMBER).
-CHAMBER = {'thigh': 40, 'shin': 10, 'lean': 3}
-TIMELINES = {
-    # Chute frontal: ergue o joelho e estica as garras em arco para a frente.
-    'talon_1': [
-        {'thigh': 15, 'shin': 5, 'lean': 1},
-        {'thigh': 60, 'shin': 12, 'lean': 4},
-        {'thigh': 82, 'shin': 45, 'lean': 7, 'trail': True},
-        {'thigh': 84, 'shin': 92, 'lean': 10, 'trail': True},
-        {'thigh': 80, 'shin': 97, 'lean': 10, 'trail': True},
-        {'thigh': 80, 'shin': 94, 'lean': 10},
-        {'thigh': 65, 'shin': 45, 'lean': 7},
-        {'thigh': 48, 'shin': 16, 'lean': 4},
-        CHAMBER,
-    ],
-    # Chute subindo: a perna desce para trás e sobe varrendo até o alto.
-    'talon_2': [
-        CHAMBER,
-        {'thigh': 12, 'shin': -4, 'lean': 0},
-        {'thigh': -12, 'shin': -16, 'lean': -2},
-        {'thigh': 40, 'shin': 48, 'lean': 4, 'trail': True},
-        {'thigh': 108, 'shin': 118, 'lean': 11, 'trail': True},
-        {'thigh': 148, 'shin': 158, 'lean': 16, 'trail': True},
-        {'thigh': 156, 'shin': 166, 'lean': 17, 'trail': True},
-        {'thigh': 120, 'shin': 100, 'lean': 12},
-        {'thigh': 70, 'shin': 38, 'lean': 6},
-        CHAMBER,
-    ],
-    # Chute giratório: agacha, dá um mortal para trás com a perna esticada
-    # (as garras desenham um círculo na frente e em cima) e pousa.
-    'talon_3': [
-        CHAMBER,
-        {'thigh': 15, 'shin': 8, 'lean': 0, 'lift': -2},
-        {'thigh': 30, 'shin': 20, 'lean': 0, 'lift': -3},
-        {'thigh': 110, 'shin': 120, 'lean': 8, 'lift': 6, 'trail': True},
-        {'thigh': 110, 'shin': 120, 'lean': 8, 'lift': 12, 'spin': 60, 'trail': True},
-        {'thigh': 110, 'shin': 120, 'lean': 8, 'lift': 16, 'spin': 120, 'trail': True},
-        {'thigh': 110, 'shin': 120, 'lean': 8, 'lift': 16, 'spin': 180, 'trail': True},
-        {'thigh': 110, 'shin': 120, 'lean': 8, 'lift': 14, 'spin': 240, 'trail': True},
-        {'thigh': 110, 'shin': 120, 'lean': 8, 'lift': 10, 'spin': 300, 'trail': True},
-        {'thigh': 80, 'shin': 80, 'lean': 6, 'lift': 5, 'spin': 360},
-        {'thigh': 30, 'shin': 12, 'lean': 2},
-        {'thigh': 0, 'shin': 0, 'lean': 0},
-    ],
-}
-## Mergulho de garras no ar (estilo "chute voador"): encolhe e estica a perna
-## para baixo e para a frente, com as asas para cima e para trás.
+## Asas para cima e para trás (mergulho e salto da voadora).
 DIVE_WINGS = {'arm': -112, 'arm_len': 14, 'd0': 150, 'd1': 236, 'l0': 10, 'l1': 24, 'n': 7}
 DIVE_WINGS_FAR = {'arm': -95, 'arm_len': 12, 'd0': 170, 'd1': 250, 'l0': 9, 'l1': 21, 'n': 6}
-TALON_AIR = [
-    {'thigh': 70, 'shin': 15, 'lean': 4},
-    {'thigh': 38, 'shin': 36, 'lean': 16, 'dive': True},
-    {'thigh': 36, 'shin': 38, 'lean': 17, 'dive': True, 'streak': 1},
-    {'thigh': 38, 'shin': 36, 'lean': 16, 'dive': True, 'streak': 2},
-    {'thigh': 36, 'shin': 38, 'lean': 17, 'dive': True, 'streak': 1},
-    {'thigh': 38, 'shin': 36, 'lean': 16, 'dive': True, 'streak': 2},
-]
-## Passos de interpolação entre dois quadros (rastro liso) e quantos quadros
-## para trás o rastro alcança.
-TRAIL_STEPS = 5
-TRAIL_FRAMES = 3
-## Pontas das garras nos quadros do corte (para o hitbox_path dos talon_*.tres).
-TALON_PATHS = {}
-
-
-def build_attack(name: str, timeline: list, parts: dict) -> list:
-    frames = []
-    path = []
-    for k, pose in enumerate(timeline):
-        frame = leg_pose(parts, pose)
-        if pose.get('trail') and k > 0:
-            first = max(k - TRAIL_FRAMES, 0)
-            points = []
-            for j in range(first, k):
-                for s in range(TRAIL_STEPS):
-                    points.append(toe_point(_lerp_pose(timeline[j], timeline[j + 1], s / TRAIL_STEPS)))
-            points.append(toe_point(pose))
-            draw_trail(frame, points, None if name == 'talon_3' else GROUND_ROW)
-            toe = toe_point(pose)
-            path.append((round(toe[0] - BIG // 2), round(toe[1] - BIG_FEET)))
-        frames.append(frame)
-    TALON_PATHS[name] = path
-    return frames
-
-
-def draw_streaks(frame: Image.Image, phase: int) -> None:
-    """Riscos de velocidade dourados atrás do mergulho (para cima e para trás)."""
-    layer = Image.new('RGBA', frame.size)
-    d = ImageDraw.Draw(layer)
-    for k, (x, y, length) in enumerate([(34, 72, 12), (40, 64, 16), (30, 82, 10)]):
-        off = 3 if (k + phase) % 2 else 0
-        a = (x - off, y - off * 2)
-        d.line([_r(a), _r(_pt(a, -125, length))], fill=GOLD_DARK if k % 2 else GOLD, width=1)
-    layer.alpha_composite(frame)
-    frame.paste(layer)
-
-
-def build_dive(parts: dict) -> list:
-    frames = []
-    for pose in TALON_AIR:
-        spec = dict(pose)
-        if pose.get('dive'):
-            spec.update(wings=DIVE_WINGS, far=DIVE_WINGS_FAR, far_shift=(2, -1))
-        frame = leg_pose(parts, spec)
-        if pose.get('streak'):
-            draw_streaks(frame, pose['streak'])
-        frames.append(frame)
-    toe = toe_point(TALON_AIR[-1])
-    TALON_PATHS['talon_air'] = [(round(toe[0] - BIG // 2), round(toe[1] - BIG_FEET))]
-    return frames
 
 
 def build_attacks() -> dict:
-    parts = _parts(still_body())
-    built = {name: build_attack(name, timeline, parts) for name, timeline in TIMELINES.items()}
-    built['talon_air'] = build_dive(parts)
-    return built
+    import build_eagle_talon  # usa este módulo (asas, capacete), por isso aqui dentro
+    return build_eagle_talon.build_attacks()
 
 
 # ---- Penas do tiro --------------------------------------------------------------
@@ -821,7 +583,7 @@ ANIMS = {
     'hurt': (12.0, False), 'shoot': (5.0, False), 'shoot_air': (5.0, False),
     'shoot_wall': (5.0, False), 'shoot_run': (14.0, True), 'glide': (8.0, True),
     'talon_1': (20.0, False), 'talon_2': (20.0, False), 'talon_3': (20.0, False),
-    'talon_air': (10.0, False),
+    'talon_air': (20.0, False),
 }
 
 
@@ -927,7 +689,8 @@ def main() -> None:
         print(f'feather_{name}: 2 quadros {strip.width // 2}x{strip.height}')
     write_feather_frames(feathers)
     write_frames_tres(built)
-    for name, path in TALON_PATHS.items():
+    import build_eagle_talon
+    for name, path in build_eagle_talon.TALON_PATHS.items():
         print(f'garras {name}: ' + ', '.join(f'{x}, {y}' for x, y in path))
     muzzle_offsets(built)
     if '--sheet' in sys.argv:
