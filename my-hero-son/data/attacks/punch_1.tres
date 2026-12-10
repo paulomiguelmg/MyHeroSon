@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MeleeAttackData" format=3]
+
+[ext_resource type="Script" path="res://resources/melee_attack_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://entities/effects/rhino_impact.tscn" id="2_impact"]
+
+[resource]
+script = ExtResource("1_data")
+animation = &"punch_1"
+effect_scene = ExtResource("2_impact")
+effect_offset = Vector2(32, -47)
+damage = 2
+hitbox_size = Vector2(30, 28)
+hitbox_offset = Vector2(28, -45)
+hitbox_path = PackedVector2Array(18, -38, 30, -47)
+startup_time = 0.2
+active_time = 0.15
+duration = 0.6
+combo_window = 0.25
+step_speed = 70.0
+step_time = 0.12

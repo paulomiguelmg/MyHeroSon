@@ -11,6 +11,8 @@ extends Area2D
 
 ## Folga (px) acima do chão ao testar o empurrão.
 const FLOOR_LIFT: float = 1.0
+## Tag das Formas pesadas (ex.: Rinoceronte), que o vento quase não mexe.
+const HEAVY_ABILITY: StringName = &"heavy"
 
 ## Tamanho da área (px), a partir da origem (canto de cima à esquerda).
 @export var size: Vector2 = Vector2(320, 240)
@@ -21,6 +23,8 @@ const FLOOR_LIFT: float = 1.0
 @export var calm_time: float = 2.2
 ## Tempo (s) para a rajada chegar à força total e para parar.
 @export var ramp_time: float = 0.35
+## Quanto do empurrão vale numa Forma pesada (tag `heavy`): 0 = nada.
+@export_range(0.0, 1.0) var heavy_push_scale: float = 0.0
 ## Em que ponto do ciclo começa (s), para salas com mais de uma área.
 @export var start_offset: float = 0.0
 ## Desligado = sem vento nem riscos (os testes de rota desligam).
@@ -56,7 +60,10 @@ func _physics_process(delta: float) -> void:
 	var strength: float = get_strength()
 	_streaks.emitting = active and strength > 0.5
 	if _player and strength > 0.0 and not _player.get_health().is_dead():
-		_push(Vector2(force * strength * delta, 0.0))
+		if _player.has_ability(HEAVY_ABILITY):
+			strength *= heavy_push_scale
+		if strength > 0.0:
+			_push(Vector2(force * strength * delta, 0.0))
 
 
 ## Quanto da força está valendo agora (0 = calmaria, 1 = rajada cheia).

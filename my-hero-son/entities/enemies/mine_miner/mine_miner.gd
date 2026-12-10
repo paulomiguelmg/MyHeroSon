@@ -57,6 +57,8 @@ const GLOW_PULSE_SPEED: float = 30.0
 @export var ore_max_speed: float = 380.0
 
 var direction: int = -1
+## Empurrão recebido (ex.: investida da Forma Rinoceronte).
+var _knockback: Knockback = Knockback.new()
 
 var _phase: Phase = Phase.WALK
 var _timer: float = 0.0
@@ -116,7 +118,13 @@ func _physics_process(delta: float) -> void:
 				_cooldown = throw_interval
 				_phase = Phase.WALK
 				_sprite.frame = FRAME_WALK_A
+	_knockback.apply(self, delta)
 	move_and_slide()
+
+
+## Empurra o inimigo (o Player chama na investida da Forma Rinoceronte).
+func apply_knockback(push_velocity: Vector2) -> void:
+	_knockback.push(push_velocity, self)
 
 
 ## Mostrando o aviso (braço erguido e farol piscando, antes de arremessar).

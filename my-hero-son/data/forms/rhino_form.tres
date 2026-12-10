@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="FormData" format=3]
+
+[ext_resource type="Script" path="res://resources/form_data.gd" id="1_form"]
+[ext_resource type="SpriteFrames" path="res://data/forms/rhino_form_frames.tres" id="2_frames"]
+[ext_resource type="Script" path="res://resources/melee_attack_data.gd" id="3_attack"]
+[ext_resource type="Resource" path="res://data/attacks/punch_1.tres" id="4_punch_1"]
+[ext_resource type="Resource" path="res://data/attacks/punch_2.tres" id="5_punch_2"]
+[ext_resource type="Resource" path="res://data/attacks/punch_3.tres" id="6_punch_3"]
+[ext_resource type="Resource" path="res://data/attacks/punch_air.tres" id="7_punch_air"]
+[ext_resource type="Resource" path="res://data/weapons/rhino_drill.tres" id="8_drill"]
+
+[resource]
+script = ExtResource("1_form")
+id = &"rhino"
+display_name = "Rinoceronte"
+sprite_frames = ExtResource("2_frames")
+placeholder_color = Color(0.86, 0.87, 0.9, 1)
+trail_color = Color(1, 0.55, 0.12, 0.8)
+muzzle_offsets = Dictionary[StringName, Vector2]({
+&"shoot": Vector2(25, -47),
+&"shoot_air": Vector2(25, -50),
+&"shoot_run": Vector2(28, -48),
+&"shoot_wall": Vector2(23, -50)
+})
+body_size = Vector2(22, 60)
+hurtbox_size = Vector2(20, 56)
+run_speed = 110.0
+jump_velocity = 450.0
+gravity = 1600.0
+max_fall_speed = 560.0
+jump_cut_multiplier = 0.3
+dash_speed = 260.0
+dash_duration = 0.4
+max_air_dashes = 0
+can_wall_jump = true
+wall_slide_speed = 160.0
+wall_jump_velocity = Vector2(200, 430)
+wall_jump_lock_time = 0.14
+melee_combo = Array[ExtResource("3_attack")]([ExtResource("4_punch_1"), ExtResource("5_punch_2"), ExtResource("6_punch_3")])
+melee_air_attack = ExtResource("7_punch_air")
+buster = ExtResource("8_drill")
+charge_speed = 300.0
+charge_duration = 0.45
+charge_cooldown = 0.35
+charge_damage = 3
+charge_hitbox_size = Vector2(28, 44)
+charge_knockback = 320.0
+charge_wall_shake = Vector2(3, 0.2)
+abilities = Array[StringName]([&"break_blocks", &"heavy"])
+special_hint = "Investida com o chifre (no chão)"
