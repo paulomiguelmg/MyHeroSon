@@ -190,10 +190,6 @@ region = Rect2(768, 0, 128, 128)
 atlas = ExtResource("14_talon_1")
 region = Rect2(896, 0, 128, 128)
 
-[sub_resource type="AtlasTexture" id="talon_1_8"]
-atlas = ExtResource("14_talon_1")
-region = Rect2(1024, 0, 128, 128)
-
 [sub_resource type="AtlasTexture" id="talon_2_0"]
 atlas = ExtResource("15_talon_2")
 region = Rect2(0, 0, 128, 128)
@@ -305,6 +301,30 @@ region = Rect2(512, 0, 128, 128)
 [sub_resource type="AtlasTexture" id="talon_air_5"]
 atlas = ExtResource("17_talon_air")
 region = Rect2(640, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="talon_air_6"]
+atlas = ExtResource("17_talon_air")
+region = Rect2(768, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="talon_air_7"]
+atlas = ExtResource("17_talon_air")
+region = Rect2(896, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="talon_air_8"]
+atlas = ExtResource("17_talon_air")
+region = Rect2(1024, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="talon_air_9"]
+atlas = ExtResource("17_talon_air")
+region = Rect2(1152, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="talon_air_10"]
+atlas = ExtResource("17_talon_air")
+region = Rect2(1280, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="talon_air_11"]
+atlas = ExtResource("17_talon_air")
+region = Rect2(1408, 0, 128, 128)
 
 [resource]
 animations = [{
@@ -502,9 +522,6 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("talon_1_7")
-}, {
-"duration": 1.0,
-"texture": SubResource("talon_1_8")
 }],
 "loop": false,
 "name": &"talon_1",
@@ -604,8 +621,26 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("talon_air_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("talon_air_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("talon_air_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("talon_air_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("talon_air_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("talon_air_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("talon_air_11")
 }],
 "loop": false,
 "name": &"talon_air",
-"speed": 10.0
+"speed": 20.0
 }]
