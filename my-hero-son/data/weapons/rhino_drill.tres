@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BusterData" format=3]
+
+[ext_resource type="Script" path="res://resources/buster_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://entities/projectiles/drill_shot.tscn" id="2_shot"]
+[ext_resource type="PackedScene" path="res://entities/effects/drill_flash.tscn" id="3_flash"]
+
+[resource]
+script = ExtResource("1_data")
+shot_scene = ExtResource("2_shot")
+muzzle_flash_scene = ExtResource("3_flash")
+max_small_shots = 2
+fire_cooldown = 0.4
+charge_level_1_time = 0.6
+charge_level_2_time = 1.4
+charge_colors = Array[Color]([Color(1, 0.5, 0.12, 1), Color(1, 0.7, 0.3, 1), Color(1, 0.95, 0.85, 1)])
+shot_damage = Array[int]([2, 3, 5])
+shot_size = Array[Vector2]([Vector2(18, 12), Vector2(24, 16), Vector2(34, 22)])
+shot_speed = Array[float]([220.0, 230.0, 240.0])
+pierce_level = 0

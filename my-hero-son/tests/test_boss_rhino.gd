@@ -52,7 +52,7 @@ func _run() -> void:
 	_check(not contact_in_intro, "na apresentação, encostar no chefe não machuca")
 	_check(_boss.contact_hitbox.active, "depois da apresentação o contato machuca")
 	_check(not _boss.health.invulnerable, "o chefe pode levar dano depois da apresentação")
-	_check(_boss.reward_form == null, "ainda sem Forma Rinoceronte (reward_form vazio não quebra)")
+	_check(_boss.reward_form == load("res://data/forms/rhino_form.tres"), "o Rinoceronte dá a Forma Rinoceronte (reward_form)")
 
 	_check_size()
 
@@ -381,6 +381,7 @@ func _test_victory() -> void:
 	_check(door.active, "vencer abre a porta de volta para a mina")
 	_check(door.target_entry == &"from_rhino", "a porta leva à entrada from_rhino da mina")
 	_check(GameState.is_boss_defeated(&"rhino"), "o GameState marca o Rinoceronte como derrotado")
+	_check(GameState.is_form_unlocked(load("res://data/forms/rhino_form.tres")), "vencer libera a Forma Rinoceronte")
 
 
 ## Cavar: crava as brocas, afunda e some (sem levar nem dar dano), vai por

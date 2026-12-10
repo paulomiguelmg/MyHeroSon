@@ -29,12 +29,14 @@ const STATE_ANIMATIONS: Dictionary[StringName, StringName] = {
 	&"Swoop": &"swoop",
 	&"WallClimb": &"wall_climb",
 	&"Glide": &"glide",
+	&"Charge": &"charge",
 }
 ## Se a Forma não tiver a animação do estado, usa esta no lugar.
 const ANIMATION_FALLBACKS: Dictionary[StringName, StringName] = {
 	&"swoop": &"dash",
 	&"wall_climb": &"wall_slide",
 	&"glide": &"fall",
+	&"charge": &"dash",
 }
 ## Pose de tiro de cada estado (o braço vira canhão). Estados fora daqui
 ## (dash, dano) não mudam de pose ao atirar.
@@ -72,6 +74,8 @@ const WALL_CLIMB_ABILITY: StringName = &"wall_climb"
 const GLIDE_ABILITY: StringName = &"glide"
 ## Tremor de tela (força, s) quando o mergulho de garras toca o chão.
 const DIVE_LAND_SHAKE: Vector2 = Vector2(2.0, 0.12)
+## Pulinho (px/s, para cima) dos inimigos empurrados pela investida.
+const CHARGE_KNOCKBACK_LIFT: float = 120.0
 ## Quanto (px) a área que procura parede lisa encolhe em cima e embaixo,
 ## para não contar o chão ou o teto encostados como parede.
 const WALL_PROBE_INSET: float = 2.0
@@ -154,6 +158,10 @@ var _can_cut_jump: bool = false
 var _current_state_name: StringName = &""
 var _blink_timer: float = 0.0
 var _dash_impact_timer: float = 0.0
+## Espera até poder dar outra investida (s).
+var _charge_cooldown_timer: float = 0.0
+## A investida acertou alguém neste golpe (o estado Charge para).
+var _charge_impact: bool = false
 var _shoot_pose_timer: float = 0.0
 var _slash_pose_timer: float = 0.0
 ## Animação do golpe atual (vem do MeleeAttackData).
@@ -204,6 +212,7 @@ func _ready() -> void:
 	_melee.cancelled.connect(_on_swing_cancelled)
 	_melee.dive_landed.connect(_on_dive_landed)
 	_melee.hitbox.hit_landed.connect(_on_melee_hit)
+	_swoop_hitbox.hit_landed.connect(_on_body_hit)
 	_movement_fx.player = self
 	_movement_fx.sprite = _sprite
 	EventBus.player_health_changed.emit.call_deferred(_health.current_health, _health.max_health)
@@ -222,12 +231,13 @@ func _physics_process(delta: float) -> void:
 	_apply_corner_correction(delta)
 	_fall_speed_before_move = velocity.y
 	move_and_slide()
-	if is_dashing():
+	if is_dashing() or is_charging():
 		_dash_impact_timer = DASH_IMPACT_GRACE
 	else:
 		_dash_impact_timer = maxf(_dash_impact_timer - delta, 0.0)
 	_update_ground_status(delta)
 	_wall_coyote_timer = maxf(_wall_coyote_timer - delta, 0.0)
+	_charge_cooldown_timer = maxf(_charge_cooldown_timer - delta, 0.0)
 	_shoot_pose_timer = maxf(_shoot_pose_timer - delta, 0.0)
 	_slash_pose_timer = maxf(_slash_pose_timer - delta, 0.0)
 	_update_periscope_pose(delta)
@@ -306,14 +316,54 @@ func set_swoop_active(active: bool) -> void:
 		_swoop_shape.position = Vector2(0.0, -form.body_size.y * 0.5)
 
 
+## A Forma tem investida e ela está disponível agora (no chão, sem espera)?
+func can_charge() -> bool:
+	return form.charge_speed > 0.0 and is_on_floor() and _charge_cooldown_timer <= 0.0 and can_attack()
+
+
+## Na investida com o chifre agora?
+func is_charging() -> bool:
+	return _current_state_name == PlayerState.CHARGE
+
+
+## Liga/desliga a investida (o estado Charge chama): intocável e o corpo
+## dá dano à frente (a mesma área do rasante). Ao acabar, começa a espera.
+func set_charge_active(active: bool) -> void:
+	_health.invulnerable = active
+	_swoop_hitbox.active = active
+	_charge_impact = false
+	if active:
+		_swoop_hitbox.reset_hits()
+		_swoop_hitbox.damage = form.charge_damage
+		var shape: RectangleShape2D = RectangleShape2D.new()
+		shape.size = form.charge_hitbox_size
+		_swoop_shape.shape = shape
+		_swoop_shape.position = Vector2(facing * form.body_size.x * 0.5, -form.charge_hitbox_size.y * 0.5)
+	else:
+		_charge_cooldown_timer = form.charge_cooldown
+
+
+## A investida acertou alguém desde a última pergunta? (o estado Charge
+## para no impacto, como numa parede; o inimigo comum voa para trás).
+func take_charge_impact() -> bool:
+	var hit: bool = _charge_impact
+	_charge_impact = false
+	return hit
+
+
+## A investida bateu numa parede ou em alguém: treme a tela.
+func on_charge_hit_wall() -> void:
+	EventBus.screen_shake_requested.emit(form.charge_wall_shake.x, form.charge_wall_shake.y)
+
+
 func is_dashing() -> bool:
 	return _current_state_name == PlayerState.DASH
 
 
-## Está dando dash agora ou acabou de dar (com uma pequena tolerância)?
-## Usado por obstáculos que reagem ao impacto do dash.
+## Está dando dash (ou investida) agora ou acabou de dar (com uma pequena
+## tolerância)? Usado por obstáculos que reagem ao impacto, como o bloco rachado.
 func is_dash_impact() -> bool:
-	return is_dashing() or _dash_impact_timer > 0.0
+	return is_dashing() or is_charging() or _dash_impact_timer > 0.0
 
 
 ## A Forma atual escala paredes (garras cravadas segurando o especial)?
@@ -722,6 +772,18 @@ func _on_damaged(_amount: int, from_position: Vector2) -> void:
 func _on_melee_hit(_hurtbox: HurtboxComponent) -> void:
 	if _melee.hitbox.damage >= hit_stop_min_melee_damage:
 		request_hit_stop(hit_stop_melee_time)
+
+
+## O corpo acertou alguém (rasante ou investida). Na investida, inimigos
+## comuns que sabem ser empurrados (`apply_knockback`) vão para trás.
+func _on_body_hit(hurtbox: HurtboxComponent) -> void:
+	if not is_charging():
+		return
+	_charge_impact = true
+	request_hit_stop(hit_stop_melee_time)
+	var target: Node = hurtbox.owner
+	if target and target.has_method(&"apply_knockback"):
+		target.call(&"apply_knockback", Vector2(facing * form.charge_knockback, -CHARGE_KNOCKBACK_LIFT))
 
 
 func _on_hit_stop_timeout(serial: int) -> void:

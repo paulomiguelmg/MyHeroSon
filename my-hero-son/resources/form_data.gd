@@ -103,6 +103,23 @@ extends Resource
 ## Velocidade descendo a parede escalando (px/s).
 @export var climb_down_speed: float = 0.0
 
+@export_group("Investida")
+## Investida com o chifre (ex.: Rinoceronte): apertar o especial no chão
+## dispara o herói para a frente, intocável, com o corpo dando dano e
+## empurrando inimigos. 0 = a Forma não tem investida.
+@export var charge_speed: float = 0.0
+## Duração máxima da investida (s).
+@export var charge_duration: float = 0.45
+## Espera (s) depois de uma investida antes de outra.
+@export var charge_cooldown: float = 0.35
+@export var charge_damage: int = 3
+## Área de dano do corpo na investida (centro à frente do corpo).
+@export var charge_hitbox_size: Vector2 = Vector2(28.0, 44.0)
+## Empurrão (px/s) nos inimigos comuns atingidos.
+@export var charge_knockback: float = 320.0
+## Tremor de tela (força, s) ao bater numa parede.
+@export var charge_wall_shake: Vector2 = Vector2(3.0, 0.2)
+
 @export_group("Habilidades")
 ## Tags de exploração (ex.: &"wall_climb"). Portões checam estas tags.
 @export var abilities: Array[StringName] = []
