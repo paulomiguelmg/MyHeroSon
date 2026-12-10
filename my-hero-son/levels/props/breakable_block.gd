@@ -2,7 +2,9 @@ class_name BreakableBlock
 extends StaticBody2D
 
 ## Bloco rachado que só quebra com uma habilidade (tag) da Forma atual,
-## usada durante o dash. A origem do bloco é o canto superior esquerdo.
+## usada durante o dash ou a investida (`Player.is_dash_impact`), ou por um
+## tiro que quebra blocos (ex.: a broca da Forma Rinoceronte chama `shatter`).
+## A origem do bloco é o canto superior esquerdo.
 
 ## Tag de habilidade exigida (ver FormData.abilities).
 @export var required_ability: StringName = &"break_blocks"
@@ -38,9 +40,21 @@ func _physics_process(_delta: float) -> void:
 	for body: Node2D in ($Detector as Area2D).get_overlapping_bodies():
 		var player: Player = body as Player
 		if player and player.is_dash_impact() and player.has_ability(required_ability):
-			GameState.set_flag(persist_id)
-			queue_free()
+			shatter()
 			return
+
+
+## A tag `ability` quebra este bloco?
+func can_break_with(ability: StringName) -> bool:
+	return ability == required_ability
+
+
+## Quebra o bloco (e grava, se tiver `persist_id`).
+func shatter() -> void:
+	if is_queued_for_deletion():
+		return
+	GameState.set_flag(persist_id)
+	queue_free()
 
 
 func _draw() -> void:

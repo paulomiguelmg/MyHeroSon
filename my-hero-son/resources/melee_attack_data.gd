@@ -27,6 +27,14 @@ extends Resource
 ## Opcional: tremor de tela (força, duração em s) quando o golpe acerta.
 ## Zero = sem tremor.
 @export var hit_shake: Vector2 = Vector2.ZERO
+@export_group("Onda no chão (só no chão)")
+## Opcional: onda criada dos dois lados quando o corte começa (ex.: soco
+## no chão da Forma Rinoceronte). A cena precisa ser um Projectile.
+@export var ground_wave_scene: PackedScene
+## Distância (px) dos pés até onde cada onda nasce.
+@export var ground_wave_offset: float = 14.0
+## Tremor de tela (força, s) quando a onda sai. Zero = sem tremor.
+@export var ground_wave_shake: Vector2 = Vector2.ZERO
 @export_group("Mergulho (só no ar)")
 ## Velocidade do herói durante o golpe no ar (x = para a frente, y = para
 ## baixo), ex.: o mergulho de garras da Águia. Zero = o golpe não mexe no

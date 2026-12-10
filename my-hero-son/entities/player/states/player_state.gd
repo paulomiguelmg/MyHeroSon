@@ -15,6 +15,7 @@ const HURT: StringName = &"Hurt"
 const SWOOP: StringName = &"Swoop"
 const WALL_CLIMB: StringName = &"WallClimb"
 const GLIDE: StringName = &"Glide"
+const CHARGE: StringName = &"Charge"
 
 ## Preenchido pelo Player no _ready.
 var player: Player
@@ -46,6 +47,15 @@ func try_air_actions() -> bool:
 func try_swoop() -> bool:
 	if Input.is_action_just_pressed(&"special") and player.can_swoop():
 		change_state(SWOOP)
+		return true
+	return false
+
+
+## Investida com o chifre (Formas com `charge_speed` > 0, ex.: Rinoceronte):
+## apertar o especial no chão. Retorna true se trocou.
+func try_charge() -> bool:
+	if Input.is_action_just_pressed(&"special") and player.can_charge():
+		change_state(CHARGE)
 		return true
 	return false
 

@@ -58,6 +58,8 @@ const WARN_SHAKE: float = 1.0
 @export var bite_cooldown: float = 1.4
 
 var direction: int = -1
+## Empurrão recebido (ex.: investida da Forma Rinoceronte).
+var _knockback: Knockback = Knockback.new()
 
 var _phase: Phase = Phase.ROAM
 var _timer: float = 0.0
@@ -120,6 +122,7 @@ func _physics_process(delta: float) -> void:
 				_sprite.frame = FRAME_CLOSED_A
 				_cooldown = bite_cooldown
 				_phase = Phase.ROAM
+	_knockback.apply(self, delta)
 	move_and_slide()
 
 
@@ -131,6 +134,11 @@ func is_warning() -> bool:
 ## No tranco da mordida (a boca machuca).
 func is_biting() -> bool:
 	return _phase == Phase.LUNGE
+
+
+## Empurra o inimigo (o Player chama na investida da Forma Rinoceronte).
+func apply_knockback(push_velocity: Vector2) -> void:
+	_knockback.push(push_velocity, self)
 
 
 func _roam(delta: float, target: Player) -> void:

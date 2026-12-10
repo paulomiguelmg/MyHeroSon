@@ -18,6 +18,8 @@ const LEDGE_CHECK_DEPTH: float = 12.0
 @export var explosion_scene: PackedScene
 
 var direction: int = -1
+## Empurrão recebido (ex.: investida da Forma Rinoceronte).
+var _knockback: Knockback = Knockback.new()
 
 @onready var health: HealthComponent = $HealthComponent
 @onready var _visual: Node2D = $Visual
@@ -42,7 +44,13 @@ func _physics_process(delta: float) -> void:
 		direction = -direction
 		_update_facing()
 	velocity.x = direction * walk_speed
+	_knockback.apply(self, delta)
 	move_and_slide()
+
+
+## Empurra o inimigo (o Player chama na investida da Forma Rinoceronte).
+func apply_knockback(push_velocity: Vector2) -> void:
+	_knockback.push(push_velocity, self)
 
 
 func _should_turn() -> bool:

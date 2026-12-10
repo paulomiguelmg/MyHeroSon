@@ -234,6 +234,8 @@ func _start_cut() -> void:
 	hitbox.active = true
 	_place_hitbox()
 	_spawn_effect()
+	if _is_ground_attack and _attack.ground_wave_scene:
+		_spawn_ground_waves()
 
 
 func _end_cut() -> void:
@@ -319,3 +321,15 @@ func _spawn_effect() -> void:
 	effect.position = Vector2(_attack.effect_offset.x * facing, _attack.effect_offset.y)
 	effect.face(facing)
 	add_child(effect)
+
+
+## Soco no chão: uma onda para cada lado, saindo dos pés (fica na sala,
+## não segue o herói).
+func _spawn_ground_waves() -> void:
+	for side: int in [-1, 1]:
+		var wave: Projectile = _attack.ground_wave_scene.instantiate() as Projectile
+		wave.direction = side
+		wave.global_position = player.global_position + Vector2(side * _attack.ground_wave_offset, 0.0)
+		player.get_parent().add_child(wave)
+	if _attack.ground_wave_shake.x > 0.0:
+		EventBus.screen_shake_requested.emit(_attack.ground_wave_shake.x, _attack.ground_wave_shake.y)
