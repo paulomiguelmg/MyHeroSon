@@ -7,11 +7,11 @@
 script = ExtResource("1_data")
 animation = &"punch_2"
 effect_scene = ExtResource("2_impact")
-effect_offset = Vector2(10, -66)
+effect_offset = Vector2(24, -70)
 damage = 2
 hitbox_size = Vector2(30, 34)
-hitbox_offset = Vector2(16, -52)
-hitbox_path = PackedVector2Array(20, -42, 14, -56, 8, -68)
+hitbox_offset = Vector2(26, -50)
+hitbox_path = PackedVector2Array(29, -36, 26, -52, 21, -65)
 startup_time = 0.2
 active_time = 0.15
 duration = 0.6

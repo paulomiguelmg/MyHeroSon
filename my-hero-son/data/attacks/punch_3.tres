@@ -8,11 +8,11 @@
 script = ExtResource("1_data")
 animation = &"punch_3"
 effect_scene = ExtResource("2_impact")
-effect_offset = Vector2(26, -8)
+effect_offset = Vector2(28, -6)
 damage = 4
 hitbox_size = Vector2(40, 36)
-hitbox_offset = Vector2(26, -18)
-hitbox_path = PackedVector2Array(22, -38, 26, -18)
+hitbox_offset = Vector2(28, -18)
+hitbox_path = PackedVector2Array(31, -40, 28, -16)
 hit_shake = Vector2(3, 0.15)
 ground_wave_scene = ExtResource("3_wave")
 ground_wave_offset = 14.0
