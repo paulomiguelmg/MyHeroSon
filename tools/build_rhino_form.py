@@ -4,11 +4,15 @@ Fontes (reference/hero_rhino/, gen_rhino_form.py): o capacete vem da pose
 base da PixelLab (base_raw_11.png: capacete branco fechado com chifre para
 cima e visor laranja), reduzido por moda de área. As tentativas de corpo
 "bombado" pela PixelLab (base2_raw_7, base3_raw_5/9) só copiavam a guia, então o
-corpo é um boneco articulado desenhado por código (`Rig`): peito branco
-estufado, ombreira enorme, braços grossos com manopla branca e punho grande,
-cintura fina e pernas grossas com joelheira. Cada parte é sombreada como
-pixel art (luz de cima à esquerda, contorno de 1 px). Assim a silhueta de
-brutamontes fica igual em todos os quadros e qualquer pose sai de ângulos.
+corpo é um boneco articulado desenhado por código. Silhueta de gorila, como
+o chefe Rinoceronte: tronco em V curvado para a frente com corcunda, peito
+largo em placas brancas (costuras grafite, luz laranja), ombreira pequena
+em cima do ombro, braços longos e grossos (o punho chega perto do joelho)
+com manopla branca em placas e punho grafite grande; o braço da frente fica
+na frente do corpo e o de trás sai um tom mais escuro. Cintura fina e pernas
+grossas com joelheira. Cada parte é sombreada como pixel art (luz de cima à
+esquerda, contorno de 1 px). Assim a silhueta fica igual em todos os quadros
+e qualquer pose sai de ângulos.
 
 Animações: movimentos (idle, run, jump, fall, dash, wall_slide, wall_jump,
 hurt), investida (`charge`, cabeça baixa com o chifre à frente), tiro com o
@@ -262,22 +266,26 @@ def rot(p, pivot, angle: float) -> tuple:
 
 
 ## Medidas do corpo (px, em pé, olhando para a direita, origem nos pés).
+## Silhueta de gorila, como o chefe: tronco em V curvado para a frente,
+## barriga curta, peito largo de placas brancas, ombros altos e braços
+## longos (o punho chega perto do joelho com o braço solto).
 HIP_Y = -26.0
 HIP_FRONT = (3.0, HIP_Y)
 HIP_BACK = (-5.0, HIP_Y)
 THIGH = 11.0
 SHIN = 10.0
 ANKLE_UP = 5.0          # tornozelo acima da sola
-SHOULDER = (-5.0, -47.0)
-SHOULDER_BACK = (-10.0, -48.0)
-UPPER_ARM = 10.0
-FOREARM = 10.0
+SHOULDER = (0.0, -48.0)
+SHOULDER_BACK = (-9.0, -50.0)
+UPPER_ARM = 14.0
+FOREARM = 12.0
+FIST_DIST = 5.5         # do pulso ao centro do punho
 TORSO_PIVOT = (0.0, HIP_Y)
 ## Ângulos em graus: 0 = para a direita, 90 = para baixo.
 REST = {
     'lean': 0.0, 'dx': 0.0, 'dy': 0.0, 'head_dx': 0.0, 'head_dy': 0.0, 'head_tilt': 0.0,
     'front_leg': (80.0, 98.0), 'back_leg': (102.0, 86.0),
-    'arm': (96.0, 78.0), 'back_arm': (100.0, 82.0),
+    'arm': (75.0, 68.0), 'back_arm': (94.0, 82.0),
     'fist_open': False, 'ground': True, 'glow': False, 'reach': 1.0,
 }
 
@@ -301,45 +309,63 @@ def draw_leg(cv: Canvas, hip, angles, back: bool) -> None:
     # Bota: sola reta (anda no chão) com bico grande e luz laranja.
     sole = ankle[1] + ANKLE_UP
     boot = polygon(cv, [(ankle[0] - 5.5, ankle[1] - 1.5), (ankle[0] + 4.5, ankle[1] - 1.5),
-                        (ankle[0] + 9.5, sole - 3.0), (ankle[0] + 9.5, sole), (ankle[0] - 6.5, sole)])
+                        (ankle[0] + 10.0, sole - 3.0), (ankle[0] + 10.0, sole), (ankle[0] - 6.5, sole)])
     paint(cv, boot, gr, 2)
-    line(cv, (ankle[0] - 6, sole - 0.6), (ankle[0] + 9, sole - 0.6), gr[0], 0.5, boot)
+    line(cv, (ankle[0] - 6, sole - 0.6), (ankle[0] + 9.5, sole - 0.6), gr[0], 0.5, boot)
     if not back:
         dot(cv, (ankle[0] + 5.5, sole - 2.6), ORANGE[1], 0.7)
-    paint(cv, capsule(cv, knee, ankle, 4.6, 4.2), gr, 2)
+    paint(cv, capsule(cv, knee, ankle, 4.8, 4.4), gr, 2)
     # Caneleira branca na frente da canela.
     shin_dir = math.degrees(math.atan2(ankle[1] - knee[1], ankle[0] - knee[0]))
     guard_c = pt(pt(knee, shin_dir, SHIN * 0.5), shin_dir - 90, 2.2)
     paint(cv, rounded_box(cv, guard_c, SHIN * 0.75, 4.0, shin_dir, 1.5), wh, 2)
-    paint(cv, capsule(cv, hip, knee, 6.0, 5.0), gr, 2)
+    paint(cv, capsule(cv, hip, knee, 6.4, 5.2), gr, 2)
     paint(cv, ellipse(cv, knee, 4.6, 4.2), wh, 2)
 
 
-def draw_arm(cv: Canvas, shoulder, angles, back: bool, fist_open: bool = False, reach: float = 1.0) -> tuple:
-    """Braço grosso: braço grafite, manopla branca grande e punho grafite.
-    Devolve a posição do punho."""
-    gr = darker(GRAPHITE) if back else GRAPHITE
-    wh = darker(WHITE) if back else WHITE
+def arm_points(shoulder, angles, reach: float = 1.0) -> tuple:
     elbow = pt(shoulder, angles[0], UPPER_ARM)
     wrist = pt(elbow, angles[1], FOREARM * reach)
-    fist = pt(wrist, angles[1], 4.5)
-    paint(cv, capsule(cv, shoulder, elbow, 5.0, 4.6), gr, 2)
-    # Manopla grafite (contrasta com o peito branco), faixa laranja e
-    # placa branca no dorso da mão.
-    gauntlet = capsule(cv, pt(elbow, angles[1], 1.0), wrist, 5.6, 6.6)
-    paint(cv, gauntlet, gr, 3 if not back else 2)
-    band_a = pt(pt(elbow, angles[1], FOREARM * 0.45), angles[1] - 90, 7)
-    band_b = pt(pt(elbow, angles[1], FOREARM * 0.45), angles[1] + 90, 7)
-    line(cv, band_a, band_b, ORANGE[1] if not back else ORANGE[0], 0.8, gauntlet)
-    box = rounded_box(cv, fist, 10.0 if not fist_open else 8.0, 10.5, angles[1], 3.0)
+    fist = pt(wrist, angles[1], FIST_DIST)
+    return elbow, wrist, fist
+
+
+def draw_arm(cv: Canvas, shoulder, angles, back: bool, fist_open: bool = False, reach: float = 1.0) -> tuple:
+    """Braço longo de brutamontes (como o conceito do chefe): bíceps grafite
+    grosso, cotovelo branco, manopla branca enorme em placas (costuras
+    grafite e luz laranja) e punho grafite grande com os nós brancos.
+    O braço de trás sai um degrau mais escuro. Devolve a posição do punho."""
+    gr = darker(GRAPHITE) if back else GRAPHITE
+    wh = darker(WHITE) if back else WHITE
+    lit = ORANGE[0] if back else ORANGE[1]
+    elbow, wrist, fist = arm_points(shoulder, angles, reach)
+    a1 = angles[1]
+    paint(cv, capsule(cv, shoulder, elbow, 5.6, 4.8), gr, 2)
+    # Manopla: cone branco que alarga até o punho.
+    start = pt(elbow, a1, 1.5)
+    gauntlet = capsule(cv, start, wrist, 5.2, 7.0)
+    paint(cv, gauntlet, wh, 2)
+    inner = gauntlet & shift(gauntlet, 1, 0) & shift(gauntlet, -1, 0) & shift(gauntlet, 0, 1) & shift(gauntlet, 0, -1)
+    length = FOREARM * reach
+    for k, f in enumerate((0.42, 0.78)):
+        c = pt(elbow, a1, length * f)
+        half = 5.2 + 1.8 * f + 1.0
+        line(cv, pt(c, a1 - 90, half), pt(c, a1 + 90, half), gr[1] if k else gr[2], 0.55, inner)
+    # Luz laranja no lado de fora da manopla.
+    light = pt(pt(elbow, a1, length * 0.6), a1 - 90, 2.4)
+    dot(cv, light, OUTLINE, 1.4)
+    dot(cv, light, lit, 0.9)
+    paint(cv, ellipse(cv, elbow, 4.2, 4.2), wh, 2)
+    dot(cv, elbow, gr[1], 1.0)
+    # Punho grafite com placa branca nos nós dos dedos.
+    size = 10.5 if fist_open else 12.0
+    box = rounded_box(cv, fist, size, 12.0, a1, 3.5)
     paint(cv, box, gr, 2)
-    plate = rounded_box(cv, pt(fist, angles[1], 1.0), 6.0, 7.5, angles[1], 2.0) & box
+    plate = rounded_box(cv, pt(fist, a1, 3.0), 4.5, 9.0, a1, 1.5) & box
     plate &= shift(box, 1, 0) & shift(box, -1, 0) & shift(box, 0, 1) & shift(box, 0, -1)
     cv.img[plate] = shade(plate, wh, 2)[plate]
-    # Juntas dos dedos na frente do punho.
-    for k in (-3.0, 0.0, 3.0):
-        knuckle = pt(pt(fist, angles[1], 4.0), angles[1] + 90, k)
-        dot(cv, knuckle, gr[3] if not back else gr[2], 0.6)
+    for k in (-2.6, 0.2, 3.0):
+        dot(cv, pt(pt(fist, a1, 3.2), a1 + 90, k), gr[1], 0.5)
     return fist
 
 
@@ -348,35 +374,48 @@ def draw_torso(cv: Canvas, lean: float, off) -> None:
         q = rot((x, y), TORSO_PIVOT, lean)
         return q[0] + off[0], q[1] + off[1]
 
+    def poly(pts):
+        return polygon(cv, [P(x, y) for x, y in pts])
+
     # Cinto e quadril.
-    belt = rounded_box(cv, P(-1, -27), 21, 9, lean, 2.5)
+    belt = rounded_box(cv, P(-1, -27), 21, 8, lean, 2.5)
     paint(cv, belt, GRAPHITE, 1)
-    dot(cv, P(6, -27), ORANGE[1], 1.0)
-    # Barriga grafite (cintura mais fina que o peito).
-    paint(cv, polygon(cv, [P(-10, -30), P(8, -30), P(11, -38), P(-12, -40)]), GRAPHITE, 2)
-    # Costas largas (trapézio) e peito branco estufado.
-    paint(cv, ellipse(cv, P(-4, -46), 13.5, 11.0, lean), GRAPHITE, 2)
-    chest = ellipse(cv, P(5, -45), 10.5, 10.0, lean)
+    dot(cv, P(7, -27), ORANGE[1], 1.0)
+    # Barriga curta (cintura bem mais fina que o peito: tronco em V).
+    paint(cv, poly([(-9, -30), (8, -30), (10, -35), (-11, -35)]), GRAPHITE, 2)
+    # Costas largas e corcunda (massa grafite atrás da cabeça).
+    back = poly([(-11, -32), (-16, -43), (-15, -52), (-8, -58), (2, -59), (11, -53), (13, -34)])
+    paint(cv, back, GRAPHITE, 2)
+    # Placa branca das costas/ombros, com listras grafite (como o chefe).
+    upper = poly([(-15, -46), (-14, -53), (-8, -57.5), (0, -58), (-3, -51), (-9, -45)]) & back
+    cv.img[upper] = shade(upper, WHITE, 2)[upper]
+    line(cv, P(-14, -50), P(-5, -55), GRAPHITE[1], 0.5, upper)
+    line(cv, P(-12, -46.5), P(-4, -52), GRAPHITE[1], 0.5, upper)
+    # Peito largo em placas brancas, costuras grafite e luz laranja no meio.
+    chest = poly([(-1, -32), (12, -32), (17.5, -39), (17.5, -46), (11, -52), (1, -51), (-3, -42)])
     paint(cv, chest, WHITE, 2)
-    line(cv, P(2, -38), P(12, -40), WHITE[1], 0.6, chest)
-    line(cv, P(6, -46), P(14, -47), WHITE[1], 0.5, chest)
+    inner = chest & shift(chest, 1, 0) & shift(chest, -1, 0) & shift(chest, 0, 1) & shift(chest, 0, -1)
+    line(cv, P(-3, -37.5), P(18, -37.5), GRAPHITE[2], 0.55, inner)
+    line(cv, P(-3, -44.5), P(18, -44.5), GRAPHITE[2], 0.55, inner)
+    line(cv, P(6, -32), P(16, -44), ORANGE[1], 0.6, inner & ~(shift(chest, 0, -2)))
+    dot(cv, P(13, -41), OUTLINE, 1.6)
+    dot(cv, P(13, -41), ORANGE[1], 1.1)
+    dot(cv, P(12.6, -41.4), ORANGE[2], 0.4)
     # Abdômen em placas.
-    for y in (-31.5, -34.5):
-        line(cv, P(-8, y), P(7, y), GRAPHITE[1], 0.5)
+    for y in (-31.6, -33.6):
+        line(cv, P(-8, y), P(8, y), GRAPHITE[1], 0.45)
 
 
 def draw_pad(cv: Canvas, shoulder, lean: float) -> None:
-    """Ombreira enorme e redonda (branca, borda de baixo grafite, luz laranja)."""
-    c = (shoulder[0] - 1, shoulder[1] - 2)
-    pad = ellipse(cv, c, 11.5, 8.5, lean * 0.5)
-    rim = pad & (cv.Y > c[1] + 4.0)
+    """Ombreira pequena em cima do ombro (branca, faixa grafite e luz laranja):
+    marca o ombro alto sem tampar o peito nem o braço."""
+    c = pt(shoulder, -90 + lean, 3.2)
+    pad = ellipse(cv, c, 6.6, 4.4, lean)
     paint(cv, pad, WHITE, 2)
-    cv.img[rim & ~shift(pad, 0, -1)] = OUTLINE
-    rim_inner = rim & shift(pad, 0, -1)
-    cv.img[rim_inner] = ORANGE[1]
-    line(cv, (c[0] - 7, c[1] + 3.5), (c[0] + 9, c[1] + 3.5), OUTLINE, 0.5, pad)
-    dot(cv, (c[0] + 1, c[1] - 1.5), ORANGE[1], 1.0)
-    dot(cv, (c[0] + 0.5, c[1] - 2.0), ORANGE[2], 0.4)
+    band = pad & ~ellipse(cv, (c[0], c[1] - 1.6), 6.6, 4.4, lean)
+    cv.img[band & shift(pad, 0, -1)] = GRAPHITE[2]
+    dot(cv, pt(c, -90 + lean, 1.2), OUTLINE, 1.3)
+    dot(cv, pt(c, -90 + lean, 1.2), ORANGE[1], 0.8)
 
 
 def paste_helmet(cv: Canvas, at, tilt: float) -> None:
@@ -405,8 +444,9 @@ def paste_helmet(cv: Canvas, at, tilt: float) -> None:
     cv.img[m] = arr[m]
 
 
-## Pescoço (ponto de apoio do capacete) no tronco em pé.
-NECK = (10.0, -49.0)
+## Pescoço (ponto de apoio do capacete) no tronco em pé: a cabeça fica à
+## frente e um pouco abaixo da corcunda, como um gorila.
+NECK = (12.0, -48.0)
 
 
 def render(p: dict, w: int = MOVE_W, h: int = MOVE_H, feet: int = MOVE_FEET, extra=None) -> tuple:
@@ -445,19 +485,26 @@ def render(p: dict, w: int = MOVE_W, h: int = MOVE_H, feet: int = MOVE_FEET, ext
 
 # ---- Animações de movimento -----------------------------------------------------------
 def idle() -> list:
-    return [render(pose())[0], render(pose(arm=(97, 80), back_arm=(101, 84), front_leg=(76, 104), back_leg=(106, 82)))[0]]
+    """Respiração: o tronco desce 1 px e os braços balançam um pouco."""
+    return [render(pose())[0],
+            render(pose(arm=(78, 72), back_arm=(97, 86), front_leg=(76, 104), back_leg=(106, 82)))[0]]
 
 
 def run_pose(i: int, n: int = 8, arm=None) -> dict:
+    """Corrida de gorila: tronco inclinado e braços longos alternando com
+    amplitude grande (um vai à frente quando o outro vai atrás)."""
     phi = 2 * math.pi * i / n
+
     def leg(ph):
         thigh = 90 - 34 * math.sin(ph)
         bend = 12 + 46 * max(0.0, math.sin(ph + 1.9))
         return thigh, thigh + bend
-    swing = 26 * math.sin(phi)
-    near = arm if arm else (96 + swing, 60 + swing * 0.6)
-    return pose(lean=8, front_leg=leg(phi), back_leg=leg(phi + math.pi), arm=near,
-                back_arm=(96 - swing, 60 - swing * 0.6), dy=-abs(math.cos(phi)) * 1.5)
+
+    swing = 42 * math.sin(phi)
+    near = arm if arm else (92 + swing, 78 + swing * 0.6)
+    far = (92 - swing, 78 - swing * 0.6)
+    return pose(lean=10, front_leg=leg(phi), back_leg=leg(phi + math.pi), arm=near,
+                back_arm=far, dy=-abs(math.cos(phi)) * 1.5)
 
 
 def run() -> list:
@@ -466,32 +513,33 @@ def run() -> list:
 
 def jump() -> list:
     return [render(pose(ground=False, dy=-2, lean=-4, front_leg=(62, 110), back_leg=(96, 100),
-                        arm=(120, 40), back_arm=(70, 30)))[0],
+                        arm=(30, -40), back_arm=(-140, -100)))[0],
             render(pose(ground=False, dy=-4, lean=-2, front_leg=(58, 116), back_leg=(92, 108),
-                        arm=(130, 50), back_arm=(64, 24)))[0]]
+                        arm=(10, -60), back_arm=(-150, -110)))[0]]
 
 
 def fall() -> list:
     return [render(pose(ground=False, dy=-3, lean=4, front_leg=(78, 100), back_leg=(104, 96),
-                        arm=(150, 120), back_arm=(40, 70)))[0],
+                        arm=(20, 50), back_arm=(160, 120)))[0],
             render(pose(ground=False, dy=-3, lean=4, front_leg=(80, 102), back_leg=(106, 98),
-                        arm=(156, 126), back_arm=(36, 64)))[0]]
+                        arm=(14, 42), back_arm=(166, 128)))[0]]
 
 
 def dash() -> list:
-    p = dict(lean=22, front_leg=(48, 92), back_leg=(126, 118), arm=(150, 110), back_arm=(140, 100))
-    return [render(pose(**p))[0], render(pose(**dict(p, lean=24)))[0]]
+    p = dict(lean=22, front_leg=(48, 92), back_leg=(126, 118), arm=(150, 120), back_arm=(160, 130))
+    return [render(pose(**p))[0], render(pose(**dict(p, lean=24, arm=(154, 124))))[0]]
 
 
 def charge() -> list:
-    """Investida: corpo bem inclinado, cabeça baixa (chifre à frente), ombro
-    na frente e braços para trás."""
+    """Investida: corpo bem inclinado, cabeça baixa (chifre à frente) e os
+    braços longos jogados para trás e para baixo."""
     frames = []
     for i in range(4):
         rp = run_pose(i * 2, 8)
+        sw = 6 * math.sin(math.pi * i / 2)
         frames.append(render(pose(lean=30, head_tilt=22, head_dx=3, head_dy=4,
                                   front_leg=rp['front_leg'], back_leg=rp['back_leg'],
-                                  arm=(140, 100), back_arm=(150, 110), dy=rp['dy']))[0])
+                                  arm=(150 + sw, 125 + sw), back_arm=(160 - sw, 135 - sw), dy=rp['dy']))[0])
     return frames
 
 
@@ -500,42 +548,56 @@ WALL_X = -11.0
 
 
 def wall_slide() -> list:
-    """Costas na parede (à esquerda), olhando para fora; mão e pé de trás
-    encostam na borda da colisão."""
+    """Costas na parede (à esquerda), olhando para fora; a mão de trás desce
+    raspando a parede e o pé de trás encosta nela."""
     p = pose(ground=False, dy=-4, lean=-6, front_leg=(70, 104), back_leg=(116, 92),
-             arm=(70, 40), back_arm=(168, 150))
-    img, pts = render(p)
-    return [img, render(dict(p, dy=-3))[0]]
+             arm=(40, -20), back_arm=(104, 94))
+    return [render(p)[0], render(dict(p, dy=-3))[0]]
 
 
 def wall_jump() -> list:
     return [render(pose(ground=False, dy=-3, lean=-10, front_leg=(50, 100), back_leg=(120, 140),
-                        arm=(10, -10), back_arm=(160, 140)))[0],
+                        arm=(-10, -50), back_arm=(170, 150)))[0],
             render(pose(ground=False, dy=-4, lean=-4, front_leg=(60, 108), back_leg=(110, 130),
-                        arm=(30, 10), back_arm=(150, 130)))[0]]
+                        arm=(10, -30), back_arm=(160, 140)))[0]]
 
 
 def hurt() -> list:
     return [render(pose(lean=-14, head_tilt=-10, front_leg=(80, 100), back_leg=(104, 92),
-                        arm=(200, 150), back_arm=(210, 170)))[0],
+                        arm=(140, 105), back_arm=(178, 140)))[0],
             render(pose(lean=-8, head_tilt=-6, front_leg=(84, 98), back_leg=(100, 94),
-                        arm=(190, 140), back_arm=(200, 160)))[0]]
+                        arm=(132, 98), back_arm=(170, 132)))[0]]
 
 
 # ---- Tiro (braço esticado; a broca sai do punho) ------------------------------------
-SHOOT_ARM = (4.0, -2.0)
+SHOOT_ARM = (14.0, 4.0)
+SHOOT_BACK_ARM = (100.0, 60.0)
+MUZZLE_AHEAD = 6.0
+
+
+def shoot_pose() -> dict:
+    return pose(arm=SHOOT_ARM, back_arm=SHOOT_BACK_ARM, lean=-2)
+
+
+def shoot_air_pose() -> dict:
+    return pose(ground=False, dy=-3, lean=-2, front_leg=(62, 110), back_leg=(96, 100),
+                arm=SHOOT_ARM, back_arm=(-140, -100))
+
+
+def shoot_wall_pose() -> dict:
+    return pose(ground=False, dy=-4, lean=-6, front_leg=(70, 104), back_leg=(116, 92),
+                arm=SHOOT_ARM, back_arm=(104, 94))
 
 
 def shoot() -> list:
-    a = render(pose(arm=SHOOT_ARM, back_arm=(110, 60), lean=-2))[0]
-    b = render(pose(arm=SHOOT_ARM, back_arm=(110, 60), lean=-2, dx=-1))[0]
+    a = render(shoot_pose())[0]
+    b = render(dict(shoot_pose(), dx=-1))[0]
     return [b, a]
 
 
 def shoot_air() -> list:
-    base = dict(ground=False, dy=-3, lean=-2, front_leg=(62, 110), back_leg=(96, 100),
-                arm=SHOOT_ARM, back_arm=(70, 30))
-    return [render(pose(**dict(base, dx=-1)))[0], render(pose(**base))[0]]
+    base = shoot_air_pose()
+    return [render(dict(base, dx=-1))[0], render(base)[0]]
 
 
 def shoot_run() -> list:
@@ -543,13 +605,12 @@ def shoot_run() -> list:
 
 
 def shoot_wall() -> list:
-    base = dict(ground=False, dy=-4, lean=-6, front_leg=(70, 104), back_leg=(116, 92),
-                arm=SHOOT_ARM, back_arm=(168, 150))
-    return [render(pose(**dict(base, dx=-1)))[0], render(pose(**base))[0]]
+    base = shoot_wall_pose()
+    return [render(dict(base, dx=-1))[0], render(base)[0]]
 
 
 # ---- Socos --------------------------------------------------------------------
-def trail(cv: Canvas, points: list, width: float = 5.0) -> None:
+def trail(cv: Canvas, points: list, width: float = 6.0) -> None:
     """Rastro laranja do punho: os pontos vão do mais antigo ao mais novo;
     fica mais largo e mais claro perto do punho."""
     n = len(points)
@@ -611,19 +672,19 @@ def attack_frames(keys: list) -> list:
 
 
 ## Poses-chave dos socos (cada golpe começa onde o anterior terminou).
-GUARD = pose(arm=(110, 20), back_arm=(100, 30), lean=4)
-JAB_WIND = pose(arm=(160, 60), back_arm=(80, 10), lean=-6, front_leg=(80, 94), back_leg=(104, 96))
-JAB_MID = pose(arm=(60, 10), back_arm=(100, 40), lean=6, front_leg=(70, 92), back_leg=(110, 104))
-JAB = pose(arm=(2, -2), back_arm=(120, 60), lean=14, front_leg=(62, 90), back_leg=(118, 112))
-UPPER_WIND = pose(arm=(110, 100), back_arm=(90, 20), lean=10, front_leg=(56, 112), back_leg=(122, 112))
-UPPER_MID = pose(arm=(50, -20), back_arm=(110, 50), lean=2, front_leg=(66, 100), back_leg=(114, 104))
-UPPER = pose(arm=(-30, -80), back_arm=(120, 70), lean=-8, front_leg=(76, 96), back_leg=(106, 98))
-SLAM_RAISE = pose(arm=(-110, -60), back_arm=(-100, -70), lean=-12, front_leg=(80, 96), back_leg=(102, 96))
-SLAM_MID = pose(arm=(-10, 30), back_arm=(-20, 20), lean=10, front_leg=(64, 110), back_leg=(118, 110))
-SLAM = pose(arm=(55, 75), back_arm=(62, 80), lean=45, head_tilt=-10, front_leg=(0, 90), back_leg=(100, 175), reach=1.4)
-AIR_TUCK = pose(ground=False, dy=-8, arm=(-100, -60), back_arm=(-90, -50), lean=-6,
+GUARD = pose(arm=(100, 10), back_arm=(96, 30), lean=6)
+JAB_WIND = pose(arm=(170, 60), back_arm=(60, -10), lean=-6, front_leg=(80, 94), back_leg=(104, 96))
+JAB_MID = pose(arm=(70, 0), back_arm=(100, 40), lean=6, front_leg=(70, 92), back_leg=(110, 104))
+JAB = pose(arm=(16, 6), back_arm=(130, 70), lean=14, head_dy=-2, front_leg=(62, 90), back_leg=(118, 112))
+UPPER_WIND = pose(arm=(120, 95), back_arm=(80, 10), lean=12, front_leg=(56, 112), back_leg=(122, 112))
+UPPER_MID = pose(arm=(40, 10), back_arm=(110, 50), lean=4, front_leg=(66, 100), back_leg=(114, 104))
+UPPER = pose(arm=(-12, -50), back_arm=(130, 80), lean=-10, head_tilt=-6, front_leg=(76, 96), back_leg=(106, 98))
+SLAM_RAISE = pose(arm=(-125, -100), back_arm=(-135, -108), lean=-15, head_tilt=-4, front_leg=(80, 96), back_leg=(102, 96))
+SLAM_MID = pose(arm=(-40, 0), back_arm=(-50, -10), lean=10, front_leg=(64, 110), back_leg=(118, 110))
+SLAM = pose(arm=(45, 80), back_arm=(52, 84), lean=38, head_tilt=-12, front_leg=(10, 95), back_leg=(105, 165), reach=1.3)
+AIR_TUCK = pose(ground=False, dy=-8, arm=(-125, -100), back_arm=(-135, -108), lean=-12,
                 front_leg=(50, 120), back_leg=(80, 140))
-AIR_STOMP = pose(ground=False, dy=-6, arm=(30, 70), back_arm=(40, 76), lean=18,
+AIR_STOMP = pose(ground=False, dy=-6, arm=(40, 80), back_arm=(50, 86), lean=18,
                  front_leg=(70, 100), back_leg=(110, 96))
 
 
@@ -856,6 +917,11 @@ def main() -> None:
     for name, p in (('JAB_MID', JAB_MID), ('JAB', JAB), ('UPPER_MID', UPPER_MID), ('UPPER', UPPER),
                     ('SLAM_MID', SLAM_MID), ('SLAM', SLAM), ('AIR_STOMP', AIR_STOMP)):
         print(f'punho {name}: {fist_path(p)}')
+    # Boca da broca: frente do punho esticado (MUZZLE_AHEAD px à frente do centro).
+    for name, p in (('shoot', shoot_pose()), ('shoot_air', shoot_air_pose()),
+                    ('shoot_run', run_pose(0, arm=SHOOT_ARM)), ('shoot_wall', shoot_wall_pose())):
+        f = pt(fist_of(p), SHOOT_ARM[1], MUZZLE_AHEAD)
+        print(f'boca {name}: ({round(f[0])}, {round(f[1])})')
     if '--sheet' in sys.argv:
         save_sheet(built, sys.argv[sys.argv.index('--sheet') + 1])
 

@@ -23,6 +23,8 @@ const SHOT_ANIMATIONS: Array[StringName] = [&"small", &"medium", &"large"]
 ## Quantas faíscas giram em volta durante a carga.
 const CHARGE_SPARK_COUNT: int = 6
 const CHARGE_SPARK_SIZE: float = 2.0
+## Camada do cenário (paredes): o tiro não nasce do outro lado dela.
+const WORLD_LAYER_MASK: int = 1
 
 @export var player: Player
 @export var shot_scene: PackedScene
@@ -133,7 +135,7 @@ func _fire(level: int) -> void:
 		if _cooldown > 0.0 or get_tree().get_nodes_in_group(SMALL_SHOT_GROUP).size() >= data.max_small_shots:
 			return
 		_cooldown = data.fire_cooldown
-	var muzzle: Vector2 = get_muzzle_position()
+	var muzzle: Vector2 = _muzzle_outside_wall(get_muzzle_position())
 	if level == 2 and data.swarm_scene:
 		_release_swarm(data, muzzle)
 	else:
@@ -145,6 +147,20 @@ func _fire(level: int) -> void:
 			_spawn_shot(data, level, muzzle, lerpf(-spread, spread, t) * 0.5)
 	_spawn_muzzle_flash(data, muzzle)
 	fired.emit(level)
+
+
+## Colado numa parede fina, a boca do canhão (o punho do Rinoceronte, que
+## tem braço longo) pode ficar do outro lado dela. Um raio do meio do corpo
+## até a boca acha a parede: o tiro nasce encostado nela e bate (ou quebra
+## o bloco), em vez de atravessar.
+func _muzzle_outside_wall(muzzle: Vector2) -> Vector2:
+	var from: Vector2 = player.global_position + Vector2(0.0, muzzle.y)
+	var to: Vector2 = player.global_position + muzzle
+	var query := PhysicsRayQueryParameters2D.create(from, to, WORLD_LAYER_MASK, [player.get_rid()])
+	var hit: Dictionary = player.get_world_2d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return muzzle
+	return Vector2((hit.position as Vector2).x - player.global_position.x, muzzle.y)
 
 
 ## `angle` (graus): desvio do tiro no leque (negativo = para cima).
