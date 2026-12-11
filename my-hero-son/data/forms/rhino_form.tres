@@ -17,10 +17,10 @@ sprite_frames = ExtResource("2_frames")
 placeholder_color = Color(0.86, 0.87, 0.9, 1)
 trail_color = Color(1, 0.55, 0.12, 0.8)
 muzzle_offsets = Dictionary[StringName, Vector2]({
-&"shoot": Vector2(36, -44),
-&"shoot_air": Vector2(36, -46),
-&"shoot_run": Vector2(41, -45),
-&"shoot_wall": Vector2(35, -47)
+&"shoot": Vector2(38, -44),
+&"shoot_air": Vector2(38, -46),
+&"shoot_run": Vector2(43, -45),
+&"shoot_wall": Vector2(37, -47)
 })
 body_size = Vector2(22, 60)
 hurtbox_size = Vector2(20, 56)

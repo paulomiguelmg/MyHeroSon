@@ -42,6 +42,20 @@ extends Resource
 @export var air_velocity: Vector2 = Vector2.ZERO
 ## Quique para cima (px/s) quando o mergulho acerta alguém. 0 = sem quique.
 @export var bounce_on_hit: float = 0.0
+## Preparação (s) parado no ar antes de mergulhar (ex.: erguer os punhos na
+## pancada no chão). Zero = mergulha na hora.
+@export var air_hang_time: float = 0.0
+## O mergulho só acaba no chão: ignora `duration` e a área de dano fica
+## ligada até lá (de qualquer altura, continua caindo).
+@export var dive_until_floor: bool = false
+## Opcional: golpe que começa quando o mergulho toca o chão (ex.: o impacto
+## da pancada no chão, com ondas e recuperação). Vazio = o golpe só acaba.
+@export var landing_attack: MeleeAttackData
+@export_group("Trava")
+## O herói fica travado até o fim do golpe (`duration`): não anda, não pula,
+## não atira, não troca de Forma nem encadeia outro golpe. Só tomar dano
+## cancela. Serve para golpes pesados com recuperação longa.
+@export var locks_hero: bool = false
 @export_group("Tempo (s)")
 ## Preparação antes de causar dano.
 @export var startup_time: float = 0.033

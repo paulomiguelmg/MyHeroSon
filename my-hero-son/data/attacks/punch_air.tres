@@ -1,19 +1,23 @@
 [gd_resource type="Resource" script_class="MeleeAttackData" format=3]
 
 [ext_resource type="Script" path="res://resources/melee_attack_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://data/attacks/punch_slam.tres" id="2_slam"]
 
 [resource]
 script = ExtResource("1_data")
 animation = &"punch_air"
 effect_offset = Vector2(0, -32)
 damage = 3
-hitbox_size = Vector2(36, 36)
-hitbox_offset = Vector2(16, -20)
-air_velocity = Vector2(40, 520)
-bounce_on_hit = 260.0
-startup_time = 0.12
-active_time = 0.46
-duration = 0.6
+hitbox_size = Vector2(36, 32)
+hitbox_offset = Vector2(8, -12)
+air_velocity = Vector2(0, 600)
+bounce_on_hit = 0.0
+air_hang_time = 0.2
+dive_until_floor = true
+landing_attack = ExtResource("2_slam")
+startup_time = 0.2
+active_time = 0.2
+duration = 0.4
 combo_window = 0.0
 step_speed = 0.0
 step_time = 0.0

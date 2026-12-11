@@ -7,7 +7,11 @@ extends Node
 ## dano de cada golpe (o final bate mais), ritmo lento, área de dano
 ## seguindo o punho (`hitbox_path`), o soco no chão solta uma onda curta
 ## para cada lado (com tremor) que acerta quem está atrás, troca de Forma
-## cancela o combo e o pisão no ar (desce, acerta embaixo e quica).
+## cancela o combo e a pancada no chão (golpe no ar): ergue os punhos parado
+## no ar, cai na vertical, acerta quem está embaixo sem quicar, continua
+## caindo de qualquer altura e, no chão, bate forte (dano no impacto em quem
+## está ao lado, ondas maiores para os dois lados, tremor forte) e trava o
+## herói o tempo da recuperação (não anda, não pula, não atira).
 
 const PLAYER_SCENE: PackedScene = preload("res://entities/player/player.tscn")
 const RHINO_PATH: String = "res://data/forms/rhino_form.tres"
@@ -22,8 +26,14 @@ const ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"jump", &"dash
 const ENEMY_HURTBOX_LAYER: int = 64
 ## Ritmo aceito para o combo inteiro emendado (s): mais lento que as outras Formas.
 const COMBO_TIME_RANGE: Vector2 = Vector2(1.3, 2.2)
-## Altura (acima do chão) de onde o pisão começa.
+## Altura (acima do chão) de onde a pancada começa.
 const DIVE_HEIGHT: float = 140.0
+## Pancada de bem alto: a queda dura mais que a animação (continua caindo).
+const HIGH_DIVE_HEIGHT: float = 280.0
+## Pancada que começa quase no chão (ainda bate).
+const LOW_DIVE_HEIGHT: float = 14.0
+## Tremor mínimo do impacto da pancada (força).
+const SLAM_MIN_SHAKE: float = 6.0
 
 var _failures: int = 0
 var _player: Player
@@ -33,6 +43,7 @@ var _forms: FormComponent
 var _base_form: FormData
 var _rhino: FormData
 var _shakes: int = 0
+var _strongest_shake: float = 0.0
 
 
 func _ready() -> void:
@@ -45,7 +56,7 @@ func _ready() -> void:
 	_sprite = _player.get_node("Sprite") as AnimatedSprite2D
 	_melee = _player.get_node("Melee") as MeleeComponent
 	_forms = _player.get_node("FormComponent") as FormComponent
-	EventBus.screen_shake_requested.connect(func(_s: float, _d: float) -> void: _shakes += 1)
+	EventBus.screen_shake_requested.connect(_on_shake)
 	await _frames(10)
 	_base_form = _player.form
 	_rhino = load(RHINO_PATH) as FormData
@@ -60,7 +71,7 @@ func _run() -> void:
 	_check(_forms.switch_to(_rhino), "troca para a Forma Rinoceronte")
 	await _frames(4)
 	_check(_melee.get_combo() == _rhino.melee_combo, "na Forma Rinoceronte o combo é o dos socos")
-	_check(_melee.get_air_attack() == _rhino.melee_air_attack, "no ar o golpe é o pisão")
+	_check(_melee.get_air_attack() == _rhino.melee_air_attack, "no ar o golpe é a pancada no chão")
 	_check(_rhino.melee_combo.size() == 3, "o combo tem 3 golpes")
 	var frames: SpriteFrames = _rhino.sprite_frames
 	for attack: MeleeAttackData in _rhino.melee_combo + [_rhino.melee_air_attack]:
@@ -75,6 +86,15 @@ func _run() -> void:
 		_check(attack.effect_scene != null, "%s tem impacto laranja" % attack.animation)
 	var slam: MeleeAttackData = _rhino.melee_combo[2]
 	_check(slam.ground_wave_scene != null, "o soco no chão solta uma onda")
+	var pound: MeleeAttackData = _rhino.melee_air_attack.landing_attack
+	_check(pound != null and frames.has_animation(pound.animation), "a pancada tem o golpe de impacto com pose própria")
+	var pound_length: float = frames.get_frame_count(pound.animation) / frames.get_animation_speed(pound.animation)
+	_check(absf(pound_length - pound.duration) < 0.02,
+		"a animação do impacto dura a recuperação (%.2f s x %.2f s)" % [pound_length, pound.duration])
+	_check(pound.locks_hero and pound.duration >= 0.9, "o impacto trava o herói por ~1 s (%.2f s)" % pound.duration)
+	_check(pound.damage > slam.damage, "o impacto da pancada tira mais que o soco no chão (%d)" % pound.damage)
+	_check(pound.ground_wave_scene != null and pound.ground_wave_scene != slam.ground_wave_scene,
+		"a pancada solta ondas próprias (maiores)")
 
 	# 2. Combo emendado: pose e dano de cada golpe; o final bate mais.
 	var start_frame: int = Engine.get_physics_frames()
@@ -150,51 +170,151 @@ func _run() -> void:
 	_check(_forms.switch_to(_rhino), "volta para a Forma Rinoceronte")
 	await _frames(20)
 
-	# 6. Pisão no ar sem alvo: desce rápido e para ao tocar o chão (tremor).
+	# 6. Pancada no chão sem alvo: ergue os punhos parado no ar, cai na
+	# vertical e, no chão, bate com ondas, tremor forte e recuperação travada.
 	var air: MeleeAttackData = _rhino.melee_air_attack
 	await _drop_from_air(Vector2(400, FLOOR_Y - DIVE_HEIGHT))
+	var hang_y: float = _player.global_position.y
 	await _tap(&"melee")
-	_check(_sprite.animation == air.animation, "no ar usa o pisão (%s)" % _sprite.animation)
-	_check(_melee.is_diving(), "o golpe no ar desce socando")
-	await _frames(ceili(air.startup_time * 60.0) + 2)
-	_check(_player.velocity.y >= air.air_velocity.y - 1.0,
-		"desce rápido para baixo (%.0f, %.0f)" % [_player.velocity.x, _player.velocity.y])
-	var landing_shakes: int = _shakes
+	_check(_sprite.animation == air.animation, "no ar usa a pancada (%s)" % _sprite.animation)
+	_check(_melee.is_diving(), "o golpe no ar é um mergulho")
+	_check(absf(_player.global_position.y - hang_y) < 4.0 and _player.velocity.is_zero_approx(),
+		"na preparação fica parado no ar com os punhos erguidos")
+	await _frames(ceili(air.air_hang_time * 60.0) + 1)
+	_check(_player.velocity.y >= air.air_velocity.y - 1.0 and absf(_player.velocity.x) < 1.0,
+		"depois cai rápido na vertical (%.0f, %.0f)" % [_player.velocity.x, _player.velocity.y])
+	_strongest_shake = 0.0
+	await _wait_landing()
+	var pound_wave_path: String = pound.ground_wave_scene.resource_path
+	_check(_player.is_on_floor() and _sprite.animation == pound.animation,
+		"tocou o chão e bate com os punhos (%s)" % _sprite.animation)
+	var land_frame: int = Engine.get_physics_frames()
+	_check(_player.is_attack_locked(), "fica travado na recuperação")
+	await _frames(2)
+	var pound_waves: Array[Node] = _waves(pound_wave_path)
+	_check(pound_waves.size() == 2, "a pancada solta duas ondas (%d)" % pound_waves.size())
+	var pound_dirs: Array[int] = []
+	for wave: Node in pound_waves:
+		pound_dirs.append((wave as Projectile).direction)
+	_check(pound_dirs.has(1) and pound_dirs.has(-1), "uma onda para cada lado")
+	_check(_strongest_shake >= SLAM_MIN_SHAKE, "o impacto treme forte a tela (%.1f)" % _strongest_shake)
+	# Travado: não anda, não pula, não atira.
+	var locked_x: float = _player.global_position.x
+	Input.action_press(&"move_right")
+	await _frames(20)
+	_check(absf(_player.global_position.x - locked_x) < 1.0, "travado: segurar a direção não anda")
+	await _tap(&"jump")
+	await _frames(4)
+	_check(_player.is_on_floor() and _player.velocity.y >= 0.0, "travado: não pula")
+	await _tap(&"shoot")
+	await _frames(2)
+	_check(_drills().is_empty(), "travado: não atira")
+	_check(_sprite.animation == pound.animation, "continua na pose da recuperação")
+	# Fim da recuperação: anda de novo (ainda segurando para a direita).
 	for i: int in 120:
-		if not _melee.is_swinging():
+		if not _player.is_attack_locked():
 			break
 		await _frames(1)
-	_check(_player.is_on_floor() and not _melee.is_swinging(), "o pisão acaba ao tocar o chão")
-	_check(_shakes > landing_shakes, "o pisão treme a tela ao tocar o chão")
+	var locked_time: float = (Engine.get_physics_frames() - land_frame) / 60.0
+	_check(locked_time >= pound.duration - 0.1 and locked_time <= pound.duration + 0.15,
+		"fica travado ~ o tempo da recuperação (%.2f s)" % locked_time)
+	var free_x: float = _player.global_position.x
+	await _frames(15)
+	_check(_player.global_position.x > free_x + 10.0, "depois da recuperação volta a andar")
+	Input.action_release(&"move_right")
 	await _frames(20)
 
-	# 7. Pisão com um alvo embaixo: acerta e quica para cima.
+	# 7. Impacto acerta quem está ao lado (no chão), com o dano alto.
 	await _place(Vector2(400, FLOOR_Y))
-	target_health = await _spawn_target(Vector2(415.0, FLOOR_Y - 20.0), Vector2(40, 40))
+	var beside: HealthComponent = await _spawn_target(Vector2(436.0, FLOOR_Y - 20.0), Vector2(14, 40))
+	await _drop_from_air(Vector2(400, FLOOR_Y - DIVE_HEIGHT))
+	await _tap(&"melee")
+	await _wait_landing()
+	await _frames(4)
+	var beside_taken: int = beside.max_health - beside.current_health
+	_check(beside_taken >= pound.damage, "o impacto acerta quem está ao lado (%d de pelo menos %d)" % [beside_taken, pound.damage])
+	beside.get_parent().queue_free()
+	await _wait_unlocked()
+
+	# 8. Alvo embaixo: a descida acerta, não quica e o impacto bate de novo.
+	await _place(Vector2(400, FLOOR_Y))
+	target_health = await _spawn_target(Vector2(410.0, FLOOR_Y - 20.0), Vector2(40, 40))
 	await _drop_from_air(Vector2(400, FLOOR_Y - DIVE_HEIGHT))
 	await _tap(&"melee")
 	var bounced: bool = false
-	for i: int in 90:
+	for i: int in 120:
 		await _frames(1)
 		if _player.velocity.y < 0.0:
 			bounced = true
-			break
 		if _player.is_on_floor():
 			break
-	_check(target_health.max_health - target_health.current_health == air.damage,
-		"o pisão acerta o alvo embaixo (%d de vida)" % air.damage)
-	_check(bounced and not _melee.is_swinging(), "depois de acertar, quica para cima")
+	await _frames(4)
+	var below_taken: int = target_health.max_health - target_health.current_health
+	_check(not bounced, "a pancada não quica: continua até o chão")
+	_check(below_taken >= air.damage + pound.damage,
+		"acerta na descida e no impacto (%d de pelo menos %d)" % [below_taken, air.damage + pound.damage])
 	target_health.get_parent().queue_free()
+	await _wait_unlocked()
+
+	# 9. De bem alto continua caindo até o chão; perto do chão ainda bate.
+	await _drop_from_air(Vector2(400, FLOOR_Y - HIGH_DIVE_HEIGHT))
+	await _tap(&"melee")
+	await _wait_landing()
+	_check(_player.is_on_floor() and _sprite.animation == pound.animation,
+		"de bem alto cai até o chão e bate (%s)" % _sprite.animation)
+	await _wait_unlocked()
+	await _drop_from_air(Vector2(400, FLOOR_Y - LOW_DIVE_HEIGHT))
+	await _tap(&"melee")
+	await _wait_landing()
+	_check(_sprite.animation == pound.animation, "começando perto do chão ainda bate (%s)" % _sprite.animation)
+
+	# 10. Tomar dano na recuperação solta o herói (como nos outros golpes).
+	await _frames(6)
+	_check(_player.is_attack_locked(), "está travado antes do dano")
+	_player.get_health().take_damage(1, _player.global_position + Vector2(30, -20))
+	await _frames(3)
+	_check(not _player.is_attack_locked() and not _melee.is_swinging(), "tomar dano cancela a recuperação")
 	await _wait_ground()
 
 
-func _waves() -> Array[Node]:
+func _waves(path_end: String = "rhino_wave.tscn") -> Array[Node]:
 	var found: Array[Node] = []
 	for node: Node in get_children():
 		if node is Projectile and not node.is_queued_for_deletion() \
-				and node.scene_file_path.ends_with("rhino_wave.tscn"):
+				and node.scene_file_path.ends_with(path_end.get_file()):
 			found.append(node)
 	return found
+
+
+func _drills() -> Array[Node]:
+	var found: Array[Node] = []
+	for node: Node in get_children():
+		if node is Projectile and not node.is_queued_for_deletion() \
+				and node.scene_file_path.ends_with("drill_shot.tscn"):
+			found.append(node)
+	return found
+
+
+## Espera a pancada tocar o chão (o golpe de impacto começa).
+func _wait_landing() -> void:
+	for i: int in 240:
+		if not _melee.is_diving():
+			return
+		await _frames(1)
+
+
+## Espera a recuperação travada acabar.
+func _wait_unlocked() -> void:
+	for i: int in 180:
+		if not _player.is_attack_locked():
+			break
+		await _frames(1)
+	await _frames(10)
+
+
+func _on_shake(strength: float, _duration: float) -> void:
+	_shakes += 1
+	_strongest_shake = maxf(_strongest_shake, strength)
 
 
 ## Solta o herói parado no ar e espera ele começar a cair.
