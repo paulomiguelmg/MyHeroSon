@@ -12,6 +12,9 @@ func physics_update(delta: float) -> void:
 	if not player.is_on_floor():
 		change_state(FALL)
 		return
+	if player.is_attack_locked():
+		change_state(IDLE)
+		return
 	if player.wants_jump():
 		change_state(JUMP)
 		return

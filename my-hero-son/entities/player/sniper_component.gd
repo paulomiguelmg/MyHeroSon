@@ -60,7 +60,7 @@ func _physics_process(delta: float) -> void:
 	if data == null:
 		_hold_timer = 0.0
 		show_rifle(false)
-	if data == null or not player.can_attack():
+	if data == null or not player.can_attack() or player.is_attack_locked():
 		_stop_aim()
 		return
 	if was_holding and not _aiming and _hold_timer <= 0.0 and _rifle_shown:

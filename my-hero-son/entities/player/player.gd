@@ -286,6 +286,12 @@ func can_attack() -> bool:
 	return not _health.is_dead() and _current_state_name != PlayerState.HURT
 
 
+## Golpe pesado com recuperação travada (`MeleeAttackData.locks_hero`, ex.:
+## a pancada no chão): não anda, não pula, não atira nem troca de Forma.
+func is_attack_locked() -> bool:
+	return _melee.is_locking_hero()
+
+
 ## Mirando o rifle ou olhando pelo periscópio: no chão o herói não anda
 ## (esquerda/direita só viram o corpo).
 func is_movement_locked() -> bool:
@@ -624,6 +630,8 @@ func _update_facing_visual() -> void:
 
 
 func _handle_form_input() -> void:
+	if is_attack_locked():
+		return
 	if Input.is_action_just_pressed(&"form_next"):
 		_form_component.cycle(1)
 	elif Input.is_action_just_pressed(&"form_prev"):

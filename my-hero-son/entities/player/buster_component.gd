@@ -84,7 +84,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_cooldown = maxf(_cooldown - delta, 0.0)
 	# Forma com rifle de precisão: quem atira é o SniperComponent.
-	if not player.can_attack() or (player.form and player.form.sniper):
+	if not player.can_attack() or player.is_attack_locked() or (player.form and player.form.sniper):
 		_stop_charge()
 		return
 	if Input.is_action_just_pressed(&"shoot"):
