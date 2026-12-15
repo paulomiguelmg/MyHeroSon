@@ -56,10 +56,11 @@ func _ready() -> void:
 	get_tree().quit(1 if _failures > 0 else 0)
 
 
-## Sons pedidos pelos golpes (data/attacks) e armas (data/weapons) que faltam.
+## Sons pedidos pelos golpes (data/attacks), armas (data/weapons) e passos
+## das Formas (data/forms) que faltam.
 func _missing_data_sounds() -> Array[String]:
 	var missing: Array[String] = []
-	for dir_path: String in ["res://data/attacks", "res://data/weapons"]:
+	for dir_path: String in ["res://data/attacks", "res://data/weapons", "res://data/forms"]:
 		for file: String in DirAccess.get_files_at(dir_path):
 			if not file.ends_with(".tres"):
 				continue
@@ -69,6 +70,8 @@ func _missing_data_sounds() -> Array[String]:
 				ids = [(res as MeleeAttackData).swing_sound, (res as MeleeAttackData).hit_sound]
 			elif res is BusterData:
 				ids = (res as BusterData).shot_sounds
+			elif res is FormData:
+				ids = (res as FormData).footstep_sounds
 			for id: StringName in ids:
 				if id != &"" and not Audio.has_sound(id):
 					missing.append("%s: %s" % [file, id])

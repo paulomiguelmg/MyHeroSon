@@ -48,3 +48,4 @@ charge_knockback = 320.0
 charge_wall_shake = Vector2(3, 0.2)
 abilities = Array[StringName]([&"break_blocks", &"heavy"])
 special_hint = "Investida com o chifre (no chão)"
+footstep_sounds = Array[StringName]([&"footstep_heavy_1", &"footstep_heavy_2"])

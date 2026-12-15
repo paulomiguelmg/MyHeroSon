@@ -28,6 +28,8 @@ extends Resource
 @export_group("Corrida")
 ## Velocidade de corrida em pixels por segundo.
 @export var run_speed: float = 90.0
+## Sons dos passos, alternados (vazio = passo leve padrão do herói).
+@export var footstep_sounds: Array[StringName] = []
 
 @export_group("Pulo e gravidade")
 ## Velocidade inicial do pulo (px/s, para cima).

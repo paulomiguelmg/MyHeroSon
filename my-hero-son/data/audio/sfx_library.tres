@@ -42,29 +42,31 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/menu_confirm.wav" id="40_menu_confirm"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/menu_back.wav" id="41_menu_back"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/pause.wav" id="42_pause"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/claw_swing.wav" id="43_claw_swing"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/claw_hit.wav" id="44_claw_hit"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/claw_shot_small.wav" id="45_claw_shot_small"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/claw_shot_medium.wav" id="46_claw_shot_medium"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/claw_shot_large.wav" id="47_claw_shot_large"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/wing_swing.wav" id="48_wing_swing"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/wing_hit.wav" id="49_wing_hit"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/swoop_hit.wav" id="50_swoop_hit"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/scream_small.wav" id="51_scream_small"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/scream_medium.wav" id="52_scream_medium"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/scream_large.wav" id="53_scream_large"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/neck_swing.wav" id="54_neck_swing"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/neck_hit.wav" id="55_neck_hit"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/sniper_shot.wav" id="56_sniper_shot"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/talon_swing.wav" id="57_talon_swing"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/talon_hit.wav" id="58_talon_hit"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/feather_small.wav" id="59_feather_small"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/feather_medium.wav" id="60_feather_medium"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/feather_large.wav" id="61_feather_large"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/horn_hit.wav" id="62_horn_hit"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/drill_small.wav" id="63_drill_small"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/drill_medium.wav" id="64_drill_medium"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/drill_large.wav" id="65_drill_large"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_heavy_1.wav" id="43_footstep_heavy_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_heavy_2.wav" id="44_footstep_heavy_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/claw_swing.wav" id="45_claw_swing"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/claw_hit.wav" id="46_claw_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/claw_shot_small.wav" id="47_claw_shot_small"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/claw_shot_medium.wav" id="48_claw_shot_medium"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/claw_shot_large.wav" id="49_claw_shot_large"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wing_swing.wav" id="50_wing_swing"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wing_hit.wav" id="51_wing_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/swoop_hit.wav" id="52_swoop_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/scream_small.wav" id="53_scream_small"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/scream_medium.wav" id="54_scream_medium"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/scream_large.wav" id="55_scream_large"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/neck_swing.wav" id="56_neck_swing"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/neck_hit.wav" id="57_neck_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sniper_shot.wav" id="58_sniper_shot"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/talon_swing.wav" id="59_talon_swing"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/talon_hit.wav" id="60_talon_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/feather_small.wav" id="61_feather_small"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/feather_medium.wav" id="62_feather_medium"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/feather_large.wav" id="63_feather_large"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/horn_hit.wav" id="64_horn_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/drill_small.wav" id="65_drill_small"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/drill_medium.wav" id="66_drill_medium"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/drill_large.wav" id="67_drill_large"]
 
 [sub_resource type="Resource" id="Sfx_jump"]
 script = ExtResource("2_data")
@@ -280,7 +282,7 @@ loop = false
 script = ExtResource("2_data")
 id = &"footstep_1"
 stream = ExtResource("24_footstep_1")
-volume_db = -14.0
+volume_db = -17.0
 max_voices = 2
 pitch_jitter = 0.06
 ignore_pause = false
@@ -290,7 +292,7 @@ loop = false
 script = ExtResource("2_data")
 id = &"footstep_2"
 stream = ExtResource("25_footstep_2")
-volume_db = -14.0
+volume_db = -17.0
 max_voices = 2
 pitch_jitter = 0.06
 ignore_pause = false
@@ -466,10 +468,30 @@ pitch_jitter = 0.0
 ignore_pause = true
 loop = false
 
+[sub_resource type="Resource" id="Sfx_footstep_heavy_1"]
+script = ExtResource("2_data")
+id = &"footstep_heavy_1"
+stream = ExtResource("43_footstep_heavy_1")
+volume_db = -14.0
+max_voices = 2
+pitch_jitter = 0.06
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_footstep_heavy_2"]
+script = ExtResource("2_data")
+id = &"footstep_heavy_2"
+stream = ExtResource("44_footstep_heavy_2")
+volume_db = -14.0
+max_voices = 2
+pitch_jitter = 0.06
+ignore_pause = false
+loop = false
+
 [sub_resource type="Resource" id="Sfx_claw_swing"]
 script = ExtResource("2_data")
 id = &"claw_swing"
-stream = ExtResource("43_claw_swing")
+stream = ExtResource("45_claw_swing")
 volume_db = -6.0
 max_voices = 2
 pitch_jitter = 0.04
@@ -479,7 +501,7 @@ loop = false
 [sub_resource type="Resource" id="Sfx_claw_hit"]
 script = ExtResource("2_data")
 id = &"claw_hit"
-stream = ExtResource("44_claw_hit")
+stream = ExtResource("46_claw_hit")
 volume_db = -5.0
 max_voices = 3
 pitch_jitter = 0.04
@@ -489,7 +511,7 @@ loop = false
 [sub_resource type="Resource" id="Sfx_claw_shot_small"]
 script = ExtResource("2_data")
 id = &"claw_shot_small"
-stream = ExtResource("45_claw_shot_small")
+stream = ExtResource("47_claw_shot_small")
 volume_db = -9.0
 max_voices = 3
 pitch_jitter = 0.04
@@ -499,7 +521,7 @@ loop = false
 [sub_resource type="Resource" id="Sfx_claw_shot_medium"]
 script = ExtResource("2_data")
 id = &"claw_shot_medium"
-stream = ExtResource("46_claw_shot_medium")
+stream = ExtResource("48_claw_shot_medium")
 volume_db = -6.0
 max_voices = 2
 pitch_jitter = 0.04
@@ -509,7 +531,7 @@ loop = false
 [sub_resource type="Resource" id="Sfx_claw_shot_large"]
 script = ExtResource("2_data")
 id = &"claw_shot_large"
-stream = ExtResource("47_claw_shot_large")
+stream = ExtResource("49_claw_shot_large")
 volume_db = -4.0
 max_voices = 2
 pitch_jitter = 0.04
@@ -519,7 +541,7 @@ loop = false
 [sub_resource type="Resource" id="Sfx_wing_swing"]
 script = ExtResource("2_data")
 id = &"wing_swing"
-stream = ExtResource("48_wing_swing")
+stream = ExtResource("50_wing_swing")
 volume_db = -6.0
 max_voices = 2
 pitch_jitter = 0.04
@@ -529,7 +551,7 @@ loop = false
 [sub_resource type="Resource" id="Sfx_wing_hit"]
 script = ExtResource("2_data")
 id = &"wing_hit"
-stream = ExtResource("49_wing_hit")
+stream = ExtResource("51_wing_hit")
 volume_db = -5.0
 max_voices = 3
 pitch_jitter = 0.04
@@ -539,7 +561,7 @@ loop = false
 [sub_resource type="Resource" id="Sfx_swoop_hit"]
 script = ExtResource("2_data")
 id = &"swoop_hit"
-stream = ExtResource("50_swoop_hit")
+stream = ExtResource("52_swoop_hit")
 volume_db = -5.0
 max_voices = 3
 pitch_jitter = 0.04
@@ -549,7 +571,7 @@ loop = false
 [sub_resource type="Resource" id="Sfx_scream_small"]
 script = ExtResource("2_data")
 id = &"scream_small"
-stream = ExtResource("51_scream_small")
+stream = ExtResource("53_scream_small")
 volume_db = -8.0
 max_voices = 2
 pitch_jitter = 0.04
@@ -559,7 +581,7 @@ loop = false
 [sub_resource type="Resource" id="Sfx_scream_medium"]
 script = ExtResource("2_data")
 id = &"scream_medium"
-stream = ExtResource("52_scream_medium")
+stream = ExtResource("54_scream_medium")
 volume_db = -6.0
 max_voices = 2
 pitch_jitter = 0.04
@@ -569,7 +591,7 @@ loop = false
 [sub_resource type="Resource" id="Sfx_scream_large"]
 script = ExtResource("2_data")
 id = &"scream_large"
-stream = ExtResource("53_scream_large")
+stream = ExtResource("55_scream_large")
 volume_db = -4.0
 max_voices = 2
 pitch_jitter = 0.04
@@ -579,7 +601,7 @@ loop = false
 [sub_resource type="Resource" id="Sfx_neck_swing"]
 script = ExtResource("2_data")
 id = &"neck_swing"
-stream = ExtResource("54_neck_swing")
+stream = ExtResource("56_neck_swing")
 volume_db = -6.0
 max_voices = 2
 pitch_jitter = 0.04
@@ -589,7 +611,7 @@ loop = false
 [sub_resource type="Resource" id="Sfx_neck_hit"]
 script = ExtResource("2_data")
 id = &"neck_hit"
-stream = ExtResource("55_neck_hit")
+stream = ExtResource("57_neck_hit")
 volume_db = -5.0
 max_voices = 3
 pitch_jitter = 0.04
@@ -599,7 +621,7 @@ loop = false
 [sub_resource type="Resource" id="Sfx_sniper_shot"]
 script = ExtResource("2_data")
 id = &"sniper_shot"
-stream = ExtResource("56_sniper_shot")
+stream = ExtResource("58_sniper_shot")
 volume_db = -4.0
 max_voices = 2
 pitch_jitter = 0.04
@@ -609,7 +631,7 @@ loop = false
 [sub_resource type="Resource" id="Sfx_talon_swing"]
 script = ExtResource("2_data")
 id = &"talon_swing"
-stream = ExtResource("57_talon_swing")
+stream = ExtResource("59_talon_swing")
 volume_db = -6.0
 max_voices = 2
 pitch_jitter = 0.04
@@ -619,7 +641,7 @@ loop = false
 [sub_resource type="Resource" id="Sfx_talon_hit"]
 script = ExtResource("2_data")
 id = &"talon_hit"
-stream = ExtResource("58_talon_hit")
+stream = ExtResource("60_talon_hit")
 volume_db = -5.0
 max_voices = 3
 pitch_jitter = 0.04
@@ -629,7 +651,7 @@ loop = false
 [sub_resource type="Resource" id="Sfx_feather_small"]
 script = ExtResource("2_data")
 id = &"feather_small"
-stream = ExtResource("59_feather_small")
+stream = ExtResource("61_feather_small")
 volume_db = -9.0
 max_voices = 3
 pitch_jitter = 0.04
@@ -639,7 +661,7 @@ loop = false
 [sub_resource type="Resource" id="Sfx_feather_medium"]
 script = ExtResource("2_data")
 id = &"feather_medium"
-stream = ExtResource("60_feather_medium")
+stream = ExtResource("62_feather_medium")
 volume_db = -6.0
 max_voices = 2
 pitch_jitter = 0.04
@@ -649,7 +671,7 @@ loop = false
 [sub_resource type="Resource" id="Sfx_feather_large"]
 script = ExtResource("2_data")
 id = &"feather_large"
-stream = ExtResource("61_feather_large")
+stream = ExtResource("63_feather_large")
 volume_db = -4.0
 max_voices = 2
 pitch_jitter = 0.04
@@ -659,7 +681,7 @@ loop = false
 [sub_resource type="Resource" id="Sfx_horn_hit"]
 script = ExtResource("2_data")
 id = &"horn_hit"
-stream = ExtResource("62_horn_hit")
+stream = ExtResource("64_horn_hit")
 volume_db = -3.0
 max_voices = 2
 pitch_jitter = 0.04
@@ -669,7 +691,7 @@ loop = false
 [sub_resource type="Resource" id="Sfx_drill_small"]
 script = ExtResource("2_data")
 id = &"drill_small"
-stream = ExtResource("63_drill_small")
+stream = ExtResource("65_drill_small")
 volume_db = -8.0
 max_voices = 3
 pitch_jitter = 0.04
@@ -679,7 +701,7 @@ loop = false
 [sub_resource type="Resource" id="Sfx_drill_medium"]
 script = ExtResource("2_data")
 id = &"drill_medium"
-stream = ExtResource("64_drill_medium")
+stream = ExtResource("66_drill_medium")
 volume_db = -6.0
 max_voices = 2
 pitch_jitter = 0.04
@@ -689,7 +711,7 @@ loop = false
 [sub_resource type="Resource" id="Sfx_drill_large"]
 script = ExtResource("2_data")
 id = &"drill_large"
-stream = ExtResource("65_drill_large")
+stream = ExtResource("67_drill_large")
 volume_db = -4.0
 max_voices = 2
 pitch_jitter = 0.04
@@ -698,4 +720,4 @@ loop = false
 
 [resource]
 script = ExtResource("1_library")
-entries = Array[ExtResource("2_data")]([SubResource("Sfx_jump"), SubResource("Sfx_land"), SubResource("Sfx_land_heavy"), SubResource("Sfx_dash"), SubResource("Sfx_wall_slide"), SubResource("Sfx_wall_jump"), SubResource("Sfx_hurt"), SubResource("Sfx_death"), SubResource("Sfx_shoot_small"), SubResource("Sfx_shoot_medium"), SubResource("Sfx_shoot_large"), SubResource("Sfx_charge_loop"), SubResource("Sfx_charge_level1"), SubResource("Sfx_charge_level2"), SubResource("Sfx_slash"), SubResource("Sfx_slash_hit"), SubResource("Sfx_punch"), SubResource("Sfx_punch_hit"), SubResource("Sfx_slam"), SubResource("Sfx_form_change"), SubResource("Sfx_form_denied"), SubResource("Sfx_footstep_1"), SubResource("Sfx_footstep_2"), SubResource("Sfx_hit_enemy"), SubResource("Sfx_shield_block"), SubResource("Sfx_enemy_explode"), SubResource("Sfx_enemy_shoot"), SubResource("Sfx_boss_hit"), SubResource("Sfx_boss_explode"), SubResource("Sfx_boss_warn"), SubResource("Sfx_quake"), SubResource("Sfx_boss_roar"), SubResource("Sfx_checkpoint"), SubResource("Sfx_capsule"), SubResource("Sfx_door"), SubResource("Sfx_block_break"), SubResource("Sfx_menu_move"), SubResource("Sfx_menu_confirm"), SubResource("Sfx_menu_back"), SubResource("Sfx_pause"), SubResource("Sfx_claw_swing"), SubResource("Sfx_claw_hit"), SubResource("Sfx_claw_shot_small"), SubResource("Sfx_claw_shot_medium"), SubResource("Sfx_claw_shot_large"), SubResource("Sfx_wing_swing"), SubResource("Sfx_wing_hit"), SubResource("Sfx_swoop_hit"), SubResource("Sfx_scream_small"), SubResource("Sfx_scream_medium"), SubResource("Sfx_scream_large"), SubResource("Sfx_neck_swing"), SubResource("Sfx_neck_hit"), SubResource("Sfx_sniper_shot"), SubResource("Sfx_talon_swing"), SubResource("Sfx_talon_hit"), SubResource("Sfx_feather_small"), SubResource("Sfx_feather_medium"), SubResource("Sfx_feather_large"), SubResource("Sfx_horn_hit"), SubResource("Sfx_drill_small"), SubResource("Sfx_drill_medium"), SubResource("Sfx_drill_large")])
+entries = Array[ExtResource("2_data")]([SubResource("Sfx_jump"), SubResource("Sfx_land"), SubResource("Sfx_land_heavy"), SubResource("Sfx_dash"), SubResource("Sfx_wall_slide"), SubResource("Sfx_wall_jump"), SubResource("Sfx_hurt"), SubResource("Sfx_death"), SubResource("Sfx_shoot_small"), SubResource("Sfx_shoot_medium"), SubResource("Sfx_shoot_large"), SubResource("Sfx_charge_loop"), SubResource("Sfx_charge_level1"), SubResource("Sfx_charge_level2"), SubResource("Sfx_slash"), SubResource("Sfx_slash_hit"), SubResource("Sfx_punch"), SubResource("Sfx_punch_hit"), SubResource("Sfx_slam"), SubResource("Sfx_form_change"), SubResource("Sfx_form_denied"), SubResource("Sfx_footstep_1"), SubResource("Sfx_footstep_2"), SubResource("Sfx_hit_enemy"), SubResource("Sfx_shield_block"), SubResource("Sfx_enemy_explode"), SubResource("Sfx_enemy_shoot"), SubResource("Sfx_boss_hit"), SubResource("Sfx_boss_explode"), SubResource("Sfx_boss_warn"), SubResource("Sfx_quake"), SubResource("Sfx_boss_roar"), SubResource("Sfx_checkpoint"), SubResource("Sfx_capsule"), SubResource("Sfx_door"), SubResource("Sfx_block_break"), SubResource("Sfx_menu_move"), SubResource("Sfx_menu_confirm"), SubResource("Sfx_menu_back"), SubResource("Sfx_pause"), SubResource("Sfx_footstep_heavy_1"), SubResource("Sfx_footstep_heavy_2"), SubResource("Sfx_claw_swing"), SubResource("Sfx_claw_hit"), SubResource("Sfx_claw_shot_small"), SubResource("Sfx_claw_shot_medium"), SubResource("Sfx_claw_shot_large"), SubResource("Sfx_wing_swing"), SubResource("Sfx_wing_hit"), SubResource("Sfx_swoop_hit"), SubResource("Sfx_scream_small"), SubResource("Sfx_scream_medium"), SubResource("Sfx_scream_large"), SubResource("Sfx_neck_swing"), SubResource("Sfx_neck_hit"), SubResource("Sfx_sniper_shot"), SubResource("Sfx_talon_swing"), SubResource("Sfx_talon_hit"), SubResource("Sfx_feather_small"), SubResource("Sfx_feather_medium"), SubResource("Sfx_feather_large"), SubResource("Sfx_horn_hit"), SubResource("Sfx_drill_small"), SubResource("Sfx_drill_medium"), SubResource("Sfx_drill_large")])

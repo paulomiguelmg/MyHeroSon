@@ -13,6 +13,7 @@ const DASH_SOUND: StringName = &"dash"
 const LAND_SOUND: StringName = &"land"
 const LAND_HEAVY_SOUND: StringName = &"land_heavy"
 const WALL_SLIDE_SOUND: StringName = &"wall_slide"
+## Passos padrão (leves); a Forma pode trocar por `FormData.footstep_sounds`.
 const FOOTSTEP_SOUNDS: Array[StringName] = [&"footstep_1", &"footstep_2"]
 ## Som ao entrar em cada estado.
 const STATE_SOUNDS: Dictionary[StringName, StringName] = {
@@ -66,6 +67,13 @@ func on_landed(fall_speed: float) -> void:
 	Audio.play(LAND_HEAVY_SOUND if heavy else LAND_SOUND)
 
 
+## Sons dos passos da Forma atual (os leves padrão se ela não tiver).
+func get_footstep_sounds() -> Array[StringName]:
+	if player != null and player.form != null and not player.form.footstep_sounds.is_empty():
+		return player.form.footstep_sounds
+	return FOOTSTEP_SOUNDS
+
+
 ## Para os sons contínuos (morte, por exemplo).
 func stop_loops() -> void:
 	Audio.stop_loop(WALL_SLIDE_SOUND, self)
@@ -93,6 +101,8 @@ func _update_footsteps(state: StringName) -> void:
 		return
 	var half: int = maxi(sprite.sprite_frames.get_frame_count(sprite.animation) / 2, 1)
 	if frame % half == 0:
-		Audio.play(FOOTSTEP_SOUNDS[_footstep_index])
-		_footstep_index = (_footstep_index + 1) % FOOTSTEP_SOUNDS.size()
+		var steps: Array[StringName] = get_footstep_sounds()
+		_footstep_index = _footstep_index % steps.size()
+		Audio.play(steps[_footstep_index])
+		_footstep_index = (_footstep_index + 1) % steps.size()
 	_last_frame = frame
