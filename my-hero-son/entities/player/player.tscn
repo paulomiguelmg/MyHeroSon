@@ -38,6 +38,7 @@
 [ext_resource type="Resource" path="res://data/forms/eagle_form.tres" id="36_eagle"]
 [ext_resource type="Script" path="res://entities/player/states/charge.gd" id="37_charge"]
 [ext_resource type="Resource" path="res://data/forms/rhino_form.tres" id="38_rhino"]
+[ext_resource type="Script" path="res://entities/player/player_sfx_component.gd" id="39_sfx"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(14, 30)
@@ -198,3 +199,6 @@ shape = SubResource("RectangleShape2D_swoop")
 
 [node name="MovementFx" type="Node2D" parent="."]
 script = ExtResource("33_movement_fx")
+
+[node name="Sfx" type="Node" parent="."]
+script = ExtResource("39_sfx")

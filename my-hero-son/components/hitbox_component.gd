@@ -14,6 +14,9 @@ signal hit_landed(hurtbox: HurtboxComponent)
 ## Liga e desliga o dano sem mexer na física (seguro durante o frame).
 @export var active: bool = true
 @export var continuous: bool = false
+## Som do acerto (ex.: `slash_hit` da lâmina). Vazio = o alvo escolhe o som
+## dele (HurtboxComponent.hit_sound).
+@export var hit_sound: StringName = &""
 
 var _hit_targets: Array[HurtboxComponent] = []
 

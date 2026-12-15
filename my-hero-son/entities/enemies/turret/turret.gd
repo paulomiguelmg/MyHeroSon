@@ -9,6 +9,8 @@ extends StaticBody2D
 ## -90 = cima, 180 = esquerda). Assim, em cima de um pedestal, ainda acerta
 ## o herói no chão perto dela.
 
+## Som do tiro.
+const SHOT_SOUND: StringName = &"enemy_shoot"
 const HIT_FLASH_COLOR: Color = Color(2.5, 2.5, 2.5)
 const HIT_FLASH_TIME: float = 0.08
 ## Altura (px) do peito do herói, para onde a torre mira.
@@ -116,6 +118,7 @@ func _fire() -> void:
 	shot.aim_direction = direction
 	shot.global_position = _barrel.global_position + direction * muzzle_distance
 	get_parent().add_child(shot)
+	Audio.play(SHOT_SOUND, shot.global_position)
 
 
 func _on_damaged(_amount: int, _from_position: Vector2) -> void:

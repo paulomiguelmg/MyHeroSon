@@ -12,12 +12,16 @@ const PUFF_COUNT: int = 5
 
 @export var duration: float = 0.4
 @export var max_radius: float = 16.0
+## Som ao nascer (vazio = mudo). O chefe usa `boss_explode` na explosão final.
+@export var sound: StringName = &"enemy_explode"
 
 var _time: float = 0.0
 var _puff_offsets: Array[Vector2] = []
 
 
 func _ready() -> void:
+	if sound != &"":
+		Audio.play(sound, global_position)
 	for i: int in PUFF_COUNT:
 		var angle: float = TAU * i / PUFF_COUNT + randf_range(-0.3, 0.3)
 		_puff_offsets.append(Vector2.from_angle(angle) * randf_range(0.4, 0.8) * max_radius)

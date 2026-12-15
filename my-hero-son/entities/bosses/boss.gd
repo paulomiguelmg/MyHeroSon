@@ -17,6 +17,12 @@ const HIT_FLASH_TIME: float = 0.08
 ## para nada acertar o herói durante a vitória).
 const PROJECTILE_GROUP: StringName = &"boss_projectile"
 const EXPLOSION_SCENE: PackedScene = preload("res://entities/effects/explosion.tscn")
+## Sons comuns dos chefes: dano, aviso de ataque (com o brilho), rugido no
+## começo da luta e a explosão final da derrota.
+const HIT_SOUND: StringName = &"boss_hit"
+const WARN_SOUND: StringName = &"boss_warn"
+const ROAR_SOUND: StringName = &"boss_roar"
+const FINAL_EXPLOSION_SOUND: StringName = &"boss_explode"
 
 @export var boss_id: StringName = &""
 @export var display_name: String = ""
@@ -81,6 +87,10 @@ var _defeat_fading: bool = false
 
 
 func _ready() -> void:
+	# O dano do chefe soa aqui (boss_hit); a hurtbox só toca o som do golpe
+	# (ex.: a lâmina acertando), se ele tiver um.
+	for hurtbox: Node in find_children("*", "HurtboxComponent"):
+		(hurtbox as HurtboxComponent).hit_sound = &""
 	health.damaged.connect(_on_damaged)
 	health.health_changed.connect(_on_health_changed)
 	health.died.connect(_on_died)
@@ -164,11 +174,15 @@ func to_world_point(local_point: Vector2) -> Vector2:
 	return global_position + Vector2(local_point.x * facing, local_point.y)
 
 
-## Brilho de aviso ("vai atacar daqui") num ponto do chefe.
-func spawn_glint(local_point: Vector2, color: Color) -> void:
+## Brilho de aviso ("vai atacar daqui") num ponto do chefe, com o som de
+## aviso (`with_sound` falso para brilhos que não são ataque, como as
+## estrelinhas de tontura).
+func spawn_glint(local_point: Vector2, color: Color, with_sound: bool = true) -> void:
 	var glint: BossGlint = BossGlint.create(color)
 	glint.global_position = to_world_point(local_point)
 	get_parent().add_child(glint)
+	if with_sound:
+		Audio.play(WARN_SOUND, glint.global_position)
 
 
 ## Faíscas que espirram de `point` (mundo) na direção pedida.
@@ -238,7 +252,7 @@ func update_defeat(delta: float) -> bool:
 		_defeat_fade_timer = defeat_fade_time
 		if flash_target:
 			flash_target.modulate = HIT_FLASH_COLOR
-		_spawn_explosion(to_world_point(defeat_area.get_center()), defeat_final_radius)
+		_spawn_explosion(to_world_point(defeat_area.get_center()), defeat_final_radius, FINAL_EXPLOSION_SOUND)
 		shake(3.0, defeat_fade_time)
 		request_screen_shake(defeat_final_shake_strength, 0.4)
 	return false
@@ -250,6 +264,7 @@ func is_defeat_fading() -> bool:
 
 func begin_fight() -> void:
 	EventBus.boss_fight_started.emit(display_name, health.max_health)
+	Audio.play(ROAR_SOUND)
 
 
 ## Chamado pelo estado de morte ao fim da animação.
@@ -263,6 +278,8 @@ func finish_defeat() -> void:
 
 func _on_damaged(_amount: int, _from_position: Vector2) -> void:
 	shake(hit_shake_distance, hit_shake_time)
+	if not health.is_dead():
+		Audio.play(HIT_SOUND, global_position)
 	if flash_target == null or health.is_dead():
 		return
 	flash_target.modulate = HIT_FLASH_COLOR
@@ -270,9 +287,12 @@ func _on_damaged(_amount: int, _from_position: Vector2) -> void:
 	tween.tween_property(flash_target, "modulate", Color.WHITE, HIT_FLASH_TIME)
 
 
-func _spawn_explosion(point: Vector2, radius: float) -> void:
+## `sound` vazio = o som padrão da explosão (pequena).
+func _spawn_explosion(point: Vector2, radius: float, sound: StringName = &"") -> void:
 	var explosion: Explosion = EXPLOSION_SCENE.instantiate() as Explosion
 	explosion.max_radius = radius
+	if sound != &"":
+		explosion.sound = sound
 	explosion.global_position = point
 	get_parent().add_child(explosion)
 

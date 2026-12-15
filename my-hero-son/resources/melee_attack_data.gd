@@ -17,6 +17,9 @@ extends Resource
 ## Centro do arco em relação aos pés (olhando para a direita).
 @export var effect_offset: Vector2 = Vector2(0.0, -32.0)
 @export var damage: int = 2
+## Som quando o corte começa e quando acerta alguém (ids do Audio).
+@export var swing_sound: StringName = &"slash"
+@export var hit_sound: StringName = &"slash_hit"
 @export_group("Área de dano (olhando para a direita, em relação aos pés)")
 @export var hitbox_size: Vector2 = Vector2(56.0, 60.0)
 @export var hitbox_offset: Vector2 = Vector2(26.0, -34.0)

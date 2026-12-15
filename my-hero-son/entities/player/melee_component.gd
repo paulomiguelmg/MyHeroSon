@@ -241,10 +241,13 @@ func _start_cut() -> void:
 	_cut_started = true
 	hitbox.reset_hits()
 	hitbox.damage = _attack.damage
+	hitbox.hit_sound = _attack.hit_sound
 	_hit_shape.size = _attack.hitbox_size
 	hitbox.active = true
 	_place_hitbox()
 	_spawn_effect()
+	if _attack.swing_sound != &"":
+		Audio.play(_attack.swing_sound)
 	if _is_ground_attack and _attack.ground_wave_scene:
 		_spawn_ground_waves()
 

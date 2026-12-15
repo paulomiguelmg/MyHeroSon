@@ -4,8 +4,9 @@ extends Control
 ## Menu de pausa (fica dentro da HUD, então vale para todas as salas).
 ## A ação `pause` (Esc/P/Start) abre e fecha. Enquanto aberto, a árvore
 ## fica pausada; este nó roda mesmo assim (process_mode = Always).
-## Opções: Continuar, Recomeçar sala e Voltar ao título. Mostra também a
-## lista de controles.
+## Opções: Continuar, Recomeçar sala, volume de Efeitos e de Música (0 a 10:
+## esquerda/direita mudam, confirmar dá a volta) e Voltar ao título. Mostra
+## também a lista de controles.
 
 ## Abriu ou fechou (a HUD esconde o aviso de controles, por exemplo).
 signal toggled(is_open: bool)
@@ -25,6 +26,17 @@ const CONTROLS: Array[Array] = [
 const SPECIAL_ROW: String = "Especial"
 const HEADER_COLOR: Color = Color(1, 0.55, 0.45)
 const ACTION_COLOR: Color = Color(0.72, 0.74, 0.88)
+## Sons de abrir e fechar a pausa.
+const OPEN_SOUND: StringName = &"pause"
+const CLOSE_SOUND: StringName = &"menu_back"
+## Som de teste ao mudar o volume dos efeitos (já no volume novo).
+const VOLUME_SOUND: StringName = &"menu_move"
+## Ações que diminuem/aumentam o volume da opção em foco.
+const LEFT_ACTIONS: Array[StringName] = [&"ui_left", &"move_left"]
+const RIGHT_ACTIONS: Array[StringName] = [&"ui_right", &"move_right"]
+## Texto das opções de volume (nome e valor de 0 a 10).
+const SFX_VOLUME_TEXT: String = "EFEITOS  < %d >"
+const MUSIC_VOLUME_TEXT: String = "MUSICA   < %d >"
 
 ## Tela de título (Voltar ao título).
 @export_file("*.tscn") var title_scene: String = "res://ui/menus/title_screen.tscn"
@@ -35,6 +47,8 @@ const ACTION_COLOR: Color = Color(0.72, 0.74, 0.88)
 @onready var _menu: MenuList = $Center/Panel/Content/Menu
 @onready var _continue_button: Button = $Center/Panel/Content/Menu/Continue
 @onready var _restart_button: Button = $Center/Panel/Content/Menu/Restart
+@onready var _sfx_button: Button = $Center/Panel/Content/Menu/SfxVolume
+@onready var _music_button: Button = $Center/Panel/Content/Menu/MusicVolume
 @onready var _title_button: Button = $Center/Panel/Content/Menu/Title
 @onready var _controls: GridContainer = $Center/Panel/Content/Controls
 
@@ -49,15 +63,36 @@ func _ready() -> void:
 	_continue_button.pressed.connect(close)
 	_restart_button.pressed.connect(_on_restart_pressed)
 	_title_button.pressed.connect(_on_title_pressed)
+	_sfx_button.pressed.connect(_step_volume.bind(Audio.SFX_BUS, 1, true))
+	_music_button.pressed.connect(_step_volume.bind(Audio.MUSIC_BUS, 1, true))
+	_update_volume_texts()
 	_fill_controls()
+
+
+func _process(_delta: float) -> void:
+	if not visible:
+		return
+	var step: int = 0
+	if _just_pressed(LEFT_ACTIONS):
+		step = -1
+	elif _just_pressed(RIGHT_ACTIONS):
+		step = 1
+	if step == 0:
+		return
+	if _sfx_button.has_focus():
+		_step_volume(Audio.SFX_BUS, step, false)
+	elif _music_button.has_focus():
+		_step_volume(Audio.MUSIC_BUS, step, false)
 
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"pause") and not event.is_echo():
 		get_viewport().set_input_as_handled()
 		if visible:
+			Audio.play(CLOSE_SOUND)
 			close()
 		else:
+			Audio.play(OPEN_SOUND)
 			open()
 
 
@@ -72,6 +107,7 @@ func open() -> void:
 	get_tree().paused = true
 	_menu.focus_first()
 	_update_special_label()
+	_update_volume_texts()
 	toggled.emit(true)
 
 
@@ -98,6 +134,30 @@ func _on_restart_pressed() -> void:
 func _on_title_pressed() -> void:
 	get_tree().paused = false
 	get_tree().change_scene_to_file(title_scene)
+
+
+## Muda o volume de um bus em `step`. `wrap`: passou de 10, volta a 0 (o
+## botão confirmado pelo toque/clique dá a volta).
+func _step_volume(bus: StringName, step: int, wrap: bool) -> void:
+	var level: int = Audio.get_volume(bus) + step
+	if wrap:
+		level = wrapi(level, 0, Audio.MAX_VOLUME + 1)
+	Audio.set_volume(bus, clampi(level, 0, Audio.MAX_VOLUME))
+	_update_volume_texts()
+	if bus == Audio.SFX_BUS and not wrap:
+		Audio.play(VOLUME_SOUND)
+
+
+func _update_volume_texts() -> void:
+	_sfx_button.text = SFX_VOLUME_TEXT % Audio.get_volume(Audio.SFX_BUS)
+	_music_button.text = MUSIC_VOLUME_TEXT % Audio.get_volume(Audio.MUSIC_BUS)
+
+
+func _just_pressed(actions: Array[StringName]) -> bool:
+	for action: StringName in actions:
+		if InputMap.has_action(action) and Input.is_action_just_pressed(action):
+			return true
+	return false
 
 
 func _fill_controls() -> void:

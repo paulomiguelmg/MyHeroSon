@@ -6,6 +6,9 @@ extends Area2D
 ## (`GameState.collect_capsule`, que salva). Cada cápsula tem um id único
 ## no jogo; já coletada, nem aparece. A origem fica no centro da cápsula.
 
+## Som da coleta.
+const COLLECT_SOUND: StringName = &"capsule"
+
 ## Id único da cápsula no jogo inteiro (marca no GameState).
 @export var capsule_id: StringName = &"capsule"
 ## Quanto a vida máxima aumenta.
@@ -52,6 +55,7 @@ func collect(player: Player) -> bool:
 	health.max_health += health_bonus
 	health.set_current(health.max_health)
 	EventBus.hud_message.emit(message)
+	Audio.play(COLLECT_SOUND)
 	queue_free()
 	return true
 

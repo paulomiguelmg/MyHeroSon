@@ -15,6 +15,8 @@ extends Node2D
 signal fired(level: int)
 
 const LONG_SHOT_GROUP: StringName = &"long_shot"
+## Som do tiro do rifle.
+const SHOT_SOUND: StringName = &"shoot_medium"
 ## Camada do cenário (a mira para na primeira parede).
 const WORLD_MASK: int = 1
 const MATERIALIZE_SHADER: Shader = preload("res://entities/player/rifle_materialize.gdshader")
@@ -156,6 +158,7 @@ func _fire(data: SniperData) -> void:
 	shot.hitbox.damage = data.damage
 	_cooldown_timer = data.cooldown
 	_hold_timer = data.hold_time
+	Audio.play(SHOT_SOUND)
 	fired.emit(0)
 
 
