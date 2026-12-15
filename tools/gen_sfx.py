@@ -428,33 +428,61 @@ def make_loop(render, length):
     return mid
 
 
+# ---------------------------------------------------------------- metal e laser
+# (dez/2026, o dono: "sons bobos, mais metálicos; espadas mais parecidas com laser")
+
+def plate(freq, dur, rng, decay=0.12, bright=1.0):
+    """Chapa de armadura: parciais inarmônicas de placa + batida de ruído.
+    Mais "clang" e menos "blip" que o metal() simples."""
+    ring = metal(freq, dur, decay, rng, ratios=(1.0, 1.59, 2.14, 2.65, 3.16, 4.07), bright=bright)
+    strike = bandpass(noise(0.012, rng), freq * 4.0, 1.2) * env_exp(0.012, 0.003)
+    return mix((ring, 1.0), (strike, 0.5))
+
+
+def servo(f0, f1, dur, rng):
+    """Motor elétrico/servo: serrote com engrenagem (trepidação) e filtro."""
+    t = time_axis(dur)
+    f = sweep(f0, f1, dur, 'exp')
+    gear = 0.65 + 0.35 * np.sign(np.sin(2 * np.pi * np.cumsum(f / 6.0) / SR))
+    return lowpass(osc(f, kind='saw') * gear, 2400) * adsr(dur, 0.004, 0.04, 0.6, dur * 0.35)
+
+
+def saber_hum(f, dur):
+    """Zumbido de lâmina laser: duas serras desafinadas em batimento lento,
+    filtradas por um pente (o "zzzm" característico)."""
+    a = osc(f, dur, 'saw') if np.isscalar(f) else osc(f, kind='saw')
+    b = osc(f * 1.012, dur, 'saw') if np.isscalar(f) else osc(f * 1.012, kind='saw')
+    hum = a + 0.8 * b
+    d = n_of(0.0027)
+    comb = np.copy(hum)
+    comb[d:] += 0.7 * hum[:-d]
+    return lowpass(comb, 3800)
+
+
 # ---------------------------------------------------------------- receitas
 # Cada receita recebe um gerador aleatório (semente própria) e devolve o
 # som cru; `finish` normaliza. Mixagem no jogo fica em RECIPES.
 
 def r_jump(rng):
-    d = 0.24
-    f = sweep(210, 540, d, 'exp')
-    body = chorus(f, kind='pulse', duty=0.25, detune=9) * adsr(d, 0.003, 0.08, 0.45, 0.1)
-    body = lowpass(body, 3200)
-    servo = bandpass(noise(0.05, rng), 2600, 1.4) * env_exp(0.05, 0.015)
-    sub = osc(sweep(120, 70, 0.05), kind='sine') * env_exp(0.05, 0.02)
-    return reverb(mix((body, 0.6), (servo, 0.35), (sub, 0.5)), 0.08, tail=0.15)
+    d = 0.22
+    hiss = svf(noise(d, rng), sweep(1800, 5200, d, 'exp'), q=1.8, mode='bp') * env_exp(d, 0.05, 0.002)
+    motor = servo(260, 620, 0.16, rng)
+    clink = plate(820, 0.14, rng, 0.03)
+    sub = osc(sweep(130, 70, 0.06), kind='sine') * env_exp(0.06, 0.02)
+    return reverb(mix((hiss, 0.55), (motor, 0.4), (clink, 0.35), (sub, 0.55)), 0.07, tail=0.15)
 
 
 def _land(rng, heavy):
-    d = 0.35 if heavy else 0.2
+    d = 0.4 if heavy else 0.22
     thud = osc(sweep(120 if heavy else 150, 38 if heavy else 60, d, 'fast'), kind='sine') \
         * env_exp(d, 0.11 if heavy else 0.05)
     dust = lowpass(noise(d, rng), 900 if heavy else 1400) * env_exp(d, 0.06 if heavy else 0.03)
-    clank = metal(260 if heavy else 520, d, 0.07 if heavy else 0.04, rng)
-    click = highpass(noise(0.006, rng), 2500)
-    layers = [(thud, 1.0), (dust, 0.55), (clank, 0.18), (click, 0.25)]
+    clank = plate(240 if heavy else 430, d, rng, 0.12 if heavy else 0.06)
+    hiss = highpass(noise(0.12, rng), 3000) * env_exp(0.12, 0.03)  # amortecedor hidráulico
+    layers = [(thud, 1.0), (dust, 0.4), (clank, 0.45 if heavy else 0.35), (hiss, 0.15, 0.01)]
     if heavy:
-        gravel = _gravel(rng, 0.3, 50, 1500, 4500)
-        layers.append((gravel, 0.3, 0.02))
-    out = mix(*layers)
-    return reverb(soft_clip(out, 1.3), 0.07, tail=0.15)
+        layers.append((_gravel(rng, 0.3, 50, 1500, 4500), 0.3, 0.02))
+    return reverb(soft_clip(mix(*layers), 1.3), 0.08, tail=0.18)
 
 
 def r_land(rng):
@@ -503,13 +531,12 @@ def r_wall_slide(rng):
 
 
 def r_wall_jump(rng):
-    d = 0.28
-    clank = metal(640, d, 0.06, rng)
-    f = sweep(250, 640, d, 'exp')
-    body = lowpass(chorus(f, kind='pulse', duty=0.25, detune=9), 3400) * adsr(d, 0.003, 0.08, 0.4, 0.12)
-    puff = lowpass(noise(0.12, rng), 1800) * env_exp(0.12, 0.03)
-    kick = osc(sweep(160, 70, 0.06), kind='sine') * env_exp(0.06, 0.025)
-    return reverb(mix((clank, 0.35), (body, 0.55), (puff, 0.4), (kick, 0.5)), 0.08, tail=0.15)
+    d = 0.3
+    clank = plate(560, d, rng, 0.08, bright=1.1)
+    kick = osc(sweep(170, 70, 0.07), kind='sine') * env_exp(0.07, 0.025)
+    hiss = svf(noise(0.2, rng), sweep(2000, 5000, 0.2, 'exp'), q=1.8, mode='bp') * env_exp(0.2, 0.05)
+    motor = servo(300, 700, 0.14, rng)
+    return reverb(mix((clank, 0.6), (kick, 0.55), (hiss, 0.45, 0.02), (motor, 0.3, 0.02)), 0.09, tail=0.18)
 
 
 def r_hurt(rng):
@@ -612,40 +639,52 @@ def r_charge_level2(rng):
 
 
 def r_slash(rng):
-    d = 0.24
-    fc = np.concatenate([sweep(1400, 6500, 0.08, 'exp'), sweep(6500, 1800, d - 0.08, 'exp')])
-    whoosh = svf(noise(d, rng), fc[:n_of(d)], q=2.0, mode='bp') * adsr(d, 0.015, 0.06, 0.5, 0.12)
-    buzz = osc(sweep(110, 160, d), kind='saw') * (lowpass(noise(d, rng), 600) * 3)
-    buzz = lowpass(buzz, 2500) * adsr(d, 0.01, 0.08, 0.4, 0.12)
-    zing = lowpass(osc(sweep(500, 1400, d), kind='pulse', duty=0.15), 3000) * env_exp(d, 0.06)
-    return reverb(mix((whoosh, 0.9), (buzz, 0.35), (zing, 0.12)), 0.08, tail=0.15)
+    # Lâmina laser cortando o ar: zumbido grave que sobe e desce de altura
+    # com o movimento (efeito Doppler), chiado elétrico e um "fiiu" agudo.
+    d = 0.34
+    t = np.linspace(0.0, 1.0, n_of(d))
+    swing = np.sin(np.pi * np.clip(t * 1.15, 0.0, 1.0)) ** 1.5   # cresce e some
+    f = 92.0 * (1.0 + 0.55 * swing)
+    hum = saber_hum(f, d) * (0.25 + 0.75 * swing)
+    buzz = bandpass(osc(f * 4.0, kind='pulse', duty=0.1), 1800, 0.9) * swing
+    whine = osc(sweep(1400, 2600, d, 'exp') * (1.0 + 0.2 * swing), kind='saw')
+    whine = bandpass(whine, 2600, 2.0) * swing ** 2
+    air = svf(noise(d, rng), 1500 + 4500 * swing, q=1.5, mode='bp') * swing
+    sizzle = bandpass(crackle(d, rng, 160, 0.0008), 5000, 0.9) * swing
+    out = mix((hum, 0.8), (buzz, 0.3), (whine, 0.18), (air, 0.3), (sizzle, 0.2))
+    return reverb(soft_clip(out, 1.4), 0.1, tail=0.18)
 
 
 def r_slash_hit(rng):
-    d = 0.22
-    crack = highpass(noise(0.04, rng), 1800) * env_exp(0.04, 0.01)
-    clang = metal(720, d, 0.07, rng, bright=1.1)
-    thump = osc(sweep(170, 60, 0.12, 'fast'), kind='sine') * env_exp(0.12, 0.04)
-    sizzle = bandpass(crackle(0.12, rng, 150, 0.001), 3000, 0.8) * env_exp(0.12, 0.05)
-    out = mix((crack, 0.5), (clang, 0.4), (thump, 0.8), (sizzle, 0.3))
-    return reverb(crush(out, 8), 0.08, tail=0.15)
+    # Laser rasgando metal: estalo, "bzzt" elétrico, clangor e chiado.
+    d = 0.32
+    crack = highpass(noise(0.02, rng), 2500) * env_exp(0.02, 0.005)
+    zap_f = sweep(180, 70, 0.18, 'fast')
+    zap = saber_hum(zap_f, 0.18) * env_exp(0.18, 0.07)
+    clang = plate(760, d, rng, 0.09, bright=1.2)
+    sizzle = bandpass(crackle(0.25, rng, 260, 0.0008), 4200, 0.8) * env_exp(0.25, 0.08)
+    thump = osc(sweep(170, 60, 0.1, 'fast'), kind='sine') * env_exp(0.1, 0.035)
+    out = mix((crack, 0.5), (zap, 0.6), (clang, 0.45), (sizzle, 0.4), (thump, 0.7))
+    return reverb(soft_clip(out, 1.5), 0.1, tail=0.2)
 
 
 def r_punch(rng):
-    d = 0.22
+    d = 0.24
     whoosh = svf(noise(d, rng), sweep(300, 1400, d, 'exp'), q=1.4, mode='bp') * adsr(d, 0.03, 0.06, 0.5, 0.12)
-    servo = lowpass(osc(sweep(80, 140, d), kind='saw'), 700) * adsr(d, 0.005, 0.05, 0.4, 0.1)
-    return reverb(mix((whoosh, 0.9), (servo, 0.35)), 0.06, tail=0.12)
+    motor = servo(110, 240, d, rng)
+    hiss = highpass(noise(0.08, rng), 3500) * env_exp(0.08, 0.02)  # pistão do braço
+    return reverb(mix((whoosh, 0.8), (motor, 0.45), (hiss, 0.25)), 0.06, tail=0.12)
 
 
 def r_punch_hit(rng):
-    d = 0.32
+    d = 0.38
     sub = osc(sweep(130, 40, d, 'fast'), kind='sine') * env_exp(d, 0.09)
     thud = lowpass(noise(d, rng), 1500) * env_exp(d, 0.045)
-    clang = metal(300, d, 0.09, rng)
+    clang = plate(260, d, rng, 0.14, bright=1.1)
+    ring = metal(1150, 0.3, 0.08, rng)
     crack = highpass(noise(0.01, rng), 2500)
-    out = soft_clip(mix((sub, 1.0), (thud, 0.6), (clang, 0.3), (crack, 0.3)), 2.0)
-    return reverb(out, 0.08, tail=0.15)
+    out = soft_clip(mix((sub, 1.0), (thud, 0.5), (clang, 0.6), (ring, 0.2), (crack, 0.3)), 2.0)
+    return reverb(out, 0.1, tail=0.18)
 
 
 def r_slam(rng):
@@ -683,11 +722,12 @@ def r_form_denied(rng):
 
 
 def _footstep(rng, f):
-    d = 0.08
-    tap = lowpass(noise(0.03, rng), 2000) * env_exp(0.03, 0.006)
+    d = 0.1
+    tap = lowpass(noise(0.02, rng), 2500) * env_exp(0.02, 0.005)
     body = osc(sweep(f, f * 0.5, d, 'fast'), kind='sine') * env_exp(d, 0.02)
-    ping = metal(f * 6.5, d, 0.015, rng)
-    return mix((tap, 0.6), (body, 0.8), (ping, 0.1))
+    clank = plate(f * 3.4, d, rng, 0.025)
+    whirr = servo(f * 2.0, f * 2.6, 0.05, rng)  # junta do joelho
+    return mix((tap, 0.4), (body, 0.7), (clank, 0.35), (whirr, 0.12))
 
 
 def r_footstep_1(rng):
@@ -699,12 +739,12 @@ def r_footstep_2(rng):
 
 
 def r_hit_enemy(rng):
-    d = 0.2
-    clang = metal(540, d, 0.06, rng)
+    d = 0.24
+    clang = plate(520, d, rng, 0.07, bright=1.1)
     crack = bandpass(noise(0.03, rng), 3000, 0.7) * env_exp(0.03, 0.008)
     thump = osc(sweep(220, 90, 0.08, 'fast'), kind='sine') * env_exp(0.08, 0.025)
-    blip = osc(sweep(900, 300, 0.06), kind='pulse', duty=0.25) * env_exp(0.06, 0.02)
-    return crush(mix((clang, 0.5), (crack, 0.5), (thump, 0.6), (blip, 0.2)), 7)
+    sizzle = bandpass(crackle(0.12, rng, 180, 0.0008), 4000, 0.8) * env_exp(0.12, 0.04)
+    return reverb(mix((clang, 0.6), (crack, 0.5), (thump, 0.6), (sizzle, 0.25)), 0.06, tail=0.12)
 
 
 def r_shield_block(rng):
@@ -941,7 +981,7 @@ RECIPES = {
 
 ## O que cada som é (vai para a lista da prévia).
 DESCRIPTIONS = {
-    'jump': 'pulo: pulso subindo com servo e sub-grave',
+    'jump': 'pulo: jato hidráulico, servo e tilintar de armadura',
     'land': 'pouso leve: baque grave + poeira',
     'land_heavy': 'pouso pesado: baque fundo, clangor e cascalho',
     'dash': 'dash: whoosh de ruído com zumbido elétrico e estalos',
@@ -955,8 +995,8 @@ DESCRIPTIONS = {
     'charge_loop': 'carga (loop): zumbido quente com arpejo; o jogo sobe a altura por nível',
     'charge_level1': 'carga chegou ao nível 1: "ding"',
     'charge_level2': 'carga chegou ao máximo: "ding" mais brilhante',
-    'slash': 'golpe de lâmina de energia',
-    'slash_hit': 'golpe de lâmina acertou',
+    'slash': 'golpe de lâmina laser: zumbido com Doppler, chiado e "fiiu"',
+    'slash_hit': 'lâmina laser acertou: bzzt elétrico, clangor e chiado',
     'punch': 'soco (Forma Rinoceronte): whoosh pesado',
     'punch_hit': 'soco acertou: baque pesado',
     'slam': 'pancada no chão: estrondo grave + cascalho',
