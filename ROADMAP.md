@@ -63,6 +63,7 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 - [x] **3.8 Chefe Águia:** fiel ao conceito 1 do dono: mergulho de garras que crava no chão, leque de penas-lâmina, ventania.
 - [x] **3.9 Forma Águia:** planar (`glide`), penas-lâmina em leque, garras dos pés e mergulho no ar.
 - [ ] **Personagens da história (backlog):** o pai cientista (o 1º teste na PixelLab saiu velho demais; refazer mais jovem e marcante) e a **mãe do Miguel** (pedido do dono). Como e onde ela aparece é decisão do dono (a história diz que ela morreu no atentado). 🎨
+- [ ] **Bug (backlog): erro ao matar uma cuspidora invocada pela Planta-mãe** (relato do dono, dez/2026). Na luta da `room_jungle_04`, a Planta-mãe (furiosa) solta mini plantas (`JungleSpitter`); ao matar uma, o jogo deu erro. Reproduzir num teste (matar a invocada durante a luta, inclusive com semente no ar e na derrota da mãe), achar a causa e corrigir.
 - [ ] **Bug (backlog): Forma Tigre não consegue pular nas plataformas** (relato do dono, dez/2026). Investigar altura do pulo da Forma Tigre (corpo 20×54) contra as alturas das plataformas e as passarelas de mão única. 🎮
 - [x] **3.6 Forma Rinoceronte:** `heavy` + `break_blocks`, golpes e tiro próprios (depois do chefe).
 - [ ] **3.3 Área da Cidade vira da Morcega:** decidir com o dono (ideia: a cidade atual leva à Morcega).
