@@ -412,7 +412,7 @@ Jogo Antigravit/
     ├── bosses/jungle_mother/    # fontes cruas da PixelLab da Planta-mãe + gen_mother.py
     ├── enemies/jungle_spitter/  # fontes da PixelLab da planta cuspidora (closed_raw, open_raw) e gen_spitter.py
     ├── enemies/soldier_robots/  # soldados robôs (inimigos comuns)
-    ├── vehicles/bike/           # moto do Miguel: foto de referência (bike_concept_01) e gen/ (init sem a marca, gen_bike.py, opções da PixelLab)
+    ├── vehicles/bike/           # moto do Miguel: foto de referência (bike_concept_01) e gen/ (init sem a marca, gen_bike.py, opções da PixelLab; build_bike.py desenha o canhão na opção C escolhida → bike_final.png)
     ├── allies/dogs/             # cachorros (possíveis aliados/ajudantes)
     └── legacy_prototype/        # primeiro teste: node_2d.tscn, new_script.gd, sprite sheet antiga
 ```
