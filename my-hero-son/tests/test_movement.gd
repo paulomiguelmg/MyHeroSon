@@ -275,7 +275,8 @@ func _test_impact() -> void:
 	await _frames(int(health.invincibility_time * FPS) + 5)
 	health.heal(health.max_health)
 
-	# Golpe forte (estocada final do combo) congela; golpe fraco não.
+	# Todo golpe que acerta congela um instante (hit-stop do MeleeAttackData);
+	# o golpe final do combo congela mais tempo que o 1º.
 	var target_health := HealthComponent.new()
 	target_health.max_health = 999
 	target_health.invincibility_time = 0.0
@@ -290,25 +291,23 @@ func _test_impact() -> void:
 	target.add_child(target_shape)
 	target.position = Vector2(330, FLOOR_Y - 24)
 	add_child(target)
-	var hits: Array[Vector2] = []  # (dano, escala de tempo no acerto)
+	var hits: Array[Vector2] = []  # (hit-stop do golpe, escala de tempo no acerto)
 	var melee: MeleeComponent = _player.get_node("Melee") as MeleeComponent
-	var on_hit: Callable = func(_hurtbox: HurtboxComponent) -> void:
-		hits.append(Vector2(melee.hitbox.damage, Engine.time_scale))
-	melee.hitbox.hit_landed.connect(on_hit)
+	var on_impact: Callable = func(attack: MeleeAttackData) -> void:
+		hits.append(Vector2(attack.hit_stop, Engine.time_scale))
+	melee.impact.connect(on_impact)
 	await _place(Vector2(300, FLOOR_Y))
 	for i: int in 3:
 		await _tap(&"melee")
 		await _frames(14)
 	await get_tree().create_timer(0.2, true, false, true).timeout
-	melee.hitbox.hit_landed.disconnect(on_hit)
+	melee.impact.disconnect(on_impact)
 	target.queue_free()
 	target_health.queue_free()
-	var weak_froze: bool = hits.any(func(h: Vector2) -> bool:
-		return h.x < _player.hit_stop_min_melee_damage and h.y < 1.0)
-	var strong_froze: bool = hits.any(func(h: Vector2) -> bool:
-		return h.x >= _player.hit_stop_min_melee_damage and h.y < 1.0)
-	_check(hits.size() >= 3 and strong_froze and not weak_froze,
-		"golpe forte dá hit-stop e golpe fraco não (%s)" % [hits])
+	var all_froze: bool = hits.all(func(h: Vector2) -> bool: return h.y < 1.0)
+	_check(hits.size() >= 3 and all_froze, "todo golpe que acerta dá hit-stop (%s)" % [hits])
+	_check(hits.size() >= 3 and hits[hits.size() - 1].x > hits[0].x,
+		"o golpe final congela mais que o 1º (%s)" % [hits])
 	_check(is_equal_approx(Engine.time_scale, 1.0), "o jogo volta ao normal depois do golpe")
 
 

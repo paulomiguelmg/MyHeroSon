@@ -111,12 +111,12 @@ const InputDefaults: GDScript = preload("res://entities/player/input_defaults.gd
 @export var fast_fall_gravity_multiplier: float = 1.5
 @export var fast_fall_speed_multiplier: float = 1.3
 @export_group("Impacto")
-## Congelada curtinha (hit-stop) ao tomar dano e ao acertar golpe forte.
+## Congelada curtinha (hit-stop) ao tomar dano e ao acertar. O tempo de
+## cada golpe corpo a corpo vem do `MeleeAttackData.hit_stop`.
 @export var hit_stop_enabled: bool = true
 @export var hit_stop_hurt_time: float = 0.06
-@export var hit_stop_melee_time: float = 0.05
-## Golpes com pelo menos este dano dão hit-stop (ex.: estocada, corte em X).
-@export var hit_stop_min_melee_damage: int = 3
+## Hit-stop da investida da Forma Rinoceronte ao acertar alguém.
+@export var hit_stop_charge_time: float = 0.05
 ## Velocidade do jogo durante o hit-stop. Não usar 0: algum código divide
 ## pelo delta (ex.: o Morcego) e quebraria.
 @export_range(0.01, 1.0) var hit_stop_time_scale: float = 0.05
@@ -211,7 +211,7 @@ func _ready() -> void:
 	_melee.swung.connect(_on_swung)
 	_melee.cancelled.connect(_on_swing_cancelled)
 	_melee.dive_landed.connect(_on_dive_landed)
-	_melee.hitbox.hit_landed.connect(_on_melee_hit)
+	_melee.impact.connect(_on_melee_impact)
 	_swoop_hitbox.hit_landed.connect(_on_body_hit)
 	_movement_fx.player = self
 	_movement_fx.sprite = _sprite
@@ -776,10 +776,10 @@ func _on_damaged(_amount: int, from_position: Vector2) -> void:
 		_state_machine.transition_to(PlayerState.HURT, {"from_position": from_position})
 
 
-## Golpe forte acertou: congela um instante para o impacto "pesar".
-func _on_melee_hit(_hurtbox: HurtboxComponent) -> void:
-	if _melee.hitbox.damage >= hit_stop_min_melee_damage:
-		request_hit_stop(hit_stop_melee_time)
+## Golpe acertou: congela um instante para o impacto "pesar" (mais longo
+## nos golpes fortes, pelo `hit_stop` do golpe).
+func _on_melee_impact(attack: MeleeAttackData) -> void:
+	request_hit_stop(attack.hit_stop)
 
 
 ## O corpo acertou alguém (rasante ou investida). Na investida, inimigos
@@ -788,7 +788,7 @@ func _on_body_hit(hurtbox: HurtboxComponent) -> void:
 	if not is_charging():
 		return
 	_charge_impact = true
-	request_hit_stop(hit_stop_melee_time)
+	request_hit_stop(hit_stop_charge_time)
 	var target: Node = hurtbox.owner
 	if target and target.has_method(&"apply_knockback"):
 		target.call(&"apply_knockback", Vector2(facing * form.charge_knockback, -CHARGE_KNOCKBACK_LIFT))

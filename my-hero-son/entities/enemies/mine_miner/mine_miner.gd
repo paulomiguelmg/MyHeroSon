@@ -6,7 +6,7 @@ extends CharacterBody2D
 ## para ele, ergue o braço com o farol do capacete piscando (aviso) e
 ## arremessa uma pedra de minério em arco que cai perto dele (a mesma
 ## semente-granada da planta da Selva, `SpitterSeed`, com outra arte).
-## Machuca ao encostar e explode ao morrer. Origem nos pés.
+## Encostar não machuca (só a pedra); explode ao morrer. Origem nos pés.
 
 enum Phase { WALK, WINDUP, THROW }
 
@@ -35,6 +35,9 @@ const GLOW_PULSE_SPEED: float = 30.0
 @export var start_direction: int = -1
 @export var ore_scene: PackedScene
 @export var explosion_scene: PackedScene
+## Dano de encostar no corpo. 0 = encostar não machuca (decisão do dono):
+## só os ataques machucam.
+@export var contact_damage: int = 0
 ## Distância (px) em que o mineiro percebe o herói.
 @export var sight_range: float = 220.0
 ## Tempo (s) entre um arremesso e o próximo (andando).
@@ -69,6 +72,7 @@ var _last_target: Vector2 = Vector2.ZERO
 
 @onready var health: HealthComponent = $HealthComponent
 @onready var _visual: Node2D = $Visual
+@onready var _contact: HitboxComponent = $ContactHitbox
 @onready var _sprite: Sprite2D = $Visual/Sprite
 @onready var _glow: Sprite2D = $Visual/Glow
 @onready var _ledge_ray: RayCast2D = $LedgeRay
@@ -80,6 +84,7 @@ func _ready() -> void:
 	_update_facing()
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
+	_contact.damage = contact_damage
 	_glow.visible = false
 	_cooldown = throw_interval * 0.5
 
@@ -122,7 +127,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
-## Empurra o inimigo (o Player chama na investida da Forma Rinoceronte).
+## Empurra o inimigo (golpes corpo a corpo e investida da Forma Rinoceronte).
 func apply_knockback(push_velocity: Vector2) -> void:
 	_knockback.push(push_velocity, self)
 

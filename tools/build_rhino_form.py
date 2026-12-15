@@ -539,15 +539,27 @@ def render(p: dict, w: int = MOVE_W, h: int = MOVE_H, feet: int = MOVE_FEET, ext
 
 
 # ---- Animações de movimento -----------------------------------------------------------
+## Braços soltos no idle (ombro, cotovelo em graus) e balanço (graus).
+## O da frente pende ao lado do corpo e o antebraço vai um pouco à frente
+## (cotovelo meio dobrado): o punho fica logo à frente do joelho, sem
+## cruzar a barriga nem a coxa (pedido do dono: "os braços estão meio
+## estranhos"). O de trás pende atrás da perna de trás e aparece um pouco.
+IDLE_ARM = (72.0, 62.0)
+IDLE_BACK_ARM = (102.0, 92.0)
+IDLE_ARM_SWAY = (2.0, 3.0)
+
+
 def idle() -> list:
     """Respiração de gorila (4 quadros): o tronco sobe e desce e os braços
-    longos balançam soltos, o da frente à frente do corpo e o de trás atrás."""
+    longos balançam de leve, soltos ao lado do corpo."""
     frames = []
     for i in range(4):
         s = math.sin(2 * math.pi * i / 4)
         sink = 1 if i in (1, 2) else 0
+        arm = (IDLE_ARM[0] + IDLE_ARM_SWAY[0] * s, IDLE_ARM[1] + IDLE_ARM_SWAY[1] * s)
+        back_arm = (IDLE_BACK_ARM[0] - IDLE_ARM_SWAY[0] * s, IDLE_BACK_ARM[1] - IDLE_ARM_SWAY[1] * s)
         frames.append(render(pose(
-            lean=5, arm=(52 + 6 * s, 76 + 8 * s), back_arm=(110 - 5 * s, 96 - 7 * s),
+            lean=5, arm=arm, back_arm=back_arm,
             front_leg=(80 - 3 * sink, 98 + 5 * sink), back_leg=(102 + 3 * sink, 86 - 3 * sink)))[0])
     return frames
 

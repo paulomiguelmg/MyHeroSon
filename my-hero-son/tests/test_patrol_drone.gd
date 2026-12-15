@@ -121,7 +121,42 @@ func _run() -> void:
 	_check(hurt, "quem fica embaixo leva o mergulho e perde vida")
 	await _place(FAR_AWAY)
 
-	# 7. Perde a vida: explode e some.
+	# 7. Encostar no drone patrulhando não machuca (só o mergulho).
+	await _wait_mode(PatrolDrone.Mode.PATROL)
+	_drone.cooldown = 99.0
+	await _frames(90)
+	var touch_before: int = _player.get_health().current_health
+	_drone.set_physics_process(false)
+	_player.set_physics_process(false)
+	_player.global_position = _drone.global_position + Vector2(0.0, 28.0)
+	await _frames(20)
+	_check(_player.get_health().current_health == touch_before, "encostar no drone fora do mergulho não machuca")
+	_player.set_physics_process(true)
+	_drone.set_physics_process(true)
+	await _place(FAR_AWAY)
+
+	# 8. Golpe corpo a corpo: recua no ar para longe do herói, sem entrar na
+	# parede, e volta à altura da patrulha.
+	var start: Vector2 = _drone.global_position
+	_drone.apply_knockback(Vector2(300.0, -100.0))
+	await _frames(2)
+	_check(_drone.get_mode() == PatrolDrone.Mode.RECOIL, "o golpe faz o drone recuar")
+	await _frames(40)
+	_check(_drone.global_position.x > start.x + 30.0, "recua para longe do herói (%.0f px)" % (_drone.global_position.x - start.x))
+	var came_back: bool = await _wait_mode(PatrolDrone.Mode.PATROL)
+	_check(came_back and absf(_drone.global_position.y - DRONE_HOME.y) <= HEIGHT_TOLERANCE,
+		"depois do recuo volta à altura da patrulha")
+	_drone.global_position = Vector2(1600 - 20, DRONE_HOME.y)
+	_drone.apply_knockback(Vector2(400.0, 0.0))
+	var max_x_recoil: float = -INF
+	for i: int in 40:
+		await _frames(1)
+		max_x_recoil = maxf(max_x_recoil, _drone.global_position.x)
+	_check(max_x_recoil < 1600.0, "o recuo não entra na parede (x máximo %.0f)" % max_x_recoil)
+	_drone.global_position = DRONE_HOME
+	await _frames(2)
+
+	# 9. Perde a vida: explode e some.
 	var explosions_before: int = _count_explosions()
 	for i: int in _drone.health.max_health:
 		_drone.health.take_damage(1, _drone.global_position)

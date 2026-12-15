@@ -2,8 +2,9 @@ extends Node
 
 ## Teste automático do soldado andador:
 ##   godot --headless --path my-hero-son res://tests/test_enemy_walker.tscn
-## Confere: vira na borda e na parede, machuca ao encostar, morre com tiros
-## e solta a explosão.
+## Confere: vira na borda e na parede, encostar não machuca, a estocada
+## (com aviso) machuca, os golpes corpo a corpo empurram (o 3º mais que o
+## 1º, sem atravessar parede), morre com tiros e solta a explosão.
 
 const WALKER_SCENE: PackedScene = preload("res://entities/enemies/soldier_walker/soldier_walker.tscn")
 const PLAYER_SCENE: PackedScene = preload("res://entities/player/player.tscn")
@@ -43,16 +44,57 @@ func _run() -> void:
 	_check(max_x < 400.0 and max_x > 360.0, "vira ao encostar na parede (x máximo %.0f)" % max_x)
 	_check(turns >= 2, "patrulha de um lado para o outro (%d viradas)" % turns)
 
-	# 2. Encostar no soldado machuca o herói.
+	# 2. Encostar no soldado (por trás, fora da estocada) não machuca.
 	var player: Player = PLAYER_SCENE.instantiate() as Player
-	player.position = Vector2(walker.global_position.x + 4.0, FLOOR_Y)
+	walker.global_position = Vector2(200, FLOOR_Y)
+	walker.direction = 1
+	walker.call(&"_update_facing")
+	player.position = Vector2(walker.global_position.x - 2.0, FLOOR_Y)
 	add_child(player)
 	var player_before: int = player.get_health().current_health
-	await _frames(6)
-	_check(player.get_health().current_health < player_before, "encostar no soldado machuca")
-	await _frames(70)
+	walker.walk_speed = 0.0
+	await _frames(30)
+	_check(player.get_health().current_health == player_before, "encostar no soldado não machuca")
+	_check(walker.get_phase() == SoldierWalker.Phase.WALK, "com o herói atrás, o soldado não ataca")
 
-	# 3. Três tiros normais destroem o soldado e soltam a explosão.
+	# 3. Herói perto e à frente: para, avisa e só depois a estocada machuca.
+	player.global_position = Vector2(walker.global_position.x + 30.0, FLOOR_Y)
+	player.velocity = Vector2.ZERO
+	await _frames(3)
+	_check(walker.get_phase() == SoldierWalker.Phase.WINDUP, "herói à frente: o soldado prepara a estocada")
+	_check(player.get_health().current_health == player_before, "o aviso não machuca")
+	var warn_frames: int = 0
+	while walker.get_phase() == SoldierWalker.Phase.WINDUP and warn_frames < 120:
+		await _frames(1)
+		warn_frames += 1
+	_check(absf(warn_frames / 60.0 - walker.windup_time) < 0.05,
+		"o aviso dura ~%.2f s (%d quadros)" % [walker.windup_time, warn_frames])
+	await _frames(6)
+	_check(player.get_health().current_health == player_before - walker.attack_damage,
+		"a estocada machuca (%d de dano)" % walker.attack_damage)
+	await _frames(90)
+	walker.walk_speed = 40.0
+
+	# 4. Golpes corpo a corpo empurram o soldado para longe do herói; o 3º
+	# do combo empurra mais que o 1º; contra a parede ele não atravessa.
+	var walker_max_health: int = walker.health.max_health
+	walker.health.max_health = 99
+	var combo: Array[MeleeAttackData] = (player.get_node("Melee") as MeleeComponent).get_combo()
+	var push_1: float = await _melee_push(walker, player, combo[0])
+	var push_3: float = await _melee_push(walker, player, combo[combo.size() - 1])
+	_check(push_1 > 2.0, "o golpe empurra o soldado para longe (%.1f px)" % push_1)
+	_check(push_3 > push_1 * 2.0, "o golpe final empurra mais que o 1º (%.1f x %.1f px)" % [push_3, push_1])
+	walker.health.heal(walker.health.max_health)
+	walker.global_position = Vector2(400 - 12, FLOOR_Y)
+	walker.velocity = Vector2.ZERO
+	walker.apply_knockback(Vector2(400.0, -100.0))
+	await _frames(40)
+	_check(walker.global_position.x < 400.0 - 7.0, "empurrado contra a parede, não atravessa (x %.0f)" % walker.global_position.x)
+	walker.health.max_health = walker_max_health
+	walker.health.set_current(walker_max_health)
+	await _frames(10)
+
+	# 5. Três tiros normais destroem o soldado e soltam a explosão.
 	walker.set_physics_process(false)
 	walker.global_position = Vector2(300, FLOOR_Y)
 	player.global_position = Vector2(150, FLOOR_Y)
@@ -68,6 +110,29 @@ func _run() -> void:
 		if child is Explosion:
 			has_explosion = true
 	_check(has_explosion, "explode ao morrer")
+
+
+## Golpe do herói no soldado parado: quanto (px) ele foi empurrado para
+## longe. Usa só o MeleeComponent com o golpe `attack` (impacto genérico).
+func _melee_push(walker: SoldierWalker, player: Player, attack: MeleeAttackData) -> float:
+	walker.walk_speed = 0.0
+	walker.attack_cooldown = 99.0
+	walker.call(&"_back_to_walk")
+	walker.health.heal(walker.health.max_health)
+	walker.global_position = Vector2(220, FLOOR_Y)
+	walker.velocity = Vector2.ZERO
+	player.global_position = Vector2(196, FLOOR_Y)
+	player.velocity = Vector2.ZERO
+	player.set_facing(1)
+	await _frames(20)
+	var melee: MeleeComponent = player.get_node("Melee") as MeleeComponent
+	var start_x: float = walker.global_position.x
+	melee.set(&"_attack_form", player.form)
+	melee.set(&"_attack_facing", 1)
+	melee.call(&"_begin", attack, true)
+	await _frames(60)
+	walker.health.heal(walker.health.max_health)
+	return walker.global_position.x - start_x
 
 
 func _tap(action: StringName) -> void:

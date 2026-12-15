@@ -50,7 +50,8 @@ func _run() -> void:
 		frames += 1
 	_check(frames < INTRO_TIMEOUT_FRAMES, "o chefe sai da apresentação")
 	_check(not contact_in_intro, "na apresentação, encostar no chefe não machuca")
-	_check(_boss.contact_hitbox.active, "depois da apresentação o contato machuca")
+	_check(_boss.contact_hitbox.active and _boss.contact_hitbox.damage == 0,
+		"depois da apresentação o corpo fica ligado, mas encostar parado não machuca")
 	_check(not _boss.health.invulnerable, "o chefe pode levar dano depois da apresentação")
 	_check(_boss.reward_form == load("res://data/forms/rhino_form.tres"), "o Rinoceronte dá a Forma Rinoceronte (reward_form)")
 
@@ -434,8 +435,7 @@ func _test_burrow(dodge: bool) -> void:
 			"cavar: quem fica em cima leva dano ao sair do chão (%d -> %d)" % [before, _player.get_health().current_health])
 	await _wait_state(&"Idle", 180)
 	_check(_state() == &"Idle", "%s: pousa, levanta e volta ao parado" % tag)
-	_check(_boss.contact_hitbox.damage != _boss.emerge_damage or _boss.emerge_damage == _boss.charge_damage,
-		"%s: o dano de contato volta ao normal" % tag)
+	_check(_boss.contact_hitbox.damage == 0, "%s: de volta ao parado, encostar não machuca" % tag)
 	await _frames(30)
 
 
