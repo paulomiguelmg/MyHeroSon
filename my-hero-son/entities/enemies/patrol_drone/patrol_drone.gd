@@ -8,11 +8,14 @@ extends Area2D
 ## olho âmbar (aviso, `warn_time`), trava a mira no peito do herói e mergulha
 ## em linha reta até aquele ponto; depois sobe de volta à altura da
 ## patrulha e espera `cooldown` antes de mergulhar de novo. Quem sai do
-## lugar durante o aviso escapa. Encostar machuca; 3 de vida; explode.
+## lugar durante o aviso escapa. Só o mergulho machuca (encostar no drone
+## parado ou patrulhando não, decisão do dono); 3 de vida; explode.
+## Golpes corpo a corpo jogam o drone para trás no ar (recuo que freia, sem
+## entrar em parede) e ele volta à altura da patrulha.
 ## Não colide com o cenário (voa), por isso só mergulha com caminho livre.
 ## Origem no centro do corpo.
 
-enum Mode { PATROL, WARN, DIVE, RETURN }
+enum Mode { PATROL, WARN, DIVE, RETURN, RECOIL }
 
 const HIT_FLASH_COLOR: Color = Color(2.5, 2.5, 2.5)
 const HIT_FLASH_TIME: float = 0.08
@@ -25,8 +28,17 @@ const PROPELLER_FPS: float = 16.0
 const GLINT_COLOR: Color = Color(1.0, 0.78, 0.35)
 ## Chegou ao ponto (px).
 const ARRIVE_DISTANCE: float = 3.0
+## Freada (px/s²) do recuo de um golpe e velocidade (px/s) em que ele acaba.
+const RECOIL_FRICTION: float = 900.0
+const RECOIL_MIN_SPEED: float = 10.0
+## Folga (px) entre o drone e a parede quando o recuo bate nela.
+const RECOIL_WALL_MARGIN: float = 8.0
 
 @export var explosion_scene: PackedScene
+## Dano de encostar fora do mergulho. 0 = encostar não machuca.
+@export var contact_damage: int = 0
+## Dano do corpo durante o mergulho.
+@export var dive_damage: int = 2
 ## Distância (px) para cada lado do ponto de partida.
 @export var patrol_distance: float = 96.0
 @export var patrol_speed: float = 50.0
@@ -55,11 +67,13 @@ var _cooldown_left: float = 0.0
 var _time: float = 0.0
 var _dive_target: Vector2
 var _dead: bool = false
+var _recoil_velocity: Vector2 = Vector2.ZERO
 
 @onready var health: HealthComponent = $HealthComponent
 @onready var _visual: Node2D = $Visual
 @onready var _sprite: Sprite2D = $Visual/Sprite
 @onready var _sight: RayCast2D = $Sight
+@onready var _contact: HitboxComponent = $ContactHitbox
 
 
 func _ready() -> void:
@@ -68,6 +82,7 @@ func _ready() -> void:
 	_time = randf() * TAU
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
+	_contact.damage = contact_damage
 
 
 func _physics_process(delta: float) -> void:
@@ -87,12 +102,24 @@ func _physics_process(delta: float) -> void:
 			if _fly_to(Vector2(global_position.x, _home.y), return_speed, delta):
 				_mode = Mode.PATROL
 				_cooldown_left = cooldown
+		Mode.RECOIL:
+			_recoil(delta)
+	_contact.damage = dive_damage if _mode == Mode.DIVE else contact_damage
 	_update_sprite()
 
 
 ## Em que parte do ataque está (os testes usam).
 func get_mode() -> Mode:
 	return _mode
+
+
+## Golpe corpo a corpo do herói: o drone recua no ar (o ataque acaba) e
+## depois volta à altura da patrulha.
+func apply_knockback(push_velocity: Vector2) -> void:
+	if _dead:
+		return
+	_recoil_velocity = push_velocity
+	_mode = Mode.RECOIL
 
 
 ## Altura (y) da patrulha.
@@ -102,8 +129,9 @@ func get_home() -> Vector2:
 
 func _patrol(delta: float) -> void:
 	var x: float = global_position.x + direction * patrol_speed * delta
-	if absf(x - _home.x) >= patrol_distance:
-		x = _home.x + signf(x - _home.x) * patrol_distance
+	# Fora do trecho (depois de um mergulho ou recuo): só vira, sem pular de
+	# volta para o limite.
+	if absf(x - _home.x) >= patrol_distance and signf(x - _home.x) == direction:
 		direction = -direction
 	global_position = Vector2(x, _home.y + sin(_time * bob_speed * TAU) * bob_height)
 	if _cooldown_left > 0.0:
@@ -134,6 +162,22 @@ func _find_target() -> Vector2:
 	return Vector2.INF if _sight.is_colliding() else chest
 
 
+## Recuo de um golpe: anda e freia; uma parede no caminho para o drone
+## antes dela. No fim, volta à altura da patrulha.
+func _recoil(delta: float) -> void:
+	var step: Vector2 = _recoil_velocity * delta
+	var query := PhysicsRayQueryParameters2D.create(global_position,
+		global_position + step + step.normalized() * RECOIL_WALL_MARGIN, _sight.collision_mask)
+	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		global_position += step
+		_recoil_velocity = _recoil_velocity.move_toward(Vector2.ZERO, RECOIL_FRICTION * delta)
+	else:
+		_recoil_velocity = Vector2.ZERO
+	if _recoil_velocity.length() <= RECOIL_MIN_SPEED:
+		_mode = Mode.RETURN
+
+
 ## Anda em linha reta até `point`; devolve true ao chegar.
 func _fly_to(point: Vector2, speed: float, delta: float) -> bool:
 	global_position = global_position.move_toward(point, speed * delta)
@@ -144,6 +188,10 @@ func _update_sprite() -> void:
 	var lit: bool = _mode == Mode.WARN or _mode == Mode.DIVE
 	_sprite.frame = (FRAME_LIT_OFFSET if lit else 0) + int(_time * PROPELLER_FPS) % 2
 	_visual.scale.x = direction
+	if _mode == Mode.RECOIL:
+		# tomba para trás enquanto recua
+		_visual.rotation_degrees = -12.0 * signf(_recoil_velocity.x) * direction
+		return
 	# inclina um pouco na direção do voo
 	_visual.rotation_degrees = 12.0 * direction if _mode == Mode.DIVE else 0.0
 

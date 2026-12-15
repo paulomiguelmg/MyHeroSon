@@ -93,6 +93,8 @@ const DUST_COLOR: Color = Color(0.7, 0.68, 0.75)
 
 @export_group("Salto")
 @export var pounce_telegraph_time: float = 0.35
+## Dano do corpo durante o bote (só no ar).
+@export var pounce_damage: int = 3
 @export var pounce_jump_velocity: float = 520.0
 @export var pounce_max_horizontal_speed: float = 300.0
 ## Segurança: tempo máximo (s) no ar.
@@ -144,7 +146,6 @@ const DUST_COLOR: Color = Color(0.7, 0.68, 0.75)
 @export var wall_hit_shake_strength: float = 4.0
 @export var wall_hit_shake_time: float = 0.3
 
-var _base_contact_damage: int = 0
 var _on_all_fours: bool = false
 ## Animação que entra quando a atual acabar (vazio = nenhuma).
 var _queued_pose: StringName = &""
@@ -169,7 +170,7 @@ func _ready() -> void:
 		var state: BossTigerState = child as BossTigerState
 		if state:
 			state.boss = self
-	_base_contact_damage = contact_hitbox.damage
+	setup_body_hitbox(contact_hitbox)
 	set_claw_active(false)
 	_apply_posture()
 	set_facing(facing)
@@ -263,9 +264,14 @@ func set_sprite_offset(offset: Vector2) -> void:
 	_sprite.position = _sprite_base_position + offset.round()
 
 
-## Durante a investida o contato machuca mais.
+## Durante a investida o corpo machuca (fora dela, encostar não).
 func set_dash_damage(on: bool) -> void:
-	contact_hitbox.damage = dash_damage if on else _base_contact_damage
+	set_body_attack(dash_damage if on else 0)
+
+
+## Durante o bote (no ar) o corpo machuca.
+func set_pounce_damage(on: bool) -> void:
+	set_body_attack(pounce_damage if on else 0)
 
 
 func set_visual_visible(on: bool) -> void:

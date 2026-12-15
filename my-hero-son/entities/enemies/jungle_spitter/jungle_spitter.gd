@@ -29,6 +29,9 @@ const GLOW_PULSE_SPEED: float = 30.0
 @export var explosion_scene: PackedScene
 ## Faísca quando um golpe bate na planta fechada.
 @export var block_spark_scene: PackedScene
+## Dano de encostar no corpo. 0 = encostar não machuca (decisão do dono):
+## só os ataques machucam.
+@export var contact_damage: int = 0
 ## Distância (px) em que a planta percebe o herói.
 @export var sight_range: float = 240.0
 ## Tempo (s) fechada entre um cuspe e o próximo.
@@ -64,6 +67,8 @@ var _last_target: Vector2 = Vector2.ZERO
 @onready var health: HealthComponent = $HealthComponent
 @onready var hurtbox: HurtboxComponent = $Hurtbox
 @onready var _visual: Node2D = $Visual
+@onready var _visual_base: Vector2 = _visual.position
+@onready var _contact: HitboxComponent = $ContactHitbox
 @onready var _sprite: Sprite2D = $Visual/Sprite
 @onready var _glow: Sprite2D = $Visual/Glow
 @onready var _sight: RayCast2D = $Sight
@@ -73,6 +78,7 @@ func _ready() -> void:
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 	hurtbox.hit_blocked.connect(_on_hit_blocked)
+	_contact.damage = contact_damage
 	_cooldown = fire_interval * 0.5
 	_set_closed()
 
@@ -115,6 +121,12 @@ func _physics_process(delta: float) -> void:
 			if _timer <= 0.0:
 				_cooldown = fire_interval
 				_set_closed()
+
+
+## Golpe corpo a corpo do herói: presa no chão, só dá um tranco no desenho
+## (aberta ou fechada).
+func apply_knockback(push_velocity: Vector2) -> void:
+	Knockback.jolt(_visual, _visual_base, push_velocity)
 
 
 ## Boca aberta (aviso ou depois do cuspe): é quando ela leva dano.

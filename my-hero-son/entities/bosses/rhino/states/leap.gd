@@ -52,12 +52,14 @@ func physics_update(delta: float) -> void:
 
 func exit() -> void:
 	boss.set_telegraph(false)
+	boss.set_leap_damage(false)
 
 
 func _jump() -> void:
 	_phase = Phase.AIR
 	boss.set_telegraph(false)
 	boss.set_pose(BossRhino.POSE_LEAP)
+	boss.set_leap_damage(true)
 	boss.face_target()
 	boss.spawn_dust(boss.global_position)
 	# Tempo no ar de um salto que sobe e desce até a mesma altura.
@@ -73,6 +75,7 @@ func _jump() -> void:
 func _land() -> void:
 	_phase = Phase.RECOVER
 	_timer = boss.leap_recover_time
+	boss.set_leap_damage(false)
 	boss.velocity.x = 0.0
 	boss.land_impact()
 	boss.spawn_quake_waves()

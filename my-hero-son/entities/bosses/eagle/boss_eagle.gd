@@ -178,6 +178,7 @@ var _afterimage_timer: float = 0.0
 
 func _ready() -> void:
 	super()
+	setup_body_hitbox(contact_hitbox)
 	flash_target = _visual
 	shake_target = _visual
 	talon_hitbox.active = false

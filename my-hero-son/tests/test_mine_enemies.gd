@@ -8,7 +8,8 @@ extends Node
 ## vira na borda da plataforma; 3 tiros o derrubam.
 ## Escavadeira monstro: anda devagar; com o herói perto e à frente, abre a
 ## boca e avisa antes de dar o tranco; a mordida machuca (3) e anda para a
-## frente; não é chefe; 9 de dano não a derrubam, 10 sim.
+## frente; encostar nela não machuca; não é chefe; 9 de dano não a
+## derrubam, 10 sim.
 
 const PLAYER_SCENE: PackedScene = preload("res://entities/player/player.tscn")
 const MINER_SCENE: PackedScene = preload("res://entities/enemies/mine_miner/mine_miner.tscn")
@@ -187,6 +188,14 @@ func _test_digger() -> void:
 	_check(lunge_from - digger.global_position.x > 30.0,
 		"escavadeira: a mordida dá um tranco para a frente (%.0f px)" % (lunge_from - digger.global_position.x))
 	_check(bitten, "escavadeira: a mordida machuca o herói (%d de dano)" % BITE_DAMAGE)
+
+	# Encostar na escavadeira parada (fora da mordida) não machuca.
+	digger.set_physics_process(false)
+	await _place_player(digger.global_position)
+	health_before = _player.get_health().current_health
+	await _frames(20)
+	_check(_player.get_health().current_health == health_before, "escavadeira: encostar nela não machuca")
+	digger.set_physics_process(true)
 
 	# 9 de dano não a derrubam; 10 sim.
 	digger.health.take_damage(DIGGER_HEALTH - 1, digger.global_position)

@@ -129,6 +129,8 @@ const CRYSTAL_COLOR: Color = Color(0.55, 0.9, 1.0)
 @export var enraged_leap_telegraph_time: float = 0.4
 @export var leap_jump_velocity: float = 560.0
 @export var leap_max_horizontal_speed: float = 240.0
+## Dano do corpo no ar (cair em cima do herói).
+@export var leap_damage: int = 3
 ## Segurança: tempo máximo (s) no ar.
 @export var leap_max_time: float = 2.2
 ## Assentar (s) depois do pouso: janela para o herói bater.
@@ -191,7 +193,8 @@ const CRYSTAL_COLOR: Color = Color(0.55, 0.9, 1.0)
 @export var dust_scene: PackedScene
 @export var dust_scale: float = 2.0
 
-var _base_contact_damage: int = 0
+var _emerging: bool = false
+var _leaping: bool = false
 var _underground: bool = false
 var _charging: bool = false
 ## Animação que entra quando a atual acabar (vazio = nenhuma).
@@ -216,7 +219,7 @@ func _ready() -> void:
 		var state: BossRhinoState = child as BossRhinoState
 		if state:
 			state.boss = self
-	_base_contact_damage = contact_hitbox.damage
+	setup_body_hitbox(contact_hitbox)
 	_apply_posture()
 	set_facing(facing)
 	_state_label.visible = show_state_label
@@ -249,7 +252,7 @@ func set_charging(on: bool) -> void:
 		return
 	_charging = on
 	_apply_posture()
-	contact_hitbox.damage = charge_damage if on else _base_contact_damage
+	_update_body_damage()
 
 
 func is_charging() -> bool:
@@ -268,9 +271,28 @@ func is_underground() -> bool:
 	return _underground
 
 
-## Dano do contato ao sair do chão (0 = volta ao normal).
+## Dano do corpo ao sair do chão.
 func set_emerge_damage(on: bool) -> void:
-	contact_hitbox.damage = emerge_damage if on else (charge_damage if _charging else _base_contact_damage)
+	_emerging = on
+	_update_body_damage()
+
+
+## Dano do corpo no ar durante o salto (cair em cima machuca).
+func set_leap_damage(on: bool) -> void:
+	_leaping = on
+	_update_body_damage()
+
+
+## O corpo só machuca nos ataques que usam o corpo (fora deles, encostar não).
+func _update_body_damage() -> void:
+	if _emerging:
+		set_body_attack(emerge_damage)
+	elif _charging:
+		set_body_attack(charge_damage)
+	elif _leaping:
+		set_body_attack(leap_damage)
+	else:
+		set_body_attack(0)
 
 
 ## Rastro por baixo da terra: poeira e pedrinhas pulando do chão.

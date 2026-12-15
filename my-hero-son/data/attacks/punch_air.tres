@@ -5,6 +5,8 @@
 
 [resource]
 script = ExtResource("1_data")
+knockback = Vector2(200, -80)
+hit_stop = 0.06
 animation = &"punch_air"
 effect_offset = Vector2(0, -32)
 damage = 3

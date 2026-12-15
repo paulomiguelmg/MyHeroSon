@@ -24,6 +24,8 @@ signal swung(animation: StringName, duration: float)
 signal cancelled
 ## O mergulho tocou o chão (o Player treme a tela e levanta poeira).
 signal dive_landed
+## Um golpe acertou alguém (o Player dá o hit-stop do golpe).
+signal impact(attack: MeleeAttackData)
 
 ## Estados em que o mergulho continua (dash, parede ou dano cancelam).
 const DIVE_STATES: Array[StringName] = [PlayerState.JUMP, PlayerState.FALL]
@@ -337,14 +339,31 @@ func _hitbox_offset_now() -> Vector2:
 	return path[index].lerp(path[index + 1], position - index)
 
 
-func _on_hit_landed(_hurtbox: HurtboxComponent) -> void:
-	if _attack and _attack.hit_shake.x > 0.0:
+func _on_hit_landed(hurtbox: HurtboxComponent) -> void:
+	if _attack == null:
+		return
+	if _attack.hit_shake.x > 0.0:
 		EventBus.screen_shake_requested.emit(_attack.hit_shake.x, _attack.hit_shake.y)
+	_push_target(hurtbox)
+	impact.emit(_attack)
 	# Mergulho que acerta: quica para cima e o golpe acaba.
 	if is_diving() and _attack.bounce_on_hit > 0.0:
 		player.velocity.y = -_attack.bounce_on_hit
 		_finish_attack()
 		cancelled.emit()
+
+
+## Empurra quem levou o golpe para longe do herói (`knockback` do golpe).
+## Quem sabe reagir tem `apply_knockback`: inimigos comuns são empurrados,
+## os presos no chão e os chefes só dão um tranco no desenho.
+func _push_target(hurtbox: HurtboxComponent) -> void:
+	var target: Node = hurtbox.owner
+	if target == null or not target.has_method(&"apply_knockback") or _attack.knockback == Vector2.ZERO:
+		return
+	var side: float = signf(hurtbox.global_position.x - player.global_position.x)
+	if side == 0.0:
+		side = player.facing
+	target.call(&"apply_knockback", Vector2(_attack.knockback.x * side, _attack.knockback.y))
 
 
 ## O arco é filho deste nó, então acompanha o herói enquanto some.

@@ -4,6 +4,8 @@
 
 [resource]
 script = ExtResource("1_data")
+knockback = Vector2(320, -120)
+hit_stop = 0.07
 animation = &"talon_3"
 effect_offset = Vector2(0, -32)
 damage = 4

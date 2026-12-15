@@ -30,6 +30,15 @@ extends Resource
 ## Opcional: tremor de tela (força, duração em s) quando o golpe acerta.
 ## Zero = sem tremor.
 @export var hit_shake: Vector2 = Vector2.ZERO
+@export_group("Impacto ao acertar")
+## Empurrão (px/s) em quem levou o golpe: x = para longe do herói,
+## y = vertical (negativo = para cima, só se o alvo estiver no chão).
+## Inimigos comuns são empurrados; os presos no chão e os chefes só dão um
+## tranco no desenho.
+@export var knockback: Vector2 = Vector2(120.0, 0.0)
+## Congelada curtinha (s, tempo real) ao acertar: faz o golpe "pesar".
+## Zero = sem hit-stop.
+@export var hit_stop: float = 0.04
 @export_group("Onda no chão (só no chão)")
 ## Opcional: onda criada dos dois lados quando o corte começa (ex.: soco
 ## no chão da Forma Rinoceronte). A cena precisa ser um Projectile.

@@ -34,7 +34,8 @@ func _run() -> void:
 		frames += 1
 	_check(frames < INTRO_TIMEOUT_FRAMES, "o chefe sai da apresentação")
 	_check(not contact_in_intro, "na apresentação, encostar no chefe não machuca")
-	_check(_boss.contact_hitbox.active, "depois da apresentação o contato volta a machucar")
+	_check(_boss.contact_hitbox.active and _boss.contact_hitbox.damage == 0,
+		"depois da apresentação o corpo fica ligado, mas encostar não machuca (dano 0)")
 	_check(not _boss.health.invulnerable, "o chefe pode levar dano depois da apresentação")
 
 	# Congela o chefe para os testes de ataque.
@@ -57,21 +58,37 @@ func _run() -> void:
 	await _frames(40)
 	_check(before - _boss.health.current_health >= 4, "tiro carregado tira 4 (+1 do tiro inicial)")
 
-	# 4. Golpe corpo a corpo acerta de perto.
+	# 4. Golpe corpo a corpo acerta de perto; o chefe não é empurrado (só o
+	# desenho dá um tranco para trás e volta).
 	_place_player(Vector2(270, 240), 1)
 	await _frames(70)
 	before = _boss.health.current_health
+	var boss_position: Vector2 = _boss.global_position
+	var visual: Node2D = _boss.shake_target
+	var visual_base_x: float = visual.position.x
+	var max_recoil: float = 0.0
 	await _tap(&"melee")
-	await _frames(10)
+	for i: int in 10:
+		await _frames(1)
+		max_recoil = maxf(max_recoil, visual.position.x - visual_base_x)
 	var melee_damage: int = (_player.get_node("Melee") as MeleeComponent).ground_combo[0].damage
 	_check(_boss.health.current_health == before - melee_damage, "golpe tira %d de vida" % melee_damage)
+	_check(_boss.global_position == boss_position, "o golpe não empurra o chefe (posição igual)")
+	_check(max_recoil >= 1.0, "o golpe dá um tranco no desenho do chefe (%.0f px)" % max_recoil)
+	await _frames(20)
+	_check(is_equal_approx(visual.position.x, visual_base_x), "o desenho volta ao lugar depois do tranco")
 
-	# 5. Contato com o chefe machuca o herói.
+	# 5. Encostar no chefe parado não machuca; na investida o corpo machuca.
 	_boss.contact_hitbox.active = true
 	var player_before: int = _player.get_health().current_health
 	_place_player(Vector2(300, 240), 1)
+	await _frames(20)
+	_check(_player.get_health().current_health == player_before, "encostar no chefe parado não machuca")
+	_boss.set_dash_damage(true)
 	await _frames(5)
-	_check(_player.get_health().current_health < player_before, "encostar no chefe machuca")
+	_check(_player.get_health().current_health == player_before - _boss.dash_damage,
+		"na investida o corpo machuca (%d de dano)" % _boss.dash_damage)
+	_boss.set_dash_damage(false)
 	_boss.contact_hitbox.active = false
 	await _frames(70)
 

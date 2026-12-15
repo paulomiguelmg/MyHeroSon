@@ -7,6 +7,9 @@ extends CharacterBody2D
 ## A BossArena só conversa com esta parte comum.
 ## Também cuida do "suco" comum: piscar branco e tremer ao levar dano,
 ## brilho de aviso de ataque, tremor de tela e a derrota com explosões.
+## Encostar no corpo do chefe não machuca (`contact_damage` 0, decisão do
+## dono): o corpo só dá dano durante ataques que usam o corpo (investida,
+## bote, rasante...), ligados com `set_body_attack`.
 
 ## Derrotado (depois da animação de morte).
 signal defeated
@@ -40,10 +43,21 @@ const FINAL_EXPLOSION_SOUND: StringName = &"boss_explode"
 @export_range(0.0, 1.0) var enrage_health_ratio: float = 0.5
 @export var enraged_speed_multiplier: float = 1.25
 
+@export_group("Contato")
+## Dano de encostar no corpo fora dos ataques. 0 = encostar não machuca:
+## só os ataques machucam (inclusive os que usam o corpo).
+@export var contact_damage: int = 0
+
 @export_group("Impacto")
 ## Tremida (px) do desenho ao levar dano e quanto tempo (s) dura.
 @export var hit_shake_distance: float = 2.0
 @export var hit_shake_time: float = 0.1
+## Tranco do golpe corpo a corpo: o chefe não sai do lugar (mudaria a
+## luta), só o desenho pula para trás e volta. Px de tranco por px/s de
+## empurrão do golpe, limite (px) e duração (s).
+@export var hit_recoil_per_speed: float = 0.02
+@export var hit_recoil_max: float = 7.0
+@export var hit_recoil_time: float = 0.1
 
 @export_group("Derrota")
 ## Tempo (s) piscando e soltando explosões antes de sumir.
@@ -74,10 +88,14 @@ var repeat_count: int = 0
 var flash_target: CanvasItem
 ## O que treme ao levar dano e some na derrota (o "Visual" do chefe filho).
 var shake_target: Node2D
+## Área de dano do corpo (o chefe filho preenche com `setup_body_hitbox`).
+var body_hitbox: HitboxComponent
 
 var _shake_timer: float = 0.0
 var _shake_strength: float = 0.0
 var _shake_base: Vector2 = Vector2.ZERO
+var _recoil_timer: float = 0.0
+var _recoil_offset: Vector2 = Vector2.ZERO
 var _defeat_timer: float = 0.0
 var _defeat_explosion_timer: float = 0.0
 var _defeat_fade_timer: float = 0.0
@@ -97,14 +115,17 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if shake_target == null or _shake_timer <= 0.0:
+	if shake_target == null or not _is_visual_moving():
 		return
-	_shake_timer -= delta
-	if _shake_timer <= 0.0:
-		shake_target.position = _shake_base
-		return
-	var jitter := Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _shake_strength
-	shake_target.position = _shake_base + jitter.round()
+	_shake_timer = maxf(_shake_timer - delta, 0.0)
+	_recoil_timer = maxf(_recoil_timer - delta, 0.0)
+	var offset := Vector2.ZERO
+	if _shake_timer > 0.0:
+		offset += Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _shake_strength
+	if _recoil_timer > 0.0:
+		# volta em linha reta até o lugar
+		offset += _recoil_offset * (_recoil_timer / hit_recoil_time)
+	shake_target.position = _shake_base + offset.round()
 
 
 func apply_gravity(delta: float) -> void:
@@ -151,12 +172,41 @@ func pick_attack(options: Array[StringName], max_repeats: int) -> StringName:
 	return choice
 
 
+## Guarda a área de dano do corpo e deixa só o dano de contato (0 = encostar
+## não machuca). Chamar no `_ready` do chefe filho.
+func setup_body_hitbox(hitbox: HitboxComponent) -> void:
+	body_hitbox = hitbox
+	set_body_attack(0)
+
+
+## Liga o dano do corpo num ataque que usa o corpo (`damage` > 0) ou volta
+## ao dano de contato (`damage` 0).
+func set_body_attack(damage: int) -> void:
+	if body_hitbox:
+		body_hitbox.damage = damage if damage > 0 else contact_damage
+
+
+## O corpo está machucando agora?
+func is_body_harmful() -> bool:
+	return body_hitbox != null and body_hitbox.active and body_hitbox.damage > 0
+
+
+## Golpe corpo a corpo do herói (o MeleeComponent chama). O chefe não é
+## empurrado de verdade: só o desenho dá um tranco para o lado do empurrão.
+func apply_knockback(push_velocity: Vector2) -> void:
+	if shake_target == null or push_velocity.x == 0.0:
+		return
+	var distance: float = minf(absf(push_velocity.x) * hit_recoil_per_speed, hit_recoil_max)
+	_capture_visual_base()
+	_recoil_offset = Vector2(signf(push_velocity.x) * distance, 0.0)
+	_recoil_timer = hit_recoil_time
+
+
 ## Faz o desenho do chefe tremer (`strength` px por `duration` s).
 func shake(strength: float, duration: float) -> void:
 	if shake_target == null:
 		return
-	if _shake_timer <= 0.0:
-		_shake_base = shake_target.position
+	_capture_visual_base()
 	_shake_strength = maxf(strength, _shake_strength if _shake_timer > 0.0 else 0.0)
 	_shake_timer = maxf(duration, _shake_timer)
 
@@ -285,6 +335,16 @@ func _on_damaged(_amount: int, _from_position: Vector2) -> void:
 	flash_target.modulate = HIT_FLASH_COLOR
 	var tween: Tween = create_tween()
 	tween.tween_property(flash_target, "modulate", Color.WHITE, HIT_FLASH_TIME)
+
+
+func _is_visual_moving() -> bool:
+	return _shake_timer > 0.0 or _recoil_timer > 0.0
+
+
+## Guarda onde o desenho fica parado (só quando nada o está mexendo).
+func _capture_visual_base() -> void:
+	if not _is_visual_moving():
+		_shake_base = shake_target.position
 
 
 ## `sound` vazio = o som padrão da explosão (pequena).

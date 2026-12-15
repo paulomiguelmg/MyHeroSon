@@ -6,10 +6,10 @@ extends CharacterBody2D
 ## direção dele. Com o herói perto e à frente, dá uma "mordida": abre a
 ## caçamba-boca com o farol-olho piscando e tremendo (aviso), dá um tranco
 ## para a frente com a boca machucando e depois fica parada um pouco (a
-## janela para contra-atacar). Machuca ao encostar. Não é chefe: sem barra
-## na HUD. Origem nos pés (meio da borda de baixo das esteiras).
-## Dá para pular por cima (a área de contato é mais baixa que o pulo) ou
-## atirar de uma plataforma acima.
+## janela para contra-atacar). Encostar não machuca (só a mordida). Não é
+## chefe: sem barra na HUD. Origem nos pés (meio da borda de baixo das
+## esteiras). Dá para pular por cima da mordida ou atirar de uma
+## plataforma acima. Golpes corpo a corpo empurram pouco (ela é pesada).
 
 enum Phase { ROAM, WARN, LUNGE, RECOVER }
 
@@ -40,6 +40,11 @@ const WARN_SHAKE: float = 1.0
 ## 1 = começa indo para a direita, -1 = esquerda.
 @export var start_direction: int = -1
 @export var explosion_scene: PackedScene
+## Dano de encostar no corpo. 0 = encostar não machuca (decisão do dono):
+## só os ataques machucam.
+@export var contact_damage: int = 0
+## Pesada: o empurrão dos golpes chega multiplicado por isto (1 = normal).
+@export var knockback_scale: float = 0.5
 ## Distância (px) em que ela percebe o herói.
 @export var sight_range: float = 260.0
 @export_group("Mordida")
@@ -69,6 +74,7 @@ var _glow_time: float = 0.0
 
 @onready var health: HealthComponent = $HealthComponent
 @onready var bite_hitbox: HitboxComponent = $BiteHitbox
+@onready var _contact: HitboxComponent = $ContactHitbox
 @onready var _visual: Node2D = $Visual
 @onready var _sprite: Sprite2D = $Visual/Sprite
 @onready var _glow: Sprite2D = $Visual/Glow
@@ -82,6 +88,7 @@ func _ready() -> void:
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 	bite_hitbox.active = false
+	_contact.damage = contact_damage
 	_glow.visible = false
 
 
@@ -136,9 +143,10 @@ func is_biting() -> bool:
 	return _phase == Phase.LUNGE
 
 
-## Empurra o inimigo (o Player chama na investida da Forma Rinoceronte).
+## Empurra o inimigo (golpes corpo a corpo e investida da Forma
+## Rinoceronte), mais fraco porque ela é pesada (`knockback_scale`).
 func apply_knockback(push_velocity: Vector2) -> void:
-	_knockback.push(push_velocity, self)
+	_knockback.push(push_velocity * knockback_scale, self)
 
 
 func _roam(delta: float, target: Player) -> void:

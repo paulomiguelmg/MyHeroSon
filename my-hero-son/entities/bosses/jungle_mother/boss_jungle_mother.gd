@@ -125,6 +125,7 @@ var _summoned_once: bool = false
 
 func _ready() -> void:
 	super()
+	setup_body_hitbox(contact_hitbox)
 	flash_target = _sprite
 	shake_target = _visual
 	for child: Node in _state_machine.get_children():
