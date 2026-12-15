@@ -43,10 +43,10 @@ def L(src, gain=1.0, pitch=1.0, start=0.0, length=None, delay=0.0):
 ## id: ([camadas], mixagem no jogo, descrição)
 RECORDED = {
     # ---------------------------------------------------------- Herói (movimento)
-    'footstep_1': ([L('footstep_concrete_000'), L('impact_metal_light_000', 0.25, 0.7)],
+    'footstep_1': ([L('footstep_concrete_000', 1.0, 0.9), L('impact_punch_medium_000', 0.25, 0.8)],
                    dict(volume_db=-14.0, max_voices=2, pitch_jitter=0.06),
-                   'passo: concreto + toque de metal grave'),
-    'footstep_2': ([L('footstep_concrete_002'), L('impact_metal_light_002', 0.25, 0.7)],
+                   'passo: bota no chão de pedra (sem metal: soava como sino)'),
+    'footstep_2': ([L('footstep_concrete_002', 1.0, 0.9), L('impact_punch_medium_003', 0.25, 0.8)],
                    dict(volume_db=-14.0, max_voices=2, pitch_jitter=0.06),
                    'passo (variação 2)'),
     'jump': ([L('footstep_concrete_001', 0.7, 0.85), L('thruster_fire_000', 0.55, 1.0, 0.0, 0.2)],
