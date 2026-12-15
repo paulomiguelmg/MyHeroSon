@@ -19,6 +19,7 @@ config/icon="uid://xnvt2rup3ies"
 
 EventBus="*res://autoload/event_bus.gd"
 GameState="*res://autoload/game_state.gd"
+Audio="*res://autoload/audio.gd"
 
 [display]
 

@@ -11,6 +11,11 @@ signal hit_blocked(hitbox: HitboxComponent)
 ## Escudo: o golpe conta como acerto para quem bateu (o tiro some), mas a
 ## vida não muda (ex.: planta cuspidora de boca fechada).
 @export var shielded: bool = false
+## Som ao levar dano (vazio = nenhum; o Player e os chefes tocam o próprio).
+## Se o golpe tiver som próprio (HitboxComponent.hit_sound), toca esse.
+@export var hit_sound: StringName = &"hit_enemy"
+## Som do golpe batendo no escudo.
+@export var blocked_sound: StringName = &"shield_block"
 
 
 func _ready() -> void:
@@ -25,5 +30,12 @@ func receive_hit(hitbox: HitboxComponent) -> bool:
 		return false
 	if shielded:
 		hit_blocked.emit(hitbox)
+		if blocked_sound != &"":
+			Audio.play(blocked_sound, global_position)
 		return true
-	return health.take_damage(hitbox.damage, hitbox.global_position)
+	var hit: bool = health.take_damage(hitbox.damage, hitbox.global_position)
+	if hit:
+		var sound: StringName = hitbox.hit_sound if hitbox.hit_sound != &"" else hit_sound
+		if sound != &"":
+			Audio.play(sound, global_position)
+	return hit

@@ -32,6 +32,8 @@ extends Resource
 @export var shot_spread: Array[float] = [0.0, 0.0, 0.0]
 ## A partir deste nível o tiro atravessa os alvos (2 = só o grande).
 @export_range(0, 2) var pierce_level: int = 2
+## Som de cada nível de tiro (ids do Audio). Uma Forma pode trocar.
+@export var shot_sounds: Array[StringName] = [&"shoot_small", &"shoot_medium", &"shoot_large"]
 
 @export_group("Revoada (carga máxima)")
 ## Se preenchido, a carga máxima solta esta cena várias vezes em leque

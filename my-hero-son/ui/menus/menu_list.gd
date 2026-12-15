@@ -14,6 +14,9 @@ extends VBoxContainer
 const UP_ACTIONS: Array[StringName] = [&"ui_up", &"move_up"]
 const DOWN_ACTIONS: Array[StringName] = [&"ui_down", &"move_down"]
 const ACCEPT_ACTIONS: Array[StringName] = [&"ui_accept", &"jump"]
+## Sons de andar na lista e de confirmar (qualquer jeito de apertar).
+const MOVE_SOUND: StringName = &"menu_move"
+const CONFIRM_SOUND: StringName = &"menu_confirm"
 
 
 func _ready() -> void:
@@ -27,6 +30,7 @@ func _ready() -> void:
 		button.focus_next = own
 		button.focus_previous = own
 		button.mouse_entered.connect(button.grab_focus)
+		button.pressed.connect(Audio.play.bind(CONFIRM_SOUND))
 	visibility_changed.connect(_on_visibility_changed)
 	if is_visible_in_tree():
 		focus_first.call_deferred()
@@ -78,6 +82,7 @@ func _move_focus(step: int) -> void:
 	var index: int = buttons.find(_focused_button())
 	index = 0 if index == -1 else wrapi(index + step, 0, buttons.size())
 	buttons[index].grab_focus()
+	Audio.play(MOVE_SOUND)
 
 
 func _focused_button() -> Button:

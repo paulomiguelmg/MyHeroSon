@@ -6,6 +6,9 @@ extends StaticBody2D
 ## tiro que quebra blocos (ex.: a broca da Forma Rinoceronte chama `shatter`).
 ## A origem do bloco é o canto superior esquerdo.
 
+## Som do bloco quebrando.
+const BREAK_SOUND: StringName = &"block_break"
+
 ## Tag de habilidade exigida (ver FormData.abilities).
 @export var required_ability: StringName = &"break_blocks"
 @export var block_size: Vector2 = Vector2(16.0, 96.0)
@@ -53,6 +56,7 @@ func can_break_with(ability: StringName) -> bool:
 func shatter() -> void:
 	if is_queued_for_deletion():
 		return
+	Audio.play(BREAK_SOUND, global_position + block_size / 2.0)
 	GameState.set_flag(persist_id)
 	queue_free()
 

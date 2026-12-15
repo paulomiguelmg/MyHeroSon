@@ -81,6 +81,12 @@ const CHARGE_KNOCKBACK_LIFT: float = 120.0
 const WALL_PROBE_INSET: float = 2.0
 ## Máximo de corpos olhados ao procurar a parede encostada.
 const WALL_PROBE_MAX_RESULTS: int = 8
+## Sons do herói: dano, morte e a investida batendo.
+const HURT_SOUND: StringName = &"hurt"
+const DEATH_SOUND: StringName = &"death"
+const CHARGE_IMPACT_SOUND: StringName = &"punch_hit"
+## Som do corpo acertando alguém (rasante e investida).
+const SWOOP_HIT_SOUND: StringName = &"slash_hit"
 ## Grupo do herói (inimigos como a torre acham o alvo por ele).
 const GROUP: StringName = &"player"
 ## Cria ações de input que faltarem num project.godot antigo (ex.: Xogot).
@@ -178,6 +184,7 @@ var _periscope_down_timer: float = 0.0
 @onready var _state_machine: StateMachine = $StateMachine
 @onready var _form_component: FormComponent = $FormComponent
 @onready var _health: HealthComponent = $HealthComponent
+@onready var _hurtbox: HurtboxComponent = $Hurtbox
 @onready var _hurtbox_shape: CollisionShape2D = $Hurtbox/CollisionShape2D
 @onready var _buster: BusterComponent = $Buster
 @onready var _melee: MeleeComponent = $Melee
@@ -186,6 +193,7 @@ var _periscope_down_timer: float = 0.0
 @onready var _swoop_hitbox: HitboxComponent = $SwoopHitbox
 @onready var _swoop_shape: CollisionShape2D = $SwoopHitbox/CollisionShape2D
 @onready var _movement_fx: MovementFxComponent = $MovementFx
+@onready var _sfx: PlayerSfxComponent = $Sfx
 
 
 func _ready() -> void:
@@ -215,6 +223,10 @@ func _ready() -> void:
 	_swoop_hitbox.hit_landed.connect(_on_body_hit)
 	_movement_fx.player = self
 	_movement_fx.sprite = _sprite
+	_sfx.player = self
+	_sfx.sprite = _sprite
+	# O dano do herói soa aqui (hurt), não na hurtbox.
+	_hurtbox.hit_sound = &""
 	EventBus.player_health_changed.emit.call_deferred(_health.current_health, _health.max_health)
 
 
@@ -246,6 +258,7 @@ func _physics_process(delta: float) -> void:
 	# Na pose de mira o rifle se materializa na mão; fora dela, some.
 	_sniper.show_rifle(_sprite.visible and _sprite.animation == RIFLE_AIM)
 	_movement_fx.physics_update(delta)
+	_sfx.physics_update(delta)
 
 
 func _exit_tree() -> void:
@@ -316,6 +329,7 @@ func set_swoop_active(active: bool) -> void:
 	if active:
 		_swoop_hitbox.reset_hits()
 		_swoop_hitbox.damage = form.swoop_damage
+		_swoop_hitbox.hit_sound = SWOOP_HIT_SOUND
 		var shape: RectangleShape2D = RectangleShape2D.new()
 		shape.size = form.swoop_hitbox_size
 		_swoop_shape.shape = shape
@@ -341,6 +355,7 @@ func set_charge_active(active: bool) -> void:
 	if active:
 		_swoop_hitbox.reset_hits()
 		_swoop_hitbox.damage = form.charge_damage
+		_swoop_hitbox.hit_sound = CHARGE_IMPACT_SOUND
 		var shape: RectangleShape2D = RectangleShape2D.new()
 		shape.size = form.charge_hitbox_size
 		_swoop_shape.shape = shape
@@ -360,6 +375,7 @@ func take_charge_impact() -> bool:
 ## A investida bateu numa parede ou em alguém: treme a tela.
 func on_charge_hit_wall() -> void:
 	EventBus.screen_shake_requested.emit(form.charge_wall_shake.x, form.charge_wall_shake.y)
+	Audio.play(CHARGE_IMPACT_SOUND)
 
 
 func is_dashing() -> bool:
@@ -568,6 +584,7 @@ func _update_ground_status(delta: float) -> void:
 	var on_floor: bool = is_on_floor()
 	if on_floor and not _was_on_floor:
 		_movement_fx.on_landed(_fall_speed_before_move)
+		_sfx.on_landed(_fall_speed_before_move)
 	_was_on_floor = on_floor
 	if on_floor:
 		_coyote_timer = coyote_time
@@ -773,6 +790,7 @@ func _on_damaged(_amount: int, from_position: Vector2) -> void:
 	EventBus.screen_shake_requested.emit(hurt_shake.x, hurt_shake.y)
 	request_hit_stop(hit_stop_hurt_time)
 	if not _health.is_dead():
+		Audio.play(HURT_SOUND)
 		_state_machine.transition_to(PlayerState.HURT, {"from_position": from_position})
 
 
@@ -803,6 +821,8 @@ func _on_hit_stop_timeout(serial: int) -> void:
 
 func _on_died() -> void:
 	velocity = Vector2.ZERO
+	_sfx.stop_loops()
+	Audio.play(DEATH_SOUND)
 	_body.visible = false
 	_sprite.visible = false
 	_state_label.visible = false

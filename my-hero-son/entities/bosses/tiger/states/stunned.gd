@@ -36,7 +36,7 @@ func physics_update(delta: float) -> void:
 	if _star_timer <= 0.0:
 		_star_timer = STAR_INTERVAL
 		var jitter := Vector2(randf_range(-10.0, 10.0), randf_range(-6.0, 0.0))
-		boss.spawn_glint(boss.stun_star_point + jitter, STAR_COLOR)
+		boss.spawn_glint(boss.stun_star_point + jitter, STAR_COLOR, false)
 	if _timer <= 0.0:
 		change_state(IDLE)
 

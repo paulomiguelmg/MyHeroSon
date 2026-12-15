@@ -25,6 +25,13 @@ const CHARGE_SPARK_COUNT: int = 6
 const CHARGE_SPARK_SIZE: float = 2.0
 ## Camada do cenário (paredes): o tiro não nasce do outro lado dela.
 const WORLD_LAYER_MASK: int = 1
+## Som da carga (loop) e o "ding" de cada nível alcançado.
+const CHARGE_LOOP_SOUND: StringName = &"charge_loop"
+const CHARGE_LEVEL_SOUNDS: Array[StringName] = [&"", &"charge_level1", &"charge_level2"]
+## Altura do som da carga: começa em CHARGE_PITCH_START e sobe até 1 no nível
+## 1; depois, uma terça maior (nível 1) e uma quinta (nível 2) acima.
+const CHARGE_PITCH_START: float = 0.84
+const CHARGE_PITCH_LEVELS: Array[float] = [1.0, 1.26, 1.5]
 
 @export var player: Player
 @export var shot_scene: PackedScene
@@ -66,6 +73,8 @@ var _cooldown: float = 0.0
 var _charge_time: float = 0.0
 var _blink_timer: float = 0.0
 var _blink_on: bool = false
+## Último nível de carga que já tocou o "ding".
+var _sounded_level: int = 0
 
 
 func _ready() -> void:
@@ -99,6 +108,7 @@ func _physics_process(delta: float) -> void:
 			_fire(level)
 		_stop_charge()
 	_update_charge_visual(delta)
+	_update_charge_sound()
 
 
 ## Nível de carga atual: 0 (nada), 1 ou 2.
@@ -146,6 +156,8 @@ func _fire(level: int) -> void:
 			var t: float = 0.5 if count < 2 else float(i) / (count - 1)
 			_spawn_shot(data, level, muzzle, lerpf(-spread, spread, t) * 0.5)
 	_spawn_muzzle_flash(data, muzzle)
+	if level < data.shot_sounds.size() and data.shot_sounds[level] != &"":
+		Audio.play(data.shot_sounds[level])
 	fired.emit(level)
 
 
@@ -210,10 +222,29 @@ func _spawn_muzzle_flash(data: BusterData, muzzle: Vector2) -> void:
 func _stop_charge() -> void:
 	_charging = false
 	_charge_time = 0.0
+	_sounded_level = 0
+	Audio.stop_loop(CHARGE_LOOP_SOUND, self)
 	if _blink_on:
 		_blink_on = false
 		player.set_charge_tint(Color.WHITE)
 	queue_redraw()
+
+
+## Zumbido da carga (aparece junto com as faíscas), subindo de altura até o
+## nível 1 e pulando de tom a cada nível, com um "ding" quando chega.
+func _update_charge_sound() -> void:
+	if not _is_charge_visible():
+		Audio.stop_loop(CHARGE_LOOP_SOUND, self)
+		return
+	var level: int = get_charge_level()
+	var pitch: float = CHARGE_PITCH_LEVELS[level]
+	if level == 0:
+		var ramp: float = clampf(_charge_time / maxf(get_data().charge_level_1_time, 0.01), 0.0, 1.0)
+		pitch = lerpf(CHARGE_PITCH_START, CHARGE_PITCH_LEVELS[0], ramp)
+	Audio.start_loop(CHARGE_LOOP_SOUND, self, pitch)
+	if level > _sounded_level:
+		_sounded_level = level
+		Audio.play(CHARGE_LEVEL_SOUNDS[level])
 
 
 func _is_charge_visible() -> bool:

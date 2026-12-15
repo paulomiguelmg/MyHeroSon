@@ -16,6 +16,9 @@ signal form_change_denied(form: FormData)
 
 ## Folga (px) para o teste não acusar o próprio chão como colisão.
 const FLOOR_MARGIN: float = 1.0
+## Sons da troca pelo jogador (a troca ao entrar numa sala é silenciosa).
+const CHANGE_SOUND: StringName = &"form_change"
+const DENIED_SOUND: StringName = &"form_denied"
 
 ## Corpo usado no teste de espaço (normalmente o Player).
 @export var body: CharacterBody2D
@@ -51,7 +54,9 @@ func cycle(step: int) -> bool:
 	if available.size() < 2:
 		return false
 	var index: int = maxi(available.find(_current_form), 0)
-	return switch_to(available[wrapi(index + step, 0, available.size())])
+	var changed: bool = switch_to(available[wrapi(index + step, 0, available.size())])
+	Audio.play(CHANGE_SOUND if changed else DENIED_SOUND)
+	return changed
 
 
 ## Tenta trocar para uma Forma específica. Retorna true se trocou.
