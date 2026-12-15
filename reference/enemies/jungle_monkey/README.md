@@ -10,6 +10,9 @@ galhos e cai de cima no Miguel. Ainda não implementado no jogo.
 - Plano (~5,5 créditos): imagem base (Nano Banana 2, 1,5) + `autosprite` turbo
   `walk` e `attack` (2 cada). Depois: reduzir os quadros para pixel art por código
   (moda por área, como a Morcega) e comparar com a PixelLab.
+- O conector **Higgsfield AI** que aparece em claude.ai é só leitura (saldo, modelos, histórico).
+  Para gerar é preciso o conector completo: passos em https://higgsfield.ai/mcp?tab=claude
+  (depois, abrir uma sessão nova). Conferido em dez/2026: saldo 10, plano ultra.
 - Referência de estilo: `style_ref_soldier.png` (soldado do jogo em fundo magenta, 8×).
 
 ## Prompt da imagem base
