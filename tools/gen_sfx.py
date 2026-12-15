@@ -432,11 +432,17 @@ def make_loop(render, length):
 # (dez/2026, o dono: "sons bobos, mais metálicos; espadas mais parecidas com laser")
 
 def plate(freq, dur, rng, decay=0.12, bright=1.0):
-    """Chapa de armadura: parciais inarmônicas de placa + batida de ruído.
-    Mais "clang" e menos "blip" que o metal() simples."""
-    ring = metal(freq, dur, decay, rng, ratios=(1.0, 1.59, 2.14, 2.65, 3.16, 4.07), bright=bright)
-    strike = bandpass(noise(0.012, rng), freq * 4.0, 1.2) * env_exp(0.012, 0.003)
-    return mix((ring, 1.0), (strike, 0.5))
+    """Impacto de armadura pesada: "tunc" seco e abafado, não "plim".
+    O dono achou a 1ª versão (parciais soando 0,1 s) parecida com bater em
+    panela: agora o metal é grave, abafado e morre em ~30 ms, com o corpo
+    vindo de um baque de ruído filtrado."""
+    f = freq * 0.45
+    short = min(decay, 0.035) * 0.8
+    ring = metal(f, dur, short, rng, ratios=(1.0, 1.59, 2.14, 2.65), bright=0.6 * bright)
+    ring = lowpass(ring, 1800, stages=2)
+    body = bandpass(noise(dur, rng), f * 2.2, 0.9) * env_exp(dur, 0.018, 0.001)
+    knock = osc(sweep(f * 1.4, f * 0.7, 0.05, 'fast'), kind='sine') * env_exp(0.05, 0.015)
+    return mix((ring, 0.55), (body, 0.8), (knock, 0.7))
 
 
 def servo(f0, f1, dur, rng):
@@ -681,9 +687,8 @@ def r_punch_hit(rng):
     sub = osc(sweep(130, 40, d, 'fast'), kind='sine') * env_exp(d, 0.09)
     thud = lowpass(noise(d, rng), 1500) * env_exp(d, 0.045)
     clang = plate(260, d, rng, 0.14, bright=1.1)
-    ring = metal(1150, 0.3, 0.08, rng)
     crack = highpass(noise(0.01, rng), 2500)
-    out = soft_clip(mix((sub, 1.0), (thud, 0.5), (clang, 0.6), (ring, 0.2), (crack, 0.3)), 2.0)
+    out = soft_clip(mix((sub, 1.0), (thud, 0.5), (clang, 0.6), (crack, 0.3)), 2.0)
     return reverb(out, 0.1, tail=0.18)
 
 
