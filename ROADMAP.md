@@ -75,7 +75,7 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 - Áreas e chefes: Águia, Rinoceronte, Morcego. Área final e chefe vilão.
 - Rival (mini-chefe recorrente).
 - Mapa, menus, salvar e carregar.
-- Som e música.
+- Som e música (feitos: 40 efeitos e a música de abertura; faltam músicas das áreas e dos chefes, sons dos tiros dos chefes, da revoada e dos tiros próprios das Formas).
 - Arte final das áreas (tilesets) e de todos os personagens.
 
 ---
@@ -157,3 +157,5 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 | 2026-12-11 | Forma Rinoceronte v3: braços de aço que se destacam do peito (mais estreito), punho novo com nós dos dedos, mais balanço na corrida; golpe no ar virou pancada no chão (cai reto, impacto 6 + ondas 3, fica ~1,1 s travado). | Na Forma Rinoceronte: correr e socos K/F (braço passando do peito?); no ar K/F = pancada (dano, tremor, ondas e tempo travado; valores em `data/attacks/punch_air.tres` e `punch_slam.tres`). 🎮 |
 | 2026-12-15 | Golpe no ar do Miguel virou mortal para frente com a espada, fechando um círculo de corte em volta dele (acerta frente, cima, trás e embaixo). | Forma base: pular e K/F no ar (leitura do mortal, tempo, raio do corte; acertar inimigo embaixo/atrás). 🎮 |
 | 2026-12-15 | Sons: 40 efeitos com a cara do jogo (pulo, dash, tiros e carga, lâmina, socos, pancada, troca de Forma, dano, explosões, chefes, farol, cápsula, portas, menus) e volume de Efeitos/Música na pausa. | Jogar com som: algum som irritante, alto ou fraco demais? O farol e a carga do tiro passam a emoção certa? Volume na pausa (Esc/P). 🎮 |
+| 2026-12-15 | Encostar em inimigos e chefes não machuca mais (só os ataques); o soldado ganhou uma estocada com aviso; golpes corpo a corpo empurram os inimigos (o 3º golpe e a pancada no chão jogam longe) e congelam um instante ao acertar; chefes dão um tranco; idle do Rinoceronte com braços ao lado do corpo. | Encostar em soldado/chefe parado (sem dano); estocada do soldado (dá para reagir ao aviso?); combo K/F empurrando soldados e mineiros; força do empurrão e do congelamento em cada Forma. 🎮 |
+| 2026-12-15 | Música de abertura na tela de título: rock chiptune original, rápido e heroico (inspirado na energia de Mega Man X5), com intro e loop sem emenda. | Abrir o jogo e ouvir no título: empolga? Volume perto dos efeitos (Música na pausa)? Repete sem estalo depois de ~36 s? 🎮 |

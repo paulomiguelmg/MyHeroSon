@@ -189,6 +189,9 @@ func _run() -> void:
 	_check(absf(flip_time - air.duration) < 0.02,
 		"o mortal dura o golpe inteiro (%.3f x %.3f s)" % [flip_time, air.duration])
 	# Alvos presos ao herói (andam com ele): atrás, embaixo e em cima.
+	# Sem hit-stop aqui: o congelamento de cada acerto atrasaria o giro e o
+	# teste mede só a geometria do corte.
+	_player.hit_stop_enabled = false
 	await _place(Vector2(400, FLOOR_Y))
 	var behind: HealthComponent = _spawn_target(Vector2(-40, -30), Vector2(12, 24))
 	var below: HealthComponent = _spawn_target(Vector2(0, 14), Vector2(16, 12))
@@ -213,6 +216,7 @@ func _run() -> void:
 	_check(above.current_health < above.max_health, "o mortal acerta quem está em cima do herói")
 	for target: HealthComponent in [behind, below, above]:
 		target.get_parent().queue_free()
+	_player.hit_stop_enabled = true
 	await _wait_ground()
 	await _frames(int(air.duration * 60.0))
 	_check(_sprite.animation != &"slash_air", "depois do mortal sai da pose (%s)" % _sprite.animation)

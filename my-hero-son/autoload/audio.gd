@@ -195,11 +195,11 @@ func stop_music(fade_time: float = 0.5) -> void:
 	if not _music.playing:
 		return
 	if fade_time <= 0.0:
-		_music.stop()
+		_release_music()
 		return
 	_music_tween = create_tween()
 	_music_tween.tween_property(_music, "volume_db", linear_to_db(0.001), fade_time)
-	_music_tween.tween_callback(_music.stop)
+	_music_tween.tween_callback(_release_music)
 
 
 func is_music_playing() -> bool:
@@ -339,6 +339,12 @@ func _save_settings() -> void:
 	var error: Error = config.save(settings_path)
 	if error != OK:
 		push_warning("Audio: não deu para gravar as opções (%s, erro %d)." % [settings_path, error])
+
+
+## Para a música e solta o arquivo (não fica preso na memória).
+func _release_music() -> void:
+	_music.stop()
+	_music.stream = null
 
 
 func _kill_music_tween() -> void:
