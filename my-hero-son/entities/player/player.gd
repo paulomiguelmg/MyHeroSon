@@ -84,9 +84,9 @@ const WALL_PROBE_MAX_RESULTS: int = 8
 ## Sons do herói: dano, morte e a investida batendo.
 const HURT_SOUND: StringName = &"hurt"
 const DEATH_SOUND: StringName = &"death"
-const CHARGE_IMPACT_SOUND: StringName = &"punch_hit"
+const CHARGE_IMPACT_SOUND: StringName = &"horn_hit"
 ## Som do corpo acertando alguém (rasante e investida).
-const SWOOP_HIT_SOUND: StringName = &"slash_hit"
+const SWOOP_HIT_SOUND: StringName = &"swoop_hit"
 ## Grupo do herói (inimigos como a torre acham o alvo por ele).
 const GROUP: StringName = &"player"
 ## Cria ações de input que faltarem num project.godot antigo (ex.: Xogot).

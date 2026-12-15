@@ -18,3 +18,5 @@ duration = 0.4
 combo_window = 0.22
 step_speed = 70.0
 step_time = 0.1
+swing_sound = &"talon_swing"
+hit_sound = &"talon_hit"

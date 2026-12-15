@@ -17,3 +17,4 @@ shot_damage = Array[int]([1, 2, 4])
 shot_size = Array[Vector2]([Vector2(12, 20), Vector2(22, 22), Vector2(34, 34)])
 shot_speed = Array[float]([340.0, 320.0, 300.0])
 pierce_level = 1
+shot_sounds = Array[StringName]([&"claw_shot_small", &"claw_shot_medium", &"claw_shot_large"])

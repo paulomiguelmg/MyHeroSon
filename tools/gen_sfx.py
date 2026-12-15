@@ -1049,6 +1049,27 @@ def write_wav(path, samples, loop=False):
         f.write(b'RIFF' + struct.pack('<I', len(body)) + body)
 
 
+def recorded():
+    """Sons feitos com gravações (tools/build_sfx_recorded.py). Eles mandam
+    no lugar da receita sintetizada de mesmo id."""
+    import build_sfx_recorded
+    return build_sfx_recorded.RECORDED
+
+
+def library_entries():
+    """id → (mixagem, descrição) de todos os sons do jogo, na ordem."""
+    rec = recorded()
+    entries = {}
+    for sound_id, (_, _, settings) in RECIPES.items():
+        if sound_id in rec:
+            entries[sound_id] = (rec[sound_id][1], rec[sound_id][2])
+        else:
+            entries[sound_id] = (settings, DESCRIPTIONS.get(sound_id, ''))
+    for sound_id, (_, settings, desc) in rec.items():
+        entries.setdefault(sound_id, (settings, desc))
+    return entries
+
+
 def render(sound_id):
     recipe, seed, settings = RECIPES[sound_id]
     rng = np.random.default_rng(seed)
@@ -1058,7 +1079,8 @@ def render(sound_id):
 def write_library():
     """data/audio/sfx_library.tres: id → som + mixagem (lido pelo Audio)."""
     lines = []
-    ids = list(RECIPES)
+    entries = library_entries()
+    ids = list(entries)
     lines.append('[gd_resource type="Resource" script_class="SfxLibrary" format=3]\n')
     lines.append('[ext_resource type="Script" path="res://resources/sfx_library.gd" id="1_library"]')
     lines.append('[ext_resource type="Script" path="res://resources/sfx_data.gd" id="2_data"]')
@@ -1067,7 +1089,7 @@ def write_library():
                      % (RES_SFX_DIR, sound_id, i + 3, sound_id))
     lines.append('')
     for i, sound_id in enumerate(ids):
-        settings = RECIPES[sound_id][2]
+        settings = entries[sound_id][0]
         lines.append('[sub_resource type="Resource" id="Sfx_%s"]' % sound_id)
         lines.append('script = ExtResource("2_data")')
         lines.append('id = &"%s"' % sound_id)
@@ -1090,8 +1112,9 @@ def write_library():
 def write_preview(sounds, path, sheet_path=None):
     gap = np.zeros(n_of(PREVIEW_GAP))
     parts, listing, cursor = [], [], 0.0
+    entries = library_entries()
     for sound_id, samples in sounds:
-        settings = RECIPES[sound_id][2]
+        settings = entries[sound_id][0]
         # no jogo cada som toca com o volume da mixagem: a prévia também
         gain = 10 ** (settings.get('volume_db', 0.0) / 20.0)
         if settings.get('loop'):
@@ -1100,7 +1123,7 @@ def write_preview(sounds, path, sheet_path=None):
         peak_db = 20 * math.log10(np.max(np.abs(samples)) + 1e-12)
         listing.append('%7.2f s  %-14s %5.2f s  pico %5.1f dBFS  mix %+5.1f dB  %s'
                        % (cursor, sound_id, dur, peak_db, settings.get('volume_db', 0.0),
-                          DESCRIPTIONS.get(sound_id, '')))
+                          entries[sound_id][1]))
         parts += [samples * gain, gap]
         cursor += dur + PREVIEW_GAP
     full = np.concatenate(parts)
@@ -1158,7 +1181,8 @@ def main():
     parser.add_argument('--preview', help='WAV com todos os sons em sequência')
     parser.add_argument('--sheet', help='PNG com forma de onda e espectrograma')
     args = parser.parse_args()
-    ids = args.ids or list(RECIPES)
+    # sons gravados saem do build_sfx_recorded.py (não são sobrescritos aqui)
+    ids = args.ids or [i for i in RECIPES if i not in recorded()]
     unknown = [i for i in ids if i not in RECIPES]
     if unknown:
         sys.exit('sons desconhecidos: %s' % ', '.join(unknown))

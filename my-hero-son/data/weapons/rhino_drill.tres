@@ -17,3 +17,4 @@ shot_damage = Array[int]([2, 3, 5])
 shot_size = Array[Vector2]([Vector2(18, 12), Vector2(24, 16), Vector2(34, 22)])
 shot_speed = Array[float]([220.0, 230.0, 240.0])
 pierce_level = 0
+shot_sounds = Array[StringName]([&"drill_small", &"drill_medium", &"drill_large"])

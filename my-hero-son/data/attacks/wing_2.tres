@@ -17,3 +17,5 @@ duration = 0.233
 combo_window = 0.22
 step_speed = 100.0
 step_time = 0.1
+swing_sound = &"wing_swing"
+hit_sound = &"wing_hit"

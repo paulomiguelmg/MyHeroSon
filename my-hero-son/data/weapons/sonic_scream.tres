@@ -20,3 +20,4 @@ shot_speed = Array[float]([260.0, 280.0, 280.0])
 swarm_scene = ExtResource("4_bat")
 swarm_count = 5
 swarm_spread = 60.0
+shot_sounds = Array[StringName]([&"scream_small", &"scream_medium", &"scream_large"])

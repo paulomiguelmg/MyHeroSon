@@ -16,7 +16,7 @@ signal fired(level: int)
 
 const LONG_SHOT_GROUP: StringName = &"long_shot"
 ## Som do tiro do rifle.
-const SHOT_SOUND: StringName = &"shoot_medium"
+const SHOT_SOUND: StringName = &"sniper_shot"
 ## Camada do cenário (a mira para na primeira parede).
 const WORLD_MASK: int = 1
 const MATERIALIZE_SHADER: Shader = preload("res://entities/player/rifle_materialize.gdshader")

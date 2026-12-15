@@ -24,6 +24,7 @@ const REQUIRED_SOUNDS: Array[StringName] = [
 	&"boss_explode", &"boss_warn", &"quake", &"boss_roar",
 	&"checkpoint", &"capsule", &"door", &"block_break", &"menu_move", &"menu_confirm",
 	&"menu_back", &"pause",
+	&"sniper_shot", &"horn_hit", &"swoop_hit",
 ]
 const LOOP_SOUNDS: Array[StringName] = [&"charge_loop", &"wall_slide"]
 ## Sons "de uma vez" ficam curtos (s); nenhum som passa disso.
@@ -55,6 +56,25 @@ func _ready() -> void:
 	get_tree().quit(1 if _failures > 0 else 0)
 
 
+## Sons pedidos pelos golpes (data/attacks) e armas (data/weapons) que faltam.
+func _missing_data_sounds() -> Array[String]:
+	var missing: Array[String] = []
+	for dir_path: String in ["res://data/attacks", "res://data/weapons"]:
+		for file: String in DirAccess.get_files_at(dir_path):
+			if not file.ends_with(".tres"):
+				continue
+			var res: Resource = load(dir_path.path_join(file))
+			var ids: Array[StringName] = []
+			if res is MeleeAttackData:
+				ids = [(res as MeleeAttackData).swing_sound, (res as MeleeAttackData).hit_sound]
+			elif res is BusterData:
+				ids = (res as BusterData).shot_sounds
+			for id: StringName in ids:
+				if id != &"" and not Audio.has_sound(id):
+					missing.append("%s: %s" % [file, id])
+	return missing
+
+
 func _test_library() -> void:
 	_check(AudioServer.get_bus_index(Audio.SFX_BUS) != -1, "buses: existe o bus SFX")
 	_check(AudioServer.get_bus_index(Audio.MUSIC_BUS) != -1, "buses: existe o bus Music")
@@ -63,6 +83,8 @@ func _test_library() -> void:
 		if not Audio.has_sound(id):
 			missing.append(id)
 	_check(missing.is_empty(), "biblioteca: todos os sons pedidos existem %s" % str(missing))
+	_check(_missing_data_sounds().is_empty(),
+			"biblioteca: golpes e armas das Formas usam sons que existem %s" % str(_missing_data_sounds()))
 	var bad: Array[String] = []
 	for id: StringName in Audio.get_sound_ids():
 		var sound: SfxData = Audio.get_sound(id)

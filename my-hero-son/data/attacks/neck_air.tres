@@ -18,3 +18,5 @@ duration = 0.36
 combo_window = 0.0
 step_speed = 0.0
 step_time = 0.0
+swing_sound = &"neck_swing"
+hit_sound = &"neck_hit"
