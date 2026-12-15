@@ -233,6 +233,7 @@ Jogo Antigravit/
 ├── tools/gen_touch_sprites.py      # desenha por código os controles de toque (botões, ícones, direcional, pausa)
 ├── tools/gen_sfx.py                 # gera por código os efeitos sonoros (chiptune em camadas: pulso, triângulo, ruído filtrado, sub-grave, eco curto; pico -1 dBFS; loops com bloco smpl) em my-hero-son/assets/audio/sfx/; receitas em RECIPES; `--preview` monta um WAV com todos e `--sheet` a folha de formas de onda
 ├── tools/gen_music.py               # gera por código a música de abertura (rock chiptune 160 BPM, Mi menor; intro + loop A/B/ponte) em my-hero-son/assets/audio/music/title_theme.ogg (Vorbis via ffmpeg) e imprime o LOOP_START; `--wav` grava um WAV para ouvir
+├── tools/pixellab_sfx.py            # gera efeitos sonoros pela API da PixelLab (/v2/sound-effects) em reference/sfx/pixellab/; precisa do plano nível 2 da PixelLab (hoje a conta recusa)
 ├── tools/run_tests.sh               # roda todos os testes (tests/test_*.tscn)
 ├── Godot_v4.6.1-stable_win64.exe/   # engine (pasta com o .exe)
 ├── my-hero-son/                     # projeto Godot
