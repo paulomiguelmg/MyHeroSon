@@ -24,6 +24,13 @@ const FRAME_SPIT: int = 3
 const GLOW_SCALE_MIN: float = 0.8
 const GLOW_SCALE_MAX: float = 1.25
 const GLOW_PULSE_SPEED: float = 30.0
+## Respiração, preparação e tranco somente no desenho (pivô nos pés).
+const MOTION_RESPONSE: float = 24.0
+const BREATH_SPEED: float = 5.0
+const BREATH_AMOUNT: float = 0.025
+const READY_SCALE: Vector2 = Vector2(1.04, 0.96)
+const SPIT_SCALE: Vector2 = Vector2(0.93, 1.07)
+const OPEN_SCALE: Vector2 = Vector2(1.015, 1.025)
 
 @export var seed_scene: PackedScene
 @export var explosion_scene: PackedScene
@@ -57,12 +64,16 @@ const GLOW_PULSE_SPEED: float = 30.0
 ## Velocidade máxima (px/s) da semente; longe demais, ela cai antes.
 @export var seed_max_speed: float = 360.0
 
+## Grupo opcional das sementes de uma cuspidora invocada por chefe.
+var seed_group: StringName = &""
+
 var _phase: Phase = Phase.CLOSED
 var _timer: float = 0.0
 var _cooldown: float = 0.0
 var _facing: int = 1
 var _glow_time: float = 0.0
 var _last_target: Vector2 = Vector2.ZERO
+var _breath_phase: float = 0.0
 
 @onready var health: HealthComponent = $HealthComponent
 @onready var hurtbox: HurtboxComponent = $Hurtbox
@@ -71,6 +82,7 @@ var _last_target: Vector2 = Vector2.ZERO
 @onready var _contact: HitboxComponent = $ContactHitbox
 @onready var _sprite: Sprite2D = $Visual/Sprite
 @onready var _glow: Sprite2D = $Visual/Glow
+@onready var _glow_base: Vector2 = _glow.position
 @onready var _sight: RayCast2D = $Sight
 
 
@@ -81,6 +93,27 @@ func _ready() -> void:
 	_contact.damage = contact_damage
 	_cooldown = fire_interval * 0.5
 	_set_closed()
+
+
+func _process(delta: float) -> void:
+	_breath_phase = fposmod(_breath_phase + delta * BREATH_SPEED, TAU)
+	var breath: float = sin(_breath_phase) * BREATH_AMOUNT
+	var desired: Vector2 = Vector2.ONE
+	match _phase:
+		Phase.OPENING:
+			desired = READY_SCALE
+		Phase.WARNING:
+			var charge: float = 1.0 - clampf(_timer / maxf(warn_time, 0.01), 0.0, 1.0)
+			desired = OPEN_SCALE.lerp(READY_SCALE, charge)
+		Phase.OPEN:
+			var elapsed: float = open_time - _timer
+			var recovery: float = clampf(elapsed / maxf(spit_pose_time, 0.01), 0.0, 1.0)
+			desired = SPIT_SCALE.lerp(OPEN_SCALE, smoothstep(0.0, 1.0, recovery))
+		Phase.CLOSING:
+			desired = READY_SCALE
+	desired += Vector2(-breath * 0.5, breath)
+	_sprite.scale = _sprite.scale.lerp(desired, 1.0 - exp(-MOTION_RESPONSE * delta))
+	_glow.position = _glow_base * _sprite.scale
 
 
 func _physics_process(delta: float) -> void:
@@ -195,6 +228,8 @@ func _spit() -> void:
 	shot.fall_gravity = seed_gravity
 	shot.velocity = solve_launch(from, _last_target)
 	shot.global_position = from
+	if seed_group != &"":
+		shot.add_to_group(seed_group)
 	get_parent().add_child(shot)
 
 
@@ -213,8 +248,11 @@ func _on_damaged(_amount: int, _from_position: Vector2) -> void:
 
 
 func _on_died() -> void:
+	if is_queued_for_deletion():
+		return
+	set_physics_process(false)
 	if explosion_scene:
 		var explosion: Node2D = explosion_scene.instantiate() as Node2D
 		explosion.global_position = global_position + Vector2(0.0, mouth_offset.y)
-		get_parent().add_child(explosion)
+		get_parent().add_child.call_deferred(explosion)
 	queue_free()
