@@ -89,7 +89,15 @@ interno (chão livre, passarelas e luminárias no alto, celas com reféns ao fun
 - Visual: `reference/bosses/samurai_pig/gen/base.png` e `reference/bosses/monkey/gen/base.png`
   (128×128, olhando à direita).
 
-## 5.5 Decisões do Claude depois da revisão (o dono pode mudar)
+### 5.5 Progressão e visual (dono)
+- **Aberta desde o começo:** a porta na avenida das torres funciona já na 1ª visita; a dupla
+  pode ser o primeiro chefe (o Miguel sem Formas). A luta e as rotas obrigatórias não podem
+  exigir Forma; os 2 reféns escondidos ficam para quando o jogador voltar com Tigre/Rinoceronte.
+- **Visual próprio de delegacia:** tileset, fundo e enfeites próprios (piso e paredes de
+  delegacia, celas, viaturas, luminárias, grades), como a mina e a base aérea. Vem depois da
+  luta jogável com placeholder.
+
+## 5.6 Decisões do Claude depois da revisão (o dono pode mudar)
 - **Vencível sem reféns:** a guarda do porco abre sozinha pelas janelas (costas, de cima, logo
   depois de cada ataque); o tiro dos policiais é só um atalho. Um teste confere a vitória com 0 reféns.
 - **Apoio lê o save:** entram na arena todos os policiais com a marca de salvo no `GameState`
