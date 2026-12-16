@@ -24,6 +24,13 @@ const SPROUT_COLOR: Color = Color(0.45, 0.7, 0.45)
 const GLOW_SCALE_MIN: float = 0.85
 const GLOW_SCALE_MAX: float = 1.1
 const GLOW_PULSE_SPEED: float = 9.0
+## Deformação discreta do desenho, sem mexer na colisão nem na origem.
+const MOTION_RESPONSE: float = 16.0
+const BREATH_AMOUNT: float = 0.025
+const ATTACK_SCALE: Vector2 = Vector2(1.045, 0.96)
+const OPEN_SCALE: Vector2 = Vector2(0.985, 1.035)
+const SEED_RECOIL: float = 0.035
+const RECOIL_RECOVERY: float = 0.22
 
 @export var vine_sweep_scene: PackedScene
 @export var vine_drop_scene: PackedScene
@@ -107,8 +114,8 @@ const GLOW_PULSE_SPEED: float = 9.0
 var attacks_since_summon: int = 0
 
 var _pose: Pose = Pose.CLOSED
-var _breath_timer: float = 0.0
-var _breath_on: bool = false
+var _breath_phase: float = 0.0
+var _seed_recoil: float = 0.0
 var _glow_time: float = 0.0
 var _spitter_ids: Array[int] = []
 var _summoned_once: bool = false
@@ -119,6 +126,7 @@ var _summoned_once: bool = false
 @onready var _visual: Node2D = $Visual
 @onready var _sprite: Sprite2D = $Visual/Sprite
 @onready var _glow: Sprite2D = $Visual/Glow
+@onready var _glow_base: Vector2 = _glow.position
 @onready var _state_machine: StateMachine = $StateMachine
 @onready var _state_label: Label = $StateLabel
 
@@ -144,12 +152,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
-	if _pose != Pose.ATTACK:
-		_breath_timer -= delta
-		if _breath_timer <= 0.0:
-			_breath_timer = breath_time
-			_breath_on = not _breath_on
-			_apply_frame()
+	_update_plant_motion(delta)
 	if _glow.visible:
 		_glow_time += delta
 		var pulse: float = (sin(_glow_time * GLOW_PULSE_SPEED) + 1.0) * 0.5
@@ -273,6 +276,7 @@ func spawn_seed(world_x: float) -> SpitterSeed:
 	shot.velocity = Vector2((to.x - from.x) / time, (to.y - from.y) / time - 0.5 * seed_gravity * time)
 	shot.global_position = from
 	add_projectile(shot)
+	_seed_recoil = SEED_RECOIL
 	return shot
 
 
@@ -336,14 +340,35 @@ func _is_spot_taken(point: Vector2) -> bool:
 	return false
 
 
+## Respiração contínua e recuperação elástica, com pivô nos pés.
+## O brilho acompanha o desenho; a lógica da luta permanece independente.
+func _update_plant_motion(delta: float) -> void:
+	_breath_phase = fposmod(_breath_phase + delta * PI / maxf(breath_time, 0.01), TAU)
+	_seed_recoil = move_toward(_seed_recoil, 0.0, SEED_RECOIL * delta / RECOIL_RECOVERY)
+	var breath: float = sin(_breath_phase) * BREATH_AMOUNT
+	var desired: Vector2 = Vector2.ONE
+	match _pose:
+		Pose.ATTACK:
+			desired = ATTACK_SCALE
+		Pose.OPEN:
+			desired = OPEN_SCALE
+	if health.is_dead():
+		breath = 0.0
+		desired = Vector2.ONE
+	desired += Vector2(-breath * 0.5 + _seed_recoil, breath - _seed_recoil)
+	var weight: float = 1.0 - exp(-MOTION_RESPONSE * delta)
+	_sprite.scale = _sprite.scale.lerp(desired, weight)
+	_glow.position = _glow_base * _sprite.scale
+
+
 func _apply_frame() -> void:
 	match _pose:
 		Pose.CLOSED:
-			_sprite.frame = FRAME_CLOSED + (1 if _breath_on else 0)
+			_sprite.frame = FRAME_CLOSED
 		Pose.ATTACK:
 			_sprite.frame = FRAME_ATTACK
 		Pose.OPEN:
-			_sprite.frame = FRAME_OPEN + (1 if _breath_on else 0)
+			_sprite.frame = FRAME_OPEN
 
 
 func _on_hit_blocked(hitbox: HitboxComponent) -> void:
