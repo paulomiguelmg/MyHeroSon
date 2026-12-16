@@ -110,7 +110,7 @@ var _pose: Pose = Pose.CLOSED
 var _breath_timer: float = 0.0
 var _breath_on: bool = false
 var _glow_time: float = 0.0
-var _spitters: Array[Node2D] = []
+var _spitter_ids: Array[int] = []
 var _summoned_once: bool = false
 
 @onready var hurtbox: HurtboxComponent = $Hurtbox
@@ -158,7 +158,8 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_state_machine.physics_update(delta)
-	_spitters = _spitters.filter(func(s: Node2D) -> bool: return is_instance_valid(s))
+	# IDs não mantêm referências a nós que já foram liberados.
+	_spitter_ids = _spitter_ids.filter(func(id: int) -> bool: return is_instance_id_valid(id))
 
 
 func set_facing(direction: int) -> void:
@@ -277,13 +278,15 @@ func spawn_seed(world_x: float) -> SpitterSeed:
 
 ## Furiosa, com vaga e na hora de invocar de novo?
 func wants_summon() -> bool:
-	if not is_enraged() or spitter_scene == null or get_spitter_count() >= max_spitters:
+	if health.is_dead() or not is_enraged() or spitter_scene == null or get_spitter_count() >= max_spitters:
 		return false
 	return not _summoned_once or attacks_since_summon >= summon_every
 
 
 ## Faz brotar cuspidoras (até o limite de vivas). Devolve quantas nasceram.
 func summon_spitters() -> int:
+	if health.is_dead():
+		return 0
 	_summoned_once = true
 	attacks_since_summon = 0
 	var born: int = 0
@@ -293,10 +296,11 @@ func summon_spitters() -> int:
 		var point: Vector2 = to_world_point(Vector2(distance, 0.0))
 		if _is_spot_taken(point):
 			continue
-		var spitter: Node2D = spitter_scene.instantiate() as Node2D
+		var spitter: JungleSpitter = spitter_scene.instantiate() as JungleSpitter
 		spitter.global_position = point
 		get_parent().add_child(spitter)
-		_spitters.append(spitter)
+		spitter.seed_group = PROJECTILE_GROUP
+		_spitter_ids.append(spitter.get_instance_id())
 		spawn_sparks(point + Vector2(0.0, -4.0), Vector2.UP, SPROUT_COLOR, 14)
 		born += 1
 	return born
@@ -304,27 +308,30 @@ func summon_spitters() -> int:
 
 func get_spitter_count() -> int:
 	var alive: int = 0
-	for s: Node2D in _spitters:
-		if is_instance_valid(s) and not s.is_queued_for_deletion():
+	for id: int in _spitter_ids:
+		var s: JungleSpitter = instance_from_id(id) as JungleSpitter if is_instance_id_valid(id) else null
+		if is_instance_valid(s) and not s.is_queued_for_deletion() and not s.health.is_dead():
 			alive += 1
 	return alive
 
 
 ## As cuspidoras dela morrem junto (com um estouro).
 func clear_spitters() -> void:
-	for s: Node2D in _spitters:
-		if is_instance_valid(s):
-			_spawn_explosion(s.global_position + Vector2(0.0, -24.0), defeat_explosion_radius)
+	for id: int in _spitter_ids:
+		var s: JungleSpitter = instance_from_id(id) as JungleSpitter if is_instance_id_valid(id) else null
+		if is_instance_valid(s) and not s.is_queued_for_deletion():
+			_spawn_explosion.call_deferred(s.global_position + Vector2(0.0, -24.0), defeat_explosion_radius)
 			s.queue_free()
-	_spitters.clear()
+	_spitter_ids.clear()
 
 
 func _is_spot_taken(point: Vector2) -> bool:
 	# não nasce em cima do herói
 	if target and absf(target.global_position.x - point.x) < spawn_clearance:
 		return true
-	for s: Node2D in _spitters:
-		if is_instance_valid(s) and absf(s.global_position.x - point.x) < spawn_clearance:
+	for id: int in _spitter_ids:
+		var s: JungleSpitter = instance_from_id(id) as JungleSpitter if is_instance_id_valid(id) else null
+		if is_instance_valid(s) and not s.is_queued_for_deletion() and absf(s.global_position.x - point.x) < spawn_clearance:
 			return true
 	return false
 
