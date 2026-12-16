@@ -18,6 +18,10 @@ signal fired(level: int)
 const SMALL_SHOT_GROUP: StringName = &"player_small_shot"
 ## Nível da carga máxima (o tiro grande, ou a revoada do Morcego).
 const MAX_CHARGE_LEVEL: int = 2
+## Clarão e impacto exclusivos da carga máxima do canhão padrão.
+const CHARGED_BURST_SCENE: PackedScene = preload("res://entities/effects/charged_burst.tscn")
+const MEDIUM_FLASH_SCALE: float = 1.5
+const LARGE_FLASH_SCALE: float = 0.8
 ## Animação do sprite do tiro para cada nível.
 const SHOT_ANIMATIONS: Array[StringName] = [&"small", &"medium", &"large"]
 ## Quantas faíscas giram em volta durante a carga.
@@ -155,7 +159,7 @@ func _fire(level: int) -> void:
 		for i: int in maxi(count, 1):
 			var t: float = 0.5 if count < 2 else float(i) / (count - 1)
 			_spawn_shot(data, level, muzzle, lerpf(-spread, spread, t) * 0.5)
-	_spawn_muzzle_flash(data, muzzle)
+	_spawn_muzzle_flash(data, muzzle, level)
 	if level < data.shot_sounds.size() and data.shot_sounds[level] != &"":
 		Audio.play(data.shot_sounds[level])
 	fired.emit(level)
@@ -185,6 +189,8 @@ func _spawn_shot(data: BusterData, level: int, muzzle: Vector2, angle: float = 0
 		shot.rotation = radians
 	shot.speed = data.shot_speed[level]
 	shot.pierce = level >= data.pierce_level
+	if data == _default_data and level == MAX_CHARGE_LEVEL:
+		shot.impact_scene = CHARGED_BURST_SCENE
 	shot.global_position = player.global_position + muzzle
 	if level == 0:
 		shot.add_to_group(SMALL_SHOT_GROUP)
@@ -210,10 +216,18 @@ func _release_swarm(data: BusterData, muzzle: Vector2) -> void:
 
 
 ## O clarão é filho do canhão, então acompanha o herói enquanto some.
-func _spawn_muzzle_flash(data: BusterData, muzzle: Vector2) -> void:
-	if data.muzzle_flash_scene == null:
+func _spawn_muzzle_flash(data: BusterData, muzzle: Vector2, level: int) -> void:
+	var scene: PackedScene = data.muzzle_flash_scene
+	if data == _default_data and level == MAX_CHARGE_LEVEL:
+		scene = CHARGED_BURST_SCENE
+	if scene == null:
 		return
-	var flash: OneShotEffect = data.muzzle_flash_scene.instantiate() as OneShotEffect
+	var flash: OneShotEffect = scene.instantiate() as OneShotEffect
+	if data == _default_data:
+		if level == MAX_CHARGE_LEVEL:
+			flash.scale = Vector2.ONE * LARGE_FLASH_SCALE
+		elif level == 1:
+			flash.scale = Vector2.ONE * MEDIUM_FLASH_SCALE
 	flash.position = muzzle
 	flash.face(player.facing)
 	add_child(flash)
