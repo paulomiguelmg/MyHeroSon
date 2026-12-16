@@ -68,6 +68,7 @@ func _run() -> void:
 	_pig.auto_attack = false
 
 	await _test_guard()
+	await _test_real_shots()
 	await _test_iai_hits_floor()
 	await _test_iai_misses_step()
 	await _test_overhead()
@@ -114,6 +115,36 @@ func _test_guard() -> void:
 	await _hit_pig(1)
 	_check(_pig.health.current_health < before, "guarda: tiro pelas costas tira vida")
 	_pig.health.set_current(_pig.health.max_health)
+
+
+## Tiros de verdade do herói: do chão, de frente, batem na guarda; pulando
+## (de cima, na cabeça e ombros), entram.
+func _test_real_shots() -> void:
+	await _reset_pig(Vector2(440, FLOOR_Y), -1)
+	_place_player(Vector2(340, FLOOR_Y), 1)
+	_go(&"Guard")
+	await _wait_player_ready()
+	_check(_pig.guarding, "tiro real: o porco está em guarda")
+	var before: int = _pig.health.current_health
+	var blocked_before: int = _blocked_count
+	await _shoot_and_wait()
+	_check(_pig.health.current_health == before and _blocked_count > blocked_before,
+		"tiro real: do chão, de frente, o tiro bate na guarda")
+	# pulando: o herói no ar com os pés ~50 px acima do chão
+	before = _pig.health.current_health
+	_place_player(Vector2(340, FLOOR_Y - 50.0), 1)
+	await _shoot_and_wait()
+	_check(_pig.health.current_health < before,
+		"tiro real: pulando (de cima), o tiro entra mesmo com a guarda (%d -> %d)" % [before, _pig.health.current_health])
+	_pig.health.set_current(_pig.health.max_health)
+
+
+## Aperta o tiro por um quadro e espera o tiro chegar.
+func _shoot_and_wait() -> void:
+	Input.action_press(&"shoot")
+	await _frames(1)
+	Input.action_release(&"shoot")
+	await _frames(30)
 
 
 ## Corte relâmpago: aviso longo (brilho na lâmina) e atravessa a arena rente

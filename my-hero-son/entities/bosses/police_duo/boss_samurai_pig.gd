@@ -50,9 +50,10 @@ const DUST_COLOR: Color = Color(0.55, 0.57, 0.65)
 @export_group("Guarda")
 ## Janela (s) de guarda aberta depois de cada ataque.
 @export var guard_open_time: float = 1.0
-## A guarda cobre do chão até esta altura (px); golpes acima dela (de cima)
-## entram.
-@export var guard_cover_height: float = 104.0
+## A guarda cobre do chão até esta altura (px); golpes acima dela (cabeça e
+## ombros: tiro pulando, golpe no ar) entram. O corpo tem 104 px: do chão o
+## tiro do herói (boca a ~35 px dos pés) bate na guarda; pulando, entra.
+@export var guard_cover_height: float = 68.0
 
 @export_group("Corte relâmpago")
 ## Aviso (s): em guarda, com a lâmina brilhando.
