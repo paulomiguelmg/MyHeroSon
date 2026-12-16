@@ -1,7 +1,7 @@
 extends Node
 
-## Teste automático da arena da dupla (Central da Polícia) e do Porco samurai
-## (roda sem tela):
+## Teste automático da arena da dupla (Central da Polícia), do Porco samurai
+## e do Macaco ninja (roda sem tela):
 ##   godot --headless --path my-hero-son res://tests/test_boss_duo.tscn
 ## Mostra PASSOU/FALHOU de cada item e sai com código 1 se algo falhar.
 
@@ -18,12 +18,19 @@ const PERCH_XS: Array[float] = [96.0, 320.0, 544.0]
 ## Ponto do golpe de teste em relação aos pés do porco (altura do peito).
 const HIT_HEIGHT: float = 56.0
 const HIT_SIDE_DISTANCE: float = 24.0
+## Altura do peito do herói (mira das kunais) e da boca do tiro (aprox.).
+const CHEST_HEIGHT: float = 26.0
+const SHOT_HEIGHT: float = 35.0
+## Viga do meio (índice em `perches`).
+const MID_PERCH: int = 1
 
 var _failures: int = 0
 var _arena: BossArena
 var _player: Player
 var _pig: BossSamuraiPig
 var _machine: StateMachine
+var _monkey: BossNinjaMonkey
+var _monkey_machine: StateMachine
 var _blocked_count: int = 0
 
 
@@ -34,6 +41,12 @@ func _ready() -> void:
 	_player = _arena.player
 	_pig = _arena.boss as BossSamuraiPig
 	_machine = _pig.get_node("StateMachine") as StateMachine
+	if not _arena.extra_bosses.is_empty():
+		_monkey = _arena.extra_bosses[0] as BossNinjaMonkey
+	if _monkey:
+		# o macaco só ataca quando o teste mandar
+		_monkey.auto_attack = false
+		_monkey_machine = _monkey.get_node("StateMachine") as StateMachine
 	await _run()
 	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -75,6 +88,7 @@ func _run() -> void:
 	await _test_open_window()
 	await _test_break_guard()
 	await _test_duel()
+	await _test_monkey()
 	await _test_victory()
 
 
@@ -300,7 +314,8 @@ func _test_duel() -> void:
 	_check(not _pig.guarding, "duelo: de volta ao parado, ainda sem guarda")
 
 
-## Vitória (só o porco nesta etapa): a arena grava e mostra a saída.
+## Vitória da dupla: derrubar só o porco não abre nem grava; derrubar o
+## macaco também abre a arena e grava os dois.
 func _test_victory() -> void:
 	_pig.health.set_current(1)
 	await _frames(6)
@@ -313,8 +328,298 @@ func _test_victory() -> void:
 			break
 		await _frames(1)
 	_check(not is_instance_valid(_pig), "o porco some depois da derrota")
-	_check(_arena.exit_hint.visible, "vencer mostra a dica de saída")
-	_check(GameState.is_boss_defeated(&"samurai_pig"), "a arena grava a derrota do porco")
+	if _monkey == null:
+		return
+	_check(not _arena.exit_hint.visible, "só o porco caiu: a arena continua fechada")
+	_check(not GameState.is_boss_defeated(&"samurai_pig"), "só o porco caiu: nada gravado ainda")
+	_check(_monkey.has_katana, "o porco caiu: o macaco pega a katana")
+	await _snap_monkey(MID_PERCH)
+	_monkey.health.set_current(1)
+	await _frames(6)
+	await _hit_monkey()
+	_check(_monkey_state() == &"Dead", "o macaco cai com a vida zerada")
+	_check(not _monkey.hanging, "derrotado, o macaco solta da viga")
+	for f: int in 400:
+		if not is_instance_valid(_monkey):
+			break
+		await _frames(1)
+	_check(not is_instance_valid(_monkey), "o macaco some depois da derrota")
+	_check(_arena.exit_hint.visible, "vencer a dupla mostra a dica de saída")
+	_check(GameState.is_boss_defeated(&"samurai_pig") and GameState.is_boss_defeated(&"ninja_monkey"),
+		"a arena grava a derrota dos dois")
+
+
+## Macaco ninja: dados, vigas, hurtbox de baixo, kunais, voadora, chuva e katana.
+func _test_monkey() -> void:
+	_check(_monkey != null, "o segundo chefe da arena é o Macaco ninja")
+	if _monkey == null:
+		return
+	_check(_monkey.boss_id == &"ninja_monkey", "boss_id do macaco é ninja_monkey")
+	_check(_monkey.display_name == "MACACO NINJA", "nome na HUD: MACACO NINJA")
+	_check(_monkey.health.max_health == 20, "o macaco tem 20 de vida")
+	_check(not _monkey.persist_defeat, "o macaco não grava a derrota sozinho")
+	_check(_monkey.contact_damage == 0, "encostar no macaco não machuca")
+	var perch_xs: Array[float] = []
+	for perch: Vector2 in _monkey.perches:
+		perch_xs.append(perch.x)
+	_check(perch_xs == PERCH_XS, "o macaco lê as 3 vigas da arena (%s)" % str(perch_xs))
+	_check(_monkey_state() == &"Perch", "depois da apresentação o macaco fica na viga")
+	await _test_monkey_perched()
+	await _test_monkey_hurtbox()
+	await _test_kunai_fan()
+	await _test_kunai_wall()
+	await _test_dive()
+	await _test_kunai_rain()
+	await _test_katana()
+
+
+## Na viga: pendurado, sem gravidade.
+func _test_monkey_perched() -> void:
+	await _snap_monkey(MID_PERCH)
+	var y0: float = _monkey.global_position.y
+	await _frames(30)
+	_check(_monkey.hanging, "viga: o macaco fica pendurado")
+	_check(absf(_monkey.global_position.y - y0) < 0.5, "viga: sem gravidade (y %.1f -> %.1f)" % [y0, _monkey.global_position.y])
+	_check(absf(_monkey.global_position.x - PERCH_XS[MID_PERCH]) < 0.5, "viga: preso na viga do meio")
+
+
+## Pendurado, só o tiro do degrau (ou pulando) pega; no chão, qualquer tiro.
+func _test_monkey_hurtbox() -> void:
+	await _snap_monkey(MID_PERCH)
+	var rect: Rect2 = _monkey_hurt_rect()
+	_check(rect.end.y < FLOOR_Y - SHOT_HEIGHT - 8.0,
+		"viga: o tiro do chão passa por baixo do macaco (hurtbox até y %.0f)" % rect.end.y)
+	_check(rect.position.y < STEP_Y - SHOT_HEIGHT and rect.end.y > STEP_Y - SHOT_HEIGHT,
+		"viga: a altura do tiro do degrau pega o macaco")
+	# tiros de verdade: do chão não pega, do degrau pega
+	var before: int = _monkey.health.current_health
+	_place_player(Vector2(STEP_X, FLOOR_Y), 1)
+	await _wait_player_ready()
+	await _shoot_and_wait()
+	_check(_monkey.health.current_health == before, "viga: tiro real do chão não acerta o macaco")
+	_place_player(Vector2(STEP_X, STEP_Y), 1)
+	await _wait_player_ready()
+	await _shoot_and_wait()
+	_check(_monkey.health.current_health < before,
+		"viga: tiro real do degrau acerta o macaco (%d -> %d)" % [before, _monkey.health.current_health])
+	_monkey.health.set_current(_monkey.health.max_health)
+
+
+## Leque de kunais mirado no peito do herói, com o olho aceso antes.
+func _test_kunai_fan() -> void:
+	_clear_projectiles()
+	await _snap_monkey(MID_PERCH)
+	_place_player(Vector2(200, FLOOR_Y), 1)
+	await _wait_player_ready()
+	_player.get_health().invulnerable = true
+	var chest: Vector2 = _player.global_position + Vector2(0.0, -CHEST_HEIGHT)
+	_monkey.start_attack(&"kunai")
+	_check(_monkey_state() == &"Kunai", "kunai: start_attack(kunai) entra no ataque")
+	_check(_monkey.is_attacking(), "kunai: is_attacking() durante o ataque")
+	await _frames(1)
+	_check(_count_glints() > 0, "kunai: brilho no olho")
+	var warn_frames: int = 1
+	var eye_always_lit: bool = true
+	while _kunais().is_empty() and warn_frames < 120:
+		eye_always_lit = eye_always_lit and _monkey.eye_lit
+		await _frames(1)
+		warn_frames += 1
+	var kunais: Array = _kunais()
+	_check(eye_always_lit, "kunai: o olho fica aceso até o arremesso")
+	_check(warn_frames / 60.0 >= _monkey.kunai_warn_time - 1.0 / 60.0 and _monkey.kunai_warn_time >= 0.45,
+		"kunai: olho acende pelo menos 0,45 s antes (%.2f s)" % (warn_frames / 60.0))
+	_check(kunais.size() == _monkey.kunai_count and _monkey.kunai_count == 3, "kunai: leque de 3 (%d)" % kunais.size())
+	if kunais.size() == 3:
+		kunais.sort_custom(func(a: Kunai, b: Kunai) -> bool: return a.aim_direction.angle() < b.aim_direction.angle())
+		var middle: Kunai = kunais[1]
+		var to_chest: Vector2 = chest - middle.global_position
+		var miss: float = absf(middle.aim_direction.normalized().cross(to_chest))
+		_check(miss <= 12.0 and middle.aim_direction.dot(to_chest) > 0.0,
+			"kunai: a do meio passa a %.1f px do peito do herói" % miss)
+		var gap: float = rad_to_deg(absf((kunais[2] as Kunai).aim_direction.angle() - middle.aim_direction.angle()))
+		_check(absf(gap - _monkey.kunai_spread_deg) < 0.5, "kunai: leque abre %.1f° entre kunais" % gap)
+		_check(middle.hitbox.damage == _monkey.kunai_damage, "kunai: dano %d" % middle.hitbox.damage)
+		_check(middle.is_in_group(Boss.PROJECTILE_GROUP), "kunai: no grupo dos projéteis do chefe")
+	await _wait_monkey_state(&"Perch", 180)
+	_check(not _monkey.eye_lit and not _monkey.is_attacking(), "kunai: volta à viga com o olho apagado")
+	_player.get_health().invulnerable = false
+	_clear_projectiles()
+
+
+## Kunai que bate na parede finca e some em 0,6 s.
+func _test_kunai_wall() -> void:
+	var kunai: Kunai = (_monkey.kunai_scene.instantiate() as Kunai)
+	kunai.aim_direction = Vector2.LEFT
+	kunai.rotation = PI
+	kunai.global_position = Vector2(60, 120)
+	_arena.add_child(kunai)
+	var frames: int = 0
+	while is_instance_valid(kunai) and not kunai.is_stuck() and frames < 60:
+		await _frames(1)
+		frames += 1
+	_check(is_instance_valid(kunai) and kunai.is_stuck(), "kunai: finca na parede")
+	if not is_instance_valid(kunai):
+		return
+	_check(not kunai.hitbox.active, "kunai: fincada não machuca")
+	frames = 0
+	while is_instance_valid(kunai) and frames < 90:
+		await _frames(1)
+		frames += 1
+	_check(not is_instance_valid(kunai) and frames <= int(0.6 * 60.0) + 3,
+		"kunai: some %.2f s depois de fincar" % (frames / 60.0))
+
+
+## Voadora: despenca perto do herói e fica `landed_time` no chão (janela).
+func _test_dive() -> void:
+	await _snap_monkey(MID_PERCH)
+	var hero_x: float = 260.0
+	_place_player(Vector2(hero_x, FLOOR_Y), 1)
+	await _wait_player_ready()
+	var before: int = _player.get_health().current_health
+	_monkey.start_attack(&"dive")
+	_check(_monkey_state() == &"Dive", "voadora: start_attack(dive) entra no ataque")
+	await _wait_monkey_state(&"Landed", 240)
+	_check(_monkey_state() == &"Landed", "voadora: o macaco pousa")
+	_check(_monkey.is_on_floor() and absf(_monkey.global_position.y - FLOOR_Y) < 1.0,
+		"voadora: de pé no chão (y = %.0f)" % _monkey.global_position.y)
+	_check(absf(_monkey.global_position.x - hero_x) <= 24.0,
+		"voadora: cai perto do herói (%.0f x %.0f)" % [_monkey.global_position.x, hero_x])
+	_check(_player.get_health().current_health <= before - _monkey.dive_damage,
+		"voadora: cair em cima do herói machuca (%d -> %d)" % [before, _player.get_health().current_health])
+	_check(not _monkey.hanging, "voadora: no chão não está pendurado")
+	var rect: Rect2 = _monkey_hurt_rect()
+	_check(rect.has_point(Vector2(_monkey.global_position.x, FLOOR_Y - SHOT_HEIGHT)),
+		"no chão: o tiro do chão pega o macaco")
+	var landed_frames: int = 0
+	while _monkey_state() == &"Landed" and landed_frames < 240:
+		await _frames(1)
+		landed_frames += 1
+	_check(absf(landed_frames / 60.0 - _monkey.landed_time) <= 0.05,
+		"voadora: fica %.2f s no chão (%.2f s)" % [_monkey.landed_time, landed_frames / 60.0])
+	await _wait_monkey_state(&"Perch", 180)
+	_check(_monkey_state() == &"Perch" and _monkey.hanging, "voadora: volta para uma viga")
+
+
+## Chuva de kunais: marca nos degraus antes; acerta quem está no degrau e não
+## quem está no chão longe deles.
+func _test_kunai_rain() -> void:
+	_clear_projectiles()
+	await _snap_monkey(MID_PERCH)
+	_place_player(Vector2(STEP_X, STEP_Y), 1)
+	await _wait_player_ready()
+	var before: int = _player.get_health().current_health
+	_monkey.start_attack(&"kunai_rain")
+	_check(_monkey_state() == &"KunaiRain", "chuva: start_attack(kunai_rain) entra no ataque")
+	var mark_frame: int = -1
+	var kunai_frame: int = -1
+	var xs: Array[float] = []
+	for f: int in 240:
+		await _frames(1)
+		if mark_frame < 0 and not _marks().is_empty():
+			mark_frame = f
+		if kunai_frame < 0 and not _kunais().is_empty():
+			kunai_frame = f
+			for kunai: Node in _kunais():
+				xs.append((kunai as Kunai).global_position.x)
+		if _monkey_state() == &"Perch":
+			break
+	_check(mark_frame >= 0 and kunai_frame >= 0, "chuva: marcas e kunais aparecem")
+	_check(kunai_frame - mark_frame >= int(0.5 * 60.0) - 1,
+		"chuva: marca %.2f s antes das kunais" % ((kunai_frame - mark_frame) / 60.0))
+	_check(xs.size() == _monkey.rain_count, "chuva: %d kunais (%d)" % [_monkey.rain_count, xs.size()])
+	var on_steps: bool = true
+	for x: float in xs:
+		on_steps = on_steps and (absf(x - 176.0) <= 40.5 or absf(x - 464.0) <= 40.5)
+	_check(on_steps, "chuva: as kunais caem em cima dos degraus (%s)" % str(xs))
+	await _frames(40)
+	_check(_player.get_health().current_health < before,
+		"chuva: acerta quem está no degrau (%d -> %d)" % [before, _player.get_health().current_health])
+	_clear_projectiles()
+	await _wait_monkey_state(&"Perch", 120)
+	# agora no chão, longe dos degraus
+	_place_player(Vector2(320, FLOOR_Y), 1)
+	await _wait_player_ready()
+	before = _player.get_health().current_health
+	_monkey.start_attack(&"kunai_rain")
+	for f: int in 180:
+		await _frames(1)
+		if _monkey_state() == &"Perch":
+			break
+	await _frames(40)
+	_check(_player.get_health().current_health == before, "chuva: no chão longe dos degraus não acerta")
+	_clear_projectiles()
+
+
+## Katana (o porco caiu): a voadora vira corte ao pousar e ele troca de viga mais rápido.
+func _test_katana() -> void:
+	await _snap_monkey(MID_PERCH)
+	var normal_swing: float = _monkey.get_swing_duration()
+	_monkey.on_partner_defeated()
+	_check(_monkey.has_katana, "katana: o macaco pega a katana")
+	_check(absf(_monkey.get_swing_duration() - normal_swing / _monkey.katana_speed_multiplier) < 0.01,
+		"katana: troca de viga %.1fx mais rápido" % _monkey.katana_speed_multiplier)
+	_place_player(Vector2(260, FLOOR_Y), 1)
+	await _wait_player_ready()
+	_player.get_health().invulnerable = true
+	_monkey.start_attack(&"dive")
+	var slashed: bool = false
+	for f: int in 240:
+		await _frames(1)
+		slashed = slashed or (_monkey.katana_hitbox.active and _monkey.katana_hitbox.damage == 3)
+		if _monkey_state() == &"Landed" and f > 0 and slashed:
+			break
+	_check(slashed, "katana: a voadora vira corte ao pousar (dano 3)")
+	_player.get_health().invulnerable = false
+	await _wait_monkey_state(&"Perch", 240)
+
+
+func _snap_monkey(index: int) -> void:
+	_monkey.snap_to_perch(index)
+	await _frames(2)
+
+
+func _hit_monkey() -> void:
+	var hitbox := HitboxComponent.new()
+	hitbox.damage = 1
+	hitbox.active = false
+	_arena.add_child(hitbox)
+	hitbox.global_position = _monkey_hurt_rect().get_center()
+	_monkey.get_hurtbox().receive_hit(hitbox)
+	hitbox.queue_free()
+	await _frames(6)
+
+
+## Retângulo (mundo) da hurtbox do macaco.
+func _monkey_hurt_rect() -> Rect2:
+	var shape_node: CollisionShape2D = _monkey.get_hurtbox().get_node("CollisionShape2D") as CollisionShape2D
+	var size: Vector2 = (shape_node.shape as RectangleShape2D).size
+	return Rect2(shape_node.global_position - size / 2.0, size)
+
+
+func _monkey_state() -> StringName:
+	return _monkey_machine.current_state.name
+
+
+func _wait_monkey_state(state: StringName, max_frames: int) -> void:
+	for f: int in max_frames:
+		if is_instance_valid(_monkey) and _monkey_state() == state:
+			return
+		await _frames(1)
+
+
+func _kunais() -> Array:
+	return get_tree().get_nodes_in_group(Boss.PROJECTILE_GROUP).filter(
+		func(n: Node) -> bool: return n is Kunai and not n.is_queued_for_deletion())
+
+
+func _marks() -> Array:
+	return get_tree().get_nodes_in_group(Boss.PROJECTILE_GROUP).filter(
+		func(n: Node) -> bool: return n is KunaiMark and not n.is_queued_for_deletion())
+
+
+func _clear_projectiles() -> void:
+	for node: Node in get_tree().get_nodes_in_group(Boss.PROJECTILE_GROUP):
+		node.queue_free()
 
 
 ## Bate no porco com um golpe de 1 de dano vindo de `side` (1 = direita do

@@ -32,6 +32,8 @@ extends Room
 
 var _bosses: Array[Boss] = []
 var _alive: Array[Boss] = []
+## Chefes que caíram e só gravam quando o último cair (id e Forma de prêmio).
+var _to_save: Array[Dictionary] = []
 
 @onready var _camera: Camera2D = player.get_node("Camera2D") as Camera2D
 
@@ -99,14 +101,16 @@ func _is_all_defeated() -> bool:
 ## Um chefe caiu: avisa os vivos; quando o último cai, grava todos e abre.
 func _on_boss_down(fallen: Boss) -> void:
 	_alive.erase(fallen)
+	# guarda o que gravar agora: o chefe some (queue_free) logo depois do sinal
+	if not fallen.persist_defeat:
+		_to_save.append({"id": fallen.boss_id, "form": fallen.reward_form})
 	for survivor: Boss in _alive:
 		survivor.on_partner_defeated()
 	if not _alive.is_empty():
 		return
-	for each: Boss in _bosses:
-		if not each.persist_defeat:
-			GameState.mark_boss_defeated(each.boss_id)
-			GameState.unlock_form(each.reward_form)
+	for record: Dictionary in _to_save:
+		GameState.mark_boss_defeated(record["id"])
+		GameState.unlock_form(record["form"])
 	GameState.autosave()
 	_open_exit()
 

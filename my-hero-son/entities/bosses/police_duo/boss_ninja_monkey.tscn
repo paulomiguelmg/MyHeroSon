@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/police_duo/boss_ninja_monkey.gd" id="1_boss"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ninja_monkey/ninja_monkey_base.png" id="2_base"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="3_health"]
+[ext_resource type="Script" path="res://components/hurtbox_component.gd" id="4_hurtbox"]
+[ext_resource type="Script" path="res://components/hitbox_component.gd" id="5_hitbox"]
+[ext_resource type="Script" path="res://components/state_machine.gd" id="6_sm"]
+[ext_resource type="Script" path="res://entities/bosses/police_duo/states/monkey_intro.gd" id="7_intro"]
+[ext_resource type="Script" path="res://entities/bosses/police_duo/states/monkey_perch.gd" id="8_perch"]
+[ext_resource type="Script" path="res://entities/bosses/police_duo/states/monkey_swing.gd" id="9_swing"]
+[ext_resource type="Script" path="res://entities/bosses/police_duo/states/monkey_kunai.gd" id="10_kunai"]
+[ext_resource type="Script" path="res://entities/bosses/police_duo/states/monkey_dive.gd" id="11_dive"]
+[ext_resource type="Script" path="res://entities/bosses/police_duo/states/monkey_landed.gd" id="12_landed"]
+[ext_resource type="Script" path="res://entities/bosses/police_duo/states/monkey_kunai_rain.gd" id="13_rain"]
+[ext_resource type="Script" path="res://entities/bosses/police_duo/states/monkey_dead.gd" id="14_dead"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(32, 80)
+
+[sub_resource type="RectangleShape2D" id="Shape_hurt"]
+size = Vector2(36, 92)
+
+[sub_resource type="RectangleShape2D" id="Shape_contact"]
+size = Vector2(32, 80)
+
+[sub_resource type="RectangleShape2D" id="Shape_katana"]
+size = Vector2(64, 32)
+
+[node name="BossNinjaMonkey" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_boss")
+boss_id = &"ninja_monkey"
+display_name = "MACACO NINJA"
+persist_defeat = false
+defeat_area = Rect2(-28, -92, 56, 84)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -40)
+shape = SubResource("Shape_body")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Sprite" type="Sprite2D" parent="Visual"]
+position = Vector2(-10, -52)
+texture = ExtResource("2_base")
+
+[node name="Eye" type="ColorRect" parent="Visual"]
+offset_left = 14.0
+offset_top = -83.0
+offset_right = 19.0
+offset_bottom = -79.0
+mouse_filter = 2
+color = Color(1, 0.35, 0.3, 1)
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("3_health")
+max_health = 20
+invincibility_time = 0.06
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("4_hurtbox")
+health = NodePath("../HealthComponent")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -46)
+shape = SubResource("Shape_hurt")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("5_hitbox")
+damage = 0
+continuous = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+position = Vector2(0, -40)
+shape = SubResource("Shape_contact")
+
+[node name="KatanaHitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("5_hitbox")
+damage = 3
+active = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="KatanaHitbox"]
+shape = SubResource("Shape_katana")
+
+[node name="StateLabel" type="Label" parent="."]
+offset_left = -40.0
+offset_top = -120.0
+offset_right = 40.0
+offset_bottom = -109.0
+theme_override_font_sizes/font_size = 8
+text = "Intro"
+horizontal_alignment = 1
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("6_sm")
+initial_state = NodePath("Intro")
+
+[node name="Intro" type="Node" parent="StateMachine"]
+script = ExtResource("7_intro")
+
+[node name="Perch" type="Node" parent="StateMachine"]
+script = ExtResource("8_perch")
+
+[node name="Swing" type="Node" parent="StateMachine"]
+script = ExtResource("9_swing")
+
+[node name="Kunai" type="Node" parent="StateMachine"]
+script = ExtResource("10_kunai")
+
+[node name="Dive" type="Node" parent="StateMachine"]
+script = ExtResource("11_dive")
+
+[node name="Landed" type="Node" parent="StateMachine"]
+script = ExtResource("12_landed")
+
+[node name="KunaiRain" type="Node" parent="StateMachine"]
+script = ExtResource("13_rain")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("14_dead")

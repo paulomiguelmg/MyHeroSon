@@ -6,11 +6,13 @@
 [ext_resource type="PackedScene" path="res://entities/bosses/police_duo/boss_samurai_pig.tscn" id="4_pig"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="5_hud"]
 [ext_resource type="Script" path="res://levels/room_entry.gd" id="6_entry"]
+[ext_resource type="PackedScene" path="res://entities/bosses/police_duo/boss_ninja_monkey.tscn" id="7_monkey"]
 
-[node name="RoomBossPolice" type="Node2D" node_paths=PackedStringArray("player", "boss", "exit_hint")]
+[node name="RoomBossPolice" type="Node2D" node_paths=PackedStringArray("player", "boss", "extra_bosses", "exit_hint")]
 script = ExtResource("1_arena")
 player = NodePath("Player")
 boss = NodePath("BossSamuraiPig")
+extra_bosses = [NodePath("BossNinjaMonkey")]
 exit_hint = NodePath("ExitHint")
 fight_camera_limits = Rect2i(0, -90, 640, 360)
 open_camera_limits = Rect2i(0, -90, 640, 360)
@@ -420,6 +422,11 @@ require_form_unlocks = true
 
 [node name="BossSamuraiPig" parent="." instance=ExtResource("4_pig")]
 position = Vector2(480, 248)
+
+[node name="BossNinjaMonkey" parent="." node_paths=PackedStringArray("perch_markers", "rain_steps") instance=ExtResource("7_monkey")]
+position = Vector2(320, 46)
+perch_markers = NodePath("../Perches")
+rain_steps = NodePath("../Steps")
 
 [node name="EntryStart" type="Marker2D" parent="."]
 position = Vector2(80, 248)
