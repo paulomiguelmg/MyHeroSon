@@ -60,10 +60,12 @@ func _run() -> void:
 	await _test_drop()
 	await _test_seeds()
 	await _test_summon()
+	await _test_spitter_deaths()
 	_test_respawn()
 	await _test_victory()
 	await _close()
 	await _test_return()
+	await _test_simultaneous_death()
 
 
 func _test_start() -> void:
@@ -211,6 +213,68 @@ func _test_summon() -> void:
 	_check(_boss.scaled_time(1.0) < 1.0, "furiosa, os ataques ficam mais rápidos")
 
 
+## Mata uma invocada pela vida real e verifica a vaga após liberar o nó.
+func _test_spitter_deaths() -> void:
+	var spitter: JungleSpitter = _find_spitter()
+	_check(is_instance_valid(spitter), "há cuspidora para matar durante a luta")
+	if not is_instance_valid(spitter):
+		return
+	var before: int = _boss.get_spitter_count()
+	spitter.health.take_damage(spitter.health.max_health, spitter.global_position)
+	await _physics_frames(3)
+	_check(not is_instance_valid(spitter), "cuspidora morta foi liberada")
+	_check(_boss.get_spitter_count() == before - 1, "morte libera uma vaga de invocação")
+	_boss.summon_spitters()
+	spitter = _find_spitter()
+	_check(is_instance_valid(spitter), "há cuspidora para testar semente no ar")
+	if not is_instance_valid(spitter):
+		return
+	var shot: SpitterSeed = _launch_spitter_seed(spitter)
+	_check(is_instance_valid(shot) and not shot.is_burst(), "cuspidora lançou semente no ar")
+	spitter.health.take_damage(spitter.health.max_health, spitter.global_position)
+	await _physics_frames(3)
+	_check(not is_instance_valid(spitter), "cuspidora morre mesmo com semente no ar")
+	_check(is_instance_valid(shot), "semente continua independente da cuspidora morta")
+	_boss.summon_spitters()
+
+
+func _find_spitter() -> JungleSpitter:
+	for child: Node in _room.get_children():
+		if child is JungleSpitter and not child.is_queued_for_deletion():
+			return child as JungleSpitter
+	return null
+
+
+## Usa o lançamento real da cuspidora, sem depender do tempo da IA.
+func _launch_spitter_seed(spitter: JungleSpitter) -> SpitterSeed:
+	spitter._last_target = _player.global_position
+	spitter._spit()
+	for i: int in range(_room.get_child_count() - 1, -1, -1):
+		var child: Node = _room.get_child(i)
+		if child is SpitterSeed and not child.is_queued_for_deletion():
+			return child as SpitterSeed
+	return null
+
+
+func _test_simultaneous_death() -> void:
+	GameState.reset()
+	await _open()
+	_player.get_health().invulnerable = true
+	await _place(Vector2(TRIGGER_X, FLOOR_Y))
+	_check(await _wait_state(BossMotherState.IDLE, INTRO_TIMEOUT), "nova luta para mortes simultâneas")
+	_boss.health.set_current(_boss.health.max_health / 2)
+	_boss.summon_spitters()
+	var spitter: JungleSpitter = _find_spitter()
+	_check(is_instance_valid(spitter), "há invocada para mortes no mesmo quadro")
+	if is_instance_valid(spitter):
+		spitter.health.take_damage(spitter.health.max_health, spitter.global_position)
+		_boss.health.take_damage(_boss.health.max_health, _boss.global_position)
+		await _physics_frames(3)
+		_check(not is_instance_valid(spitter) and _boss.get_spitter_count() == 0,
+			"mortes no mesmo quadro limpam as invocadas")
+	await _close()
+
+
 func _test_respawn() -> void:
 	var arrival: RoomArrival = _room.get_respawn_arrival()
 	_check(arrival.scene_path == ROOM_PATH and arrival.entry_id == &"clearing",
@@ -220,8 +284,17 @@ func _test_respawn() -> void:
 func _test_victory() -> void:
 	_player.get_health().invulnerable = true
 	_machine.transition_to(BossMotherState.IDLE)
+	_boss.summon_spitters()
+	var spitter: JungleSpitter = _find_spitter()
+	_check(is_instance_valid(spitter), "vitória começa com cuspidora viva")
+	var shot: SpitterSeed = null
+	if is_instance_valid(spitter):
+		shot = _launch_spitter_seed(spitter)
+	_check(is_instance_valid(shot) and not shot.is_burst(), "vitória começa com semente no ar")
 	_boss.health.set_current(1)
 	_boss.health.take_damage(1, _boss.global_position)
+	await _physics_frames(3)
+	_check(not is_instance_valid(shot), "derrota da mãe remove sementes das invocadas")
 	var gone: bool = false
 	for frame: int in DEFEAT_TIMEOUT:
 		await get_tree().physics_frame
