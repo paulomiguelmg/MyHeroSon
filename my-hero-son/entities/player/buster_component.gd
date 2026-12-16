@@ -301,6 +301,20 @@ func _draw() -> void:
 		var distance: float = charge_ring_radius * (1.0 - phase)
 		var spark: Vector2 = charge_center + Vector2.from_angle(angle) * distance
 		draw_rect(Rect2(spark.round(), Vector2.ONE * CHARGE_SPARK_SIZE), color)
+	# Trilhas orbitais do reator Project Zane: apenas no canhão da Forma Base.
+	if player.form and player.form.id == &"base" and get_charge_level() > 0:
+		var level: int = get_charge_level()
+		var phase: float = _charge_time * (5.0 if level == 2 else 3.0)
+		var radius: float = charge_ring_radius + (3.0 if level == 2 else 0.0)
+		var orbit_color: Color = Color(1.0, 0.32, 0.24, 0.85)
+		for i: int in 3:
+			var angle: float = phase + TAU * float(i) / 3.0
+			draw_arc(charge_center, radius, angle, angle + 0.85, 12, orbit_color, 1.0)
+			var tip: Vector2 = (charge_center + Vector2.from_angle(angle + 0.85) * radius).round()
+			draw_rect(Rect2(tip - Vector2.ONE, Vector2(2.0, 2.0)), color)
+		if level == 2:
+			var inner: float = radius - 7.0 + sin(phase * 1.5) * 2.0
+			draw_arc(charge_center, inner, -phase, -phase + 1.35, 16, color, 2.0)
 	# Com carga pronta, um anel piscando mostra o nível.
 	if get_charge_level() > 0 and _blink_on:
 		draw_arc(charge_center, charge_ring_radius, 0.0, TAU, 24, color, 2.0)

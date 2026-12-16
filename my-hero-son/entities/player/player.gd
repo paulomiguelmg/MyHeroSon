@@ -1,6 +1,9 @@
 class_name Player
 extends CharacterBody2D
 
+## Acabamento metálico da Forma Base; o idle tem arte própria.
+const PROJECT_ZANE_MATERIAL: ShaderMaterial = preload("res://entities/player/project_zane_armor.tres")
+
 ## Jogador. Cuida do input "guardado" (jump buffer), do coyote time e da
 ## Forma atual. A lógica de cada movimento fica nos estados (pasta states/).
 ##
@@ -687,6 +690,8 @@ func _update_animation(restart: bool = false) -> void:
 	var animation: StringName = _pick_animation()
 	if not _sprite.sprite_frames.has_animation(animation):
 		return
+	# A nova armadura só afeta a Forma Base; outras Formas mantêm suas cores.
+	_sprite.material = PROJECT_ZANE_MATERIAL if form.id == &"base" and animation != &"idle" else null
 	if animation == _sprite.animation and not restart:
 		return
 	# Corrida <-> corrida atirando: continua no mesmo passo (mesmo quadro).

@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="SpriteFrames" path="res://data/forms/base_frames.tres" id="1_old"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_idle.png" id="1_old"]
 [ext_resource type="Texture2D" path="res://assets/sprites/hero/project_zane_idle.png" id="2_new"]
 
 [sub_resource type="AtlasTexture" id="Frame_0"]
@@ -33,6 +33,22 @@ animations = [{
 "loop": true,
 "name": &"idle",
 "speed": 6.0
+}]
+
+[sub_resource type="AtlasTexture" id="OldFrame_0"]
+atlas = ExtResource("1_old")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="OldFrame_1"]
+atlas = ExtResource("1_old")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="SpriteFrames" id="Frames_old"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("OldFrame_0")}, {"duration": 1.0, "texture": SubResource("OldFrame_1")}],
+"loop": true,
+"name": &"idle",
+"speed": 2.2
 }]
 
 [node name="ProjectZanePreview" type="Node2D"]
@@ -87,7 +103,7 @@ horizontal_alignment = 1
 [node name="Old" type="AnimatedSprite2D" parent="."]
 position = Vector2(175, 201)
 scale = Vector2(3, 3)
-sprite_frames = ExtResource("1_old")
+sprite_frames = SubResource("Frames_old")
 animation = &"idle"
 autoplay = "idle"
 

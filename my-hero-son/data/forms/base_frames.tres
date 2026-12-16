@@ -1,7 +1,7 @@
 [gd_resource type="SpriteFrames" format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_wall_slide.png" id="0_wall_slide"]
-[ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_idle.png" id="1_idle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/project_zane_idle.png" id="1_idle"]
 [ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_run.png" id="2_run"]
 [ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_jump.png" id="3_jump"]
 [ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_fall.png" id="4_fall"]
@@ -28,6 +28,22 @@ region = Rect2(0, 0, 64, 64)
 [sub_resource type="AtlasTexture" id="AtlasTexture_idle1"]
 atlas = ExtResource("1_idle")
 region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle2"]
+atlas = ExtResource("1_idle")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle3"]
+atlas = ExtResource("1_idle")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle4"]
+atlas = ExtResource("1_idle")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle5"]
+atlas = ExtResource("1_idle")
+region = Rect2(320, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_run0"]
 atlas = ExtResource("2_run")
@@ -294,10 +310,22 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_idle1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle5")
 }],
 "loop": true,
 "name": &"idle",
-"speed": 2.2
+"speed": 6.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -326,7 +354,7 @@ animations = [{
 }],
 "loop": true,
 "name": &"run",
-"speed": 14.0
+"speed": 15.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -444,7 +472,7 @@ animations = [{
 }],
 "loop": true,
 "name": &"shoot_run",
-"speed": 14.0
+"speed": 15.0
 }, {
 "frames": [{
 "duration": 1.0,
