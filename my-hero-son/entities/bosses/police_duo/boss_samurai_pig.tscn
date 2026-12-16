@@ -1,0 +1,115 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/police_duo/boss_samurai_pig.gd" id="1_boss"]
+[ext_resource type="Texture2D" path="res://assets/sprites/samurai_pig/samurai_pig_base.png" id="2_base"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="3_health"]
+[ext_resource type="Script" path="res://entities/bosses/police_duo/guard_hurtbox.gd" id="4_hurtbox"]
+[ext_resource type="Script" path="res://components/hitbox_component.gd" id="5_hitbox"]
+[ext_resource type="Script" path="res://components/state_machine.gd" id="6_sm"]
+[ext_resource type="Script" path="res://entities/bosses/police_duo/states/pig_intro.gd" id="7_intro"]
+[ext_resource type="Script" path="res://entities/bosses/police_duo/states/pig_idle.gd" id="8_idle"]
+[ext_resource type="Script" path="res://entities/bosses/police_duo/states/pig_guard.gd" id="9_guard"]
+[ext_resource type="Script" path="res://entities/bosses/police_duo/states/pig_iai.gd" id="10_iai"]
+[ext_resource type="Script" path="res://entities/bosses/police_duo/states/pig_overhead.gd" id="11_overhead"]
+[ext_resource type="Script" path="res://entities/bosses/police_duo/states/pig_dead.gd" id="12_dead"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(56, 104)
+
+[sub_resource type="RectangleShape2D" id="Shape_hurt"]
+size = Vector2(56, 104)
+
+[sub_resource type="RectangleShape2D" id="Shape_contact"]
+size = Vector2(48, 96)
+
+[sub_resource type="RectangleShape2D" id="Shape_slash"]
+size = Vector2(80, 56)
+
+[node name="BossSamuraiPig" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_boss")
+boss_id = &"samurai_pig"
+display_name = "PORCO SAMURAI"
+persist_defeat = false
+defeat_area = Rect2(-40, -110, 80, 100)
+defeat_explosion_radius = 18.0
+defeat_final_radius = 44.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -52)
+shape = SubResource("Shape_body")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Sprite" type="Sprite2D" parent="Visual"]
+position = Vector2(6, -61)
+texture = ExtResource("2_base")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("3_health")
+max_health = 32
+invincibility_time = 0.06
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("4_hurtbox")
+health = NodePath("../HealthComponent")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -52)
+shape = SubResource("Shape_hurt")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("5_hitbox")
+damage = 0
+continuous = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+position = Vector2(0, -52)
+shape = SubResource("Shape_contact")
+
+[node name="SlashHitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("5_hitbox")
+damage = 3
+active = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SlashHitbox"]
+position = Vector2(0, -28)
+shape = SubResource("Shape_slash")
+
+[node name="StateLabel" type="Label" parent="."]
+offset_left = -40.0
+offset_top = -140.0
+offset_right = 40.0
+offset_bottom = -129.0
+theme_override_font_sizes/font_size = 8
+text = "Intro"
+horizontal_alignment = 1
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("6_sm")
+initial_state = NodePath("Intro")
+
+[node name="Intro" type="Node" parent="StateMachine"]
+script = ExtResource("7_intro")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("8_idle")
+
+[node name="Guard" type="Node" parent="StateMachine"]
+script = ExtResource("9_guard")
+
+[node name="Iai" type="Node" parent="StateMachine"]
+script = ExtResource("10_iai")
+
+[node name="Overhead" type="Node" parent="StateMachine"]
+script = ExtResource("11_overhead")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("12_dead")
