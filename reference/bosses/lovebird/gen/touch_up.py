@@ -1,5 +1,5 @@
 """Retoques por código na opção escolhida pelo dono (edit_21.png, "a do meio"):
-- anel branco grosso em volta do olho (marca do agapórnis);
+- anel branco no olho: testado e recusado pelo dono (o olho original tem cara de mau);
 - bico redesenhado igual ao de um agapórnis: alto na base, curto, a parte de
   cima bem curva caindo em gancho sobre a de baixo, rosa-salmão com a ponta
   mais clara (a bicada é o ataque forte).
@@ -138,7 +138,7 @@ def eye_ring(im: Image.Image) -> None:
 def main() -> None:
     im = Image.open(p('edit_21.png')).convert('RGBA')
     erase_old_beak(im)
-    eye_ring(im)
+    # Olho: o original da PixelLab (cara de mau, escolha do dono); eye_ring() fica guardado.
     draw_beak(im)
     im.save(p('base.png'))
 
