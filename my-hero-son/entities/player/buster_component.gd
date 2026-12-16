@@ -22,6 +22,8 @@ const MAX_CHARGE_LEVEL: int = 2
 const CHARGED_BURST_SCENE: PackedScene = preload("res://entities/effects/charged_burst.tscn")
 const MEDIUM_FLASH_SCALE: float = 1.5
 const LARGE_FLASH_SCALE: float = 0.8
+## Alarga só a arte dos tiros carregados do canhão padrão.
+const CHARGED_VISUAL_SCALE: Vector2 = Vector2(1.18, 1.10)
 ## Animação do sprite do tiro para cada nível.
 const SHOT_ANIMATIONS: Array[StringName] = [&"small", &"medium", &"large"]
 ## Quantas faíscas giram em volta durante a carga.
@@ -201,6 +203,8 @@ func _spawn_shot(data: BusterData, level: int, muzzle: Vector2, angle: float = 0
 	(shot.hitbox.get_node("CollisionShape2D") as CollisionShape2D).shape = hit_shape
 	var visual: AnimatedSprite2D = shot.get_node("Visual") as AnimatedSprite2D
 	visual.flip_h = player.facing < 0
+	if data == _default_data and level > 0:
+		visual.scale *= CHARGED_VISUAL_SCALE
 	visual.play(SHOT_ANIMATIONS[level])
 
 

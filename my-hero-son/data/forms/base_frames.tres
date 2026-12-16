@@ -447,13 +447,13 @@ animations = [{
 "speed": 24.0
 }, {
 "frames": [{
-"duration": 1.0,
+"duration": 1.00,
 "texture": SubResource("AtlasTexture_slash_2_0")
 }, {
-"duration": 1.0,
+"duration": 2.00,
 "texture": SubResource("AtlasTexture_slash_2_1")
 }, {
-"duration": 5.0,
+"duration": 4.00,
 "texture": SubResource("AtlasTexture_slash_2_2")
 }],
 "loop": false,
@@ -461,22 +461,22 @@ animations = [{
 "speed": 30.0
 }, {
 "frames": [{
-"duration": 1.0,
+"duration": 1.25,
 "texture": SubResource("AtlasTexture_slash_3_0")
 }, {
-"duration": 2.0,
+"duration": 2.50,
 "texture": SubResource("AtlasTexture_slash_3_1")
 }, {
-"duration": 5.0,
+"duration": 3.50,
 "texture": SubResource("AtlasTexture_slash_3_2")
 }, {
-"duration": 2.0,
+"duration": 2.25,
 "texture": SubResource("AtlasTexture_slash_3_3")
 }, {
-"duration": 1.0,
+"duration": 1.50,
 "texture": SubResource("AtlasTexture_slash_3_4")
 }, {
-"duration": 2.0,
+"duration": 2.00,
 "texture": SubResource("AtlasTexture_slash_3_5")
 }],
 "loop": false,
