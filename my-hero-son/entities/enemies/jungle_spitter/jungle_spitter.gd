@@ -57,6 +57,9 @@ const GLOW_PULSE_SPEED: float = 30.0
 ## Velocidade máxima (px/s) da semente; longe demais, ela cai antes.
 @export var seed_max_speed: float = 360.0
 
+## Grupo opcional das sementes de uma cuspidora invocada por chefe.
+var seed_group: StringName = &""
+
 var _phase: Phase = Phase.CLOSED
 var _timer: float = 0.0
 var _cooldown: float = 0.0
@@ -195,6 +198,8 @@ func _spit() -> void:
 	shot.fall_gravity = seed_gravity
 	shot.velocity = solve_launch(from, _last_target)
 	shot.global_position = from
+	if seed_group != &"":
+		shot.add_to_group(seed_group)
 	get_parent().add_child(shot)
 
 
@@ -213,8 +218,11 @@ func _on_damaged(_amount: int, _from_position: Vector2) -> void:
 
 
 func _on_died() -> void:
+	if is_queued_for_deletion():
+		return
+	set_physics_process(false)
 	if explosion_scene:
 		var explosion: Node2D = explosion_scene.instantiate() as Node2D
 		explosion.global_position = global_position + Vector2(0.0, mouth_offset.y)
-		get_parent().add_child(explosion)
+		get_parent().add_child.call_deferred(explosion)
 	queue_free()
