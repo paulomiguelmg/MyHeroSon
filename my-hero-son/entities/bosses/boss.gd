@@ -31,6 +31,10 @@ const FINAL_EXPLOSION_SOUND: StringName = &"boss_explode"
 @export var display_name: String = ""
 ## Forma que o herói ganha ao vencer (vazio = nenhuma ainda).
 @export var reward_form: FormData
+## Grava a derrota no GameState ao cair. Falso em lutas com vários chefes:
+## aí a arena grava todos juntos, só quando o último cai (morrer no meio
+## da luta recomeça com todos vivos).
+@export var persist_defeat: bool = true
 ## Mostra o nome do estado em cima do chefe (só para depurar).
 @export var show_state_label: bool = false
 
@@ -313,17 +317,24 @@ func is_defeat_fading() -> bool:
 
 
 func begin_fight() -> void:
-	EventBus.boss_fight_started.emit(display_name, health.max_health)
+	EventBus.boss_fight_started.emit(boss_id, display_name, health.max_health)
 	Audio.play(ROAR_SOUND)
 
 
 ## Chamado pelo estado de morte ao fim da animação.
 func finish_defeat() -> void:
-	GameState.mark_boss_defeated(boss_id)
-	GameState.unlock_form(reward_form)
+	if persist_defeat:
+		GameState.mark_boss_defeated(boss_id)
+		GameState.unlock_form(reward_form)
 	EventBus.boss_defeated.emit(boss_id)
 	defeated.emit()
 	queue_free()
+
+
+## Outro chefe da mesma luta caiu (a arena avisa os que continuam vivos).
+## Os filhos sobrescrevem para reagir (fúria, mudar de ataque...).
+func on_partner_defeated() -> void:
+	pass
 
 
 func _on_damaged(_amount: int, _from_position: Vector2) -> void:
@@ -358,7 +369,7 @@ func _spawn_explosion(point: Vector2, radius: float, sound: StringName = &"") ->
 
 
 func _on_health_changed(current: int, maximum: int) -> void:
-	EventBus.boss_health_changed.emit(current, maximum)
+	EventBus.boss_health_changed.emit(boss_id, current, maximum)
 
 
 ## Os filhos sobrescrevem para entrar no estado de morte.

@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/fixtures/dummy_boss.gd" id="1_dummy"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="2_health"]
+
+[node name="DummyBoss" type="CharacterBody2D"]
+script = ExtResource("1_dummy")
+persist_defeat = false
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("2_health")
+max_health = 4
+invincibility_time = 0.0

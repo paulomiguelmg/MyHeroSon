@@ -20,9 +20,9 @@ signal player_died
 
 ## Luta contra chefe começou (a HUD mostra a barra do chefe).
 @warning_ignore("unused_signal")
-signal boss_fight_started(display_name: String, max_health: int)
+signal boss_fight_started(boss_id: StringName, display_name: String, max_health: int)
 @warning_ignore("unused_signal")
-signal boss_health_changed(current: int, maximum: int)
+signal boss_health_changed(boss_id: StringName, current: int, maximum: int)
 @warning_ignore("unused_signal")
 signal boss_defeated(boss_id: StringName)
 
