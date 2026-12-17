@@ -1,7 +1,5 @@
-# Project Zane — primeira versão integrada
+# Project Zane V2
 
-A Forma Base usa agora o idle desenhado pixel a pixel (6 quadros a 6 FPS). As demais animações existentes recebem um acabamento metálico grafite/prata por shader, mantendo as poses, o rosto, os rastros e o alinhamento originais. Corrida e corrida atirando foram sincronizadas a 15 FPS. A carga ganhou órbitas de energia em torno do núcleo. Os ataques, dash, física e colisões são os mesmos; as outras Formas não usam o novo material.
+Reconstrução integral da arte jogável da Forma Base: 16 animações, 124 quadros rasterizados em PNG, mesma estrutura de placas, reator, manoplas, botas e cabeça original em todos os movimentos. Três atlas de 128×128 por quadro, origem (64,96), sem shader de recoloração. O idle anterior e todos os sprites antigos continuam preservados. Mantém a física e as janelas de dano existentes, sem alterar as outras Formas. Os rastros e as poses foram desenhados proceduralmente, não pelo PixelLab. A geometria foi interpretada do conceito aprovado; validação visual no motor ainda pendente.
 
-Esta é uma versão jogável da direção visual, não um redesenho individual de todas as poses. A nova geometria de ombreiras e manoplas está no idle; a adaptação geométrica das poses de movimento/combate ainda é uma etapa artística futura. O PixelLab não foi utilizado. Importação e teste no Godot pendentes.
-
-Comparação: res://tests/project_zane_preview.tscn. Backup: reference/hero/backups/miguel-original-2026-12-16/ e branch backup/miguel-original. Para voltar à arte anterior, restaurar base_frames.tres e retirar a atribuição do material no player; os sprites antigos continuam nos caminhos originais.
+Backup: branch backup/miguel-original e reference/hero/backups/miguel-original-2026-12-16.
