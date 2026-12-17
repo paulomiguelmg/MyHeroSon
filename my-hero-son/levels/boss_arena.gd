@@ -66,6 +66,12 @@ func get_bosses() -> Array[Boss]:
 	return all
 
 
+## A luta já foi vencida (todos os chefes gravados no GameState). Vale ao
+## abrir a sala (os chefes ainda existem); depois use `all_bosses_defeated`.
+func is_all_defeated() -> bool:
+	return _is_all_defeated()
+
+
 func get_start_camera_limits() -> Rect2i:
 	return open_camera_limits if _is_all_defeated() else fight_camera_limits
 

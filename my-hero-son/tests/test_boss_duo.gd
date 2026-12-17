@@ -29,6 +29,16 @@ const TEST_SEED: int = 20261216
 ## combo acabar e mais uma vez começar).
 const TURNS_MIN_FRAMES: int = 720
 const TURNS_MAX_FRAMES: int = 1800
+## Save próprio do teste (o do dono nunca é lido nem gravado).
+const TEST_SAVE_PATH: String = "user://test_boss_duo_save.json"
+## Ids de reféns para os testes do apoio da polícia.
+const HOSTAGE_IDS: Array[StringName] = [&"hostage_a", &"hostage_b", &"hostage_c", &"hostage_d", &"hostage_e"]
+## Tempos curtos do apoio no teste (s): os de verdade são 9 e 7.
+const TEST_DROP_INTERVAL: float = 1.5
+const TEST_GUARD_BREAK_INTERVAL: float = 1.2
+const TEST_SUPPORT_START: float = 0.2
+## Cela ao fundo da arena (os policiais ficam atrás das grades).
+const CELL_RECT: Rect2 = Rect2(256, 150, 128, 98)
 
 var _failures: int = 0
 var _arena: BossArena
@@ -46,10 +56,14 @@ var _turns: Array[Array] = []
 var _frame: int = 0
 ## Quadro em que as kunais da chuva caíram.
 var _rain_frame: int = -1
+## Apoio da polícia: curas jogadas e guardas quebradas.
+var _drops: Array[HealthDrop] = []
+var _guard_breaks: int = 0
 
 
 func _ready() -> void:
 	seed(TEST_SEED)
+	GameState.save_path = TEST_SAVE_PATH
 	GameState.reset()
 	_arena = ARENA_SCENE.instantiate() as BossArena
 	add_child(_arena)
@@ -67,6 +81,9 @@ func _ready() -> void:
 		# os testes antigos mandam nos ataques um por um: o diretor fica parado
 		_director.active = false
 	await _run()
+	GameState.reset()
+	GameState.delete_save()
+	GameState.save_path = GameState.DEFAULT_SAVE_PATH
 	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
 	get_tree().quit(1 if _failures > 0 else 0)
 
@@ -104,12 +121,14 @@ func _run() -> void:
 	await _test_iai_hits_floor()
 	await _test_iai_misses_step()
 	await _test_overhead()
+	await _test_wave_hurts_hero()
 	await _test_open_window()
 	await _test_break_guard()
 	await _test_duel()
 	await _test_monkey()
 	await _test_victory()
 	await _test_director()
+	await _test_police_support()
 
 
 ## Arena: chão, teto, degraus finos, vigas do macaco e a entrada.
@@ -256,6 +275,24 @@ func _test_overhead() -> void:
 	await _wait_state(&"Idle", 240)
 	_clear_waves()
 	await _wait_state(&"Guard", 240)
+
+
+## A onda do porco é ataque de chefe: machuca o herói (camada enemy_hitbox)
+## e não acerta inimigos nem a tranca dos reféns.
+func _test_wave_hurts_hero() -> void:
+	_clear_waves()
+	await _reset_pig(Vector2(440, FLOOR_Y), -1)
+	_place_player(Vector2(300, FLOOR_Y), 1)
+	await _wait_player_ready()
+	var health: HealthComponent = _player.get_health()
+	var before: int = health.current_health
+	var wave: Projectile = _pig.spawn_wave(-1)
+	_check(wave != null and wave.hitbox.collision_layer == 16 and wave.hitbox.collision_mask == 32,
+		"onda do porco: camada enemy_hitbox, acerta só player_hurtbox")
+	await _frames(60)
+	_check(health.current_health < before, "onda do porco machuca o herói parado no chão (%d -> %d)" % [before, health.current_health])
+	_clear_waves()
+	await _wait_player_ready()
 
 
 ## Janela: logo depois de um ataque a guarda fica aberta por guard_open_time;
@@ -946,13 +983,30 @@ func _wait_both_gone() -> bool:
 	return reacted
 
 
-## Arena nova (como depois de morrer), com o diretor ligado, depois das apresentações.
-func _new_arena() -> void:
+## Arena nova (como depois de morrer), com o diretor ligado, depois das
+## apresentações. `rescued` policiais salvos; `support_fast` = apoio com
+## tempos curtos; `won` = a dupla já tinha sido vencida (volta à arena).
+func _new_arena(rescued: int = 0, support_fast: bool = false, won: bool = false) -> void:
 	if is_instance_valid(_arena):
 		_arena.queue_free()
 		await _frames(1)
 	GameState.reset()
+	for i: int in rescued:
+		GameState.rescue_hostage(HOSTAGE_IDS[i])
+	if won:
+		GameState.mark_boss_defeated(&"samurai_pig")
+		GameState.mark_boss_defeated(&"ninja_monkey")
+	_drops.clear()
+	_guard_breaks = 0
 	_arena = ARENA_SCENE.instantiate() as BossArena
+	var support: PoliceSupport = _arena.get_node_or_null("PoliceSupport") as PoliceSupport
+	if support:
+		if support_fast:
+			support.drop_interval = TEST_DROP_INTERVAL
+			support.guard_break_interval = TEST_GUARD_BREAK_INTERVAL
+			support.start_delay = TEST_SUPPORT_START
+		support.drop_thrown.connect(func(drop: HealthDrop) -> void: _drops.append(drop))
+		support.guard_broken.connect(func() -> void: _guard_breaks += 1)
 	add_child(_arena)
 	_player = _arena.player
 	_player.get_health().invulnerable = true
@@ -968,10 +1022,104 @@ func _new_arena() -> void:
 		_director.turn_started.connect(func(attacker: Boss, action: StringName) -> void:
 			_turns.append([attacker, action, _frame]))
 	_place_player(Vector2(320, FLOOR_Y), 1)
+	if won:
+		return
 	for f: int in INTRO_TIMEOUT_FRAMES:
 		await _frames(1)
 		if _state() != &"Intro" and _monkey_state() != &"Intro":
 			break
+
+
+## Apoio dos policiais salvos: 0 = ninguém; 1 = só cura; 3 = cura e
+## quebra a guarda; vitória = comemoram; volta à arena vencida (Review
+## Focus 3) = chefes somem, sem barras, policiais comemorando.
+func _test_police_support() -> void:
+	await _new_arena(0, true)
+	var support: PoliceSupport = _arena.get_node_or_null("PoliceSupport") as PoliceSupport
+	_check(support != null, "apoio: a arena tem um PoliceSupport")
+	if support == null:
+		return
+	_check(support.spots.size() >= GameState.ALL_HOSTAGES, "apoio: um lugar para cada refém (%d)" % support.spots.size())
+	var behind_bars: bool = true
+	for spot: Marker2D in support.spots:
+		behind_bars = behind_bars and CELL_RECT.has_point(spot.global_position - Vector2(0.0, 1.0))
+	_check(behind_bars, "apoio: os lugares ficam na cela ao fundo")
+	_check(support.find_children("*", "HitboxComponent").is_empty() and support.find_children("*", "HurtboxComponent").is_empty(),
+		"apoio: os policiais não machucam nem são alvo")
+	_director.active = false
+	await _frames(180)
+	_check(support.get_officer_count() == 0, "0 salvos: nenhum policial na arena")
+	_check(_drops.is_empty() and _guard_breaks == 0, "0 salvos: sem cura e sem tiro na guarda")
+
+	await _new_arena(1, true)
+	support = _arena.get_node("PoliceSupport") as PoliceSupport
+	_director.active = false
+	await _frames(240)
+	_check(support.get_officer_count() == 1, "1 salvo: 1 policial na arena")
+	_check(not _drops.is_empty(), "1 salvo: joga cura")
+	_check(_guard_breaks == 0, "1 salvo: ainda não atira na guarda (precisa de 3)")
+
+	await _new_arena(3, true)
+	support = _arena.get_node("PoliceSupport") as PoliceSupport
+	_director.active = false
+	_check(support.get_officer_count() == 3, "3 salvos: 3 policiais na arena")
+	var health: HealthComponent = _player.get_health()
+	health.set_current(health.max_health - 8)
+	# o porco em guarda, esperando
+	for f: int in 120:
+		if _pig.guarding:
+			break
+		await _frames(1)
+	var broke: bool = false
+	var drop: HealthDrop = null
+	for f: int in 360:
+		await _frames(1)
+		if _guard_breaks > 0 and not broke:
+			broke = not _pig.guarding
+		for each: HealthDrop in _drops:
+			if is_instance_valid(each) and each.is_landed():
+				drop = each
+		if broke and drop:
+			break
+	_check(broke, "3 salvos: o tiro dos policiais quebra a guarda do porco")
+	_check(drop != null, "3 salvos: a cura cai e para no chão")
+	if drop:
+		_check(absf(drop.global_position.x - _player.global_position.x) <= support.drop_spread + 1.0,
+			"a cura cai perto do herói (%.0f x %.0f)" % [drop.global_position.x, _player.global_position.x])
+		health.set_current(health.max_health - 8)
+		var before: int = health.current_health
+		var heal: int = drop.heal_amount
+		_place_player(drop.global_position, 1)
+		await _frames(5)
+		_check(health.current_health == mini(before + heal, health.max_health),
+			"pegar a cura dá %d de vida (%d -> %d)" % [heal, before, health.current_health])
+
+	# vitória com os policiais na arena: comemoram e param de ajudar
+	_pig.health.set_current(1)
+	_monkey.health.set_current(1)
+	_pig.health.take_damage(1, Vector2.ZERO)
+	_monkey.health.take_damage(1, Vector2.ZERO)
+	await _wait_both_gone()
+	_check(support.is_celebrating(), "vitória: os policiais comemoram")
+	var drops_at_win: int = _drops.size()
+	var breaks_at_win: int = _guard_breaks
+	await _frames(150)
+	_check(_drops.size() == drops_at_win and _guard_breaks == breaks_at_win, "vitória: sem mais cura nem tiros")
+
+	# Review Focus 3: voltar à arena já vencida
+	await _new_arena(3, true, true)
+	support = _arena.get_node("PoliceSupport") as PoliceSupport
+	await _frames(150)
+	_check(not is_instance_valid(_pig) and not is_instance_valid(_monkey), "arena vencida: os dois chefes somem")
+	_check(_arena.exit_hint.visible, "arena vencida: a saída está aberta")
+	_check(_arena.exit_door == null or _arena.exit_door.active, "arena vencida: portas abertas")
+	var hud: Node = _arena.get_node("Hud")
+	var bars_hidden: bool = true
+	for bar_name: String in ["BossBar", "BossName", "BossBar2", "BossName2"]:
+		bars_hidden = bars_hidden and not (hud.get_node(bar_name) as CanvasItem).visible
+	_check(bars_hidden, "arena vencida: nenhuma barra de chefe na HUD")
+	_check(support.get_officer_count() == 3 and support.is_celebrating(), "arena vencida: os 3 policiais salvos comemorando")
+	_check(_drops.is_empty() and _guard_breaks == 0, "arena vencida: sem cura nem tiros")
 
 
 func _turn_names() -> Array[String]:

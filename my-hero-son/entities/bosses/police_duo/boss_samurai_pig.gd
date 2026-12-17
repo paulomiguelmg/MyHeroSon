@@ -82,8 +82,10 @@ const DUST_COLOR: Color = Color(0.55, 0.57, 0.65)
 @export var overhead_max_time: float = 2.0
 ## Tempo (s) com a espada cravada depois de pousar.
 @export var overhead_recover_time: float = 0.6
-## Onda que corre pelo chão (o golpe de cima solta duas; o corte do duelo, uma).
-@export var wave_scene: PackedScene = preload("res://entities/projectiles/rhino_wave.tscn")
+## Onda que corre pelo chão (o golpe de cima solta duas; o corte do duelo,
+## uma). Precisa ser onda de chefe (camada enemy_hitbox), como a do Tigre: a
+## onda do herói (rhino_wave) acertaria o macaco e as trancas dos reféns.
+@export var wave_scene: PackedScene = preload("res://entities/bosses/tiger/tiger_quake.tscn")
 ## Onde as ondas nascem (px de cada lado da origem) e quanto (s) duram.
 @export var wave_offset_x: float = 40.0
 @export var wave_lifetime: float = 1.0
