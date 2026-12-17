@@ -1,6 +1,6 @@
 # QA visual da Forma Base
 
-A linha de base foi gravada na revisão da Dev `0541a07`. O laboratório usa o `Player` real e lê os recursos de animação da Forma Base. A versão Project Zane foi produzida com PixelLab v2 a partir do recorte aprovado e da arte original autorizada pelo proprietário. A paleta foi refinada com prata, grafite e um núcleo vermelho de centro quente. A boca foi desenhada e revisada no rosto em tamanho nativo.
+A linha de base foi gravada na revisão da Dev `0541a07`. O laboratório usa o `Player` real e lê os recursos de animação da Forma Base. A versão Project Zane foi produzida com PixelLab v2 a partir do recorte aprovado e da arte original autorizada pelo proprietário. A paleta foi refinada com prata, grafite e um núcleo vermelho de centro quente. A boca foi desenhada e revisada no rosto em tamanho nativo. O olho recupera o contraste e a expressão do sprite original na Forma Base.
 
 ## Reprodução
 
@@ -30,6 +30,13 @@ A Forma Base aponta para `data/forms/project_zane_frames.tres`, com 16 faixas em
 A suíte passou com as 36 cenas em tempo simulado de 60 FPS. O laboratório foi gravado com e sem a sobreposição de colisões no renderizador Compatibility. O roteiro observou todas as 16 animações em ambos os sentidos e registrou zero falhas de cobertura. O aviso de recursos em uso ao encerrar o laboratório também ocorreu na linha de base. A execução em tempo real da linha de base registrou uma falha na transição para o corte relâmpago do Porco na suíte da dupla de chefes.
 
 A versão permanece em rascunho para revisão da continuidade da expressão entre movimento e combate e do contato da bota com a parede durante a pose de tiro.
+
+
+## Continuidade das proporções
+
+O proprietário observou que Miguel parece mudar de tamanho ao sair do idle para a corrida e para o pulo. Revisar essas transições nas duas direções, quadro a quadro e na velocidade do jogo. Usar o idle como referência para a largura da cabeça, o tamanho do olho, a largura dos ombros e a distância entre quadril e pescoço. Comparar esses pontos em relação ao pivô do jogador. A altura da silhueta pode mudar com o joelho dobrado ou o tronco inclinado. As proporções do corpo precisam continuar reconhecíveis nessas poses. Conferir também a passagem de corrida para tiro em corrida e o retorno ao idle após a aterrissagem.
+
+O estudo de direção artística comparou a cabeça original na armadura Project Zane em idle, corrida e pulo. Para avaliar essa direção, usar a fisionomia, o cabelo e as proporções originais como referência e redesenhar a transição da gola e a posição do pescoço em cada pose. Conferir a expressão com a franja e a cabeça inclinadas e preservar a rotação do mortal.
 
 ## Rollback da arte
 
