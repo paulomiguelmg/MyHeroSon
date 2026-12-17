@@ -86,6 +86,7 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 ## Registro de entregas
 | Data | Tarefa | O que testar |
 |---|---|---|
+| — | Project Zane em revisão no PR #12: 16 animações novas da Forma Base, armadura prata e grafite, canhão e espada vermelhos | 🎨 Conferir expressão entre movimento e ataque, pose de tiro na parede e transições dos golpes no laboratório visual |
 | 2026-12-01 | Armadura grafite + idle de respiração | Herói legível no fundo escuro; respiração com rosto fixo |
 | 2026-12-02 | Protótipo do chefe Tigre (2.1–2.4, 2.10, 2.12, 2.13 em greybox) | Vencer o Tigre com tiro (J, segure para carregar) e golpe (K); ver a Forma Tigre ser liberada; trocar com C e quebrar o bloco rachado com dash (X). Opinar sobre dificuldade, dano e tempos dos ataques 🎮 |
 | 2026-12-03 | Tigre em pé (como a referência) + canhão; investida de 4 patas rara | Ele luta em pé: canhão (pule o tiro baixo; furioso, fique no chão no tiro alto), garras e salto. Só às vezes cai nas 4 patas para a investida. A frequência está boa? 🎮 |

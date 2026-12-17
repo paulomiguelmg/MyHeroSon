@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_idle.png" id="1_old"]
-[ext_resource type="SpriteFrames" path="res://data/forms/base_frames.tres" id="2_new"]
+[ext_resource type="SpriteFrames" path="res://data/forms/project_zane_frames.tres" id="2_new"]
 
 [sub_resource type="AtlasTexture" id="OldFrame_0"]
 atlas = ExtResource("1_old")
@@ -87,5 +87,5 @@ offset_left = 24.0
 offset_top = 320.0
 offset_right = 616.0
 theme_override_font_sizes/font_size = 14
-text = "Project Zane V2 | 124 quadros | armadura articulada"
+text = "Project Zane | comparação de idle"
 horizontal_alignment = 1
