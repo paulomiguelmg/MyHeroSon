@@ -16,8 +16,18 @@ const RING_COLOR: Color = Color(0.9, 0.35, 0.3)
 ## Ritmo (s) do brilho da ponta (fica fácil de ver no fundo escuro).
 @export var blink_time: float = 0.08
 
+## Camada dos degraus finos (hero_platform, camada 9).
+const PLATFORM_LAYER: int = 256
+## Distância (px) entre as kunais desenhadas num grupo largo (`hit_width`).
+const CLUSTER_GAP: float = 10.0
+
 ## Dano (0 = o da cena).
 var damage: int = 0
+## Largura (px) da área de dano, de lado em relação ao voo (0 = a da cena).
+## A chuva usa um grupo de kunais lado a lado que cobre um pedaço do degrau.
+var hit_width: float = 0.0
+## Finca também nos degraus finos (a chuva: não passa para quem está embaixo).
+var sticks_on_platforms: bool = false
 
 var _stuck: bool = false
 var _timer: float = 0.0
@@ -27,6 +37,13 @@ func _ready() -> void:
 	super()
 	if damage > 0:
 		hitbox.damage = damage
+	if hit_width > 0.0:
+		var shape_node: CollisionShape2D = hitbox.get_node("CollisionShape2D") as CollisionShape2D
+		var shape: RectangleShape2D = (shape_node.shape as RectangleShape2D).duplicate() as RectangleShape2D
+		shape.size.y = hit_width
+		shape_node.shape = shape
+	if sticks_on_platforms:
+		collision_mask |= PLATFORM_LAYER
 
 
 func _physics_process(delta: float) -> void:
@@ -45,6 +62,18 @@ func is_stuck() -> bool:
 
 
 func _draw() -> void:
+	# Num grupo largo, uma kunai a cada CLUSTER_GAP px na largura toda.
+	var count: int = 1
+	if hit_width > CLUSTER_GAP:
+		count = int(hit_width / CLUSTER_GAP)
+	for i: int in count:
+		var side: float = (i - (count - 1) / 2.0) * CLUSTER_GAP
+		draw_set_transform(Vector2(0.0, side))
+		_draw_one()
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_one() -> void:
 	# Desenhada olhando para +x (a rotação aponta para onde voa).
 	draw_rect(Rect2(-7, -1, 4, 2), HANDLE_COLOR)
 	draw_rect(Rect2(-9, -1, 2, 2), RING_COLOR)

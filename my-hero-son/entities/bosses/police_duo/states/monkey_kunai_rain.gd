@@ -3,13 +3,14 @@ extends BossNinjaMonkeyState
 ## Chuva de kunais (o ataque em dupla: força o herói a sair dos degraus):
 ## 1. Preparação: avermelhado, joga as kunais para cima (`rain_windup_time`).
 ## 2. Marcas em cima dos dois degraus (`rain_mark_time`).
+## A chuva cobre cada degrau de ponta a ponta e finca nele.
 ## 3. As kunais caem do teto nas marcas; fica `rain_recover_time` e volta à viga.
 
 enum Phase { WINDUP, MARK, RECOVER }
 
 var _phase: Phase = Phase.WINDUP
 var _timer: float = 0.0
-var _points: Array[Vector2] = []
+var _drops: Array[Rect2] = []
 
 
 func enter(_previous_state: StringName, _data: Dictionary) -> void:
@@ -28,13 +29,13 @@ func physics_update(delta: float) -> void:
 			if _timer <= 0.0:
 				_phase = Phase.MARK
 				_timer = boss.rain_mark_time
-				_points = boss.get_rain_points()
-				for point: Vector2 in _points:
-					boss.spawn_rain_mark(point)
+				_drops = boss.get_rain_drops()
+				for drop: Rect2 in _drops:
+					boss.spawn_rain_mark(drop)
 		Phase.MARK:
 			if _timer <= 0.0:
-				for point: Vector2 in _points:
-					boss.drop_rain_kunai(point.x)
+				for drop: Rect2 in _drops:
+					boss.drop_rain_kunai(drop)
 				boss.set_telegraph(false)
 				_phase = Phase.RECOVER
 				_timer = boss.rain_recover_time

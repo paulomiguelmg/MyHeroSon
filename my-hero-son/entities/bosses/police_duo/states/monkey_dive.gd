@@ -5,7 +5,8 @@ extends BossNinjaMonkeyState
 ## 2. Solta da viga e despenca em cima do herói (a mira trava ao soltar; a
 ##    velocidade de lado é calculada para cair onde ele estava). O corpo
 ##    machuca na queda (`dive_damage`).
-## 3. Ao tocar o chão vai para Landed (com a katana, o pouso é um corte).
+## 3. Ao tocar o chão vai para Landed (com a katana, vira para o herói e o
+##    pouso é um corte).
 
 enum Phase { WARN, FALL }
 
@@ -55,8 +56,10 @@ func _drop() -> void:
 	boss.set_telegraph(false)
 	boss.drop_from_perch()
 	var goal: Vector2 = boss.target.global_position if boss.target else boss.global_position
-	# tempo de queda até a altura do herói (sem velocidade inicial)
-	var height: float = maxf(goal.y - boss.global_position.y, 1.0)
+	# tempo de queda até o chão embaixo do herói (ele atravessa os degraus
+	# finos), sem velocidade inicial
+	var floor_y: float = boss.find_floor_y(goal.x, boss.global_position.y)
+	var height: float = maxf(floor_y - boss.global_position.y, 1.0)
 	var fall_time: float = sqrt(2.0 * height / boss.gravity)
 	var limit: float = boss.dive_max_horizontal_speed
 	boss.velocity = Vector2(clampf((goal.x - boss.global_position.x) / fall_time, -limit, limit), 0.0)

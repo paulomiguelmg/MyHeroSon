@@ -317,10 +317,33 @@ func _test_duel() -> void:
 ## Vitória da dupla: derrubar só o porco não abre nem grava; derrubar o
 ## macaco também abre a arena e grava os dois.
 func _test_victory() -> void:
+	# o porco cai no meio da chuva (fase das marcas): as marcas do macaco
+	# ficam até as kunais caírem (cada chefe limpa só os próprios projéteis)
+	var marks_kept: bool = false
+	if _monkey:
+		_clear_projectiles()
+		await _snap_monkey(MID_PERCH)
+		_place_player(Vector2(320, FLOOR_Y), 1)
+		await _wait_player_ready()
+		_monkey.start_attack(&"kunai_rain")
+		for f: int in 120:
+			await _frames(1)
+			if not _marks().is_empty():
+				break
 	_pig.health.set_current(1)
-	await _frames(6)
+	await _frames(1)
 	await _hit_pig(-1)
 	_check(_state() == &"Dead", "o porco cai com a vida zerada")
+	if _monkey:
+		marks_kept = true
+		for f: int in 120:
+			if not _kunais().is_empty():
+				break
+			marks_kept = marks_kept and not _marks().is_empty()
+			await _frames(1)
+		_check(marks_kept and not _kunais().is_empty(),
+			"o porco cai na chuva: as marcas do macaco ficam até as kunais caírem")
+		await _wait_monkey_state(&"Perch", 120)
 	# a arena pode avisar um morto: ignora
 	_pig.on_partner_defeated()
 	for f: int in 300:
@@ -369,8 +392,10 @@ func _test_monkey() -> void:
 	await _test_kunai_fan()
 	await _test_kunai_wall()
 	await _test_dive()
+	await _test_dive_at_step()
 	await _test_kunai_rain()
 	await _test_katana()
+	await _test_dive_at_step()
 
 
 ## Na viga: pendurado, sem gravidade.
@@ -500,8 +525,8 @@ func _test_dive() -> void:
 	_check(_monkey_state() == &"Perch" and _monkey.hanging, "voadora: volta para uma viga")
 
 
-## Chuva de kunais: marca nos degraus antes; acerta quem está no degrau e não
-## quem está no chão longe deles.
+## Chuva de kunais: marca nos degraus antes; cobre os degraus inteiros, finca
+## neles (não acerta quem está embaixo) e não acerta quem está no chão longe.
 func _test_kunai_rain() -> void:
 	_clear_projectiles()
 	await _snap_monkey(MID_PERCH)
@@ -529,25 +554,59 @@ func _test_kunai_rain() -> void:
 	_check(xs.size() == _monkey.rain_count, "chuva: %d kunais (%d)" % [_monkey.rain_count, xs.size()])
 	var on_steps: bool = true
 	for x: float in xs:
-		on_steps = on_steps and (absf(x - 176.0) <= 40.5 or absf(x - 464.0) <= 40.5)
+		on_steps = on_steps and ((x >= 128.0 and x <= 224.0) or (x >= 416.0 and x <= 512.0))
 	_check(on_steps, "chuva: as kunais caem em cima dos degraus (%s)" % str(xs))
 	await _frames(40)
 	_check(_player.get_health().current_health < before,
 		"chuva: acerta quem está no degrau (%d -> %d)" % [before, _player.get_health().current_health])
 	_clear_projectiles()
 	await _wait_monkey_state(&"Perch", 120)
-	# agora no chão, longe dos degraus
-	_place_player(Vector2(320, FLOOR_Y), 1)
+	# o degrau inteiro: as duas pontas e entre as quedas, nos dois degraus
+	for x: float in [130.0, 156.0, 196.0, 222.0, 418.0, 510.0]:
+		_check(await _rain_hits(Vector2(x, STEP_Y)), "chuva: acerta no degrau em x = %.0f" % x)
+	# embaixo do degrau (a kunai finca nele) e no chão longe dos degraus
+	_check(not await _rain_hits(Vector2(STEP_X, FLOOR_Y)), "chuva: no chão embaixo do degrau não acerta")
+	_check(not await _rain_hits(Vector2(320, FLOOR_Y)), "chuva: no chão longe dos degraus não acerta")
+
+
+## Põe o herói em `point`, faz chover e diz se ele levou dano.
+func _rain_hits(point: Vector2) -> bool:
+	_clear_projectiles()
+	await _snap_monkey(MID_PERCH)
+	_place_player(point, 1)
 	await _wait_player_ready()
-	before = _player.get_health().current_health
+	var before: int = _player.get_health().current_health
 	_monkey.start_attack(&"kunai_rain")
-	for f: int in 180:
+	for f: int in 240:
 		await _frames(1)
 		if _monkey_state() == &"Perch":
 			break
 	await _frames(40)
-	_check(_player.get_health().current_health == before, "chuva: no chão longe dos degraus não acerta")
+	var hit: bool = _player.get_health().current_health < before
 	_clear_projectiles()
+	return hit
+
+
+## Voadora com o herói no degrau: cai até o chão embaixo dele (perto dele) e,
+## com a katana, corta virado para ele.
+func _test_dive_at_step() -> void:
+	await _snap_monkey(MID_PERCH)
+	var hero_x: float = 200.0
+	_place_player(Vector2(hero_x, STEP_Y), 1)
+	await _wait_player_ready()
+	_player.get_health().invulnerable = true
+	_monkey.start_attack(&"dive")
+	await _wait_monkey_state(&"Landed", 240)
+	_check(_monkey.is_on_floor() and absf(_monkey.global_position.y - FLOOR_Y) < 1.0,
+		"voadora no degrau: pousa no chão")
+	_check(absf(_monkey.global_position.x - hero_x) <= 24.0,
+		"voadora no degrau: pousa embaixo do herói (%.0f x %.0f)" % [_monkey.global_position.x, hero_x])
+	var dx: float = hero_x - _monkey.global_position.x
+	if _monkey.has_katana and absf(dx) > 1.0:
+		_check(_monkey.facing == int(signf(dx)) and signf(_monkey.katana_hitbox.global_position.x - _monkey.global_position.x) == signf(dx),
+			"voadora no degrau: o corte da katana sai virado para o herói")
+	_player.get_health().invulnerable = false
+	await _wait_monkey_state(&"Perch", 240)
 
 
 ## Katana (o porco caiu): a voadora vira corte ao pousar e ele troca de viga mais rápido.

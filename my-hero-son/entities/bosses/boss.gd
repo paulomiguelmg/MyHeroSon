@@ -19,6 +19,8 @@ const HIT_FLASH_TIME: float = 0.08
 ## Grupo dos projéteis e ondas dos chefes (somem quando o chefe é derrotado,
 ## para nada acertar o herói durante a vitória).
 const PROJECTILE_GROUP: StringName = &"boss_projectile"
+## Meta com o chefe dono de cada projétil (ver `add_projectile`).
+const PROJECTILE_OWNER_META: StringName = &"boss_owner"
 const EXPLOSION_SCENE: PackedScene = preload("res://entities/effects/explosion.tscn")
 ## Sons comuns dos chefes: dano, aviso de ataque (com o brilho), rugido no
 ## começo da luta e a explosão final da derrota.
@@ -261,15 +263,21 @@ func spawn_sparks(point: Vector2, direction: Vector2, spark_color: Color, amount
 	sparks.emitting = true
 
 
-## Põe um projétil/onda do chefe na cena (no grupo que some na derrota).
+## Põe um projétil/onda do chefe na cena (no grupo que some na derrota),
+## marcado com o dono (numa luta em dupla, cada chefe limpa só os seus).
 func add_projectile(projectile: Node2D) -> void:
 	projectile.add_to_group(PROJECTILE_GROUP)
+	projectile.set_meta(PROJECTILE_OWNER_META, self)
 	get_parent().add_child(projectile)
 
 
+## Apaga os projéteis deste chefe e os sem dono (postos no grupo direto,
+## como as sementes das cuspidoras da Planta-mãe). Os de outro chefe ficam.
 func clear_projectiles() -> void:
 	for projectile: Node in get_tree().get_nodes_in_group(PROJECTILE_GROUP):
-		projectile.queue_free()
+		var owner_boss: Variant = projectile.get_meta(PROJECTILE_OWNER_META, null)
+		if owner_boss == null or not is_instance_valid(owner_boss) or owner_boss == self:
+			projectile.queue_free()
 
 
 ## Começa a animação de derrota (o estado de morte chama).

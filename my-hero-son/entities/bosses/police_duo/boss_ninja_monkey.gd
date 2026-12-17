@@ -34,6 +34,20 @@ const EYE_COLOR: Color = Color(1.0, 0.25, 0.2)
 const GLINT_COLOR: Color = Color(1.0, 0.95, 0.75)
 const SPARK_COLOR: Color = Color(1.0, 0.9, 0.6)
 const DUST_COLOR: Color = Color(0.55, 0.57, 0.65)
+## Mira sem herói: um ponto à frente e abaixo (px).
+const FALLBACK_AIM: Vector2 = Vector2(100, 100)
+## Efeitos do pouso: tremida do desenho (px, s), poeira (px de cada lado,
+## px acima dos pés, quantidade e direção para cima).
+const LAND_SHAKE: Vector2 = Vector2(1.5, 0.12)
+const LAND_DUST_SIDE: float = 12.0
+const LAND_DUST_RISE: float = 2.0
+const LAND_DUST_AMOUNT: int = 6
+const LAND_DUST_LIFT: float = -0.6
+## Faíscas do corte da katana (quantidade e direção para cima).
+const KATANA_SPARK_AMOUNT: int = 10
+const KATANA_SPARK_LIFT: float = -0.3
+## Tremida do desenho (px, s) ao pegar a katana.
+const KATANA_PICKUP_SHAKE: Vector2 = Vector2(2.0, 0.3)
 
 @export_group("Comportamento")
 ## Escolhe os ataques sozinho (desligar quando outro, como o diretor da
@@ -81,6 +95,8 @@ const DUST_COLOR: Color = Color(0.55, 0.57, 0.65)
 @export var dive_max_horizontal_speed: float = 480.0
 ## Segurança: tempo máximo (s) caindo.
 @export var dive_max_time: float = 2.0
+## Até onde (px) procura o chão embaixo do herói para calcular a queda.
+@export var dive_floor_probe: float = 800.0
 ## Janela (s) no chão depois de pousar.
 @export var landed_time: float = 1.2
 @export var land_shake_strength: float = 2.0
@@ -96,8 +112,8 @@ const DUST_COLOR: Color = Color(0.55, 0.57, 0.65)
 
 @export_group("Chuva de kunais")
 @export var rain_count: int = 6
-## As kunais caem em x do degrau ± isto (px).
-@export var rain_spread: float = 40.0
+## Folga (px) somada à largura de cada grupo de kunais (sem vão entre eles).
+@export var rain_overlap: float = 2.0
 ## Aviso (s): marca nos degraus antes de as kunais caírem.
 @export var rain_mark_time: float = 0.5
 ## Preparação (s): joga as kunais para cima antes das marcas.
@@ -301,7 +317,7 @@ func drop_from_perch() -> void:
 ## Peito do herói (mira das kunais).
 func get_target_point() -> Vector2:
 	if target == null:
-		return global_position + Vector2(facing * 100.0, 100.0)
+		return global_position + Vector2(facing * FALLBACK_AIM.x, FALLBACK_AIM.y)
 	return target.global_position + Vector2(0.0, -TARGET_CHEST_HEIGHT)
 
 
@@ -331,40 +347,61 @@ func throw_kunais() -> void:
 		_spawn_kunai(origin, base.rotated(deg_to_rad(angle)), kunai_speed, kunai_damage)
 
 
-## Pontos (mundo) da superfície dos degraus onde a chuva cai.
-func get_rain_points() -> Array[Vector2]:
-	var points: Array[Vector2] = []
+## Onde a chuva cai: um pedaço da superfície de um degrau por grupo de
+## kunais (x, y = superfície, largura). As `rain_count` quedas se dividem
+## entre os degraus (o resto vai para os primeiros) e cada degrau é coberto
+## de ponta a ponta, sem vão.
+func get_rain_drops() -> Array[Rect2]:
+	var drops: Array[Rect2] = []
 	if rain_steps == null or rain_steps.blocks.is_empty():
-		return points
-	var per_step: int = maxi(rain_count / rain_steps.blocks.size(), 1)
-	for block: Rect2 in rain_steps.blocks:
-		var center: Vector2 = rain_steps.global_position + Vector2(block.get_center().x, block.position.y)
-		for i: int in per_step:
-			var t: float = 0.5 if per_step == 1 else float(i) / (per_step - 1)
-			points.append(center + Vector2(lerpf(-rain_spread, rain_spread, t), 0.0))
-	return points
+		return drops
+	var step_count: int = rain_steps.blocks.size()
+	for s_index: int in step_count:
+		var block: Rect2 = rain_steps.blocks[s_index]
+		var count: int = floori(float(rain_count) / step_count) + (1 if s_index < rain_count % step_count else 0)
+		if count <= 0:
+			continue
+		var width: float = block.size.x / count
+		var top_left: Vector2 = rain_steps.global_position + block.position
+		for i: int in count:
+			drops.append(Rect2(top_left.x + width * i, top_left.y, width, 0.0))
+	return drops
 
 
-## Marca de aviso num ponto da superfície (dura até a kunai chegar).
-func spawn_rain_mark(point: Vector2) -> void:
+## Marca de aviso no meio de um pedaço da chuva (dura até a kunai chegar).
+func spawn_rain_mark(drop: Rect2) -> void:
+	var point := Vector2(drop.get_center().x, drop.position.y)
 	var fall_time: float = (point.y - rain_top) / rain_speed
 	var mark: KunaiMark = KunaiMark.create(rain_mark_time + fall_time)
 	mark.global_position = point
 	add_projectile(mark)
 
 
-## Kunai caindo reta do teto em `x`.
-func drop_rain_kunai(x: float) -> void:
-	_spawn_kunai(Vector2(x, rain_top), Vector2.DOWN, rain_speed, rain_damage)
+## Grupo de kunais caindo reto do teto em cima de um pedaço do degrau. Finca
+## no degrau (não passa para quem está embaixo).
+func drop_rain_kunai(drop: Rect2) -> void:
+	_spawn_kunai(Vector2(drop.get_center().x, rain_top), Vector2.DOWN, rain_speed, rain_damage,
+		drop.size.x + rain_overlap, true)
+
+
+## Y do chão (camada world) embaixo de `x`, procurando a partir de `from_y`
+## (sem chão: `from_y` + `dive_floor_probe`).
+func find_floor_y(x: float, from_y: float) -> float:
+	var query := PhysicsRayQueryParameters2D.create(
+		Vector2(x, from_y), Vector2(x, from_y + dive_floor_probe), collision_mask, [get_rid()])
+	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(query)
+	return (hit["position"] as Vector2).y if not hit.is_empty() else from_y + dive_floor_probe
 
 
 ## Pousou da voadora: tremor e poeira; com a katana, o corte à frente.
 func land_impact() -> void:
 	request_screen_shake(land_shake_strength, land_shake_time)
-	shake(1.5, 0.12)
+	shake(LAND_SHAKE.x, LAND_SHAKE.y)
 	for side: int in [-1, 1]:
-		spawn_sparks(global_position + Vector2(side * 12.0, -2.0), Vector2(side, -0.6), DUST_COLOR, 6)
+		spawn_sparks(global_position + Vector2(side * LAND_DUST_SIDE, -LAND_DUST_RISE),
+			Vector2(side, LAND_DUST_LIFT), DUST_COLOR, LAND_DUST_AMOUNT)
 	if has_katana:
+		face_target()
 		katana_slash()
 
 
@@ -374,7 +411,7 @@ func katana_slash() -> void:
 	katana_hitbox.reset_hits()
 	katana_hitbox.active = true
 	_katana_timer = katana_active_time
-	spawn_sparks(to_world_point(katana_offset), Vector2(facing, -0.3), SPARK_COLOR, 10)
+	spawn_sparks(to_world_point(katana_offset), Vector2(facing, KATANA_SPARK_LIFT), SPARK_COLOR, KATANA_SPARK_AMOUNT)
 
 
 func stop_katana() -> void:
@@ -393,7 +430,7 @@ func on_partner_defeated() -> void:
 		return
 	has_katana = true
 	spawn_glint(hand_point, GLINT_COLOR)
-	shake(2.0, 0.3)
+	shake(KATANA_PICKUP_SHAKE.x, KATANA_PICKUP_SHAKE.y)
 
 
 func _read_perches() -> void:
@@ -407,7 +444,10 @@ func _read_perches() -> void:
 		perches.append(global_position - Vector2(0.0, hang_offset))
 
 
-func _spawn_kunai(point: Vector2, direction: Vector2, speed: float, damage: int) -> void:
+## Cria uma kunai. `width` > 0 = grupo largo (ver Kunai.hit_width);
+## `sticks` = finca também nos degraus finos.
+func _spawn_kunai(point: Vector2, direction: Vector2, speed: float, damage: int,
+		width: float = 0.0, sticks: bool = false) -> void:
 	if kunai_scene == null:
 		return
 	var kunai: Kunai = kunai_scene.instantiate() as Kunai
@@ -416,6 +456,8 @@ func _spawn_kunai(point: Vector2, direction: Vector2, speed: float, damage: int)
 	kunai.rotation = direction.angle()
 	kunai.speed = speed
 	kunai.damage = damage
+	kunai.hit_width = width
+	kunai.sticks_on_platforms = sticks
 	kunai.global_position = point
 	add_projectile(kunai)
 
