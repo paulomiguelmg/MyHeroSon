@@ -7,9 +7,10 @@ extends Node
 ##   sorteia o ataque com `Boss.pick_attack`. Entre um ataque e outro há uma
 ##   pausa (`gap_time`), e quem vai atacar precisa estar pronto (porco em
 ##   guarda, macaco parado na viga).
-## - Depois de `combo_every` ataques sai o ataque em dupla, na vez do macaco:
-##   ele faz a chuva de kunais nos degraus e, `combo_delay` depois de as
-##   kunais caírem, o porco faz o corte relâmpago no chão. A troca de viga do
+## - A cada `combo_every` ataques, a vez seguinte (seja de quem for) é o
+##   ataque em dupla: o macaco faz a chuva de kunais nos degraus e,
+##   `combo_delay` depois de as kunais caírem, o porco faz o corte relâmpago
+##   no chão. Depois a alternância recomeça pelo porco. A troca de viga do
 ##   macaco não conta como ataque.
 ## - Com um só vivo (o outro zerou a vida), o que sobrou ataca sozinho, com
 ##   a pausa menor (`gap_time` × `SOLO_GAP_SCALE`).
@@ -101,8 +102,8 @@ func _start_next_turn() -> void:
 	if _forced_owner != null:
 		_start_forced(pig_alive, monkey_alive)
 		return
-	# o combo entra no lugar da vez do macaco (as vezes continuam alternando)
-	if pig_alive and monkey_alive and not _pig_next and _attacks_since_combo >= combo_every:
+	# a cada `combo_every` ataques, a vez seguinte é o combo (seja de quem for)
+	if pig_alive and monkey_alive and _attacks_since_combo >= combo_every:
 		_start_combo()
 		return
 	var actor: Boss
@@ -117,11 +118,12 @@ func _start_next_turn() -> void:
 
 
 func _start_forced(pig_alive: bool, monkey_alive: bool) -> void:
-	var forced_owner: Boss = _forced_owner
-	var action: StringName = _forced_action
-	if not _is_alive(forced_owner):
+	# confere antes de pôr numa variável tipada (o chefe pode ter sido liberado)
+	if not _is_alive(_forced_owner):
 		_forced_owner = null
 		return
+	var forced_owner: Boss = _forced_owner
+	var action: StringName = _forced_action
 	if not _is_ready(forced_owner):
 		return
 	_forced_owner = null
@@ -178,7 +180,8 @@ func _update_combo(delta: float) -> void:
 				_end_combo()
 		ComboPhase.DELAY:
 			_combo_timer -= delta
-			if not _is_alive(pig):
+			# um dos dois caiu na espera: o combo acaba (sem o corte do combo)
+			if not _is_alive(pig) or not _is_alive(monkey):
 				_end_combo()
 			elif _combo_timer <= 0.0 and pig.is_ready_to_attack():
 				pig.start_attack(BossSamuraiPig.ATTACK_IAI)
@@ -193,8 +196,8 @@ func _end_combo() -> void:
 	_combo = ComboPhase.NONE
 	_attacker = null
 	_gap_timer = get_gap()
-	# depois do corte do porco, a vez é do macaco
-	_pig_next = false
+	# depois do combo a alternância recomeça pelo porco
+	_pig_next = true
 
 
 func _on_rain_dropped() -> void:

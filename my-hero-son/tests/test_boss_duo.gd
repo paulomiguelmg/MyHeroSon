@@ -23,6 +23,12 @@ const CHEST_HEIGHT: float = 26.0
 const SHOT_HEIGHT: float = 35.0
 ## Viga do meio (índice em `perches`).
 const MID_PERCH: int = 1
+## Semente fixa do sorteio dos ataques (o teste do diretor fica igual a cada vez).
+const TEST_SEED: int = 20261216
+## Quadros mínimos e máximos do teste do revezamento (o laço segue até o
+## combo acabar e mais uma vez começar).
+const TURNS_MIN_FRAMES: int = 720
+const TURNS_MAX_FRAMES: int = 1800
 
 var _failures: int = 0
 var _arena: BossArena
@@ -43,6 +49,7 @@ var _rain_frame: int = -1
 
 
 func _ready() -> void:
+	seed(TEST_SEED)
 	GameState.reset()
 	_arena = ARENA_SCENE.instantiate() as BossArena
 	add_child(_arena)
@@ -679,10 +686,13 @@ func _test_director() -> void:
 	await _test_director_solo_monkey()
 	await _test_kill_same_frame()
 	await _test_kill_during_defeat()
+	await _test_combo_deaths()
 
 
-## Em 12 s: só um ataca por vez (fora a janela do combo), as vezes alternam e
-## o combo sai na ordem chuva -> corte relâmpago, `combo_delay` depois da chuva.
+## Pelo menos 12 s (até o combo acabar e vir mais uma vez): só um ataca por
+## vez (fora a janela do combo), as vezes alternam começando pelo porco (e de
+## novo depois do combo) e o combo sai depois de exatamente `combo_every`
+## ataques, na ordem chuva -> corte relâmpago, `combo_delay` depois da chuva.
 func _test_director_turns() -> void:
 	_director.combo_every = 3
 	_rain_frame = -1
@@ -692,7 +702,9 @@ func _test_director_turns() -> void:
 	var pig_was: bool = false
 	var monkey_was: bool = false
 	var starts: Array[String] = []
-	for f: int in 720:
+	for f: int in TURNS_MAX_FRAMES:
+		if f >= TURNS_MIN_FRAMES and _combo_done_and_next():
+			break
 		await _frames(1)
 		var pig_now: bool = _pig.is_attacking()
 		var monkey_now: bool = _monkey.is_attacking()
@@ -710,10 +722,20 @@ func _test_director_turns() -> void:
 	print("  ataques: ", starts)
 	_check(starts.size() >= 4, "diretor: em 12 s a dupla ataca várias vezes (%d)" % starts.size())
 	_check(overlap_frames == 0, "diretor: nunca os dois atacando juntos fora do combo (%d quadros)" % overlap_frames)
+	# entre combos as vezes alternam, começando pelo porco
 	var alternates: bool = true
-	for i: int in range(1, _turns.size()):
-		alternates = alternates and _turns[i][0] != _turns[i - 1][0]
-	_check(_turns.size() >= 4 and alternates, "diretor: as vezes alternam porco/macaco (%s)" % str(_turn_names()))
+	var expect_pig: bool = true
+	var i_turn: int = 0
+	while i_turn < _turns.size():
+		if _turns[i_turn][1] == BossNinjaMonkey.ATTACK_RAIN:
+			i_turn += 2
+			expect_pig = true
+			continue
+		alternates = alternates and (_turns[i_turn][0] == _pig) == expect_pig
+		expect_pig = not expect_pig
+		i_turn += 1
+	_check(_turns.size() >= 4 and alternates,
+		"diretor: as vezes alternam porco/macaco, começando pelo porco (%s)" % str(_turn_names()))
 	var rain_index: int = -1
 	for i: int in _turns.size():
 		if _turns[i][1] == BossNinjaMonkey.ATTACK_RAIN:
@@ -725,8 +747,7 @@ func _test_director_turns() -> void:
 		for i: int in rain_index:
 			if _turns[i][1] != BossNinjaMonkey.ACTION_SWING:
 				attacks_before += 1
-		# o combo entra na vez do macaco: depois de combo_every ou um a mais
-		_check(attacks_before >= _director.combo_every and attacks_before <= _director.combo_every + 1,
+		_check(attacks_before == _director.combo_every,
 			"diretor: o combo vem depois de %d ataques (%d)" % [_director.combo_every, attacks_before])
 		var after_ok: bool = rain_index + 1 < _turns.size() and _turns[rain_index + 1][0] == _pig \
 			and _turns[rain_index + 1][1] == BossSamuraiPig.ATTACK_IAI
@@ -735,6 +756,84 @@ func _test_director_turns() -> void:
 			var delay: float = (_turns[rain_index + 1][2] - _rain_frame) / 60.0
 			_check(delay >= _director.combo_delay - 1.0 / 60.0 and delay <= _director.combo_delay + 0.25,
 				"diretor: o corte sai %.2f s depois das kunais caírem (%.2f s)" % [_director.combo_delay, delay])
+		_check(rain_index + 2 < _turns.size() and _turns[rain_index + 2][0] == _pig,
+			"diretor: depois do combo a alternância recomeça pelo porco")
+
+
+## O combo já saiu, acabou e outra vez começou depois dele.
+func _combo_done_and_next() -> bool:
+	if _director.is_combo_running():
+		return false
+	for i: int in _turns.size():
+		if _turns[i][1] == BossNinjaMonkey.ATTACK_RAIN:
+			return i + 2 < _turns.size()
+	return false
+
+
+## Mortes no meio do combo: nada trava e o sobrevivente volta a atacar sozinho.
+func _test_combo_deaths() -> void:
+	# macaco cai na chuva, antes das kunais
+	await _start_forced_combo()
+	_kill(_monkey)
+	await _frames(2)
+	_check(not _director.is_combo_running(), "combo: macaco cai na chuva -> o combo acaba")
+	await _check_survivor_attacks(_pig, "combo: macaco caiu na chuva")
+	# macaco cai na espera (kunais já caíram): o porco não faz o corte do combo
+	await _start_forced_combo()
+	await _wait_rain_dropped()
+	_kill(_monkey)
+	await _frames(2)
+	_check(not _director.is_combo_running(), "combo: macaco cai na espera -> o combo acaba")
+	await _check_survivor_attacks(_pig, "combo: macaco caiu na espera")
+	# porco cai na espera
+	await _start_forced_combo()
+	await _wait_rain_dropped()
+	_kill(_pig)
+	await _frames(2)
+	_check(not _director.is_combo_running(), "combo: porco cai na espera -> o combo acaba")
+	await _check_survivor_attacks(_monkey, "combo: porco caiu na espera")
+	# porco cai durante o corte do combo
+	await _start_forced_combo()
+	await _wait_state(&"Iai", 300)
+	_check(_state() == &"Iai" and _director.is_combo_running(), "combo: o porco começa o corte do combo")
+	_kill(_pig)
+	await _frames(2)
+	_check(not _director.is_combo_running(), "combo: porco cai no corte -> o combo acaba")
+	await _check_survivor_attacks(_monkey, "combo: porco caiu no corte")
+
+
+## Arena nova e combo forçado (começa a chuva do macaco).
+func _start_forced_combo() -> void:
+	await _new_arena()
+	_rain_frame = -1
+	_monkey.rain_dropped.connect(func() -> void: _rain_frame = _frame)
+	_director.force_next(_monkey, BossNinjaMonkey.ATTACK_RAIN)
+	await _wait_monkey_state(&"KunaiRain", 240)
+	_turns.clear()
+	_check(_director.is_combo_running() and _monkey_state() == &"KunaiRain", "combo forçado: a chuva começa")
+
+
+func _wait_rain_dropped() -> void:
+	for f: int in 240:
+		if _rain_frame >= 0:
+			break
+		await _frames(1)
+
+
+func _kill(boss: Boss) -> void:
+	boss.health.set_current(1)
+	boss.health.take_damage(1, Vector2.ZERO)
+
+
+## O sobrevivente volta a atacar sozinho (pelo menos uma vez em 6 s).
+func _check_survivor_attacks(survivor: Boss, label: String) -> void:
+	var attacked: bool = false
+	for f: int in 360:
+		await _frames(1)
+		if is_instance_valid(survivor) and (survivor.call(&"is_attacking") as bool):
+			attacked = true
+			break
+	_check(attacked, "%s: o sobrevivente volta a atacar sozinho" % label)
 
 
 ## Macaco cai: o porco entra em duelo (sem guarda) e ataca sozinho, com a
