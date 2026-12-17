@@ -1,6 +1,8 @@
 extends Node
 
 const BASE_FORM: FormData = preload("res://data/forms/base_form.tres")
+const ORIGINAL_FRAMES: SpriteFrames = preload("res://data/forms/base_frames.tres")
+const IDLE_HEIGHT_TOLERANCE: int = 1
 const REQUIRED: Array[StringName] = [
 	&"idle", &"run", &"jump", &"fall", &"dash", &"wall_jump", &"wall_slide", &"hurt",
 	&"shoot", &"shoot_run", &"shoot_air", &"shoot_wall", &"slash_1", &"slash_2",
@@ -29,6 +31,7 @@ func _ready() -> void:
 	if frames.has_animation(&"run") and frames.has_animation(&"shoot_run"):
 		_check(is_equal_approx(frames.get_animation_speed(&"run"),
 			frames.get_animation_speed(&"shoot_run")), "corrida e tiro correndo mantêm o ritmo")
+	_check_idle_scale(frames)
 	print("RESULTADO SpriteFrames Base: %d falha(s)" % _failures)
 	get_tree().quit(1 if _failures else 0)
 
@@ -48,6 +51,29 @@ func _check_frame(frames: SpriteFrames, animation: StringName, index: int) -> vo
 		var pixels: Image = frame.atlas.get_image()
 		_check(pixels != null and pixels.get_region(Rect2i(region)).get_used_rect().has_area(),
 			context + " contém pixels visíveis")
+
+
+func _check_idle_scale(frames: SpriteFrames) -> void:
+	if not frames.has_animation(&"idle"):
+		return
+	var original: AtlasTexture = ORIGINAL_FRAMES.get_frame_texture(&"idle", 0) as AtlasTexture
+	var original_bounds: Rect2i = _opaque_bounds(original)
+	for index: int in frames.get_frame_count(&"idle"):
+		var frame: AtlasTexture = frames.get_frame_texture(&"idle", index) as AtlasTexture
+		var bounds: Rect2i = _opaque_bounds(frame)
+		_check(absi(bounds.size.y - original_bounds.size.y) <= IDLE_HEIGHT_TOLERANCE,
+			"idle quadro %d mantém a altura do Miguel original" % index)
+		_check(bounds.end.y == original_bounds.end.y,
+			"idle quadro %d mantém a sola no nível original" % index)
+
+
+func _opaque_bounds(frame: AtlasTexture) -> Rect2i:
+	if frame == null or frame.atlas == null:
+		return Rect2i()
+	var pixels: Image = frame.atlas.get_image()
+	if pixels == null:
+		return Rect2i()
+	return pixels.get_region(Rect2i(frame.region)).get_used_rect()
 
 
 func _check(condition: bool, message: String) -> void:

@@ -1,6 +1,6 @@
 # QA visual da Forma Base
 
-A linha de base foi gravada na revisão da Dev `0541a07`. O laboratório usa o `Player` real e lê os recursos de animação da Forma Base. A versão Project Zane foi produzida com PixelLab v2 a partir do recorte aprovado e da arte original autorizada pelo proprietário. A paleta foi refinada com prata, grafite e um núcleo vermelho de centro quente. A boca foi desenhada e revisada no rosto em tamanho nativo. O olho recupera o contraste e a expressão do sprite original na Forma Base.
+A linha de base foi gravada na revisão da Dev `0541a07`. O laboratório usa o `Player` real e lê os recursos de animação da Forma Base. A versão Project Zane foi produzida com PixelLab v2 a partir do recorte aprovado e da arte original autorizada pelo proprietário. A paleta foi refinada com prata, grafite e um núcleo vermelho de centro quente. A revisão usa a cabeça, o cabelo e as expressões da Forma Base original com a armadura Project Zane. Os recortes da gola foram ajustados em cada sequência, inclusive nas poses inclinadas e invertidas.
 
 ## Reprodução
 
@@ -18,14 +18,14 @@ O último comando usa um display real ou virtual. Se o ambiente fornecer Xvfb, e
 
 A cena registra os 16 nomes do `SpriteFrames` da Base ao executar as ações nos dois sentidos. Também passa por dash terrestre e aéreo, transições de ataque, dano, troca pelas cinco Formas, retorno à Base e morte. O deslizamento e o tiro na parede usam a orientação do jogo. A morte oculta o sprite e a troca aplica diretamente o `SpriteFrames` da nova Forma. A cobertura confirma que o jogo selecionou as animações nas duas direções. A revisão da arte, do contato com o chão e da boca do canhão deve ser feita na gravação.
 
-`test_base_sprite_frames.tscn` integra a suíte automatizada e verifica a presença das animações, a duração, o conteúdo dos quadros e os limites dos recortes nos atlas. A corrida e o tiro em corrida compartilham contagem e velocidade para manter o passo na transição.
+`test_base_sprite_frames.tscn` integra a suíte automatizada e verifica a presença das animações, a duração, o conteúdo dos quadros e os limites dos recortes nos atlas. A corrida e o tiro em corrida compartilham contagem e velocidade para manter o passo na transição. O teste compara a altura e a base das solas de cada quadro de idle com a referência da Dev.
 
 Na revisão inicial, a gravação mostrou a silhueta grafite e os efeitos de energia originais. O núcleo e as placas prateadas do conceito ainda precisam aparecer de modo consistente em todas as poses do redesign. A importação com cache inicializado e a suíte de 36 cenas em tempo simulado de 60 FPS passaram no Godot 4.6.1. A sala de teste e o laboratório foram gravados com OpenGL Compatibility no Xorg virtual. O laboratório registrou zero falhas de cobertura. O Godot reportou recursos ainda em uso no encerramento do laboratório e da tela inicial.
 
 
 ## Redesign em revisão
 
-A Forma Base aponta para `data/forms/project_zane_frames.tres`, com 16 faixas em `assets/sprites/hero/project_zane/`. Os quadros de espada mantêm o tempo total original, incluindo o mortal completo que foi interpolado entre duas poses-chave. O canhão foi ajustado à origem do disparo em cada modo. A animação de dash mantém a cabeça estável durante a pose baixa. A física de movimento, alcances, hitboxes, offsets de disparo e recursos de outras Formas usam os valores existentes.
+A Forma Base aponta para `data/forms/project_zane_frames.tres`, com 16 faixas em `assets/sprites/hero/project_zane/`. Os quadros de espada mantêm o tempo total original, incluindo o mortal completo que foi interpolado entre duas poses-chave. O canhão tem carcaça prateada, boca com aro vermelho e uma seção visível do braço entre a ombreira e a arma. As quatro poses de tiro usam os pontos de disparo originais. A animação de dash mantém a cabeça estável durante a pose baixa. A física de movimento, alcances, hitboxes, offsets de disparo e recursos de outras Formas usam os valores existentes.
 
 A suíte passou com as 36 cenas em tempo simulado de 60 FPS. O laboratório foi gravado com e sem a sobreposição de colisões no renderizador Compatibility. O roteiro observou todas as 16 animações em ambos os sentidos e registrou zero falhas de cobertura. O aviso de recursos em uso ao encerrar o laboratório também ocorreu na linha de base. A execução em tempo real da linha de base registrou uma falha na transição para o corte relâmpago do Porco na suíte da dupla de chefes.
 
@@ -36,7 +36,7 @@ A versão permanece em rascunho para revisão da continuidade da expressão entr
 
 O proprietário observou que Miguel parece mudar de tamanho ao sair do idle para a corrida e para o pulo. Revisar essas transições nas duas direções, quadro a quadro e na velocidade do jogo. Usar o idle como referência para a largura da cabeça, o tamanho do olho, a largura dos ombros e a distância entre quadril e pescoço. Comparar esses pontos em relação ao pivô do jogador. A altura da silhueta pode mudar com o joelho dobrado ou o tronco inclinado. As proporções do corpo precisam continuar reconhecíveis nessas poses. Conferir também a passagem de corrida para tiro em corrida e o retorno ao idle após a aterrissagem.
 
-O estudo de direção artística comparou a cabeça original na armadura Project Zane em idle, corrida e pulo. Para avaliar essa direção, usar a fisionomia, o cabelo e as proporções originais como referência e redesenhar a transição da gola e a posição do pescoço em cada pose. Conferir a expressão com a franja e a cabeça inclinadas e preservar a rotação do mortal.
+O proprietário aprovou a combinação da cabeça original com a armadura Project Zane. A revisão mantém 63 px em todos os quadros de idle, com as solas na última linha. O pulo mede 60 a 62 px e a queda mede 56 a 58 px conforme a flexão das pernas. O pivô e a colisão do Player continuam na posição de referência.
 
 ## Rollback da arte
 
