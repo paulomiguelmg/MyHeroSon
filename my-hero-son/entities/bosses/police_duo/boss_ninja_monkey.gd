@@ -1,6 +1,10 @@
 class_name BossNinjaMonkey
 extends Boss
 
+## As kunais da chuva acabaram de cair (o diretor da dupla emenda o corte
+## relâmpago do porco depois disso).
+signal rain_dropped
+
 ## Macaco ninja, o chefe do alto da dupla da Central da Polícia (ver
 ## reference/bosses/monkey/). Rápido e frágil: fica pendurado nas luminárias
 ## (vigas) de cabeça para baixo, sem gravidade, e se balança de uma para
@@ -27,6 +31,12 @@ extends Boss
 const ATTACK_KUNAI: StringName = &"kunai"
 const ATTACK_DIVE: StringName = &"dive"
 const ATTACK_RAIN: StringName = &"kunai_rain"
+## Trocar de viga (não é ataque, mas entra no sorteio do que fazer).
+const ACTION_SWING: StringName = &"swing"
+## Sorteio do que fazer na viga e repetições seguidas permitidas
+## (`Boss.pick_attack`). O estado Perch e o diretor da dupla usam.
+const ACTION_CHOICES: Array[StringName] = [ATTACK_KUNAI, ATTACK_KUNAI, ATTACK_DIVE, ACTION_SWING]
+const MAX_REPEATS: int = 2
 ## Altura (px) do peito do herói acima dos pés (mira das kunais).
 const TARGET_CHEST_HEIGHT: float = 26.0
 const TELEGRAPH_COLOR: Color = Color(1.0, 0.5, 0.4)
@@ -229,6 +239,15 @@ func start_attack(attack_name: StringName) -> void:
 			_state_machine.transition_to(BossNinjaMonkeyState.KUNAI_RAIN)
 		_:
 			push_warning("BossNinjaMonkey: ataque '%s' não existe." % attack_name)
+
+
+## Faz uma ação do sorteio: um ataque ou `ACTION_SWING` (troca de viga).
+func start_action(action: StringName) -> void:
+	if action == ACTION_SWING:
+		if is_ready_to_attack():
+			swing_to(get_other_perch())
+	else:
+		start_attack(action)
 
 
 func is_attacking() -> bool:

@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="5_hud"]
 [ext_resource type="Script" path="res://levels/room_entry.gd" id="6_entry"]
 [ext_resource type="PackedScene" path="res://entities/bosses/police_duo/boss_ninja_monkey.tscn" id="7_monkey"]
+[ext_resource type="Script" path="res://entities/bosses/police_duo/duo_director.gd" id="8_director"]
 
 [node name="RoomBossPolice" type="Node2D" node_paths=PackedStringArray("player", "boss", "extra_bosses", "exit_hint")]
 script = ExtResource("1_arena")
@@ -427,6 +428,11 @@ position = Vector2(480, 248)
 position = Vector2(320, 46)
 perch_markers = NodePath("../Perches")
 rain_steps = NodePath("../Steps")
+
+[node name="DuoDirector" type="Node" parent="." node_paths=PackedStringArray("pig", "monkey")]
+script = ExtResource("8_director")
+pig = NodePath("../BossSamuraiPig")
+monkey = NodePath("../BossNinjaMonkey")
 
 [node name="EntryStart" type="Marker2D" parent="."]
 position = Vector2(80, 248)

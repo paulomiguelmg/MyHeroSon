@@ -5,9 +5,6 @@ extends BossSamuraiPigState
 ## (dá tempo de bater pelas costas). Com `auto_attack`, escolhe o próximo
 ## ataque depois de `idle_time`; senão espera alguém mandar (`start_attack`).
 
-const MAX_REPEATS: int = 2
-const ATTACKS: Array[StringName] = [&"iai", &"iai", &"overhead"]
-
 var _timer: float = 0.0
 ## Quanto tempo (s) o herói está do outro lado.
 var _behind_timer: float = 0.0
@@ -32,7 +29,7 @@ func physics_update(delta: float) -> void:
 		return
 	_behind_timer = 0.0
 	if boss.auto_attack and _timer <= 0.0 and boss.is_on_floor() and boss.target != null:
-		boss.start_attack(boss.pick_attack(ATTACKS, MAX_REPEATS))
+		boss.start_attack(boss.pick_attack(BossSamuraiPig.ATTACK_CHOICES, BossSamuraiPig.MAX_REPEATS))
 
 
 func exit() -> void:

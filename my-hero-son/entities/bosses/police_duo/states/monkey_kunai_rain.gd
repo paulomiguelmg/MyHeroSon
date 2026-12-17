@@ -36,6 +36,7 @@ func physics_update(delta: float) -> void:
 			if _timer <= 0.0:
 				for drop: Rect2 in _drops:
 					boss.drop_rain_kunai(drop)
+				boss.rain_dropped.emit()
 				boss.set_telegraph(false)
 				_phase = Phase.RECOVER
 				_timer = boss.rain_recover_time

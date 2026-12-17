@@ -10,16 +10,15 @@ const BLADE_COLOR: Color = Color(0.72, 0.76, 0.86)
 const EDGE_COLOR: Color = Color(1.0, 1.0, 1.0)
 const HANDLE_COLOR: Color = Color(0.22, 0.22, 0.3)
 const RING_COLOR: Color = Color(0.9, 0.35, 0.3)
+## Camada dos degraus finos (hero_platform, camada 9).
+const PLATFORM_LAYER: int = 256
+## Distância (px) entre as kunais desenhadas num grupo largo (`hit_width`).
+const CLUSTER_GAP: float = 10.0
 
 ## Tempo (s) fincada antes de sumir.
 @export var stuck_time: float = 0.6
 ## Ritmo (s) do brilho da ponta (fica fácil de ver no fundo escuro).
 @export var blink_time: float = 0.08
-
-## Camada dos degraus finos (hero_platform, camada 9).
-const PLATFORM_LAYER: int = 256
-## Distância (px) entre as kunais desenhadas num grupo largo (`hit_width`).
-const CLUSTER_GAP: float = 10.0
 
 ## Dano (0 = o da cena).
 var damage: int = 0

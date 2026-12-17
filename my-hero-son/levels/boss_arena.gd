@@ -7,6 +7,9 @@ extends Room
 ## retorno: morrer na arena recomeça a luta na entrada, com a vida cheia
 ## (é o que o jogador espera de um chefe), e não no checkpoint da fase.
 
+## Todos os chefes da luta caíram (emitido uma vez, ao abrir a arena).
+signal all_bosses_defeated
+
 @export var boss: Boss
 ## Outros chefes da mesma luta (ex.: a dupla). A arena só abre e grava a
 ## vitória quando `boss` e todos os extras caem.
@@ -113,6 +116,7 @@ func _on_boss_down(fallen: Boss) -> void:
 		GameState.unlock_form(record["form"])
 	GameState.autosave()
 	_open_exit()
+	all_bosses_defeated.emit()
 
 
 func _open_exit() -> void:

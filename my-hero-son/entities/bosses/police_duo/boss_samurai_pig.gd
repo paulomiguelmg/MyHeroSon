@@ -18,14 +18,18 @@ extends Boss
 ## Duelo (o parceiro caiu): larga a guarda de vez, fica mais rápido e o corte
 ## relâmpago solta uma onda no fim.
 ##
-## Por enquanto ele escolhe os ataques sozinho (`auto_attack`); o diretor da
-## dupla vai mandar pelos ataques com `start_attack`.
+## Sem diretor ele escolhe os ataques sozinho (`auto_attack`); na arena da
+## dupla o `DuoDirector` desliga isso e manda nos ataques com `start_attack`.
 ## Arte provisória: só a pose base parada; os ataques aparecem pelo tom
 ## avermelhado, pelo brilho e pelo movimento.
 
 ## Nomes dos ataques (o diretor da dupla usa).
 const ATTACK_IAI: StringName = &"iai"
 const ATTACK_OVERHEAD: StringName = &"overhead"
+## Sorteio dos ataques (o corte relâmpago sai mais) e repetições seguidas
+## permitidas (`Boss.pick_attack`). O estado Guard e o diretor da dupla usam.
+const ATTACK_CHOICES: Array[StringName] = [ATTACK_IAI, ATTACK_IAI, ATTACK_OVERHEAD]
+const MAX_REPEATS: int = 2
 ## Aviso de ataque (avermelhado) e tom de aço da guarda.
 const TELEGRAPH_COLOR: Color = Color(1.0, 0.45, 0.35)
 const GUARD_COLOR: Color = Color(0.82, 0.88, 1.0)

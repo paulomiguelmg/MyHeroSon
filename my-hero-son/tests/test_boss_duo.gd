@@ -32,6 +32,14 @@ var _machine: StateMachine
 var _monkey: BossNinjaMonkey
 var _monkey_machine: StateMachine
 var _blocked_count: int = 0
+var _director: DuoDirector
+## Quantas vezes a arena avisou a vitória da dupla (deve ser 1).
+var _win_count: int = 0
+## Vez de cada chefe dada pelo diretor: [chefe, ação, quadro].
+var _turns: Array[Array] = []
+var _frame: int = 0
+## Quadro em que as kunais da chuva caíram.
+var _rain_frame: int = -1
 
 
 func _ready() -> void:
@@ -47,6 +55,10 @@ func _ready() -> void:
 		# o macaco só ataca quando o teste mandar
 		_monkey.auto_attack = false
 		_monkey_machine = _monkey.get_node("StateMachine") as StateMachine
+	_director = _arena.get_node_or_null("DuoDirector") as DuoDirector
+	if _director:
+		# os testes antigos mandam nos ataques um por um: o diretor fica parado
+		_director.active = false
 	await _run()
 	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -90,6 +102,7 @@ func _run() -> void:
 	await _test_duel()
 	await _test_monkey()
 	await _test_victory()
+	await _test_director()
 
 
 ## Arena: chão, teto, degraus finos, vigas do macaco e a entrada.
@@ -394,6 +407,7 @@ func _test_monkey() -> void:
 	await _test_dive()
 	await _test_dive_at_step()
 	await _test_kunai_rain()
+	await _test_dive_hits_step()
 	await _test_katana()
 	await _test_dive_at_step()
 
@@ -609,6 +623,24 @@ func _test_dive_at_step() -> void:
 	await _wait_monkey_state(&"Perch", 240)
 
 
+## Voadora contra o herói no degrau (vulnerável): o corpo caindo machuca
+## (o degrau não protege da voadora).
+func _test_dive_hits_step() -> void:
+	for hero_x: float in [200.0, 464.0]:
+		await _snap_monkey(MID_PERCH)
+		_place_player(Vector2(hero_x, STEP_Y), 1)
+		await _wait_player_ready()
+		var health: HealthComponent = _player.get_health()
+		var before: int = health.current_health
+		_monkey.start_attack(&"dive")
+		await _wait_monkey_state(&"Landed", 240)
+		_check(health.current_health <= before - _monkey.dive_damage,
+			"voadora: herói no degrau (x %.0f) leva dano (%d -> %d)" % [hero_x, before, health.current_health])
+		health.invulnerable = true
+		await _wait_monkey_state(&"Perch", 240)
+		health.invulnerable = false
+
+
 ## Katana (o porco caiu): a voadora vira corte ao pousar e ele troca de viga mais rápido.
 func _test_katana() -> void:
 	await _snap_monkey(MID_PERCH)
@@ -630,6 +662,224 @@ func _test_katana() -> void:
 	_check(slashed, "katana: a voadora vira corte ao pousar (dano 3)")
 	_player.get_health().invulnerable = false
 	await _wait_monkey_state(&"Perch", 240)
+
+
+# --- Diretor da dupla -------------------------------------------------------
+
+func _test_director() -> void:
+	await _new_arena()
+	_check(_director != null, "diretor: a arena tem um DuoDirector")
+	if _director == null:
+		return
+	_check(_director.pig == _pig and _director.monkey == _monkey, "diretor: ligado ao porco e ao macaco")
+	_check(not _pig.auto_attack and not _monkey.auto_attack,
+		"diretor: com diretor, nenhum dos dois ataca sozinho (auto_attack desligado)")
+	await _test_director_turns()
+	await _test_director_solo_pig()
+	await _test_director_solo_monkey()
+	await _test_kill_same_frame()
+	await _test_kill_during_defeat()
+
+
+## Em 12 s: só um ataca por vez (fora a janela do combo), as vezes alternam e
+## o combo sai na ordem chuva -> corte relâmpago, `combo_delay` depois da chuva.
+func _test_director_turns() -> void:
+	_director.combo_every = 3
+	_rain_frame = -1
+	_monkey.rain_dropped.connect(func() -> void: _rain_frame = _frame)
+	var overlap_frames: int = 0
+	var both_in_combo: int = 0
+	var pig_was: bool = false
+	var monkey_was: bool = false
+	var starts: Array[String] = []
+	for f: int in 720:
+		await _frames(1)
+		var pig_now: bool = _pig.is_attacking()
+		var monkey_now: bool = _monkey.is_attacking()
+		if pig_now and monkey_now:
+			if _director.is_combo_running():
+				both_in_combo += 1
+			else:
+				overlap_frames += 1
+		if pig_now and not pig_was:
+			starts.append("porco:%s" % _state())
+		if monkey_now and not monkey_was:
+			starts.append("macaco:%s" % _monkey_state())
+		pig_was = pig_now
+		monkey_was = monkey_now
+	print("  ataques: ", starts)
+	_check(starts.size() >= 4, "diretor: em 12 s a dupla ataca várias vezes (%d)" % starts.size())
+	_check(overlap_frames == 0, "diretor: nunca os dois atacando juntos fora do combo (%d quadros)" % overlap_frames)
+	var alternates: bool = true
+	for i: int in range(1, _turns.size()):
+		alternates = alternates and _turns[i][0] != _turns[i - 1][0]
+	_check(_turns.size() >= 4 and alternates, "diretor: as vezes alternam porco/macaco (%s)" % str(_turn_names()))
+	var rain_index: int = -1
+	for i: int in _turns.size():
+		if _turns[i][1] == BossNinjaMonkey.ATTACK_RAIN:
+			rain_index = i
+			break
+	_check(rain_index >= 0, "diretor: o combo sai (chuva de kunais)")
+	if rain_index >= 0:
+		var attacks_before: int = 0
+		for i: int in rain_index:
+			if _turns[i][1] != BossNinjaMonkey.ACTION_SWING:
+				attacks_before += 1
+		# o combo entra na vez do macaco: depois de combo_every ou um a mais
+		_check(attacks_before >= _director.combo_every and attacks_before <= _director.combo_every + 1,
+			"diretor: o combo vem depois de %d ataques (%d)" % [_director.combo_every, attacks_before])
+		var after_ok: bool = rain_index + 1 < _turns.size() and _turns[rain_index + 1][0] == _pig \
+			and _turns[rain_index + 1][1] == BossSamuraiPig.ATTACK_IAI
+		_check(after_ok, "diretor: depois da chuva vem o corte relâmpago do porco")
+		if after_ok and _rain_frame >= 0:
+			var delay: float = (_turns[rain_index + 1][2] - _rain_frame) / 60.0
+			_check(delay >= _director.combo_delay - 1.0 / 60.0 and delay <= _director.combo_delay + 0.25,
+				"diretor: o corte sai %.2f s depois das kunais caírem (%.2f s)" % [_director.combo_delay, delay])
+
+
+## Macaco cai: o porco entra em duelo (sem guarda) e ataca sozinho, com a
+## pausa menor; morrer (arena recriada) recomeça com os dois vivos.
+func _test_director_solo_pig() -> void:
+	await _new_arena()
+	_monkey.health.set_current(1)
+	_monkey.health.take_damage(1, Vector2.ZERO)
+	for f: int in 400:
+		if not is_instance_valid(_monkey):
+			break
+		await _frames(1)
+	_check(not is_instance_valid(_monkey), "sozinho: o macaco some")
+	_check(_pig.is_dueling() and not _pig.guarding, "sozinho: o porco entra em duelo, sem guarda")
+	_check(absf(_director.get_gap() - _director.gap_time * 0.6) < 0.001,
+		"sozinho: pausa entre ataques %.2f s (gap x 0,6)" % _director.get_gap())
+	_turns.clear()
+	var starts: int = 0
+	var was: bool = _pig.is_attacking()
+	var guarded: bool = false
+	for f: int in 480:
+		await _frames(1)
+		guarded = guarded or _pig.guarding
+		if _pig.is_attacking() and not was:
+			starts += 1
+		was = _pig.is_attacking()
+	_check(starts >= 2, "sozinho: o porco ataca sozinho (%d ataques em 8 s)" % starts)
+	_check(not guarded, "sozinho: em duelo a guarda nunca liga")
+	_check(not _arena.exit_hint.visible and not GameState.is_boss_defeated(&"ninja_monkey"),
+		"sozinho: com o porco vivo, nada aberto nem gravado")
+	# o herói morre agora: a arena recomeça (recriada) com os dois
+	await _new_arena()
+	_check(is_instance_valid(_pig) and is_instance_valid(_monkey) and not _pig.health.is_dead() \
+		and not _monkey.health.is_dead(), "morrer com o macaco caído: recomeça com os dois vivos")
+	_check(not _pig.is_dueling() and not _monkey.has_katana, "recomeço: sem duelo e sem katana")
+	_check(not GameState.is_boss_defeated(&"ninja_monkey") and not GameState.is_boss_defeated(&"samurai_pig"),
+		"recomeço: nada gravado")
+
+
+## Porco cai: o macaco pega a katana e ataca sozinho.
+func _test_director_solo_monkey() -> void:
+	await _new_arena()
+	_pig.health.set_current(1)
+	_pig.health.take_damage(1, Vector2.ZERO)
+	for f: int in 400:
+		if not is_instance_valid(_pig):
+			break
+		await _frames(1)
+	_check(not is_instance_valid(_pig), "sozinho: o porco some")
+	_check(_monkey.has_katana, "sozinho: o macaco pega a katana")
+	_turns.clear()
+	var starts: int = 0
+	var was: bool = _monkey.is_attacking()
+	for f: int in 480:
+		await _frames(1)
+		if _monkey.is_attacking() and not was:
+			starts += 1
+		was = _monkey.is_attacking()
+	_check(starts >= 2, "sozinho: o macaco ataca sozinho (%d ataques em 8 s)" % starts)
+	var only_monkey: bool = true
+	for turn: Array in _turns:
+		only_monkey = only_monkey and turn[0] == _monkey
+	_check(only_monkey and not _turns.is_empty(), "sozinho: o diretor só dá a vez ao macaco")
+
+
+## Os dois caem no mesmo quadro (0 reféns salvos): a arena abre uma vez, sem
+## duelo nem katana no morto.
+func _test_kill_same_frame() -> void:
+	await _new_arena()
+	_pig.health.set_current(1)
+	_monkey.health.set_current(1)
+	_pig.health.take_damage(1, Vector2.ZERO)
+	_monkey.health.take_damage(1, Vector2.ZERO)
+	var reacted: bool = await _wait_both_gone()
+	_check(not reacted, "mesmo quadro: nenhum morto entra em duelo nem pega a katana")
+	_check(_win_count == 1, "mesmo quadro: a arena abre uma vez (%d)" % _win_count)
+	_check(_arena.exit_hint.visible, "mesmo quadro: a dica de saída aparece")
+	_check(GameState.is_boss_defeated(&"samurai_pig") and GameState.is_boss_defeated(&"ninja_monkey"),
+		"mesmo quadro: vitória com 0 reféns grava os dois")
+
+
+## Um cai durante a derrota do outro: abre uma vez, o porco morto não duela.
+func _test_kill_during_defeat() -> void:
+	await _new_arena()
+	_monkey.health.set_current(1)
+	_monkey.health.take_damage(1, Vector2.ZERO)
+	await _frames(30)
+	_check(is_instance_valid(_monkey) and _monkey_state() == &"Dead", "na derrota: o macaco ainda está caindo")
+	_pig.health.set_current(1)
+	_pig.health.take_damage(1, Vector2.ZERO)
+	var reacted: bool = await _wait_both_gone()
+	_check(not reacted, "na derrota: o porco morto não entra em duelo")
+	_check(_win_count == 1, "na derrota: a arena abre uma vez (%d)" % _win_count)
+	_check(GameState.is_boss_defeated(&"samurai_pig") and GameState.is_boss_defeated(&"ninja_monkey"),
+		"na derrota: grava os dois")
+
+
+## Espera os dois sumirem; devolve true se algum reagiu à queda do outro.
+func _wait_both_gone() -> bool:
+	var reacted: bool = false
+	for f: int in 600:
+		if is_instance_valid(_pig):
+			reacted = reacted or _pig.is_dueling()
+		if is_instance_valid(_monkey):
+			reacted = reacted or _monkey.has_katana
+		if not is_instance_valid(_pig) and not is_instance_valid(_monkey):
+			break
+		await _frames(1)
+	await _frames(2)
+	return reacted
+
+
+## Arena nova (como depois de morrer), com o diretor ligado, depois das apresentações.
+func _new_arena() -> void:
+	if is_instance_valid(_arena):
+		_arena.queue_free()
+		await _frames(1)
+	GameState.reset()
+	_arena = ARENA_SCENE.instantiate() as BossArena
+	add_child(_arena)
+	_player = _arena.player
+	_player.get_health().invulnerable = true
+	_pig = _arena.boss as BossSamuraiPig
+	_machine = _pig.get_node("StateMachine") as StateMachine
+	_monkey = _arena.extra_bosses[0] as BossNinjaMonkey
+	_monkey_machine = _monkey.get_node("StateMachine") as StateMachine
+	_director = _arena.get_node_or_null("DuoDirector") as DuoDirector
+	_win_count = 0
+	_turns.clear()
+	_arena.all_bosses_defeated.connect(func() -> void: _win_count += 1)
+	if _director:
+		_director.turn_started.connect(func(attacker: Boss, action: StringName) -> void:
+			_turns.append([attacker, action, _frame]))
+	_place_player(Vector2(320, FLOOR_Y), 1)
+	for f: int in INTRO_TIMEOUT_FRAMES:
+		await _frames(1)
+		if _state() != &"Intro" and _monkey_state() != &"Intro":
+			break
+
+
+func _turn_names() -> Array[String]:
+	var names: Array[String] = []
+	for turn: Array in _turns:
+		names.append("%s:%s" % ["porco" if turn[0] == _pig else "macaco", turn[1]])
+	return names
 
 
 func _snap_monkey(index: int) -> void:
@@ -753,6 +1003,7 @@ func _place_player(position: Vector2, facing: int) -> void:
 func _frames(count: int) -> void:
 	for i: int in count:
 		await get_tree().physics_frame
+		_frame += 1
 
 
 func _check(condition: bool, description: String) -> void:
