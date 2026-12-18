@@ -83,12 +83,14 @@ func _plan() -> bool:
 		_move = Move.APPROACH
 	elif distance < boss.stalk_near_distance:
 		_move = Move.RETREAT
-		if boss.is_wall_behind(boss.cornered_distance):
+		# recua para longe do herói (na frente ou atrás dele, perto ele
+		# pode estar dos dois lados)
+		if boss.is_wall_toward(-side, boss.cornered_distance):
 			# encurralado: salta por cima do herói e muda de lado
 			boss.leap_over_target()
 			return true
 		if randf() < boss.hop_back_chance:
-			boss.hop_back()
+			boss.hop_away(side)
 			return true
 		_goal_x = boss.global_position.x - side * boss.retreat_distance
 	else:

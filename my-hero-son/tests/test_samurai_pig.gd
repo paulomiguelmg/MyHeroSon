@@ -24,6 +24,8 @@ const STEP_X: float = 176.0
 const AIR_HEIGHT: float = 84.0
 ## Distância mínima (px) que ele precisa andar em 3 s em guarda.
 const MIN_STALK_TRAVEL: float = 150.0
+## Parede da direita da arena (face de dentro).
+const WALL_RIGHT_X: float = 624.0
 
 var _failures: int = 0
 var _arena: BossArena
@@ -39,6 +41,12 @@ func _ready() -> void:
 	GameState.reset()
 	await _new_arena()
 	await _run()
+	# solta a arena e os sons que ainda tocam (sem vazar nada ao sair)
+	if is_instance_valid(_arena):
+		_arena.queue_free()
+	for id: StringName in Audio.get_sound_ids():
+		Audio.stop(id)
+	await _frames(2)
 	GameState.reset()
 	GameState.delete_save()
 	GameState.save_path = GameState.DEFAULT_SAVE_PATH
@@ -60,6 +68,15 @@ func _run() -> void:
 	await _test_guard_real_melee()
 	await _test_dual()
 	await _test_boomerang_defeat()
+	# correções da revisão
+	await _new_arena()
+	await _test_boomerang_step_near_hand()
+	await _test_boomerang_wall_spawn()
+	await _test_retreat_away_from_hero_behind()
+	await _test_hurt_pose_recovers()
+	await _test_combo_long_approach()
+	await _test_combo_no_pass_through()
+	await _test_director_picks_when_ready()
 
 
 ## Em guarda ele não fica plantado: corre até o herói longe e anda/ginga perto.
@@ -374,6 +391,174 @@ func _test_boomerang_defeat() -> void:
 	_pig.health.take_damage(1, Vector2.ZERO)
 	await _frames(3)
 	_check(_boomerang() == null, "derrota: a katana bumerangue some")
+
+
+## Herói no degrau perto da mão do porco (embaixo do degrau): o bumerangue
+## nunca o acerta, nem na saída nem na volta até a mão.
+func _test_boomerang_step_near_hand() -> void:
+	_pig.stalk_moves = false
+	var turn_delay: float = _pig.turn_delay
+	_pig.turn_delay = 99.0
+	for hero_x: float in [200.0, 215.0, 224.0]:
+		_place_player(Vector2(hero_x, STEP_Y), -1)
+		await _wait_player_ready()
+		await _reset_pig(Vector2(176, FLOOR_Y), 1)
+		var health: HealthComponent = _player.get_health()
+		var before: int = health.current_health
+		_pig.start_attack(&"throw")
+		var thrown: bool = false
+		for f: int in 400:
+			await _frames(1)
+			thrown = thrown or _boomerang() != null
+			if _state() != &"Throw":
+				break
+		_check(thrown and health.current_health == before,
+			"bumerangue: herói no degrau em x=%.0f (perto da mão) não leva dano (%d -> %d)" % [hero_x, before, health.current_health])
+	_pig.turn_delay = turn_delay
+	_pig.stalk_moves = true
+	_place_player(Vector2(320, FLOOR_Y), 1)
+	await _wait_state(&"Guard", 120)
+
+
+## Porco colado na parede olhando para ela: a katana nasce encostada (dentro
+## da arena), volta e ele pega.
+func _test_boomerang_wall_spawn() -> void:
+	_pig.stalk_moves = false
+	var turn_delay: float = _pig.turn_delay
+	_pig.turn_delay = 99.0
+	# o herói entre o porco e a parede: ele arremessa para a parede
+	_place_player(Vector2(614, FLOOR_Y), -1)
+	await _wait_player_ready()
+	_player.get_health().invulnerable = true
+	await _reset_pig(Vector2(592, FLOOR_Y), 1)
+	_pig.start_attack(&"throw")
+	var max_x: float = 0.0
+	var seen: bool = false
+	for f: int in 400:
+		await _frames(1)
+		var katana: PigKatanaBoomerang = _boomerang()
+		if katana:
+			seen = true
+			max_x = maxf(max_x, katana.global_position.x)
+		if _state() != &"Throw":
+			break
+	_check(seen and max_x < WALL_RIGHT_X, "bumerangue na parede: a katana fica dentro da arena (x máximo = %.0f)" % max_x)
+	_check(_state() != &"Throw" and _boomerang() == null, "bumerangue na parede: volta e ele pega")
+	_player.get_health().invulnerable = false
+	_place_player(Vector2(320, FLOOR_Y), 1)
+	_pig.turn_delay = turn_delay
+	_pig.stalk_moves = true
+	await _wait_state(&"Guard", 120)
+
+
+## Herói colado ATRÁS do porco, entre ele e a parede: recua para longe do
+## herói (para dentro da arena), nunca contra a parede.
+func _test_retreat_away_from_hero_behind() -> void:
+	var turn_delay: float = _pig.turn_delay
+	_pig.turn_delay = 99.0
+	_pig.hop_back_chance = 1.0
+	_place_player(Vector2(596, FLOOR_Y), -1)
+	_player.get_health().invulnerable = true
+	await _reset_pig(Vector2(566, FLOOR_Y), -1)
+	var max_x: float = _pig.global_position.x
+	var min_x: float = _pig.global_position.x
+	var left_floor: bool = false
+	for f: int in 60:
+		await _frames(1)
+		max_x = maxf(max_x, _pig.global_position.x)
+		min_x = minf(min_x, _pig.global_position.x)
+		left_floor = left_floor or not _pig.is_on_floor()
+	_check(left_floor and min_x < 540.0 and max_x <= 567.0,
+		"herói atrás perto da parede: recua para longe dele (x de %.0f a %.0f)" % [min_x, max_x])
+	_pig.turn_delay = turn_delay
+	_pig.hop_back_chance = 0.6
+	_player.get_health().invulnerable = false
+	_place_player(Vector2(320, FLOOR_Y), 1)
+
+
+## Apanhou na janela (Idle): a pose de dano volta para a pose parada.
+func _test_hurt_pose_recovers() -> void:
+	await _reset_pig(Vector2(480, FLOOR_Y), -1)
+	_machine.transition_to(&"Idle")
+	await _frames(2)
+	var hitbox := HitboxComponent.new()
+	hitbox.damage = 1
+	hitbox.active = false
+	_arena.add_child(hitbox)
+	hitbox.global_position = _pig.global_position + Vector2(-20.0, -56.0)
+	_pig.get_hurtbox().receive_hit(hitbox)
+	hitbox.queue_free()
+	await _frames(2)
+	_check(_pig.get_pose() == &"hurt", "janela: apanhou -> pose de dano")
+	await _frames(int(_pig.hurt_pose_time * 60.0) + 4)
+	_check(_state() == &"Idle" and _pig.get_pose() == &"idle",
+		"janela: depois da pose de dano volta para a parada (%s, %s)" % [_state(), _pig.get_pose()])
+	_pig.health.set_current(_pig.health.max_health)
+	await _wait_state(&"Guard", 120)
+
+
+## Combo com o herói do outro lado da arena: corre até ficar a uma distância
+## de corte antes do 1º corte (não corta no vazio).
+func _test_combo_long_approach() -> void:
+	_place_player(Vector2(60, FLOOR_Y), 1)
+	await _wait_player_ready()
+	_player.get_health().invulnerable = true
+	await _reset_pig(Vector2(590, FLOOR_Y), -1)
+	_pig.start_attack(&"combo")
+	var first_cut_distance: float = INF
+	for f: int in 400:
+		await _frames(1)
+		if _pig.get_pose() == &"cut_1" and first_cut_distance == INF:
+			first_cut_distance = _pig.distance_to_target()
+		if _state() != &"Combo":
+			break
+	_check(first_cut_distance <= _pig.combo_reach + 8.0,
+		"combo de longe: só corta quando chega perto (%.0f px do herói no 1º corte)" % first_cut_distance)
+	_player.get_health().invulnerable = false
+	await _wait_state(&"Guard", 120)
+
+
+## Combo: o passo dos cortes (e a estocada longa) para ao encostar no herói;
+## o porco nunca atravessa para o outro lado.
+func _test_combo_no_pass_through() -> void:
+	_place_player(Vector2(300, FLOOR_Y), 1)
+	await _wait_player_ready()
+	_player.get_health().invulnerable = true
+	await _reset_pig(Vector2(400, FLOOR_Y), -1)
+	_pig.start_attack(&"combo")
+	var crossed: bool = false
+	for f: int in 400:
+		await _frames(1)
+		crossed = crossed or _pig.global_position.x < _player.global_position.x
+		if _state() != &"Combo":
+			break
+	_check(not crossed, "combo: o passo para ao encostar no herói (não atravessa)")
+	_player.get_health().invulnerable = false
+	await _wait_state(&"Guard", 120)
+
+
+## Diretor da dupla: só sorteia o ataque do porco quando ele está pronto
+## (sortear a cada quadro estragava o limite de repetições).
+func _test_director_picks_when_ready() -> void:
+	var director: DuoDirector = _arena.get_node("DuoDirector") as DuoDirector
+	var open_time: float = _pig.guard_open_time
+	_pig.guard_open_time = 3.0
+	_machine.transition_to(&"Idle")
+	_pig.last_attack = &""
+	_pig.repeat_count = 0
+	director.active = true
+	await _frames(120)
+	_check(_pig.last_attack == &"" and not _pig.is_attacking(),
+		"diretor: porco na janela (não pronto) -> nada sorteado (%s)" % _pig.last_attack)
+	_pig.guard_open_time = open_time
+	_machine.transition_to(&"Guard")
+	for f: int in 120:
+		await _frames(1)
+		if _pig.is_attacking():
+			break
+	_check(_pig.is_attacking() and _pig.repeat_count == 1,
+		"diretor: pronto, sorteia uma vez e ataca (%s, %d)" % [_pig.last_attack, _pig.repeat_count])
+	director.active = false
 
 
 func _melee_and_wait() -> void:

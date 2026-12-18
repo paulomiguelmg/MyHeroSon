@@ -89,6 +89,14 @@ const SPARK_COLOR: Color = Color(1.0, 0.9, 0.6)
 const DUST_COLOR: Color = Color(0.55, 0.57, 0.65)
 ## Abaixo desta velocidade (px/s) ele conta como parado (pose de guarda).
 const WALK_MIN_SPEED: float = 6.0
+## Altura (px acima dos pés) do raio que procura a parede perto dele.
+const WALL_PROBE_HEIGHT: float = 24.0
+## Onde brilha o aviso de duelo (olhando para a direita): acima da cabeça.
+const DUEL_GLINT_POINT: Vector2 = Vector2(16, -100)
+## Ponto da mão na katana provisória (px a partir do canto de cima à esquerda).
+const PLACEHOLDER_HAND_PIXEL: Vector2 = Vector2(4, 2)
+## Folga (px) entre a parede e a katana quando ela nasceria dentro dela.
+const KATANA_WALL_GAP: float = 6.0
 ## Katana provisória desenhada por código (sem a arte da katana): tamanho
 ## (px) e cores da lâmina, do fio e do cabo.
 const PLACEHOLDER_KATANA_SIZE: Vector2i = Vector2i(44, 5)
@@ -192,10 +200,14 @@ const PLACEHOLDER_OUTLINE_COLOR: Color = Color(0.12, 0.12, 0.16)
 
 @export_group("Combo de 3 cortes")
 ## Corre (px/s) até o herói antes do 1º corte, até ficar a `combo_reach`
-## px dele (ou acabar `combo_approach_max_time` s).
+## px dele: só corta perto (nunca no vazio). Segurança: se não chegar em
+## `combo_approach_max_time` s, desiste do combo.
 @export var combo_approach_speed: float = 190.0
 @export var combo_reach: float = 64.0
-@export var combo_approach_max_time: float = 1.2
+@export var combo_approach_max_time: float = 3.5
+## O passo dos cortes para quando encosta no herói (px entre os centros):
+## o porco não atravessa para o outro lado.
+@export var combo_contact_distance: float = 34.0
 ## Por corte (1, 2, 3): preparação (s, a do 1º é o aviso), corte com dano
 ## (s), pausa depois (s), passo à frente (px/s, desacelera até 0), dano e
 ## área de dano (centro olhando para a direita, em relação aos pés, e
@@ -581,7 +593,18 @@ func throw_katana() -> PigKatanaBoomerang:
 	katana.flight_y = global_position.y - boomerang_flight_height
 	katana.spin_texture = katana_spin_texture
 	katana.katana_texture = get_katana_texture()
-	katana.global_position = to_world_point(throw_hand_point)
+	# do peito até a mão: se a mão estiver dentro da parede, ela nasce
+	# encostada na parede e já volta
+	var hand: Vector2 = to_world_point(throw_hand_point)
+	var chest: Vector2 = Vector2(global_position.x, hand.y)
+	var query := PhysicsRayQueryParameters2D.create(chest, hand + Vector2(facing * KATANA_WALL_GAP, 0.0), 1)
+	query.exclude = [get_rid()]
+	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		katana.global_position = hand
+	else:
+		katana.global_position = Vector2((hit.position as Vector2).x - facing * KATANA_WALL_GAP, hand.y)
+		katana.start_hanging = true
 	add_projectile(katana)
 	_katana_thrown = true
 	_update_offhand()
@@ -629,10 +652,11 @@ func update_ground_pose() -> void:
 		_sync_stride(POSE_WALK, walk_stride_per_frame, velocity.x)
 
 
-## Pulinho para trás (para longe do lado onde olha).
-func hop_back() -> void:
-	velocity = Vector2(-facing * hop_back_velocity.x, -hop_back_velocity.y)
-	kick_dust(facing, 5)
+## Pulinho para longe do herói (`hero_side` = lado do herói: 1 = direita,
+## -1 = esquerda), seja na frente ou atrás dele.
+func hop_away(hero_side: int) -> void:
+	velocity = Vector2(-hero_side * hop_back_velocity.x, -hop_back_velocity.y)
+	kick_dust(hero_side, 5)
 	play_pose(POSE_JUMP)
 
 
@@ -652,10 +676,11 @@ func leap_over_target() -> void:
 	play_pose(POSE_JUMP)
 
 
-## Parede atrás dele (do lado oposto ao que olha) a menos de `distance` px?
-func is_wall_behind(distance: float) -> bool:
-	var from: Vector2 = global_position + Vector2(0.0, -24.0)
-	var query := PhysicsRayQueryParameters2D.create(from, from + Vector2(-facing * (distance + _half_width()), 0.0), 1)
+## Parede para o lado `direction` (1 = direita, -1 = esquerda) a menos de
+## `distance` px do corpo?
+func is_wall_toward(direction: int, distance: float) -> bool:
+	var from: Vector2 = global_position + Vector2(0.0, -WALL_PROBE_HEIGHT)
+	var query := PhysicsRayQueryParameters2D.create(from, from + Vector2(direction * (distance + _half_width()), 0.0), 1)
 	query.exclude = [get_rid()]
 	return not get_world_2d().direct_space_state.intersect_ray(query).is_empty()
 
@@ -747,6 +772,11 @@ func get_katana_texture() -> Texture2D:
 	return _katana_fallback
 
 
+## Está na pose curtinha de dano (apanhou andando ou na janela).
+func is_hurt_pose_playing() -> bool:
+	return _hurt_timer > 0.0
+
+
 ## A 2ª katana está na outra mão agora (duelo/fúria, sem estar voando).
 func is_offhand_katana_visible() -> bool:
 	return _offhand.visible
@@ -759,7 +789,7 @@ func on_partner_defeated() -> void:
 		return
 	_duel = true
 	_refresh_guard()
-	spawn_glint(Vector2(16, -100), TELEGRAPH_COLOR)
+	spawn_glint(DUEL_GLINT_POINT, TELEGRAPH_COLOR)
 	shake(2.0, 0.3)
 
 
@@ -791,7 +821,7 @@ func _setup_art() -> void:
 		_body.animation_finished.connect(_on_animation_finished)
 		set_pose(POSE_IDLE)
 	_offhand.texture = get_katana_texture()
-	_offhand.offset = get_katana_texture().get_size() * 0.5 - (katana_hand_pixel if katana_texture else Vector2(4.0, 2.0))
+	_offhand.offset = get_katana_texture().get_size() * 0.5 - (katana_hand_pixel if katana_texture else PLACEHOLDER_HAND_PIXEL)
 	_offhand.position = offhand_katana_point
 	_offhand.rotation = offhand_katana_angle
 	_offhand.visible = false

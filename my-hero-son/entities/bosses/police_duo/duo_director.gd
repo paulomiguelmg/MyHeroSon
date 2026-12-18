@@ -111,6 +111,10 @@ func _start_next_turn() -> void:
 		actor = pig if _pig_next else monkey
 	else:
 		actor = pig if pig_alive else monkey
+	# só sorteia quando o chefe está pronto: sortear a cada quadro de espera
+	# estragaria o limite de repetições (`pick_attack` conta cada sorteio)
+	if not _is_ready(actor):
+		return
 	if actor == pig:
 		_start_pig(pig.pick_attack(BossSamuraiPig.ATTACK_CHOICES, BossSamuraiPig.MAX_REPEATS))
 	else:

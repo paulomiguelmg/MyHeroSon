@@ -1,11 +1,13 @@
 extends BossSamuraiPigState
 
 ## Combo de 3 cortes:
-## 1. Corre até o herói (até `combo_reach` px dele, ou acabar o tempo).
+## 1. Corre até o herói, até `combo_reach` px dele (só corta perto; se não
+##    chegar em `combo_approach_max_time` s, desiste e vai para a janela).
 ## 2. Corte 1 (descendo): aviso avermelhado com brilho na lâmina, passinho à
 ##    frente e área de dano na frente dele.
 ## 3. Corte 2 (subindo) e corte 3 (estocada com passo longo), emendados, com
-##    preparação curta. Vira para o herói antes de cada corte.
+##    preparação curta. Vira para o herói antes de cada corte. O passo de
+##    cada corte para ao encostar no herói (não atravessa).
 ## As áreas de dano ficam baixas: quem pula por cima ou recua escapa.
 ## Com duas katanas (duelo/fúria), emenda direto no tornado; senão fica
 ## parado um instante e vai para a janela (Idle).
@@ -34,17 +36,17 @@ func physics_update(delta: float) -> void:
 		Phase.APPROACH:
 			_approach(delta, multiplier)
 		Phase.WINDUP:
-			boss.velocity.x = move_toward(boss.velocity.x, 0.0, boss.combo_step_decel * delta)
+			_step(delta)
 			if _timer <= 0.0:
 				_strike(multiplier)
 		Phase.STRIKE:
-			boss.velocity.x = move_toward(boss.velocity.x, 0.0, boss.combo_step_decel * delta)
+			_step(delta)
 			if _timer <= 0.0:
 				boss.set_cut_active(-1)
 				_phase = Phase.FOLLOW
 				_timer = boss.combo_follow_times[_cut] / multiplier
 		Phase.FOLLOW:
-			boss.velocity.x = move_toward(boss.velocity.x, 0.0, boss.combo_step_decel * delta)
+			_step(delta)
 			if _timer <= 0.0:
 				_next_cut()
 		Phase.RECOVER:
@@ -64,8 +66,12 @@ func _approach(delta: float, multiplier: float) -> void:
 		return
 	boss.face_target()
 	var distance: float = boss.distance_to_target()
-	if distance <= boss.combo_reach or _timer <= 0.0 or boss.is_on_wall():
+	if distance <= boss.combo_reach:
 		_windup(0)
+		return
+	if _timer <= 0.0 or boss.is_on_wall():
+		# não chegou (herói longe demais ou parede no caminho): desiste
+		change_state(IDLE)
 		return
 	var goal: float = boss.target.global_position.x - boss.facing * boss.combo_reach
 	boss.move_to(goal, boss.combo_approach_speed * multiplier, delta)
@@ -83,6 +89,16 @@ func _windup(index: int) -> void:
 		boss.blade_glint()
 	var strike_time: float = boss.combo_active_time / multiplier
 	boss.play_pose(BossSamuraiPig.POSE_CUTS[index], &"", _timer + strike_time + boss.combo_follow_times[index] / multiplier)
+
+
+## Passo à frente desacelerando; para ao encostar no herói.
+func _step(delta: float) -> void:
+	boss.velocity.x = move_toward(boss.velocity.x, 0.0, boss.combo_step_decel * delta)
+	if boss.target == null or boss.velocity.x == 0.0:
+		return
+	var ahead: float = (boss.target.global_position.x - boss.global_position.x) * signf(boss.velocity.x)
+	if ahead >= 0.0 and ahead <= boss.combo_contact_distance:
+		boss.velocity.x = 0.0
 
 
 func _strike(multiplier: float) -> void:
