@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/monkey_grunt/monkey_grunt.gd" id="1_monkey"]
+[ext_resource type="PackedScene" path="res://entities/enemies/monkey_grunt/monkey_bolt.tscn" id="2_bolt"]
+[ext_resource type="PackedScene" path="res://entities/effects/explosion.tscn" id="3_expl"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="4_health"]
+[ext_resource type="Script" path="res://components/hurtbox_component.gd" id="5_hurt"]
+[ext_resource type="Script" path="res://components/hitbox_component.gd" id="6_hit"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(12, 30)
+
+[sub_resource type="RectangleShape2D" id="Shape_hurt"]
+size = Vector2(20, 36)
+
+[sub_resource type="RectangleShape2D" id="Shape_contact"]
+size = Vector2(12, 28)
+
+[node name="MonkeyGrunt" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+floor_snap_length = 4.0
+script = ExtResource("1_monkey")
+bolt_scene = ExtResource("2_bolt")
+explosion_scene = ExtResource("3_expl")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 19)
+shape = SubResource("Shape_body")
+
+[node name="Sight" type="RayCast2D" parent="."]
+position = Vector2(0, 6)
+target_position = Vector2(0, -100)
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("4_health")
+max_health = 3
+invincibility_time = 0.05
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("5_hurt")
+health = NodePath("../HealthComponent")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, 16)
+shape = SubResource("Shape_hurt")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("6_hit")
+damage = 0
+continuous = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+position = Vector2(0, 17)
+shape = SubResource("Shape_contact")

@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/jungle_spitter/spitter_seed.gd" id="1_seed"]
+[ext_resource type="Script" path="res://components/hitbox_component.gd" id="2_hitbox"]
+
+[sub_resource type="RectangleShape2D" id="Shape_world"]
+size = Vector2(6, 6)
+
+[sub_resource type="CircleShape2D" id="Shape_hit"]
+radius = 5.0
+
+[sub_resource type="CircleShape2D" id="Shape_burst"]
+radius = 12.0
+
+[node name="MonkeyBolt" type="Area2D"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_seed")
+
+[node name="WorldShape" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_world")
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("2_hitbox")
+damage = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("Shape_hit")
+
+[node name="BurstHitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("2_hitbox")
+damage = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BurstHitbox"]
+shape = SubResource("Shape_burst")
+
+[node name="Visual" type="Polygon2D" parent="."]
+z_index = 2
+color = Color(0.62, 0.64, 0.7, 1)
+polygon = PackedVector2Array(-5, 0, -2.5, -4.3, 2.5, -4.3, 5, 0, 2.5, 4.3, -2.5, 4.3)
