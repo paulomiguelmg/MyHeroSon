@@ -4,7 +4,7 @@ Fontes (fora do projeto): reference/bosses/samurai_pig/gen/
   - side_base.png: pose de lado aprovada (128x128, pés na linha 117).
   - anim/walk_side_0..8: andar (0 = 8 = side_base; usamos 0..7 em loop).
   - anim/t_<nome>_0..8: animações do animate-with-text-v3 (run, iai, cut1, cut2,
-    cut3, jump, dive, throw, catch, spin), 0 = 1º quadro, 8 = último.
+    cut3b, jump, dive, throw, catch, spin), 0 = 1º quadro, 8 = último.
   - anim/k_<nome>_21: poses-chave do edit-image-pixen (k_hurt, k_iai_end...).
   - anim/cut_down_*: reserva (usamos 2 quadros para erguer a katana).
 
@@ -263,7 +263,8 @@ def build_animations() -> dict:
     raise_pre = seq('cut_down', (1, 2))
     anims['cut_1'] = (raise_pre + seq('t_cut1', range(9)), 18.0, False)
     anims['cut_2'] = (seq('t_cut2', range(9)), 18.0, False)
-    anims['cut_3'] = (seq('t_cut3', (0, 2, 4, 6, 8)) + [place(clean(load('k_iai_end_21.png')))] * 2, 14.0, False)
+    # Estocada: puxa a katana para trás e estoca com passo longo (0 = side_base, 8 = k_iai_end).
+    anims['cut_3'] = (seq('t_cut3b', range(9)), 16.0, False)
     anims['overhead_raise'] = (seq('cut_down', (0, 1, 2)) + seq('t_cut1', (0,)), 8.0, False)
     slam = seq('t_cut1', range(2, 9))
     # Impacto: o corpo afunda 2 px no quadro em que a katana crava.
@@ -271,8 +272,10 @@ def build_animations() -> dict:
     slam.append(slam[-2])
     anims['overhead_slam'] = (slam, 16.0, False)
     anims['spin'] = (seq('t_spin', range(8)), 16.0, True)
-    anims['throw'] = (seq('t_throw', range(9), smear=range(5, 9)), 14.0, False)
-    anims['catch'] = (seq('t_catch', range(9), smear=range(0, 4)), 14.0, False)
+    # throw: o quadro 5 tinha uma mancha branca na barriga; catch: o 7 tinha duas
+    # lâminas em leque. Os dois repetem o quadro vizinho.
+    anims['throw'] = (seq('t_throw', (0, 1, 2, 3, 4, 4, 6, 7, 8), smear=range(5, 9)), 14.0, False)
+    anims['catch'] = (seq('t_catch', (0, 1, 2, 3, 4, 5, 6, 6, 8), smear=range(0, 4)), 14.0, False)
     jump = seq('t_jump', range(9), ground=False)
     anims['jump'] = (jump, 16.0, False)
     anims['fall'] = ([jump[-1]], 1.0, False)

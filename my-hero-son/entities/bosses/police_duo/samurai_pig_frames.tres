@@ -243,6 +243,14 @@ region = Rect2(800, 0, 160, 128)
 atlas = ExtResource("9_cut_3")
 region = Rect2(960, 0, 160, 128)
 
+[sub_resource type="AtlasTexture" id="cut_3_7"]
+atlas = ExtResource("9_cut_3")
+region = Rect2(1120, 0, 160, 128)
+
+[sub_resource type="AtlasTexture" id="cut_3_8"]
+atlas = ExtResource("9_cut_3")
+region = Rect2(1280, 0, 160, 128)
+
 [sub_resource type="AtlasTexture" id="overhead_raise_0"]
 atlas = ExtResource("10_overhead_raise")
 region = Rect2(0, 0, 160, 128)
@@ -693,10 +701,16 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("cut_3_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("cut_3_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("cut_3_8")
 }],
 "loop": false,
 "name": &"cut_3",
-"speed": 14.0
+"speed": 16.0
 }, {
 "frames": [{
 "duration": 1.0,

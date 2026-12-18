@@ -21,7 +21,7 @@ def p(name: str) -> str:
 
 def gen_anim(name: str, count: int, first: str, last: str, action: str) -> None:
     body = {'first_frame': b64(Image.open(p(first)).convert('RGBA')), 'action': action,
-            'frame_count': count, 'no_background': True, 'seed': 7}
+            'frame_count': count, 'no_background': True, 'seed': int(os.environ.get('SEED', '7'))}
     if last:
         body['last_frame'] = b64(Image.open(p(last)).convert('RGBA'))
     r = post2('animate-with-text-v3', body)
