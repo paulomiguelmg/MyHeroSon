@@ -1094,6 +1094,21 @@ func _test_police_support() -> void:
 		_check(health.current_health == mini(before + heal, health.max_health),
 			"pegar a cura dá %d de vida (%d -> %d)" % [heal, before, health.current_health])
 
+	# limite de curas vivas e faixa da arena (paredes de 16 px + margem)
+	var range_x: Vector2 = support.get_drop_range()
+	_check(is_equal_approx(range_x.x, _arena.fight_camera_limits.position.x + support.drop_wall_margin)
+		and is_equal_approx(range_x.y, _arena.fight_camera_limits.end.x - support.drop_wall_margin),
+		"a cura cai dentro dos limites da arena (%s)" % str(range_x))
+	for each: HealthDrop in _drops:
+		if is_instance_valid(each):
+			each.queue_free()
+	await _frames(1)
+	var thrown: int = 0
+	for i: int in support.max_drops_alive + 2:
+		if support.throw_drop() != null:
+			thrown += 1
+	_check(support.max_drops_alive == 2 and thrown == 2, "no máximo %d curas ao mesmo tempo (%d)" % [support.max_drops_alive, thrown])
+
 	# vitória com os policiais na arena: comemoram e param de ajudar
 	_pig.health.set_current(1)
 	_monkey.health.set_current(1)
@@ -1105,6 +1120,19 @@ func _test_police_support() -> void:
 	var breaks_at_win: int = _guard_breaks
 	await _frames(150)
 	_check(_drops.size() == drops_at_win and _guard_breaks == breaks_at_win, "vitória: sem mais cura nem tiros")
+
+	# porco em duelo (o macaco caiu): sem guarda, os policiais não atiram nele
+	await _new_arena(3, true)
+	_monkey.health.set_current(1)
+	_monkey.health.take_damage(1, Vector2.ZERO)
+	for f: int in 400:
+		if _pig.is_dueling():
+			break
+		await _frames(1)
+	_check(_pig.is_dueling(), "duelo: o porco entra em duelo")
+	_guard_breaks = 0
+	await _frames(150)
+	_check(_guard_breaks == 0, "duelo: os policiais não atiram na guarda (%d)" % _guard_breaks)
 
 	# Review Focus 3: voltar à arena já vencida
 	await _new_arena(3, true, true)

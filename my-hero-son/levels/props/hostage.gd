@@ -17,9 +17,10 @@ signal rescued
 const BREAK_SOUND: StringName = &"block_break"
 const HIT_FLASH_COLOR: Color = Color(1.0, 0.55, 0.45)
 
-## Id único do refém no jogo (marca no GameState; precisa do prefixo
-## `hostage_`, ex.: `&"hostage_lobby"`).
-@export var hostage_id: StringName = &"hostage_"
+## Id único do refém no jogo (marca no GameState, ex.: `&"hostage_lobby"`;
+## sem o prefixo `hostage_`, ele é posto: `GameState.hostage_flag`).
+## Vazio = não configurado: a tranca abre, mas o refém não conta.
+@export var hostage_id: StringName = &""
 ## Frase curta do policial ao ser salvo (HUD).
 @export var thanks_text: String = "OBRIGADO, MIGUEL!"
 ## Espera (s) antes de sair correndo, para a frase aparecer com ele na tela.
@@ -41,7 +42,10 @@ var _rescued: bool = false
 
 
 func _ready() -> void:
-	if GameState.has_flag(hostage_id):
+	var flag: StringName = GameState.hostage_flag(hostage_id)
+	if flag.is_empty():
+		push_warning("Hostage '%s': hostage_id não configurado (o refém não conta)." % name)
+	elif GameState.has_flag(flag):
 		_open(false)
 		return
 	_lock_health.damaged.connect(_on_lock_damaged)

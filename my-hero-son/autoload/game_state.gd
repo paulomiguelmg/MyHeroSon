@@ -103,10 +103,10 @@ func collect_capsule(capsule_id: StringName, amount: int) -> bool:
 ## Com todos salvos, marca também `ALL_RESCUED_FLAG`.
 ## Retorna false se ele já tinha sido salvo.
 func rescue_hostage(id: StringName) -> bool:
-	var flag: StringName = id
-	if not String(id).begins_with(HOSTAGE_PREFIX):
-		push_warning("GameState: refém '%s' sem o prefixo %s." % [id, HOSTAGE_PREFIX])
-		flag = StringName(HOSTAGE_PREFIX + String(id))
+	var flag: StringName = hostage_flag(id)
+	if flag.is_empty():
+		push_warning("GameState: refém sem id (não conta).")
+		return false
 	if has_flag(flag):
 		return false
 	set_flag(flag)
@@ -114,6 +114,17 @@ func rescue_hostage(id: StringName) -> bool:
 		set_flag(ALL_RESCUED_FLAG)
 	autosave()
 	return true
+
+
+## Marca do refém `id`: com o prefixo `hostage_` (põe se faltar, ex.:
+## `garage` -> `hostage_garage`). Id vazio (ou só o prefixo) = sem marca ("").
+func hostage_flag(id: StringName) -> StringName:
+	var text: String = String(id)
+	if text.is_empty() or text == HOSTAGE_PREFIX:
+		return &""
+	if not text.begins_with(HOSTAGE_PREFIX):
+		text = HOSTAGE_PREFIX + text
+	return StringName(text)
 
 
 ## Quantos policiais já foram salvos (marcas com o prefixo `hostage_`).

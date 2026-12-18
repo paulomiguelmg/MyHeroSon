@@ -50,6 +50,12 @@ const PIG_CHEST_HEIGHT: float = 56.0
 @export var drop_spread: float = 40.0
 @export var drop_min_x: float = 32.0
 @export var drop_max_x: float = 608.0
+## Com a arena ligada, a faixa vem dos limites da luta
+## (`fight_camera_limits`) menos esta margem (px) de cada lado (paredes);
+## `drop_min_x`/`drop_max_x` ficam só para quando não há arena.
+@export var drop_wall_margin: float = 32.0
+## Curas ao mesmo tempo na arena: com essa quantidade, não joga outra.
+@export var max_drops_alive: int = 2
 ## Risco do tiro: duração (s) e espessura (px).
 @export var tracer_time: float = 0.15
 @export var tracer_width: float = 2.0
@@ -61,6 +67,8 @@ var _drop_timer: float = 0.0
 var _guard_timer: float = 0.0
 ## Próximo policial a agir (revezam).
 var _next_officer: int = 0
+## Curas jogadas que ainda existem.
+var _drops_alive: Array[HealthDrop] = []
 
 
 func _ready() -> void:
@@ -113,11 +121,20 @@ func throw_drop() -> HealthDrop:
 	var player: Player = _get_player()
 	if player == null or drop_scene == null or _officers.is_empty():
 		return null
+	var alive: Array[HealthDrop] = []
+	# Variant: uma cura já liberada não passa por uma variável tipada
+	for each: Variant in _drops_alive:
+		if is_instance_valid(each) and not (each as HealthDrop).is_queued_for_deletion():
+			alive.append(each as HealthDrop)
+	_drops_alive = alive
+	if _drops_alive.size() >= max_drops_alive:
+		return null
 	var officer: PoliceOfficer = _take_officer()
 	officer.hop()
 	var start: Vector2 = officer.global_position + Vector2(0.0, -HAND_HEIGHT)
 	var target_x: float = player.global_position.x + randf_range(-drop_spread, drop_spread)
-	var target: Vector2 = Vector2(clampf(target_x, drop_min_x, drop_max_x), player.global_position.y)
+	var range_x: Vector2 = get_drop_range()
+	var target: Vector2 = Vector2(clampf(target_x, range_x.x, range_x.y), player.global_position.y)
 	var drop: HealthDrop = drop_scene.instantiate() as HealthDrop
 	# arco: chega ao x do alvo em `throw_time`, na altura dos pés do herói
 	var gravity: float = drop.fall_gravity
@@ -125,13 +142,15 @@ func throw_drop() -> HealthDrop:
 		(target.y - start.y - 0.5 * gravity * throw_time * throw_time) / throw_time)
 	drop.global_position = start
 	_add_to_arena(drop)
+	_drops_alive.append(drop)
 	drop_thrown.emit(drop)
 	return drop
 
 
 ## Um policial atira no porco e abre a guarda dele.
 func shoot_guard() -> void:
-	if not is_instance_valid(pig) or pig.health.is_dead() or _officers.is_empty():
+	# em duelo o porco não tem guarda: nada a abrir
+	if not is_instance_valid(pig) or pig.health.is_dead() or pig.is_dueling() or _officers.is_empty():
 		return
 	var officer: PoliceOfficer = _take_officer()
 	officer.hop()
@@ -150,6 +169,15 @@ func shoot_guard() -> void:
 	Audio.play(SHOT_SOUND, from)
 	pig.break_guard(guard_break_time)
 	guard_broken.emit()
+
+
+## Faixa de x (mínimo, máximo) onde a cura pode cair: os limites da luta
+## da arena menos a margem das paredes; sem arena, `drop_min_x`/`drop_max_x`.
+func get_drop_range() -> Vector2:
+	if arena and arena.fight_camera_limits.size.x > 0:
+		var limits: Rect2i = arena.fight_camera_limits
+		return Vector2(limits.position.x + drop_wall_margin, limits.end.x - drop_wall_margin)
+	return Vector2(drop_min_x, drop_max_x)
 
 
 ## Vitória: param de ajudar e comemoram.

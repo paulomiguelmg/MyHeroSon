@@ -62,6 +62,8 @@ func _run() -> void:
 	await _test_hero_shots_open()
 	await _test_reopen_scene()
 	GameState.reset()
+	await _test_id_without_prefix()
+	GameState.reset()
 	await _test_hero_melee_opens()
 	GameState.reset()
 	await _test_health_drop()
@@ -83,6 +85,12 @@ func _test_game_state() -> void:
 	GameState.rescue_hostage(&"hostage_secret")
 	_check(GameState.rescued_hostage_count() == 5, "contagem: 5")
 	_check(GameState.has_flag(&"police_all_rescued"), "os 5 salvos marcam police_all_rescued")
+	GameState.reset()
+	_check(GameState.hostage_flag(&"garage") == &"hostage_garage", "id sem prefixo vira hostage_garage")
+	_check(GameState.hostage_flag(&"hostage_garage") == &"hostage_garage", "id com prefixo fica igual")
+	_check(GameState.hostage_flag(&"") == &"", "id vazio: sem marca")
+	_check(not GameState.rescue_hostage(&"") and GameState.rescued_hostage_count() == 0,
+		"id vazio não conta refém")
 
 
 ## Tiro da torre, kunai do macaco e a onda do porco (projéteis de verdade)
@@ -177,6 +185,26 @@ func _test_reopen_scene() -> void:
 	await _frames(2)
 
 
+## Id sem o prefixo (`garage`): abre, grava `hostage_garage` e, recriada,
+## a cela nasce aberta.
+func _test_id_without_prefix() -> void:
+	var hostage: Hostage = _new_hostage(&"garage")
+	await _frames(3)
+	_place_player(Vector2(HOSTAGE_X - SHOOT_DISTANCE, FLOOR_Y))
+	await _wait_player_ready()
+	for i: int in 3:
+		await _shoot()
+	_check(hostage.is_rescued() and GameState.has_flag(&"hostage_garage"), "id sem prefixo: abre e grava hostage_garage")
+	_check(GameState.rescued_hostage_count() == 1, "id sem prefixo: conta 1 refém")
+	hostage.queue_free()
+	await _frames(2)
+	hostage = _new_hostage(&"garage")
+	await _frames(3)
+	_check(hostage.is_rescued() and not hostage.has_officer(), "id sem prefixo: recriada, a cela nasce aberta e vazia")
+	hostage.queue_free()
+	await _frames(2)
+
+
 ## Golpe do herói também abre (camada player_hitbox).
 func _test_hero_melee_opens() -> void:
 	var hostage: Hostage = _new_hostage()
@@ -230,9 +258,9 @@ func _test_health_drop() -> void:
 	_check(not is_instance_valid(lonely), "ninguém pega: a cura some no fim do tempo")
 
 
-func _new_hostage() -> Hostage:
+func _new_hostage(id: StringName = &"hostage_test") -> Hostage:
 	var hostage: Hostage = HOSTAGE_SCENE.instantiate() as Hostage
-	hostage.hostage_id = &"hostage_test"
+	hostage.hostage_id = id
 	hostage.thanks_text = THANKS
 	hostage.position = Vector2(HOSTAGE_X, FLOOR_Y)
 	add_child(hostage)
