@@ -14,15 +14,21 @@ extends BossSamuraiPigState
 
 enum Phase { APPROACH, WINDUP, STRIKE, FOLLOW, RECOVER }
 
+## Quadros andando antes de contar a parede: no 1º quadro o is_on_wall()
+## ainda é do movimento anterior (ex.: recuando de costas para a parede).
+const WALL_CHECK_FRAMES: int = 2
+
 var _phase: Phase = Phase.APPROACH
 var _timer: float = 0.0
 var _cut: int = 0
+var _approach_frames: int = 0
 
 
 func enter(_previous_state: StringName, _data: Dictionary) -> void:
 	_phase = Phase.APPROACH
 	_timer = boss.combo_approach_max_time
 	_cut = 0
+	_approach_frames = 0
 	boss.set_guard_stance(false)
 
 
@@ -66,15 +72,26 @@ func _approach(delta: float, multiplier: float) -> void:
 		return
 	boss.face_target()
 	var distance: float = boss.distance_to_target()
-	if distance <= boss.combo_reach:
+	# o move_to para a até `walk_arrive_distance` px do alvo: essa folga
+	# também vale como "chegou" (senão ele parava a 65–72 px e não cortava)
+	if distance <= boss.combo_reach + boss.walk_arrive_distance:
 		_windup(0)
 		return
-	if _timer <= 0.0 or boss.is_on_wall():
+	if _timer <= 0.0 or _blocked_by_wall():
 		# não chegou (herói longe demais ou parede no caminho): desiste
 		change_state(IDLE)
 		return
+	_approach_frames += 1
 	var goal: float = boss.target.global_position.x - boss.facing * boss.combo_reach
 	boss.move_to(goal, boss.combo_approach_speed * multiplier, delta)
+
+
+## Parede no caminho: só depois de alguns quadros andando e só se for a
+## parede para onde ele anda (a de trás não conta).
+func _blocked_by_wall() -> bool:
+	if _approach_frames < WALL_CHECK_FRAMES or not boss.is_on_wall():
+		return false
+	return signf(boss.get_wall_normal().x) == -boss.facing
 
 
 ## Preparação do corte `index`: o 1º é o aviso (avermelhado + brilho).

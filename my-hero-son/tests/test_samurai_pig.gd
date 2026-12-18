@@ -76,6 +76,8 @@ func _run() -> void:
 	await _test_hurt_pose_recovers()
 	await _test_combo_long_approach()
 	await _test_combo_no_pass_through()
+	await _test_combo_no_dead_zone()
+	await _test_combo_ignores_old_wall()
 	await _test_director_picks_when_ready()
 
 
@@ -535,6 +537,56 @@ func _test_combo_no_pass_through() -> void:
 	_check(not crossed, "combo: o passo para ao encostar no herói (não atravessa)")
 	_player.get_health().invulnerable = false
 	await _wait_state(&"Guard", 120)
+
+
+## Combo com o herói logo além do alcance (62 a 76 px): sempre corta em
+## menos de 1 s (antes, de 65 a 72 px, ele parava sem chegar e travava).
+func _test_combo_no_dead_zone() -> void:
+	for gap: float in [62.0, 66.0, 69.0, 72.0, 76.0]:
+		_place_player(Vector2(300, FLOOR_Y), 1)
+		await _wait_player_ready()
+		_player.get_health().invulnerable = true
+		await _reset_pig(Vector2(300.0 + gap, FLOOR_Y), -1)
+		_pig.start_attack(&"combo")
+		var cut_frame: int = -1
+		for f: int in 60:
+			await _frames(1)
+			if _pig.get_pose() == &"cut_1":
+				cut_frame = f
+				break
+			if _state() != &"Combo":
+				break
+		_check(cut_frame >= 0, "combo a %.0f px: corta em menos de 1 s (quadro %d)" % [gap, cut_frame])
+		_player.get_health().invulnerable = false
+		await _wait_state(&"Guard", 180)
+
+
+## Combo começando logo depois de recuar contra a parede: o is_on_wall() do
+## quadro anterior não faz ele desistir; ele vai até o herói e corta.
+func _test_combo_ignores_old_wall() -> void:
+	_place_player(Vector2(300, FLOOR_Y), 1)
+	await _wait_player_ready()
+	_player.get_health().invulnerable = true
+	await _reset_pig(Vector2(600, FLOOR_Y), -1)
+	await _frames(1)
+	# recuando para a parede da direita (de costas para ela)
+	_pig.velocity = Vector2(400.0, 0.0)
+	for i: int in 3:
+		_pig.move_and_slide()
+	var was_on_wall: bool = _pig.is_on_wall()
+	_pig.start_attack(&"combo")
+	var cut: bool = false
+	for f: int in 180:
+		await _frames(1)
+		if _pig.get_pose() == &"cut_1":
+			cut = true
+			break
+		if _state() != &"Combo":
+			break
+	_check(was_on_wall and cut,
+		"combo logo depois de encostar na parede atrás: não desiste (parede antes: %s, cortou: %s)" % [was_on_wall, cut])
+	_player.get_health().invulnerable = false
+	await _wait_state(&"Guard", 180)
 
 
 ## Diretor da dupla: só sorteia o ataque do porco quando ele está pronto
