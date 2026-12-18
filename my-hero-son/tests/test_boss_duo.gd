@@ -845,7 +845,8 @@ func _start_forced_combo() -> void:
 	_rain_frame = -1
 	_monkey.rain_dropped.connect(func() -> void: _rain_frame = _frame)
 	_director.force_next(_monkey, BossNinjaMonkey.ATTACK_RAIN)
-	await _wait_monkey_state(&"KunaiRain", 240)
+	# o porco pode estar no meio de um ataque longo (combo, tornado, bumerangue)
+	await _wait_monkey_state(&"KunaiRain", 480)
 	_turns.clear()
 	_check(_director.is_combo_running() and _monkey_state() == &"KunaiRain", "combo forçado: a chuva começa")
 
@@ -891,13 +892,15 @@ func _test_director_solo_pig() -> void:
 	var starts: int = 0
 	var was: bool = _pig.is_attacking()
 	var guarded: bool = false
-	for f: int in 480:
+	# 12 s: os ataques novos do porco (combo que emenda no tornado,
+	# bumerangue) são mais longos que o corte relâmpago
+	for f: int in 720:
 		await _frames(1)
 		guarded = guarded or _pig.guarding
 		if _pig.is_attacking() and not was:
 			starts += 1
 		was = _pig.is_attacking()
-	_check(starts >= 2, "sozinho: o porco ataca sozinho (%d ataques em 8 s)" % starts)
+	_check(starts >= 2, "sozinho: o porco ataca sozinho (%d ataques em 12 s)" % starts)
 	_check(not guarded, "sozinho: em duelo a guarda nunca liga")
 	_check(not _arena.exit_hint.visible and not GameState.is_boss_defeated(&"ninja_monkey"),
 		"sozinho: com o porco vivo, nada aberto nem gravado")
@@ -1099,6 +1102,9 @@ func _test_police_support() -> void:
 	_check(is_equal_approx(range_x.x, _arena.fight_camera_limits.position.x + support.drop_wall_margin)
 		and is_equal_approx(range_x.y, _arena.fight_camera_limits.end.x - support.drop_wall_margin),
 		"a cura cai dentro dos limites da arena (%s)" % str(range_x))
+	# o relógio das curas fica parado na conta: uma cura automática no meio
+	# deixaria só 1 vaga
+	support.set_physics_process(false)
 	for each: HealthDrop in _drops:
 		if is_instance_valid(each):
 			each.queue_free()
@@ -1107,6 +1113,7 @@ func _test_police_support() -> void:
 	for i: int in support.max_drops_alive + 2:
 		if support.throw_drop() != null:
 			thrown += 1
+	support.set_physics_process(true)
 	_check(support.max_drops_alive == 2 and thrown == 2, "no máximo %d curas ao mesmo tempo (%d)" % [support.max_drops_alive, thrown])
 
 	# vitória com os policiais na arena: comemoram e param de ajudar

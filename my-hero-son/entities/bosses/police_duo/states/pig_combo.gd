@@ -1,0 +1,105 @@
+extends BossSamuraiPigState
+
+## Combo de 3 cortes:
+## 1. Corre até o herói (até `combo_reach` px dele, ou acabar o tempo).
+## 2. Corte 1 (descendo): aviso avermelhado com brilho na lâmina, passinho à
+##    frente e área de dano na frente dele.
+## 3. Corte 2 (subindo) e corte 3 (estocada com passo longo), emendados, com
+##    preparação curta. Vira para o herói antes de cada corte.
+## As áreas de dano ficam baixas: quem pula por cima ou recua escapa.
+## Com duas katanas (duelo/fúria), emenda direto no tornado; senão fica
+## parado um instante e vai para a janela (Idle).
+
+enum Phase { APPROACH, WINDUP, STRIKE, FOLLOW, RECOVER }
+
+var _phase: Phase = Phase.APPROACH
+var _timer: float = 0.0
+var _cut: int = 0
+
+
+func enter(_previous_state: StringName, _data: Dictionary) -> void:
+	_phase = Phase.APPROACH
+	_timer = boss.combo_approach_max_time
+	_cut = 0
+	boss.set_guard_stance(false)
+
+
+func physics_update(delta: float) -> void:
+	if _phase == Phase.APPROACH and wait_landing(delta):
+		return
+	boss.apply_gravity(delta)
+	_timer -= delta
+	var multiplier: float = boss.get_speed_multiplier()
+	match _phase:
+		Phase.APPROACH:
+			_approach(delta, multiplier)
+		Phase.WINDUP:
+			boss.velocity.x = move_toward(boss.velocity.x, 0.0, boss.combo_step_decel * delta)
+			if _timer <= 0.0:
+				_strike(multiplier)
+		Phase.STRIKE:
+			boss.velocity.x = move_toward(boss.velocity.x, 0.0, boss.combo_step_decel * delta)
+			if _timer <= 0.0:
+				boss.set_cut_active(-1)
+				_phase = Phase.FOLLOW
+				_timer = boss.combo_follow_times[_cut] / multiplier
+		Phase.FOLLOW:
+			boss.velocity.x = move_toward(boss.velocity.x, 0.0, boss.combo_step_decel * delta)
+			if _timer <= 0.0:
+				_next_cut()
+		Phase.RECOVER:
+			boss.velocity.x = move_toward(boss.velocity.x, 0.0, boss.combo_step_decel * delta)
+			if _timer <= 0.0:
+				change_state(IDLE)
+
+
+func exit() -> void:
+	boss.set_cut_active(-1)
+	boss.set_telegraph(false)
+
+
+func _approach(delta: float, multiplier: float) -> void:
+	if boss.target == null:
+		_windup(0)
+		return
+	boss.face_target()
+	var distance: float = boss.distance_to_target()
+	if distance <= boss.combo_reach or _timer <= 0.0 or boss.is_on_wall():
+		_windup(0)
+		return
+	var goal: float = boss.target.global_position.x - boss.facing * boss.combo_reach
+	boss.move_to(goal, boss.combo_approach_speed * multiplier, delta)
+
+
+## Preparação do corte `index`: o 1º é o aviso (avermelhado + brilho).
+func _windup(index: int) -> void:
+	_cut = index
+	_phase = Phase.WINDUP
+	var multiplier: float = boss.get_speed_multiplier()
+	_timer = boss.combo_windup_times[index] / multiplier
+	boss.face_target()
+	if index == 0:
+		boss.set_telegraph(true)
+		boss.blade_glint()
+	var strike_time: float = boss.combo_active_time / multiplier
+	boss.play_pose(BossSamuraiPig.POSE_CUTS[index], &"", _timer + strike_time + boss.combo_follow_times[index] / multiplier)
+
+
+func _strike(multiplier: float) -> void:
+	_phase = Phase.STRIKE
+	_timer = boss.combo_active_time / multiplier
+	boss.set_telegraph(false)
+	boss.velocity.x = boss.facing * boss.combo_step_speeds[_cut] * multiplier
+	boss.set_cut_active(_cut)
+	boss.kick_dust(-boss.facing, 4 + _cut * 2)
+
+
+func _next_cut() -> void:
+	if _cut + 1 < BossSamuraiPig.POSE_CUTS.size():
+		_windup(_cut + 1)
+		return
+	if boss.is_dual_wielding() and boss.dual_combo_chains_spin:
+		change_state(SPIN)
+		return
+	_phase = Phase.RECOVER
+	_timer = boss.combo_recover_time

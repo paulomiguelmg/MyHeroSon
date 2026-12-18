@@ -1,7 +1,8 @@
 extends BossSamuraiPigState
 
 ## Corte relâmpago:
-## 1. Aviso: em guarda, avermelhado, com a lâmina brilhando (`iai_warn_time`).
+## 1. Aviso: agacha com a mão no cabo, avermelhado, com a lâmina brilhando
+##    (`iai_warn_time`). Em guarda enquanto avisa.
 ## 2. Atravessa a arena rente ao chão até a parede (a área de dano é baixa:
 ##    no degrau ou pulando, o corte passa por baixo).
 ## 3. Para na parede (faíscas); no duelo solta uma onda de volta.
@@ -12,19 +13,21 @@ enum Phase { WARN, DASH, RECOVER }
 var _phase: Phase = Phase.WARN
 var _timer: float = 0.0
 var _dash_frames: int = 0
+var _started: bool = false
 
 
 func enter(_previous_state: StringName, _data: Dictionary) -> void:
-	boss.face_target()
 	_phase = Phase.WARN
 	_timer = boss.iai_warn_time
-	boss.velocity.x = 0.0
+	_started = false
 	boss.set_guard_stance(true)
-	boss.set_telegraph(true)
-	boss.blade_glint()
 
 
 func physics_update(delta: float) -> void:
+	if _phase == Phase.WARN and not _started:
+		if wait_landing(delta):
+			return
+		_begin_warn()
 	boss.apply_gravity(delta)
 	_timer -= delta
 	match _phase:
@@ -49,6 +52,15 @@ func exit() -> void:
 	boss.set_guard_stance(false)
 
 
+func _begin_warn() -> void:
+	_started = true
+	boss.face_target()
+	boss.velocity.x = 0.0
+	boss.set_telegraph(true)
+	boss.blade_glint()
+	boss.play_pose(BossSamuraiPig.POSE_IAI_READY, &"", boss.iai_warn_time)
+
+
 func _dash() -> void:
 	_phase = Phase.DASH
 	_timer = boss.iai_max_time
@@ -57,6 +69,8 @@ func _dash() -> void:
 	boss.set_telegraph(false)
 	boss.set_slash_active(true)
 	boss.velocity.x = boss.facing * boss.iai_speed * boss.get_speed_multiplier()
+	boss.play_pose(BossSamuraiPig.POSE_IAI_DASH)
+	boss.kick_dust(-boss.facing, 10)
 
 
 func _stop() -> void:

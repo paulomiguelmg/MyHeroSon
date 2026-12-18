@@ -15,6 +15,7 @@ func enter(_previous_state: StringName, _data: Dictionary) -> void:
 	boss.contact_hitbox.active = false
 	boss.set_slash_active(false)
 	boss.set_guard_stance(false)
+	boss.set_pose(BossSamuraiPig.POSE_IDLE)
 	_timer = boss.intro_time
 	_glinted = false
 
@@ -29,6 +30,7 @@ func physics_update(delta: float) -> void:
 	if not _glinted and _timer <= GLINT_LEAD_TIME:
 		_glinted = true
 		boss.blade_glint()
+		boss.play_pose(BossSamuraiPig.POSE_IAI_READY, BossSamuraiPig.POSE_GUARD, GLINT_LEAD_TIME)
 	if _timer <= 0.0:
 		change_state(GUARD)
 
