@@ -34,512 +34,512 @@
 
 [sub_resource type="AtlasTexture" id="Frame_idle_00"]
 atlas = ExtResource("idle")
-region = Rect2(0, 0, 64, 64)
+region = Rect2(0, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_idle_01"]
 atlas = ExtResource("idle")
-region = Rect2(64, 0, 64, 64)
+region = Rect2(64, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_idle_02"]
 atlas = ExtResource("idle")
-region = Rect2(128, 0, 64, 64)
+region = Rect2(128, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_idle_03"]
 atlas = ExtResource("idle")
-region = Rect2(192, 0, 64, 64)
+region = Rect2(192, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_run_00"]
 atlas = ExtResource("run")
-region = Rect2(0, 0, 64, 64)
+region = Rect2(0, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_run_01"]
 atlas = ExtResource("run")
-region = Rect2(64, 0, 64, 64)
+region = Rect2(64, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_run_02"]
 atlas = ExtResource("run")
-region = Rect2(128, 0, 64, 64)
+region = Rect2(128, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_run_03"]
 atlas = ExtResource("run")
-region = Rect2(192, 0, 64, 64)
+region = Rect2(192, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_run_04"]
 atlas = ExtResource("run")
-region = Rect2(256, 0, 64, 64)
+region = Rect2(256, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_run_05"]
 atlas = ExtResource("run")
-region = Rect2(320, 0, 64, 64)
+region = Rect2(320, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_run_06"]
 atlas = ExtResource("run")
-region = Rect2(384, 0, 64, 64)
+region = Rect2(384, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_run_07"]
 atlas = ExtResource("run")
-region = Rect2(448, 0, 64, 64)
+region = Rect2(448, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_jump_00"]
 atlas = ExtResource("jump")
-region = Rect2(0, 0, 64, 64)
+region = Rect2(0, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_jump_01"]
 atlas = ExtResource("jump")
-region = Rect2(64, 0, 64, 64)
+region = Rect2(64, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_jump_02"]
 atlas = ExtResource("jump")
-region = Rect2(128, 0, 64, 64)
+region = Rect2(128, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_jump_03"]
 atlas = ExtResource("jump")
-region = Rect2(192, 0, 64, 64)
+region = Rect2(192, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_jump_04"]
 atlas = ExtResource("jump")
-region = Rect2(256, 0, 64, 64)
+region = Rect2(256, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_jump_05"]
 atlas = ExtResource("jump")
-region = Rect2(320, 0, 64, 64)
+region = Rect2(320, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_jump_06"]
 atlas = ExtResource("jump")
-region = Rect2(384, 0, 64, 64)
+region = Rect2(384, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_fall_00"]
 atlas = ExtResource("fall")
-region = Rect2(0, 0, 64, 64)
+region = Rect2(0, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_fall_01"]
 atlas = ExtResource("fall")
-region = Rect2(64, 0, 64, 64)
+region = Rect2(64, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_fall_02"]
 atlas = ExtResource("fall")
-region = Rect2(128, 0, 64, 64)
+region = Rect2(128, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_fall_03"]
 atlas = ExtResource("fall")
-region = Rect2(192, 0, 64, 64)
+region = Rect2(192, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_fall_04"]
 atlas = ExtResource("fall")
-region = Rect2(256, 0, 64, 64)
+region = Rect2(256, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_fall_05"]
 atlas = ExtResource("fall")
-region = Rect2(320, 0, 64, 64)
+region = Rect2(320, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_fall_06"]
 atlas = ExtResource("fall")
-region = Rect2(384, 0, 64, 64)
+region = Rect2(384, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_dash_00"]
 atlas = ExtResource("dash")
-region = Rect2(0, 0, 64, 64)
+region = Rect2(0, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_dash_01"]
 atlas = ExtResource("dash")
-region = Rect2(64, 0, 64, 64)
+region = Rect2(64, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_dash_02"]
 atlas = ExtResource("dash")
-region = Rect2(128, 0, 64, 64)
+region = Rect2(128, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_dash_03"]
 atlas = ExtResource("dash")
-region = Rect2(192, 0, 64, 64)
+region = Rect2(192, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_dash_04"]
 atlas = ExtResource("dash")
-region = Rect2(256, 0, 64, 64)
+region = Rect2(256, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_dash_05"]
 atlas = ExtResource("dash")
-region = Rect2(320, 0, 64, 64)
+region = Rect2(320, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_dash_06"]
 atlas = ExtResource("dash")
-region = Rect2(384, 0, 64, 64)
+region = Rect2(384, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_dash_07"]
 atlas = ExtResource("dash")
-region = Rect2(448, 0, 64, 64)
+region = Rect2(448, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_wall_jump_00"]
 atlas = ExtResource("wall_jump")
-region = Rect2(0, 0, 64, 64)
+region = Rect2(0, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_wall_jump_01"]
 atlas = ExtResource("wall_jump")
-region = Rect2(64, 0, 64, 64)
+region = Rect2(64, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_wall_jump_02"]
 atlas = ExtResource("wall_jump")
-region = Rect2(128, 0, 64, 64)
+region = Rect2(128, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_wall_jump_03"]
 atlas = ExtResource("wall_jump")
-region = Rect2(192, 0, 64, 64)
+region = Rect2(192, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_wall_jump_04"]
 atlas = ExtResource("wall_jump")
-region = Rect2(256, 0, 64, 64)
+region = Rect2(256, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_wall_jump_05"]
 atlas = ExtResource("wall_jump")
-region = Rect2(320, 0, 64, 64)
+region = Rect2(320, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_wall_jump_06"]
 atlas = ExtResource("wall_jump")
-region = Rect2(384, 0, 64, 64)
+region = Rect2(384, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_hurt_00"]
 atlas = ExtResource("hurt")
-region = Rect2(0, 0, 64, 64)
+region = Rect2(0, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_hurt_01"]
 atlas = ExtResource("hurt")
-region = Rect2(64, 0, 64, 64)
+region = Rect2(64, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_hurt_02"]
 atlas = ExtResource("hurt")
-region = Rect2(128, 0, 64, 64)
+region = Rect2(128, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_hurt_03"]
 atlas = ExtResource("hurt")
-region = Rect2(192, 0, 64, 64)
+region = Rect2(192, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_hurt_04"]
 atlas = ExtResource("hurt")
-region = Rect2(256, 0, 64, 64)
+region = Rect2(256, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_hurt_05"]
 atlas = ExtResource("hurt")
-region = Rect2(320, 0, 64, 64)
+region = Rect2(320, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_hurt_06"]
 atlas = ExtResource("hurt")
-region = Rect2(384, 0, 64, 64)
+region = Rect2(384, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_wall_slide_00"]
 atlas = ExtResource("wall_slide")
-region = Rect2(0, 0, 64, 64)
+region = Rect2(0, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_wall_slide_01"]
 atlas = ExtResource("wall_slide")
-region = Rect2(64, 0, 64, 64)
+region = Rect2(64, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_wall_slide_02"]
 atlas = ExtResource("wall_slide")
-region = Rect2(128, 0, 64, 64)
+region = Rect2(128, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_wall_slide_03"]
 atlas = ExtResource("wall_slide")
-region = Rect2(192, 0, 64, 64)
+region = Rect2(192, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_wall_slide_04"]
 atlas = ExtResource("wall_slide")
-region = Rect2(256, 0, 64, 64)
+region = Rect2(256, 0, 64, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_00"]
 atlas = ExtResource("shoot")
-region = Rect2(0, 0, 128, 64)
+region = Rect2(0, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_01"]
 atlas = ExtResource("shoot")
-region = Rect2(128, 0, 128, 64)
+region = Rect2(128, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_02"]
 atlas = ExtResource("shoot")
-region = Rect2(256, 0, 128, 64)
+region = Rect2(256, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_03"]
 atlas = ExtResource("shoot")
-region = Rect2(384, 0, 128, 64)
+region = Rect2(384, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_04"]
 atlas = ExtResource("shoot")
-region = Rect2(512, 0, 128, 64)
+region = Rect2(512, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_05"]
 atlas = ExtResource("shoot")
-region = Rect2(640, 0, 128, 64)
+region = Rect2(640, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_06"]
 atlas = ExtResource("shoot")
-region = Rect2(768, 0, 128, 64)
+region = Rect2(768, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_run_00"]
 atlas = ExtResource("shoot_run")
-region = Rect2(0, 0, 128, 64)
+region = Rect2(0, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_run_01"]
 atlas = ExtResource("shoot_run")
-region = Rect2(128, 0, 128, 64)
+region = Rect2(128, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_run_02"]
 atlas = ExtResource("shoot_run")
-region = Rect2(256, 0, 128, 64)
+region = Rect2(256, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_run_03"]
 atlas = ExtResource("shoot_run")
-region = Rect2(384, 0, 128, 64)
+region = Rect2(384, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_run_04"]
 atlas = ExtResource("shoot_run")
-region = Rect2(512, 0, 128, 64)
+region = Rect2(512, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_run_05"]
 atlas = ExtResource("shoot_run")
-region = Rect2(640, 0, 128, 64)
+region = Rect2(640, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_run_06"]
 atlas = ExtResource("shoot_run")
-region = Rect2(768, 0, 128, 64)
+region = Rect2(768, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_run_07"]
 atlas = ExtResource("shoot_run")
-region = Rect2(896, 0, 128, 64)
+region = Rect2(896, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_air_00"]
 atlas = ExtResource("shoot_air")
-region = Rect2(0, 0, 128, 64)
+region = Rect2(0, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_air_01"]
 atlas = ExtResource("shoot_air")
-region = Rect2(128, 0, 128, 64)
+region = Rect2(128, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_air_02"]
 atlas = ExtResource("shoot_air")
-region = Rect2(256, 0, 128, 64)
+region = Rect2(256, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_air_03"]
 atlas = ExtResource("shoot_air")
-region = Rect2(384, 0, 128, 64)
+region = Rect2(384, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_air_04"]
 atlas = ExtResource("shoot_air")
-region = Rect2(512, 0, 128, 64)
+region = Rect2(512, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_air_05"]
 atlas = ExtResource("shoot_air")
-region = Rect2(640, 0, 128, 64)
+region = Rect2(640, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_air_06"]
 atlas = ExtResource("shoot_air")
-region = Rect2(768, 0, 128, 64)
+region = Rect2(768, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_wall_00"]
 atlas = ExtResource("shoot_wall")
-region = Rect2(0, 0, 128, 64)
+region = Rect2(0, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_wall_01"]
 atlas = ExtResource("shoot_wall")
-region = Rect2(128, 0, 128, 64)
+region = Rect2(128, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_wall_02"]
 atlas = ExtResource("shoot_wall")
-region = Rect2(256, 0, 128, 64)
+region = Rect2(256, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_wall_03"]
 atlas = ExtResource("shoot_wall")
-region = Rect2(384, 0, 128, 64)
+region = Rect2(384, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_wall_04"]
 atlas = ExtResource("shoot_wall")
-region = Rect2(512, 0, 128, 64)
+region = Rect2(512, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_wall_05"]
 atlas = ExtResource("shoot_wall")
-region = Rect2(640, 0, 128, 64)
+region = Rect2(640, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_shoot_wall_06"]
 atlas = ExtResource("shoot_wall")
-region = Rect2(768, 0, 128, 64)
+region = Rect2(768, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_slash_1_00"]
 atlas = ExtResource("slash_1")
-region = Rect2(0, 0, 128, 64)
+region = Rect2(0, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_slash_1_01"]
 atlas = ExtResource("slash_1")
-region = Rect2(128, 0, 128, 64)
+region = Rect2(128, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_slash_1_02"]
 atlas = ExtResource("slash_1")
-region = Rect2(256, 0, 128, 64)
+region = Rect2(256, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_slash_1_03"]
 atlas = ExtResource("slash_1")
-region = Rect2(384, 0, 128, 64)
+region = Rect2(384, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_slash_1_04"]
 atlas = ExtResource("slash_1")
-region = Rect2(512, 0, 128, 64)
+region = Rect2(512, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_slash_1_05"]
 atlas = ExtResource("slash_1")
-region = Rect2(640, 0, 128, 64)
+region = Rect2(640, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_slash_1_06"]
 atlas = ExtResource("slash_1")
-region = Rect2(768, 0, 128, 64)
+region = Rect2(768, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_slash_2_00"]
 atlas = ExtResource("slash_2")
-region = Rect2(0, 0, 128, 64)
+region = Rect2(0, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_slash_2_01"]
 atlas = ExtResource("slash_2")
-region = Rect2(128, 0, 128, 64)
+region = Rect2(128, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_slash_2_02"]
 atlas = ExtResource("slash_2")
-region = Rect2(256, 0, 128, 64)
+region = Rect2(256, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_slash_2_03"]
 atlas = ExtResource("slash_2")
-region = Rect2(384, 0, 128, 64)
+region = Rect2(384, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_slash_2_04"]
 atlas = ExtResource("slash_2")
-region = Rect2(512, 0, 128, 64)
+region = Rect2(512, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_slash_2_05"]
 atlas = ExtResource("slash_2")
-region = Rect2(640, 0, 128, 64)
+region = Rect2(640, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_slash_3_00"]
 atlas = ExtResource("slash_3")
-region = Rect2(0, 0, 128, 64)
+region = Rect2(0, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_slash_3_01"]
 atlas = ExtResource("slash_3")
-region = Rect2(128, 0, 128, 64)
+region = Rect2(128, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_slash_3_02"]
 atlas = ExtResource("slash_3")
-region = Rect2(256, 0, 128, 64)
+region = Rect2(256, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_slash_3_03"]
 atlas = ExtResource("slash_3")
-region = Rect2(384, 0, 128, 64)
+region = Rect2(384, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_slash_3_04"]
 atlas = ExtResource("slash_3")
-region = Rect2(512, 0, 128, 64)
+region = Rect2(512, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_slash_3_05"]
 atlas = ExtResource("slash_3")
-region = Rect2(640, 0, 128, 64)
+region = Rect2(640, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_slash_3_06"]
 atlas = ExtResource("slash_3")
-region = Rect2(768, 0, 128, 64)
+region = Rect2(768, 0, 128, 80)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_slash_air_00"]

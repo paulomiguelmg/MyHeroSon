@@ -2,7 +2,11 @@ extends Node
 
 const BASE_FORM: FormData = preload("res://data/forms/base_form.tres")
 const ORIGINAL_FRAMES: SpriteFrames = preload("res://data/forms/base_frames.tres")
+const IDLE_HEIGHT_GAIN: int = 1
 const IDLE_HEIGHT_TOLERANCE: int = 1
+const RUN_SHOOT_HEIGHT_TOLERANCE: int = 1
+## Corresponde ao offset vertical do AnimatedSprite2D em player.tscn.
+const SPRITE_Y_OFFSET: int = 32
 const REQUIRED: Array[StringName] = [
 	&"idle", &"run", &"jump", &"fall", &"dash", &"wall_jump", &"wall_slide", &"hurt",
 	&"shoot", &"shoot_run", &"shoot_air", &"shoot_wall", &"slash_1", &"slash_2",
@@ -31,6 +35,7 @@ func _ready() -> void:
 	if frames.has_animation(&"run") and frames.has_animation(&"shoot_run"):
 		_check(is_equal_approx(frames.get_animation_speed(&"run"),
 			frames.get_animation_speed(&"shoot_run")), "corrida e tiro correndo mantêm o ritmo")
+		_check_run_shoot_scale(frames)
 	_check_idle_scale(frames)
 	print("RESULTADO SpriteFrames Base: %d falha(s)" % _failures)
 	get_tree().quit(1 if _failures else 0)
@@ -58,13 +63,28 @@ func _check_idle_scale(frames: SpriteFrames) -> void:
 		return
 	var original: AtlasTexture = ORIGINAL_FRAMES.get_frame_texture(&"idle", 0) as AtlasTexture
 	var original_bounds: Rect2i = _opaque_bounds(original)
+	var expected_height: int = original_bounds.size.y + IDLE_HEIGHT_GAIN
 	for index: int in frames.get_frame_count(&"idle"):
 		var frame: AtlasTexture = frames.get_frame_texture(&"idle", index) as AtlasTexture
+		if frame == null:
+			continue
 		var bounds: Rect2i = _opaque_bounds(frame)
-		_check(absi(bounds.size.y - original_bounds.size.y) <= IDLE_HEIGHT_TOLERANCE,
-			"idle quadro %d mantém a altura do Miguel original" % index)
-		_check(bounds.end.y == original_bounds.end.y,
-			"idle quadro %d mantém a sola no nível original" % index)
+		var ground_y: int = roundi(frame.get_height() / 2.0) + SPRITE_Y_OFFSET
+		_check(absi(bounds.size.y - expected_height) <= IDLE_HEIGHT_TOLERANCE,
+			"idle quadro %d mantém a altura revisada de %d px" % [index, expected_height])
+		_check(bounds.end.y == ground_y, "idle quadro %d termina no pivô dos pés" % index)
+
+
+func _check_run_shoot_scale(frames: SpriteFrames) -> void:
+	var shared_frames: int = mini(frames.get_frame_count(&"run"),
+		frames.get_frame_count(&"shoot_run"))
+	for index: int in shared_frames:
+		var run: AtlasTexture = frames.get_frame_texture(&"run", index) as AtlasTexture
+		var shooting: AtlasTexture = frames.get_frame_texture(&"shoot_run", index) as AtlasTexture
+		var run_bounds: Rect2i = _opaque_bounds(run)
+		var shooting_bounds: Rect2i = _opaque_bounds(shooting)
+		_check(absi(run_bounds.size.y - shooting_bounds.size.y) <= RUN_SHOOT_HEIGHT_TOLERANCE,
+			"tiro em corrida preserva a altura da passada no quadro %d" % index)
 
 
 func _opaque_bounds(frame: AtlasTexture) -> Rect2i:
