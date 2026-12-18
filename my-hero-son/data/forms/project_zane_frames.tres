@@ -681,22 +681,22 @@ animations = [{
 "speed": 35.000000
 },
 {
-"frames": [{"duration": 1.0, "texture": SubResource("Frame_slash_1_00")}, {"duration": 1.0, "texture": SubResource("Frame_slash_1_01")}, {"duration": 1.0, "texture": SubResource("Frame_slash_1_02")}, {"duration": 1.0, "texture": SubResource("Frame_slash_1_03")}, {"duration": 1.0, "texture": SubResource("Frame_slash_1_04")}, {"duration": 1.0, "texture": SubResource("Frame_slash_1_05")}, {"duration": 1.0, "texture": SubResource("Frame_slash_1_06")}],
+"frames": [{"duration": 2.5, "texture": SubResource("Frame_slash_1_00")}, {"duration": 2.0, "texture": SubResource("Frame_slash_1_01")}, {"duration": 2.5, "texture": SubResource("Frame_slash_1_02")}, {"duration": 3.5, "texture": SubResource("Frame_slash_1_03")}, {"duration": 3.5, "texture": SubResource("Frame_slash_1_04")}, {"duration": 4.0, "texture": SubResource("Frame_slash_1_05")}, {"duration": 4.5, "texture": SubResource("Frame_slash_1_06")}],
 "loop": false,
 "name": &"slash_1",
-"speed": 18.666667
+"speed": 60.0
 },
 {
-"frames": [{"duration": 1.0, "texture": SubResource("Frame_slash_2_00")}, {"duration": 1.0, "texture": SubResource("Frame_slash_2_01")}, {"duration": 1.0, "texture": SubResource("Frame_slash_2_02")}, {"duration": 1.0, "texture": SubResource("Frame_slash_2_03")}, {"duration": 1.0, "texture": SubResource("Frame_slash_2_04")}, {"duration": 1.0, "texture": SubResource("Frame_slash_2_05")}],
+"frames": [{"duration": 2.0, "texture": SubResource("Frame_slash_2_00")}, {"duration": 1.8, "texture": SubResource("Frame_slash_2_01")}, {"duration": 1.8, "texture": SubResource("Frame_slash_2_02")}, {"duration": 2.0, "texture": SubResource("Frame_slash_2_03")}, {"duration": 2.5, "texture": SubResource("Frame_slash_2_04")}, {"duration": 4.3, "texture": SubResource("Frame_slash_2_05")}],
 "loop": false,
 "name": &"slash_2",
-"speed": 60.000000
+"speed": 60.0
 },
 {
-"frames": [{"duration": 1.0, "texture": SubResource("Frame_slash_3_00")}, {"duration": 1.0, "texture": SubResource("Frame_slash_3_01")}, {"duration": 1.0, "texture": SubResource("Frame_slash_3_02")}, {"duration": 1.0, "texture": SubResource("Frame_slash_3_03")}, {"duration": 1.0, "texture": SubResource("Frame_slash_3_04")}, {"duration": 1.0, "texture": SubResource("Frame_slash_3_05")}, {"duration": 1.0, "texture": SubResource("Frame_slash_3_06")}],
+"frames": [{"duration": 2.0, "texture": SubResource("Frame_slash_3_00")}, {"duration": 1.5, "texture": SubResource("Frame_slash_3_01")}, {"duration": 2.0, "texture": SubResource("Frame_slash_3_02")}, {"duration": 5.5, "texture": SubResource("Frame_slash_3_03")}, {"duration": 3.2, "texture": SubResource("Frame_slash_3_04")}, {"duration": 6.0, "texture": SubResource("Frame_slash_3_05")}, {"duration": 8.0, "texture": SubResource("Frame_slash_3_06")}],
 "loop": false,
 "name": &"slash_3",
-"speed": 35.000000
+"speed": 60.0
 },
 {
 "frames": [{"duration": 1.0, "texture": SubResource("Frame_slash_air_00")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_01")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_02")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_03")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_04")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_05")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_06")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_07")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_08")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_09")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_10")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_11")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_12")}],
