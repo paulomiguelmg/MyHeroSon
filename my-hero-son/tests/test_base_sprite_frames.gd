@@ -5,6 +5,8 @@ const ORIGINAL_FRAMES: SpriteFrames = preload("res://data/forms/base_frames.tres
 const IDLE_HEIGHT_GAIN: int = 1
 const IDLE_HEIGHT_TOLERANCE: int = 1
 const RUN_SHOOT_HEIGHT_TOLERANCE: int = 1
+const SOLE_BAND_HEIGHT: int = 4
+const MAX_SLASH_STRIDE_GAIN: int = 8
 const GROUND_SLASHES: Array[MeleeAttackData] = [
 	preload("res://data/attacks/slash_1.tres"),
 	preload("res://data/attacks/slash_2.tres"),
@@ -106,6 +108,7 @@ func _check_slash_recovery(frames: SpriteFrames) -> void:
 		return
 	var idle: AtlasTexture = frames.get_frame_texture(&"idle", 0) as AtlasTexture
 	var guard: Rect2i = _opaque_bounds(idle)
+	var max_stance: int = _stance_width(idle) + MAX_SLASH_STRIDE_GAIN
 	for slash: MeleeAttackData in GROUND_SLASHES:
 		if not frames.has_animation(slash.animation):
 			continue
@@ -116,6 +119,10 @@ func _check_slash_recovery(frames: SpriteFrames) -> void:
 		var total_weight: float = 0.0
 		for index: int in count:
 			total_weight += frames.get_frame_duration(slash.animation, index)
+			var frame: AtlasTexture = frames.get_frame_texture(slash.animation, index) as AtlasTexture
+			var stance: int = _stance_width(frame)
+			_check(stance > 0 and stance <= max_stance,
+				"%s quadro %d mantém a abertura dos pés dentro da passada" % [slash.animation, index])
 		_check(is_equal_approx(total_weight / fps, slash.duration),
 			"%s usa a duração inteira do golpe" % slash.animation)
 		var final_frame: AtlasTexture = frames.get_frame_texture(slash.animation, count - 1) as AtlasTexture
@@ -130,6 +137,19 @@ func _opaque_bounds(frame: AtlasTexture) -> Rect2i:
 	if pixels == null:
 		return Rect2i()
 	return pixels.get_region(Rect2i(frame.region)).get_used_rect()
+
+
+func _stance_width(frame: AtlasTexture) -> int:
+	if frame == null or frame.atlas == null:
+		return 0
+	var image: Image = frame.atlas.get_image()
+	if image == null:
+		return 0
+	var region: Rect2i = Rect2i(frame.region)
+	var ground_y: int = roundi(frame.get_height() / 2.0) + SPRITE_Y_OFFSET
+	var sole_band := Rect2i(region.position.x, region.position.y + ground_y - SOLE_BAND_HEIGHT,
+		region.size.x, SOLE_BAND_HEIGHT)
+	return image.get_region(sole_band).get_used_rect().size.x
 
 
 func _check(condition: bool, message: String) -> void:

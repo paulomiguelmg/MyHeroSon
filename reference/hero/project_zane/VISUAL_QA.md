@@ -38,6 +38,10 @@ O proprietário observou que Miguel parece mudar de tamanho ao sair do idle para
 
 O proprietário aprovou a combinação da cabeça original com a armadura Project Zane. A referência anterior tinha 63 px em idle. A revisão mede 64 px em repouso, com a cabeça na escala original. A corrida mede 59 a 62 px e o pulo mede 63 a 65 px conforme a flexão das pernas. A pose de tiro parado mede 63 a 64 px. O teste de proporção da Forma Rinoceronte continua usando a Forma Base como referência. Os quadros de 80 px colocam o nível do chão na linha 72, com o mesmo pivô do Player. A colisão e os pontos de disparo continuam na posição de referência.
 
+## Largura durante o combo
+
+A revisão compara todos os quadros dos golpes e mede a faixa das solas separadamente da lâmina. Na estocada, a distância visível entre as extremidades das botas chegava a 76 px no quadro mais aberto. A revisão limita essa medida a 33 px. O teste usa os 25 px do idle como referência e permite até 8 px de abertura adicional nos quadros terrestres. A cabeça continua na escala original durante o combo. O trecho invertido do mortal mantém os quadros existentes e a entrada e a saída usam uma postura de pernas compatível com a queda.
+
 ## Rollback da arte
 
 Em `my-hero-son/data/forms/base_form.tres`, troque o caminho do recurso `2_frames` de `res://data/forms/project_zane_frames.tres` para `res://data/forms/base_frames.tres`. A Forma Base volta a carregar as animações originais. Os arquivos originais e o backup continuam disponíveis.
