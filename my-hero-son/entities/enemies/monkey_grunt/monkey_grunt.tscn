@@ -32,6 +32,10 @@ shape = SubResource("Shape_body")
 position = Vector2(0, 6)
 target_position = Vector2(0, -100)
 
+[node name="LedgeRay" type="RayCast2D" parent="."]
+position = Vector2(10, 32)
+target_position = Vector2(0, 12)
+
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("4_health")
 max_health = 3

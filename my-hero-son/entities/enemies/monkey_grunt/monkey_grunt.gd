@@ -14,6 +14,9 @@ enum Phase { HANG, WINDUP, THROW, FALL, FLEE }
 const HIT_FLASH_COLOR: Color = Color(2.5, 2.5, 2.5)
 const HIT_FLASH_TIME: float = 0.08
 ## Altura (px) do peito do herói, usada para ver se ele está à vista.
+## Distância (px) à frente dos pés onde a fuga procura chão, e a profundidade.
+const LEDGE_CHECK_AHEAD: float = 10.0
+const LEDGE_CHECK_DEPTH: float = 12.0
 const TARGET_CHEST_HEIGHT: float = 28.0
 ## Cores do conceito: aço cinza e vermelho, uma lente vermelha.
 const STEEL_COLOR: Color = Color(0.55, 0.58, 0.64)
@@ -43,6 +46,8 @@ const GRIP_COLOR: Color = Color(0.3, 0.3, 0.34)
 @export var sway_speed: float = 2.2
 @export_group("Fuga")
 @export var flee_speed: float = 150.0
+## Abaixo de hang_point.y + este valor (px) o macaquinho some (caiu do mundo).
+@export var kill_depth: float = 900.0
 @export_group("Arco da porca")
 @export var bolt_gravity: float = 700.0
 @export var bolt_flight_speed: float = 180.0
@@ -59,10 +64,13 @@ var _timer: float = 0.0
 var _cooldown: float = 0.0
 var _sway_time: float = 0.0
 var _last_target: Vector2 = Vector2.ZERO
+## Empurrão recebido enquanto pendurado: vale se ele cair no mesmo quadro.
+var _pending_push: Vector2 = Vector2.ZERO
 
 @onready var health: HealthComponent = $HealthComponent
 @onready var _contact: HitboxComponent = $ContactHitbox
 @onready var _sight: RayCast2D = $Sight
+@onready var _ledge_ray: RayCast2D = $LedgeRay
 
 
 func _ready() -> void:
@@ -109,10 +117,14 @@ func _physics_process(delta: float) -> void:
 		Phase.FLEE:
 			velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
 			velocity.x = direction * flee_speed
-			if is_on_wall():
+			if is_on_wall() or (is_on_floor() and _no_floor_ahead()):
 				velocity.x = 0.0
 			_knockback.apply(self, delta)
 			move_and_slide()
+	_pending_push = Vector2.ZERO
+	if global_position.y > hang_point.y + kill_depth:
+		queue_free()
+		return
 	queue_redraw()
 
 
@@ -170,6 +182,8 @@ func solve_launch(from: Vector2, to: Vector2) -> Vector2:
 func apply_knockback(push_velocity: Vector2) -> void:
 	if _phase == Phase.FALL or _phase == Phase.FLEE:
 		_knockback.push(push_velocity, self)
+	else:
+		_pending_push = push_velocity  # vale se o dano chegar no mesmo quadro
 
 
 func _start_windup() -> void:
@@ -208,6 +222,13 @@ func _pick_flee_direction() -> void:
 		direction = -1 if player.global_position.x >= global_position.x else 1
 
 
+## Sem chão logo à frente (borda): a fuga para em vez de despencar.
+func _no_floor_ahead() -> bool:
+	_ledge_ray.position.x = LEDGE_CHECK_AHEAD * direction
+	_ledge_ray.force_raycast_update()
+	return not _ledge_ray.is_colliding()
+
+
 func _rect(x: float, y: float, w: float, h: float, color: Color, d: float) -> void:
 	var x0: float = x if d >= 0.0 else -x - w
 	draw_rect(Rect2(x0, y, w, h), color)
@@ -217,6 +238,9 @@ func _on_damaged(_amount: int, _from_position: Vector2) -> void:
 	# Levou dano: solta a mão e cai (o aviso em andamento é cancelado).
 	if _phase == Phase.HANG or _phase == Phase.WINDUP or _phase == Phase.THROW:
 		_phase = Phase.FALL
+		if _pending_push != Vector2.ZERO:
+			_knockback.push(_pending_push, self)
+			_pending_push = Vector2.ZERO
 	modulate = HIT_FLASH_COLOR
 	var tween: Tween = create_tween()
 	tween.tween_property(self, "modulate", Color.WHITE, HIT_FLASH_TIME)

@@ -64,7 +64,7 @@ var _lean: float = 0.0
 @onready var health: HealthComponent = $HealthComponent
 @onready var attack_hitbox: HitboxComponent = $AttackHitbox
 @onready var _contact: HitboxComponent = $ContactHitbox
-@onready var _hurtbox: GuardHurtbox = $Hurtbox
+@onready var _hurtbox: PigGruntHurtbox = $Hurtbox
 @onready var _ledge_ray: RayCast2D = $LedgeRay
 @onready var _attack_offset_x: float = absf(attack_hitbox.position.x)
 
@@ -76,7 +76,7 @@ func _ready() -> void:
 	_contact.damage = contact_damage
 	attack_hitbox.damage = attack_damage
 	attack_hitbox.active = false
-	_hurtbox.guard_check = blocks_hit_from
+	_hurtbox.guard_check = blocks_hit
 	_update_facing()
 
 
@@ -133,6 +133,17 @@ func is_guarding() -> bool:
 	return _phase == Phase.WALK or _phase == Phase.WINDUP
 
 
+## O golpe `hitbox` bate no escudo? O lado é o do DONO do golpe (o herói, ou
+## a direção do tiro), porque a área de dano do corte fica deslocada para a
+## frente do herói e, colado por trás, passaria da posição do porquinho.
+## Sem dono identificável, vale a posição da área de dano.
+func blocks_hit(hitbox: HitboxComponent) -> bool:
+	if not is_guarding():
+		return false
+	var side: int = _attacker_side(hitbox)
+	return side == direction and _attack_height_y(hitbox) >= global_position.y - shield_cover_height
+
+
 ## O golpe vindo de `point` (mundo) bate no escudo? Só de frente, no corpo
 ## (até `shield_cover_height` dos pés) e com o escudo levantado.
 func blocks_hit_from(point: Vector2) -> bool:
@@ -140,6 +151,35 @@ func blocks_hit_from(point: Vector2) -> bool:
 		return false
 	var side: int = int(signf(point.x - global_position.x))
 	return side == direction and point.y >= global_position.y - shield_cover_height
+
+
+## Altura (y no mundo) do golpe: para o herói vale a dos pés dele (um corte
+## que começa no alto, de quem está no chão, ainda é um golpe de frente);
+## para o resto, a da área de dano.
+func _attack_height_y(hitbox: HitboxComponent) -> float:
+	var node: Node = hitbox.get_parent()
+	while node != null:
+		if node is Player:
+			return (node as Player).global_position.y
+		node = node.get_parent()
+	return hitbox.global_position.y
+
+
+## De que lado (-1/1) do porquinho vem o golpe; 0 = em cima dele.
+func _attacker_side(hitbox: HitboxComponent) -> int:
+	var node: Node = hitbox.get_parent()
+	while node != null:
+		if node is Player:
+			return int(signf((node as Player).global_position.x - global_position.x))
+		if node is Projectile:
+			var shot: Projectile = node as Projectile
+			var moving: float = shot.aim_direction.x if shot.aim_direction != Vector2.ZERO else float(shot.direction)
+			if moving != 0.0:
+				# Um tiro que anda para a esquerda veio da direita.
+				return int(-signf(moving))
+			break
+		node = node.get_parent()
+	return int(signf(hitbox.global_position.x - global_position.x))
 
 
 ## Empurra o inimigo. Uma cassetada que ainda não saiu é cancelada.
@@ -229,9 +269,14 @@ func _rect(x: float, y: float, w: float, h: float, color: Color, d: float) -> vo
 
 func _on_damaged(_amount: int, _from_position: Vector2) -> void:
 	modulate = HIT_FLASH_COLOR
-	var back_color: Color = WARN_COLOR if _phase == Phase.WINDUP else Color.WHITE
+	# O flash volta para a cor do estado de AGORA (o aviso é avermelhado).
 	var tween: Tween = create_tween()
-	tween.tween_property(self, "modulate", back_color, HIT_FLASH_TIME)
+	tween.tween_method(func(t: float) -> void: modulate = HIT_FLASH_COLOR.lerp(_state_color(), t),
+		0.0, 1.0, HIT_FLASH_TIME)
+
+
+func _state_color() -> Color:
+	return WARN_COLOR if _phase == Phase.WINDUP else Color.WHITE
 
 
 func _on_died() -> void:

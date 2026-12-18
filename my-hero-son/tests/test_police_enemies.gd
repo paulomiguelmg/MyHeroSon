@@ -19,6 +19,9 @@ const FAR_X: float = 1300.0
 const LAND_TOLERANCE: float = 16.0
 ## Altura (px) da mão do macaquinho acima do chão no teste.
 const HANG_HEIGHT: float = 90.0
+const BUSTER_SCENE: PackedScene = preload("res://entities/projectiles/buster_shot.tscn")
+## Plataforma isolada para o macaquinho (borda dos dois lados).
+const PLATFORM: Rect2 = Rect2(2000, 250, 300, 20)
 const BLOCKS: Array[Rect2] = [
 	Rect2(-400, 300, 1800, 40),
 	Rect2(-440, -600, 40, 1240),
@@ -35,7 +38,9 @@ var _bursts: Array[Vector2] = []
 
 func _ready() -> void:
 	var layout := GreyboxLayout.new()
-	layout.blocks = BLOCKS
+	var blocks: Array[Rect2] = BLOCKS.duplicate()
+	blocks.append(PLATFORM)
+	layout.blocks = blocks
 	add_child(layout)
 	_player = PLAYER_SCENE.instantiate() as Player
 	_player.position = Vector2(FAR_X, FLOOR_Y)
@@ -44,7 +49,10 @@ func _ready() -> void:
 	await _frames(5)
 	await _test_pig()
 	await _test_pig_wall()
+	await _test_pig_attackers()
+	await _test_pig_knockback()
 	await _test_monkey()
+	await _test_monkey_extras()
 	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
 	get_tree().quit(1 if _failures > 0 else 0)
 
@@ -233,6 +241,149 @@ func _test_monkey() -> void:
 		"macaquinho: corre para longe do herói e não ataca no chão")
 	_check(monkey.global_position.x > WALL_X - 30.0 and absf(monkey.velocity.x) < 1.0,
 		"macaquinho: para na parede")
+
+
+# ---------------------------------------------------------------------------
+# Revisão: de onde vem o golpe
+# ---------------------------------------------------------------------------
+func _freeze_pig() -> PigGrunt:
+	var pig: PigGrunt = PIG_SCENE.instantiate() as PigGrunt
+	pig.position = Vector2(ENEMY_X, FLOOR_Y)
+	pig.start_direction = -1
+	add_child(pig)
+	await _frames(20)
+	pig.set_physics_process(false)
+	return pig
+
+
+func _melee_from(pig: PigGrunt, offset_x: float, facing: int) -> int:
+	_player.global_position = Vector2(pig.global_position.x + offset_x, FLOOR_Y)
+	_player.velocity = Vector2.ZERO
+	_player.set_facing(facing)
+	await _frames(3)
+	pig.health.heal(99)
+	var before: int = pig.health.current_health
+	Input.action_press(&"melee")
+	await _frames(2)
+	Input.action_release(&"melee")
+	await _frames(40)
+	return before - pig.health.current_health
+
+
+func _test_pig_attackers() -> void:
+	await _place_player(Vector2(FAR_X, FLOOR_Y))
+	var pig: PigGrunt = await _freeze_pig()
+	# O porquinho olha para a esquerda (-1): a frente dele é a esquerda.
+	var from_front: int = await _melee_from(pig, -20.0, 1)
+	_check(from_front == 0, "porquinho: golpe real do herói de frente (colado) é bloqueado")
+	var from_back: int = await _melee_from(pig, 20.0, -1)
+	_check(from_back > 0, "porquinho: golpe real do herói por trás, colado (20 px), entra")
+	var from_back_far: int = await _melee_from(pig, 40.0, -1)
+	_check(from_back_far > 0, "porquinho: golpe real do herói por trás a 40 px entra")
+	# Tiros reais.
+	await _place_player(Vector2(FAR_X, FLOOR_Y))
+	pig.health.heal(99)
+	var before: int = pig.health.current_health
+	var shot: Projectile = BUSTER_SCENE.instantiate() as Projectile
+	shot.direction = 1
+	shot.position = Vector2(pig.global_position.x - 80.0, FLOOR_Y - 26.0)
+	add_child(shot)
+	await _frames(40)
+	_check(pig.health.current_health == before, "porquinho: tiro de frente é bloqueado")
+	shot = BUSTER_SCENE.instantiate() as Projectile
+	shot.direction = -1
+	shot.position = Vector2(pig.global_position.x + 80.0, FLOOR_Y - 26.0)
+	add_child(shot)
+	await _frames(40)
+	_check(pig.health.current_health < before, "porquinho: tiro pelas costas entra")
+	pig.queue_free()
+	await _frames(2)
+
+
+func _test_pig_knockback() -> void:
+	await _place_player(Vector2(FAR_X, FLOOR_Y))
+	var pig: PigGrunt = PIG_SCENE.instantiate() as PigGrunt
+	pig.position = Vector2(ENEMY_X, FLOOR_Y)
+	add_child(pig)
+	await _frames(20)
+	var x0: float = pig.global_position.x
+	pig.apply_knockback(Vector2(250.0, 0.0))
+	await _frames(15)
+	_check(pig.global_position.x > x0 + 8.0, "porquinho: o empurrão o move (%.0f px)" % (pig.global_position.x - x0))
+	# Cancela o aviso.
+	await _place_player(Vector2(pig.global_position.x - 30.0 * pig.direction * -1.0, FLOOR_Y))
+	var waited: int = 0
+	while pig.get_phase() != PigGrunt.Phase.WINDUP and waited < WAIT_LIMIT_FRAMES:
+		await _frames(1)
+		waited += 1
+	_check(pig.get_phase() == PigGrunt.Phase.WINDUP, "porquinho: (preparo) entrou no aviso")
+	pig.apply_knockback(Vector2(250.0, 0.0))
+	await _frames(1)
+	_check(pig.get_phase() == PigGrunt.Phase.RECOVER and not pig.attack_hitbox.active,
+		"porquinho: o empurrão cancela o aviso")
+	# O flash de dano não apaga a cor do aviso.
+	await _frames(60)
+	waited = 0
+	await _place_player(Vector2(pig.global_position.x + 30.0 * pig.direction, FLOOR_Y))
+	while pig.get_phase() != PigGrunt.Phase.WINDUP and waited < WAIT_LIMIT_FRAMES:
+		await _frames(1)
+		waited += 1
+	pig.health.take_damage(1, pig.global_position + Vector2(-pig.direction * 10.0, -20.0))
+	await _frames(12)
+	_check(pig.get_phase() != PigGrunt.Phase.WINDUP or pig.modulate.is_equal_approx(PigGrunt.WARN_COLOR),
+		"porquinho: depois do flash de dano o aviso mantém a cor (%s)" % pig.modulate)
+	pig.queue_free()
+	await _frames(2)
+
+
+func _hang_monkey(at: Vector2) -> MonkeyGrunt:
+	var monkey: MonkeyGrunt = MONKEY_SCENE.instantiate() as MonkeyGrunt
+	monkey.position = at
+	add_child(monkey)
+	await _frames(5)
+	return monkey
+
+
+func _test_monkey_extras() -> void:
+	# Jogador longe, à esquerda: o macaquinho foge para a direita.
+	await _place_player(Vector2(FAR_X - 20.0, FLOOR_Y))
+	var top: float = PLATFORM.position.y
+
+	# Empurrão antes e depois do dano: nas duas ordens ele é empurrado.
+	for order: int in 2:
+		var monkey: MonkeyGrunt = await _hang_monkey(Vector2(PLATFORM.position.x + 100.0, top - 60.0))
+		var x0: float = monkey.global_position.x
+		if order == 0:
+			monkey.apply_knockback(Vector2(220.0, 0.0))
+			monkey.health.take_damage(1, monkey.global_position)
+		else:
+			monkey.health.take_damage(1, monkey.global_position)
+			monkey.apply_knockback(Vector2(220.0, 0.0))
+		await _frames(6)
+		_check(monkey.global_position.x > x0 + 3.0,
+			"macaquinho: empurrão %s o dano move o corpo (%.0f px)" % ["antes de" if order == 0 else "depois d", monkey.global_position.x - x0])
+		monkey.queue_free()
+		await _frames(2)
+
+	# Fuga na plataforma: para na borda, não despenca.
+	var runner: MonkeyGrunt = await _hang_monkey(Vector2(PLATFORM.end.x - 60.0, top - 60.0))
+	runner.health.take_damage(1, runner.global_position)
+	await _frames(240)
+	_check(is_instance_valid(runner) and runner.global_position.y <= top + 1.0
+		and runner.global_position.x <= PLATFORM.end.x,
+		"macaquinho: na fuga não cai da borda da plataforma")
+	if is_instance_valid(runner):
+		runner.queue_free()
+	await _frames(2)
+
+	# Sem chão: cai e some abaixo do limite.
+	var faller: MonkeyGrunt = await _hang_monkey(Vector2(5000.0, 100.0))
+	faller.kill_depth = 300.0
+	faller.health.take_damage(1, faller.global_position)
+	await _frames(120)
+	_check(not is_instance_valid(faller) or faller.is_queued_for_deletion(),
+		"macaquinho: caindo no vazio, some abaixo do limite")
+
 
 
 func _hit(hurtbox: HurtboxComponent, point: Vector2) -> void:
