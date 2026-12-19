@@ -172,11 +172,13 @@ func _arc(stage: int, f: float, support: float):
 		var shoulder: Vector3 = m.animator.poses.RArm.origin
 		var low := smoothstep(.28,2.5,-angle)
 		var line := _rim(angle)-Vector2(shoulder.x,shoulder.y)
-		var direction := lerp_angle(line.angle()-.14,angle+.09,low)
-		var span := lerpf(.554,.52,low)
+		var direction := lerp_angle(line.angle()-.14,angle+.19,low)
+		var span := lerpf(.554,.558,low)
 		var reach := Vector3(cos(direction),sin(direction),.10+.30*low).normalized()
 		grip = grip.lerp(shoulder+reach*span,swing)
-		_grip_arm(m.animator,"R",grip,Vector3(-.45+1.2*low,-.85,.65))
+		# O polo acompanha o giro e mantém o cotovelo atrás da linha do punho.
+		var pole := Vector3(reach.y,-reach.x,.38+low*1.4)
+		_grip_arm(m.animator,"R",grip,pole)
 		g.hilt.position = grip
 	var axis := _edge_axis(grip,angle)
 	# Recalcular a posição do pomo depois de aproximar a segunda mão.
@@ -384,10 +386,16 @@ func _carry(anim: String, frame: int):
 	var palm: Vector3=g.hilt.position.lerp(socket,dock)
 	palm.z+=.18*sin(dock*PI)
 	var shoulder: Vector3=a.poses.RArm.origin
-	palm=shoulder+(palm-shoulder).limit_length(.54)
+	var returning := anim in ["slash_1","slash_3"] and not draw
+	var limit := lerpf(.558,.54,dock) if returning else .54
+	palm=shoulder+(palm-shoulder).limit_length(limit)
 	var hand: Vector3=a.poses.RHand.origin
 	var start: Vector3=hand+(hand-a.poses.RForearm.origin).normalized()*.085
-	_grip_arm(a,"R",start.lerp(palm,grasp),Vector3(-.6,-1.,.52))
+	var pole := Vector3(-.6,-1.,.52)
+	if returning:
+		var arm := (palm-shoulder).normalized()
+		pole = Vector3(arm.y,-arm.x,1.78).lerp(pole,dock)
+	_grip_arm(a,"R",start.lerp(palm,grasp),pole)
 	var old: Transform3D=g.hilt.transform
 	var rot := old.basis.slerp(Basis(Vector3.BACK,angle),dock)
 	g.hilt.visible=true
