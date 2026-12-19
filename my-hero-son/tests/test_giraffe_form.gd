@@ -11,6 +11,8 @@ const WALKER_SCENE: PackedScene = preload("res://entities/enemies/soldier_walker
 const BASE_FORM: FormData = preload("res://data/forms/base_form.tres")
 const GIRAFFE_FORM: FormData = preload("res://data/forms/giraffe_form.tres")
 const FLOOR_Y: float = 300.0
+const THIN_WALL_X: float = 1000.0
+const THIN_WALL_WIDTH: float = 16.0
 const BLOCKS: Array[Rect2] = [
 	Rect2(-400, 300, 1800, 40),
 	Rect2(-440, -600, 40, 1240),
@@ -114,6 +116,30 @@ func _run() -> void:
 	await _frames(70)
 	_check(not is_instance_valid(near) and not is_instance_valid(far),
 		"o tiro do rifle atravessa e derruba dois soldados")
+
+	# 5b. Encostado numa parede fina, o tiro e o laser não passam para o
+	# outro lado (a boca do rifle fica ~64 px à frente do corpo).
+	var thin_wall := GreyboxLayout.new()
+	thin_wall.blocks = [Rect2(THIN_WALL_X, FLOOR_Y - 120.0, THIN_WALL_WIDTH, 120.0)] as Array[Rect2]
+	add_child(thin_wall)
+	await _place(Vector2(THIN_WALL_X - 40.0, FLOOR_Y))
+	Input.action_press(&"move_right")
+	await _frames(30)
+	Input.action_release(&"move_right")
+	_check(_player.is_on_wall(), "herói encostado na parede fina")
+	var behind: Node2D = _spawn_walker(THIN_WALL_X + 120.0)
+	Input.action_press(&"shoot")
+	await _frames(20)
+	var wall_laser: Line2D = _find_laser()
+	var laser_end_x: float = wall_laser.to_global(wall_laser.points[1]).x if wall_laser != null else INF
+	_check(laser_end_x <= THIN_WALL_X + 1.0, "o laser para na parede fina (fim em %.0f)" % laser_end_x)
+	Input.action_release(&"shoot")
+	await _frames(70)
+	_check(is_instance_valid(behind), "o tiro do rifle não atravessa a parede fina")
+	if is_instance_valid(behind):
+		behind.queue_free()
+	thin_wall.queue_free()
+	await _frames(2)
 
 	# 6. Recarga: apertar de novo logo depois não mira.
 	await _place(Vector2(100, FLOOR_Y))

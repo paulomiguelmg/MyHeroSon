@@ -13,6 +13,8 @@ const CITY: String = "res://levels/rooms/room_city_01.tscn"
 const TIGER: String = "res://levels/rooms/room_boss_tiger.tscn"
 const GIRAFFE: String = "res://levels/rooms/room_boss_giraffe.tscn"
 const BAT: String = "res://levels/rooms/room_boss_bat.tscn"
+## Arena da Águia (base aérea; a porta de volta leva à room_airbase_05).
+const EAGLE: String = "res://levels/rooms/room_boss_eagle.tscn"
 ## Área do Tigre (entre a fase e a arena): a cidade (02 a 06) e a selva.
 const AREA_FIRST: String = "res://levels/rooms/room_city_02.tscn"
 const AREA_LAST: String = "res://levels/rooms/room_jungle_05.tscn"
@@ -25,6 +27,30 @@ const AREA: Array[String] = [
 	"res://levels/rooms/room_jungle_01.tscn", "res://levels/rooms/room_jungle_02.tscn",
 	"res://levels/rooms/room_jungle_03.tscn", "res://levels/rooms/room_jungle_04.tscn",
 	"res://levels/rooms/room_jungle_05.tscn",
+]
+## Arranha-céu (entre a arena do Tigre e a cobertura da Girafa).
+const TOWER: Array[String] = [
+	"res://levels/rooms/room_tower_01.tscn", "res://levels/rooms/room_tower_02.tscn",
+	"res://levels/rooms/room_tower_03.tscn", "res://levels/rooms/room_tower_04.tscn",
+	"res://levels/rooms/room_tower_05.tscn",
+]
+## Mina (área do Rinoceronte, entra-se pelo poço da room_city_05).
+const MINE: Array[String] = [
+	"res://levels/rooms/room_mine_01.tscn", "res://levels/rooms/room_mine_02.tscn",
+	"res://levels/rooms/room_mine_03.tscn", "res://levels/rooms/room_mine_04.tscn",
+	"res://levels/rooms/room_mine_05.tscn", "res://levels/rooms/room_boss_rhino.tscn",
+]
+## Base aérea (área da Águia, entra-se pela porta no alto da room_city_04).
+const AIRBASE: Array[String] = [
+	"res://levels/rooms/room_airbase_01.tscn", "res://levels/rooms/room_airbase_02.tscn",
+	"res://levels/rooms/room_airbase_03.tscn", "res://levels/rooms/room_airbase_04.tscn",
+	"res://levels/rooms/room_airbase_05.tscn", "res://levels/rooms/room_boss_eagle.tscn",
+]
+## Central da Polícia (área da dupla, entra-se pela sacada da room_city_02).
+const POLICE: Array[String] = [
+	"res://levels/rooms/room_police_01.tscn", "res://levels/rooms/room_police_02.tscn",
+	"res://levels/rooms/room_police_03.tscn", "res://levels/rooms/room_police_04.tscn",
+	"res://levels/rooms/room_police_05.tscn", "res://levels/rooms/room_boss_police.tscn",
 ]
 ## Save só deste teste (nunca o do dono).
 const TEST_SAVE_PATH: String = "user://test_rooms_save.json"
@@ -228,7 +254,7 @@ func _test_save_round_trip() -> void:
 ## As portas ligam as salas na ordem Fase -> área do Tigre -> Tigre ->
 ## Girafa -> Morcego (e de volta), e cada porta aponta para uma entrada que existe.
 func _test_links() -> void:
-	for path: String in [CITY, TIGER, GIRAFFE, BAT] + AREA:
+	for path: String in [CITY, TIGER, GIRAFFE, BAT] + AREA + TOWER + MINE + AIRBASE + POLICE:
 		var room: Node = (load(path) as PackedScene).instantiate()
 		for door: Node in room.find_children("*", "SceneDoor", true, false):
 			var scene_door: SceneDoor = door as SceneDoor
@@ -250,7 +276,7 @@ func _test_doors_after_victory() -> void:
 	var arena: BossArena = (load(GIRAFFE) as PackedScene).instantiate() as BossArena
 	add_child(arena)
 	await _physics_frames(2)
-	var back: SceneDoor = arena.get_node("DoorToTiger") as SceneDoor
+	var back: SceneDoor = arena.get_node("DoorToTower") as SceneDoor
 	_check(arena.exit_door.active and back.active, "chefe vencido: as portas da arena ficam abertas")
 	arena.queue_free()
 	await _physics_frames(2)

@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/jungle_mother/mother_vine_drop.gd" id="1_drop"]
+[ext_resource type="Script" path="res://components/hitbox_component.gd" id="2_hitbox"]
+[ext_resource type="Texture2D" path="res://assets/sprites/jungle_mother/mother_vine.png" id="3_vine"]
+[ext_resource type="Texture2D" path="res://assets/sprites/jungle_mother/mother_vine_tip.png" id="4_tip"]
+[ext_resource type="Texture2D" path="res://assets/sprites/jungle_mother/mother_warning.png" id="5_warn"]
+
+[sub_resource type="CanvasItemMaterial" id="Material_add"]
+blend_mode = 1
+
+[node name="MotherVineDrop" type="Node2D"]
+z_index = 4
+script = ExtResource("1_drop")
+
+[node name="Marker" type="Sprite2D" parent="."]
+material = SubResource("Material_add")
+position = Vector2(0, -2)
+texture = ExtResource("5_warn")
+
+[node name="Vine" type="Node2D" parent="."]
+rotation = 1.5707964
+
+[node name="Body" type="Sprite2D" parent="Vine"]
+texture_repeat = 2
+texture = ExtResource("3_vine")
+centered = false
+offset = Vector2(0, -6)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 12)
+
+[node name="Tip" type="Sprite2D" parent="Vine"]
+texture = ExtResource("4_tip")
+offset = Vector2(-10, 0)
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("2_hitbox")
+damage = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]

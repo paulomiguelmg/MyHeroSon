@@ -12,6 +12,11 @@ func physics_update(delta: float) -> void:
 	if not player.is_on_floor():
 		change_state(FALL)
 		return
+	# Recuperação de um golpe pesado: fica parado até o golpe soltar.
+	if player.is_attack_locked():
+		player.velocity.x = 0.0
+		player.apply_gravity(delta)
+		return
 	if player.wants_jump():
 		change_state(JUMP)
 		return
@@ -19,6 +24,8 @@ func physics_update(delta: float) -> void:
 		change_state(DASH)
 		return
 	if try_swoop():
+		return
+	if try_charge():
 		return
 	if try_wall_climb(player.facing):
 		return

@@ -135,6 +135,8 @@ const DIVE_SIGHT_LOCK_COLOR: Color = Color(1.0, 0.85, 0.95, 0.9)
 ## seguir o herói): quem sai da linha nessa hora escapa.
 @export var dive_lock_time: float = 0.18
 @export var dive_speed: float = 420.0
+## Dano do corpo durante o mergulho e a subida do rasante.
+@export var dive_damage: int = 2
 ## A cada quantos rasantes ele pousa (e fica vulnerável no chão).
 @export var dives_per_landing: int = 2
 ## Tempo (s) parado no chão depois de pousar.
@@ -205,6 +207,7 @@ var _afterimage_timer: float = 0.0
 
 func _ready() -> void:
 	super()
+	setup_body_hitbox(contact_hitbox)
 	flash_target = _visual
 	shake_target = _visual
 	hide_dive_sight()

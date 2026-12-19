@@ -1,0 +1,723 @@
+[gd_resource type="Resource" script_class="SfxLibrary" format=3]
+
+[ext_resource type="Script" path="res://resources/sfx_library.gd" id="1_library"]
+[ext_resource type="Script" path="res://resources/sfx_data.gd" id="2_data"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/jump.wav" id="3_jump"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/land.wav" id="4_land"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/land_heavy.wav" id="5_land_heavy"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/dash.wav" id="6_dash"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wall_slide.wav" id="7_wall_slide"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wall_jump.wav" id="8_wall_jump"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hurt.wav" id="9_hurt"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/death.wav" id="10_death"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/shoot_small.wav" id="11_shoot_small"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/shoot_medium.wav" id="12_shoot_medium"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/shoot_large.wav" id="13_shoot_large"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/charge_loop.wav" id="14_charge_loop"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/charge_level1.wav" id="15_charge_level1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/charge_level2.wav" id="16_charge_level2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/slash.wav" id="17_slash"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/slash_hit.wav" id="18_slash_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/punch.wav" id="19_punch"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/punch_hit.wav" id="20_punch_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/slam.wav" id="21_slam"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/form_change.wav" id="22_form_change"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/form_denied.wav" id="23_form_denied"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_1.wav" id="24_footstep_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_2.wav" id="25_footstep_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hit_enemy.wav" id="26_hit_enemy"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/shield_block.wav" id="27_shield_block"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemy_explode.wav" id="28_enemy_explode"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/enemy_shoot.wav" id="29_enemy_shoot"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/boss_hit.wav" id="30_boss_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/boss_explode.wav" id="31_boss_explode"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/boss_warn.wav" id="32_boss_warn"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/quake.wav" id="33_quake"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/boss_roar.wav" id="34_boss_roar"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/checkpoint.wav" id="35_checkpoint"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/capsule.wav" id="36_capsule"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/door.wav" id="37_door"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/block_break.wav" id="38_block_break"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/menu_move.wav" id="39_menu_move"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/menu_confirm.wav" id="40_menu_confirm"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/menu_back.wav" id="41_menu_back"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/pause.wav" id="42_pause"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_heavy_1.wav" id="43_footstep_heavy_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_heavy_2.wav" id="44_footstep_heavy_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/claw_swing.wav" id="45_claw_swing"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/claw_hit.wav" id="46_claw_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/claw_shot_small.wav" id="47_claw_shot_small"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/claw_shot_medium.wav" id="48_claw_shot_medium"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/claw_shot_large.wav" id="49_claw_shot_large"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wing_swing.wav" id="50_wing_swing"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wing_hit.wav" id="51_wing_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/swoop_hit.wav" id="52_swoop_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/scream_small.wav" id="53_scream_small"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/scream_medium.wav" id="54_scream_medium"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/scream_large.wav" id="55_scream_large"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/neck_swing.wav" id="56_neck_swing"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/neck_hit.wav" id="57_neck_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sniper_shot.wav" id="58_sniper_shot"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/talon_swing.wav" id="59_talon_swing"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/talon_hit.wav" id="60_talon_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/feather_small.wav" id="61_feather_small"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/feather_medium.wav" id="62_feather_medium"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/feather_large.wav" id="63_feather_large"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/horn_hit.wav" id="64_horn_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/drill_small.wav" id="65_drill_small"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/drill_medium.wav" id="66_drill_medium"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/drill_large.wav" id="67_drill_large"]
+
+[sub_resource type="Resource" id="Sfx_jump"]
+script = ExtResource("2_data")
+id = &"jump"
+stream = ExtResource("3_jump")
+volume_db = -8.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_land"]
+script = ExtResource("2_data")
+id = &"land"
+stream = ExtResource("4_land")
+volume_db = -8.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_land_heavy"]
+script = ExtResource("2_data")
+id = &"land_heavy"
+stream = ExtResource("5_land_heavy")
+volume_db = -5.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_dash"]
+script = ExtResource("2_data")
+id = &"dash"
+stream = ExtResource("6_dash")
+volume_db = -6.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_wall_slide"]
+script = ExtResource("2_data")
+id = &"wall_slide"
+stream = ExtResource("7_wall_slide")
+volume_db = -14.0
+max_voices = 1
+pitch_jitter = 0.0
+ignore_pause = false
+loop = true
+
+[sub_resource type="Resource" id="Sfx_wall_jump"]
+script = ExtResource("2_data")
+id = &"wall_jump"
+stream = ExtResource("8_wall_jump")
+volume_db = -7.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_hurt"]
+script = ExtResource("2_data")
+id = &"hurt"
+stream = ExtResource("9_hurt")
+volume_db = -3.0
+max_voices = 1
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_death"]
+script = ExtResource("2_data")
+id = &"death"
+stream = ExtResource("10_death")
+volume_db = -2.0
+max_voices = 1
+pitch_jitter = 0.0
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_shoot_small"]
+script = ExtResource("2_data")
+id = &"shoot_small"
+stream = ExtResource("11_shoot_small")
+volume_db = -9.0
+max_voices = 3
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_shoot_medium"]
+script = ExtResource("2_data")
+id = &"shoot_medium"
+stream = ExtResource("12_shoot_medium")
+volume_db = -6.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_shoot_large"]
+script = ExtResource("2_data")
+id = &"shoot_large"
+stream = ExtResource("13_shoot_large")
+volume_db = -3.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_charge_loop"]
+script = ExtResource("2_data")
+id = &"charge_loop"
+stream = ExtResource("14_charge_loop")
+volume_db = -15.0
+max_voices = 1
+pitch_jitter = 0.0
+ignore_pause = false
+loop = true
+
+[sub_resource type="Resource" id="Sfx_charge_level1"]
+script = ExtResource("2_data")
+id = &"charge_level1"
+stream = ExtResource("15_charge_level1")
+volume_db = -10.0
+max_voices = 1
+pitch_jitter = 0.0
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_charge_level2"]
+script = ExtResource("2_data")
+id = &"charge_level2"
+stream = ExtResource("16_charge_level2")
+volume_db = -9.0
+max_voices = 1
+pitch_jitter = 0.0
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_slash"]
+script = ExtResource("2_data")
+id = &"slash"
+stream = ExtResource("17_slash")
+volume_db = -6.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_slash_hit"]
+script = ExtResource("2_data")
+id = &"slash_hit"
+stream = ExtResource("18_slash_hit")
+volume_db = -5.0
+max_voices = 3
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_punch"]
+script = ExtResource("2_data")
+id = &"punch"
+stream = ExtResource("19_punch")
+volume_db = -6.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_punch_hit"]
+script = ExtResource("2_data")
+id = &"punch_hit"
+stream = ExtResource("20_punch_hit")
+volume_db = -3.0
+max_voices = 3
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_slam"]
+script = ExtResource("2_data")
+id = &"slam"
+stream = ExtResource("21_slam")
+volume_db = -2.0
+max_voices = 1
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_form_change"]
+script = ExtResource("2_data")
+id = &"form_change"
+stream = ExtResource("22_form_change")
+volume_db = -6.0
+max_voices = 1
+pitch_jitter = 0.0
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_form_denied"]
+script = ExtResource("2_data")
+id = &"form_denied"
+stream = ExtResource("23_form_denied")
+volume_db = -8.0
+max_voices = 1
+pitch_jitter = 0.0
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_footstep_1"]
+script = ExtResource("2_data")
+id = &"footstep_1"
+stream = ExtResource("24_footstep_1")
+volume_db = -17.0
+max_voices = 2
+pitch_jitter = 0.06
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_footstep_2"]
+script = ExtResource("2_data")
+id = &"footstep_2"
+stream = ExtResource("25_footstep_2")
+volume_db = -17.0
+max_voices = 2
+pitch_jitter = 0.06
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_hit_enemy"]
+script = ExtResource("2_data")
+id = &"hit_enemy"
+stream = ExtResource("26_hit_enemy")
+volume_db = -7.0
+max_voices = 3
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_shield_block"]
+script = ExtResource("2_data")
+id = &"shield_block"
+stream = ExtResource("27_shield_block")
+volume_db = -8.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_enemy_explode"]
+script = ExtResource("2_data")
+id = &"enemy_explode"
+stream = ExtResource("28_enemy_explode")
+volume_db = -4.0
+max_voices = 3
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_enemy_shoot"]
+script = ExtResource("2_data")
+id = &"enemy_shoot"
+stream = ExtResource("29_enemy_shoot")
+volume_db = -10.0
+max_voices = 3
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_boss_hit"]
+script = ExtResource("2_data")
+id = &"boss_hit"
+stream = ExtResource("30_boss_hit")
+volume_db = -5.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_boss_explode"]
+script = ExtResource("2_data")
+id = &"boss_explode"
+stream = ExtResource("31_boss_explode")
+volume_db = 0.0
+max_voices = 1
+pitch_jitter = 0.0
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_boss_warn"]
+script = ExtResource("2_data")
+id = &"boss_warn"
+stream = ExtResource("32_boss_warn")
+volume_db = -9.0
+max_voices = 2
+pitch_jitter = 0.02
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_quake"]
+script = ExtResource("2_data")
+id = &"quake"
+stream = ExtResource("33_quake")
+volume_db = -4.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_boss_roar"]
+script = ExtResource("2_data")
+id = &"boss_roar"
+stream = ExtResource("34_boss_roar")
+volume_db = -3.0
+max_voices = 1
+pitch_jitter = 0.03
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_checkpoint"]
+script = ExtResource("2_data")
+id = &"checkpoint"
+stream = ExtResource("35_checkpoint")
+volume_db = -5.0
+max_voices = 1
+pitch_jitter = 0.0
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_capsule"]
+script = ExtResource("2_data")
+id = &"capsule"
+stream = ExtResource("36_capsule")
+volume_db = -5.0
+max_voices = 1
+pitch_jitter = 0.0
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_door"]
+script = ExtResource("2_data")
+id = &"door"
+stream = ExtResource("37_door")
+volume_db = -7.0
+max_voices = 1
+pitch_jitter = 0.04
+ignore_pause = true
+loop = false
+
+[sub_resource type="Resource" id="Sfx_block_break"]
+script = ExtResource("2_data")
+id = &"block_break"
+stream = ExtResource("38_block_break")
+volume_db = -4.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_menu_move"]
+script = ExtResource("2_data")
+id = &"menu_move"
+stream = ExtResource("39_menu_move")
+volume_db = -12.0
+max_voices = 2
+pitch_jitter = 0.0
+ignore_pause = true
+loop = false
+
+[sub_resource type="Resource" id="Sfx_menu_confirm"]
+script = ExtResource("2_data")
+id = &"menu_confirm"
+stream = ExtResource("40_menu_confirm")
+volume_db = -9.0
+max_voices = 1
+pitch_jitter = 0.0
+ignore_pause = true
+loop = false
+
+[sub_resource type="Resource" id="Sfx_menu_back"]
+script = ExtResource("2_data")
+id = &"menu_back"
+stream = ExtResource("41_menu_back")
+volume_db = -10.0
+max_voices = 1
+pitch_jitter = 0.0
+ignore_pause = true
+loop = false
+
+[sub_resource type="Resource" id="Sfx_pause"]
+script = ExtResource("2_data")
+id = &"pause"
+stream = ExtResource("42_pause")
+volume_db = -9.0
+max_voices = 1
+pitch_jitter = 0.0
+ignore_pause = true
+loop = false
+
+[sub_resource type="Resource" id="Sfx_footstep_heavy_1"]
+script = ExtResource("2_data")
+id = &"footstep_heavy_1"
+stream = ExtResource("43_footstep_heavy_1")
+volume_db = -14.0
+max_voices = 2
+pitch_jitter = 0.06
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_footstep_heavy_2"]
+script = ExtResource("2_data")
+id = &"footstep_heavy_2"
+stream = ExtResource("44_footstep_heavy_2")
+volume_db = -14.0
+max_voices = 2
+pitch_jitter = 0.06
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_claw_swing"]
+script = ExtResource("2_data")
+id = &"claw_swing"
+stream = ExtResource("45_claw_swing")
+volume_db = -6.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_claw_hit"]
+script = ExtResource("2_data")
+id = &"claw_hit"
+stream = ExtResource("46_claw_hit")
+volume_db = -5.0
+max_voices = 3
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_claw_shot_small"]
+script = ExtResource("2_data")
+id = &"claw_shot_small"
+stream = ExtResource("47_claw_shot_small")
+volume_db = -9.0
+max_voices = 3
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_claw_shot_medium"]
+script = ExtResource("2_data")
+id = &"claw_shot_medium"
+stream = ExtResource("48_claw_shot_medium")
+volume_db = -6.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_claw_shot_large"]
+script = ExtResource("2_data")
+id = &"claw_shot_large"
+stream = ExtResource("49_claw_shot_large")
+volume_db = -4.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_wing_swing"]
+script = ExtResource("2_data")
+id = &"wing_swing"
+stream = ExtResource("50_wing_swing")
+volume_db = -6.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_wing_hit"]
+script = ExtResource("2_data")
+id = &"wing_hit"
+stream = ExtResource("51_wing_hit")
+volume_db = -5.0
+max_voices = 3
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_swoop_hit"]
+script = ExtResource("2_data")
+id = &"swoop_hit"
+stream = ExtResource("52_swoop_hit")
+volume_db = -5.0
+max_voices = 3
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_scream_small"]
+script = ExtResource("2_data")
+id = &"scream_small"
+stream = ExtResource("53_scream_small")
+volume_db = -8.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_scream_medium"]
+script = ExtResource("2_data")
+id = &"scream_medium"
+stream = ExtResource("54_scream_medium")
+volume_db = -6.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_scream_large"]
+script = ExtResource("2_data")
+id = &"scream_large"
+stream = ExtResource("55_scream_large")
+volume_db = -4.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_neck_swing"]
+script = ExtResource("2_data")
+id = &"neck_swing"
+stream = ExtResource("56_neck_swing")
+volume_db = -6.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_neck_hit"]
+script = ExtResource("2_data")
+id = &"neck_hit"
+stream = ExtResource("57_neck_hit")
+volume_db = -5.0
+max_voices = 3
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_sniper_shot"]
+script = ExtResource("2_data")
+id = &"sniper_shot"
+stream = ExtResource("58_sniper_shot")
+volume_db = -4.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_talon_swing"]
+script = ExtResource("2_data")
+id = &"talon_swing"
+stream = ExtResource("59_talon_swing")
+volume_db = -6.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_talon_hit"]
+script = ExtResource("2_data")
+id = &"talon_hit"
+stream = ExtResource("60_talon_hit")
+volume_db = -5.0
+max_voices = 3
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_feather_small"]
+script = ExtResource("2_data")
+id = &"feather_small"
+stream = ExtResource("61_feather_small")
+volume_db = -9.0
+max_voices = 3
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_feather_medium"]
+script = ExtResource("2_data")
+id = &"feather_medium"
+stream = ExtResource("62_feather_medium")
+volume_db = -6.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_feather_large"]
+script = ExtResource("2_data")
+id = &"feather_large"
+stream = ExtResource("63_feather_large")
+volume_db = -4.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_horn_hit"]
+script = ExtResource("2_data")
+id = &"horn_hit"
+stream = ExtResource("64_horn_hit")
+volume_db = -3.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_drill_small"]
+script = ExtResource("2_data")
+id = &"drill_small"
+stream = ExtResource("65_drill_small")
+volume_db = -8.0
+max_voices = 3
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_drill_medium"]
+script = ExtResource("2_data")
+id = &"drill_medium"
+stream = ExtResource("66_drill_medium")
+volume_db = -6.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_drill_large"]
+script = ExtResource("2_data")
+id = &"drill_large"
+stream = ExtResource("67_drill_large")
+volume_db = -4.0
+max_voices = 2
+pitch_jitter = 0.04
+ignore_pause = false
+loop = false
+
+[resource]
+script = ExtResource("1_library")
+entries = Array[ExtResource("2_data")]([SubResource("Sfx_jump"), SubResource("Sfx_land"), SubResource("Sfx_land_heavy"), SubResource("Sfx_dash"), SubResource("Sfx_wall_slide"), SubResource("Sfx_wall_jump"), SubResource("Sfx_hurt"), SubResource("Sfx_death"), SubResource("Sfx_shoot_small"), SubResource("Sfx_shoot_medium"), SubResource("Sfx_shoot_large"), SubResource("Sfx_charge_loop"), SubResource("Sfx_charge_level1"), SubResource("Sfx_charge_level2"), SubResource("Sfx_slash"), SubResource("Sfx_slash_hit"), SubResource("Sfx_punch"), SubResource("Sfx_punch_hit"), SubResource("Sfx_slam"), SubResource("Sfx_form_change"), SubResource("Sfx_form_denied"), SubResource("Sfx_footstep_1"), SubResource("Sfx_footstep_2"), SubResource("Sfx_hit_enemy"), SubResource("Sfx_shield_block"), SubResource("Sfx_enemy_explode"), SubResource("Sfx_enemy_shoot"), SubResource("Sfx_boss_hit"), SubResource("Sfx_boss_explode"), SubResource("Sfx_boss_warn"), SubResource("Sfx_quake"), SubResource("Sfx_boss_roar"), SubResource("Sfx_checkpoint"), SubResource("Sfx_capsule"), SubResource("Sfx_door"), SubResource("Sfx_block_break"), SubResource("Sfx_menu_move"), SubResource("Sfx_menu_confirm"), SubResource("Sfx_menu_back"), SubResource("Sfx_pause"), SubResource("Sfx_footstep_heavy_1"), SubResource("Sfx_footstep_heavy_2"), SubResource("Sfx_claw_swing"), SubResource("Sfx_claw_hit"), SubResource("Sfx_claw_shot_small"), SubResource("Sfx_claw_shot_medium"), SubResource("Sfx_claw_shot_large"), SubResource("Sfx_wing_swing"), SubResource("Sfx_wing_hit"), SubResource("Sfx_swoop_hit"), SubResource("Sfx_scream_small"), SubResource("Sfx_scream_medium"), SubResource("Sfx_scream_large"), SubResource("Sfx_neck_swing"), SubResource("Sfx_neck_hit"), SubResource("Sfx_sniper_shot"), SubResource("Sfx_talon_swing"), SubResource("Sfx_talon_hit"), SubResource("Sfx_feather_small"), SubResource("Sfx_feather_medium"), SubResource("Sfx_feather_large"), SubResource("Sfx_horn_hit"), SubResource("Sfx_drill_small"), SubResource("Sfx_drill_medium"), SubResource("Sfx_drill_large")])

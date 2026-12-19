@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/effects/one_shot_effect.gd" id="1_fx"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/charged_burst_vfx.svg" id="2_tex"]
+
+[sub_resource type="AtlasTexture" id="Frame_0"]
+atlas = ExtResource("2_tex")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Frame_1"]
+atlas = ExtResource("2_tex")
+region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Frame_2"]
+atlas = ExtResource("2_tex")
+region = Rect2(96, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Frame_3"]
+atlas = ExtResource("2_tex")
+region = Rect2(144, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Frame_4"]
+atlas = ExtResource("2_tex")
+region = Rect2(192, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Frame_5"]
+atlas = ExtResource("2_tex")
+region = Rect2(240, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Frame_6"]
+atlas = ExtResource("2_tex")
+region = Rect2(288, 0, 48, 48)
+
+[sub_resource type="SpriteFrames" id="Frames_burst"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("Frame_0")}, {"duration": 1.0, "texture": SubResource("Frame_1")}, {"duration": 1.0, "texture": SubResource("Frame_2")}, {"duration": 1.0, "texture": SubResource("Frame_3")}, {"duration": 1.0, "texture": SubResource("Frame_4")}, {"duration": 1.0, "texture": SubResource("Frame_5")}, {"duration": 1.0, "texture": SubResource("Frame_6")}],
+"loop": false,
+"name": &"default",
+"speed": 30.0
+}]
+
+[node name="ChargedBurst" type="AnimatedSprite2D"]
+z_index = 3
+sprite_frames = SubResource("Frames_burst")
+script = ExtResource("1_fx")

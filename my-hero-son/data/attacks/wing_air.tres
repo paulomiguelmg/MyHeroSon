@@ -4,6 +4,8 @@
 
 [resource]
 script = ExtResource("1_data")
+knockback = Vector2(160, -60)
+hit_stop = 0.05
 animation = &"wing_air"
 effect_offset = Vector2(0, -32)
 damage = 2
@@ -15,3 +17,5 @@ duration = 0.267
 combo_window = 0.0
 step_speed = 0.0
 step_time = 0.0
+swing_sound = &"wing_swing"
+hit_sound = &"wing_hit"

@@ -206,6 +206,7 @@ SPRITES = {
     'fence': ('fence', (0, -32), 0, -4),
     'puddle': ('puddle', (-20, -5), 5, 0),
     'puddle_lit': ('puddle_lit', (-20, -5), 5, 0),
+    'mine_sign': ('mine_sign', (-12, -32), 0, -1),
 }
 
 
@@ -425,10 +426,16 @@ def room_02() -> RoomDef:
     r.girder(62, 66, 10)
     r.fill(69, 15, 71, 16)            # pedestal da torre 3
     r.fill(76, 15, 77, 16)            # mureta 3
+    # Sacada da Central da Polícia por cima da passarela (fora do caminho
+    # da rua): sobe-se da passarela ao lado dela; a porta fica no fim.
+    r.girder(28, 32, 7)
+    r.backwall(26, 1, 36, 10)         # fachada da central atrás da sacada
     r.start = (56, 272)
     r.entry('EntryFromCity01', 'from_city_01', (56, 272))
     r.entry('EntryFromCity03', 'from_city_03', foot(91, 17), facing=-1, air=True)
+    r.entry('EntryFromPolice', 'from_police', foot(29, 7), facing=-1)
     r.door('DoorToCity01', (16, 272), 'room_city_01', 'from_city_02')
+    r.door('DoorToPolice', foot(32, 7), 'room_police_01', 'from_city')
     r.edge_door('ExitRight', 'right', 6, 16, 'room_city_03', 'from_city_02')
     r.turret('Turret1', foot(19, 14))
     r.turret('Turret2', foot(47, 9))
@@ -522,7 +529,8 @@ def room_03() -> RoomDef:
 def room_04() -> RoomDef:
     """Telhados: prédios com vãos entre eles (cair leva à rua, de onde se
     sobe pelas vigas ou escalando), um prédio com buracos no telhado e, no
-    fim, a cratera na rua que leva ao subterrâneo (saída por baixo)."""
+    fim, a cratera na rua que leva ao subterrâneo (saída por baixo). No
+    alto do prédio 2, a porta da escada para a base aérea (room_airbase_01)."""
     r = RoomDef('room_city_04', 110, 34, 'Telhados')
     r.street_y = 30 * TS
     r.fill(0, 30, 99, 33)             # rua (cratera nas colunas 100-107)
@@ -549,6 +557,10 @@ def room_04() -> RoomDef:
     r.entry('EntryFromCity05', 'from_city_05', foot(95, 30), facing=-1)
     r.edge_door('ExitLeft', 'left', 10, 15, 'room_city_03', 'from_city_04')
     r.door('ExitCrater', (104 * TS, 34 * TS), 'room_city_05', 'from_city_04', (8 * TS, 3 * TS))
+    # No alto do prédio 2: a escada que leva à base aérea (área da Águia).
+    r.entry('EntryFromAirbase', 'from_airbase', foot(30, 14))
+    r.door('DoorToAirbase', foot(27, 14), 'room_airbase_01', 'from_city')
+    r.sprite('sign_arrow', 29 * TS, 14 * TS, True)
     r.turret('Turret1', foot(38, 14))
     r.turret('Turret2', foot(81, 30))
     r.soldier('SoldierWalker1', foot(17, 16))
@@ -573,7 +585,9 @@ def room_04() -> RoomDef:
 def room_05() -> RoomDef:
     """Passagem subterrânea: túnel de serviço sob a rua. Chega-se caindo da
     cratera; um trecho de teto baixo, uma torre num pedestal e soldados.
-    No fim, a escada (porta) sobe para o prédio da arena."""
+    No fim, a escada (porta) sobe para o prédio da arena. No começo, um poço
+    no chão (3 células, pula-se por cima) desce para a mina (room_mine_01);
+    volta-se pela porta ao pé do poço de lá, que chega ao lado deste."""
     r = RoomDef('room_city_05', 80, 23, 'Passagem subterrânea')
     r.outdoor = False
     r.backwall(0, 0, 79, 16)
@@ -584,13 +598,16 @@ def room_05() -> RoomDef:
     r.fill(50, 14, 52, 16)            # pedestal da torre
     r.girder(57, 63, 11)              # cano grosso (plataforma)
     r.fill(70, 6, 79, 8)              # viga do teto perto da saída
+    r.clear(22, 17, 24, 22)           # poço da mina
     r.start = foot(10, 17)
     r.entry('EntryFromCity04', 'from_city_04', (7 * TS, 2 * TS), air=True)
     r.entry('EntryFromCity06', 'from_city_06', foot(74, 17), facing=-1)
+    r.entry('EntryFromMine01', 'from_mine_01', foot(19, 17), facing=-1)
     r.door('DoorToCity04', foot(1, 17), 'room_city_04', 'from_city_05')
     r.door('DoorToCity06', foot(77, 17), 'room_city_06', 'from_city_05')
+    r.door('ExitMine', (23 * TS + TS // 2, 23 * TS), 'room_mine_01', 'from_city_05', (3 * TS, 4 * TS))
     r.turret('Turret1', foot(51, 14))
-    r.soldier('SoldierWalker1', foot(20, 17))
+    r.soldier('SoldierWalker1', foot(14, 17))
     r.soldier('SoldierWalker2', foot(45, 17))
     r.soldier('SoldierWalker3', foot(68, 17))
     r.sprite('sign_arrow', 3 * TS, 17 * TS)
@@ -603,7 +620,8 @@ def room_05() -> RoomDef:
     r.sprite('puddle_lit', 60 * TS, 17 * TS)
     r.sprite('rubble', 66 * TS, 17 * TS)
     r.sprite('sign_arrow', 75 * TS, 17 * TS)
-    r.lamp(24 * TS, 17 * TS)
+    r.sprite('mine_sign', 21 * TS, 17 * TS)
+    r.lamp(18 * TS, 17 * TS)
     r.lamp(60 * TS, 17 * TS)
     return r
 

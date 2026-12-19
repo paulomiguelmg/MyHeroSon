@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/tiger/tiger_quake.gd" id="1_quake"]
+[ext_resource type="Script" path="res://components/hitbox_component.gd" id="2_hitbox"]
+[ext_resource type="SpriteFrames" path="res://entities/projectiles/rhino_wave_frames.tres" id="3_frames"]
+[ext_resource type="PackedScene" path="res://entities/effects/dust_puff.tscn" id="4_dust"]
+
+[sub_resource type="RectangleShape2D" id="Shape_world"]
+size = Vector2(4, 4)
+
+[sub_resource type="RectangleShape2D" id="Shape_hit"]
+size = Vector2(16, 20)
+
+[node name="RhinoWave" type="Area2D"]
+z_index = 4
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_quake")
+height = 20.0
+width = 16.0
+speed = 230.0
+lifetime = 0.5
+pierce = true
+impact_scene = ExtResource("4_dust")
+
+[node name="WorldShape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -10)
+shape = SubResource("Shape_world")
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 64
+script = ExtResource("2_hitbox")
+damage = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+position = Vector2(0, -10)
+shape = SubResource("Shape_hit")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("3_frames")
+autoplay = "default"
+offset = Vector2(0, -12)
+
+[node name="Pebbles" type="CPUParticles2D" parent="."]
+position = Vector2(0, -2)
+amount = 10
+lifetime = 0.4
+local_coords = false
+emission_shape = 3
+emission_rect_extents = Vector2(6, 1)
+direction = Vector2(-1, -2)
+spread = 30.0
+gravity = Vector2(0, 500)
+initial_velocity_min = 50.0
+initial_velocity_max = 110.0
+scale_amount_min = 1.0
+scale_amount_max = 2.0
+color = Color(0.45, 0.47, 0.55, 1)

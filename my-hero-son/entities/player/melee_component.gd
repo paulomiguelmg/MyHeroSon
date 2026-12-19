@@ -10,6 +10,9 @@ extends Node2D
 ##   apertar uma direção nova, pular, dar dash ou atirar solta o herói na
 ##   hora (o combo continua valendo).
 ## - No ar: um golpe só (`air_attack`), o giro, sem travar o movimento.
+##   Com `air_velocity` ele vira um mergulho; com `landing_attack`, tocar o
+##   chão emenda outro golpe (ex.: a pancada no chão do Rinoceronte: impacto,
+##   ondas e recuperação travada, `locks_hero`).
 ## Pular, dar dash ou tomar dano cancela o golpe.
 ## Os dados de cada golpe ficam em MeleeAttackData (data/attacks/*.tres).
 ## Cada Forma pode trocar os golpes (`FormData.melee_combo` e
@@ -19,6 +22,13 @@ extends Node2D
 signal swung(animation: StringName, duration: float)
 ## O golpe foi interrompido (pulo, dash, dano): o Player sai da pose.
 signal cancelled
+## O mergulho tocou o chão (o Player treme a tela e levanta poeira).
+signal dive_landed
+## Um golpe acertou alguém (o Player dá o hit-stop do golpe).
+signal impact(attack: MeleeAttackData)
+
+## Estados em que o mergulho continua (dash, parede ou dano cancelam).
+const DIVE_STATES: Array[StringName] = [PlayerState.JUMP, PlayerState.FALL]
 
 @export var player: Player
 @export var hitbox: HitboxComponent
@@ -71,7 +81,13 @@ func _physics_process(delta: float) -> void:
 		return
 	if _attack and _is_ground_attack and not _can_stay_on_ground():
 		_cancel()
-	if _combo_index >= 0 and player.form != _attack_form:
+	if (_attack or _combo_index >= 0) and player.form != _attack_form:
+		_cancel()
+	# Mergulho: tocar o chão encerra o golpe na hora (ou emenda o golpe de
+	# pouso, `landing_attack`); dash, parede e escalada o cancelam.
+	if is_diving() and player.is_on_floor():
+		_land_dive()
+	elif is_diving() and not DIVE_STATES.has(player.get_state_name()):
 		_cancel()
 	if _attack:
 		_update_attack(delta)
@@ -92,6 +108,25 @@ func is_swinging() -> bool:
 ## Golpe no chão em andamento: o herói fica parado (só o passinho à frente).
 func is_locking_ground() -> bool:
 	return _attack != null and _is_ground_attack
+
+
+## Mergulhando agora (golpe no ar com `air_velocity`)?
+func is_diving() -> bool:
+	return _attack != null and not _is_ground_attack and _attack.air_velocity != Vector2.ZERO
+
+
+## Golpe que trava o herói (`locks_hero`) em andamento: não anda, não pula,
+## não atira nem troca de Forma.
+func is_locking_hero() -> bool:
+	return _attack != null and _attack.locks_hero
+
+
+## Velocidade do herói no mergulho (já virada para onde ele olha). Na
+## preparação (`air_hang_time`) ele fica parado no ar.
+func get_dive_velocity() -> Vector2:
+	if not is_diving() or _time < _attack.air_hang_time:
+		return Vector2.ZERO
+	return Vector2(_attack.air_velocity.x * player.facing, _attack.air_velocity.y)
 
 
 ## Direção travada no começo do golpe no chão.
@@ -133,11 +168,11 @@ func _update_attack(delta: float) -> void:
 		_start_cut()
 	if _cut_started and not _cut_ended:
 		_place_hitbox()
-		if _time >= _attack.startup_time + _attack.active_time:
+		if _time >= _attack.startup_time + _attack.active_time and not _dives_until_floor():
 			_end_cut()
-	if _time >= _attack.duration:
+	if _time >= _attack.duration and not _dives_until_floor():
 		_finish_attack()
-	elif _cut_ended and _wants_recovery_cancel():
+	elif _cut_ended and not _attack.locks_hero and _wants_recovery_cancel():
 		_finish_attack()
 		cancelled.emit()
 
@@ -161,6 +196,8 @@ func _can_start_next() -> bool:
 		return false
 	if _attack == null:
 		return true
+	if _attack.locks_hero:
+		return false
 	# Durante um golpe do chão: só depois do corte e se houver próximo.
 	return _is_ground_attack and _cut_ended and _combo_index + 1 < get_combo().size()
 
@@ -196,7 +233,8 @@ func _begin(attack: MeleeAttackData, on_ground: bool) -> void:
 	# quem estava no lugar do golpe anterior.
 	_hit_shape.size = attack.hitbox_size
 	_place_hitbox()
-	swung.emit(attack.animation, attack.duration)
+	# Mergulho até o chão: a pose fica até tocar o chão (sem prazo).
+	swung.emit(attack.animation, INF if attack.dive_until_floor else attack.duration)
 	if attack.startup_time <= 0.0:
 		_start_cut()
 
@@ -205,10 +243,15 @@ func _start_cut() -> void:
 	_cut_started = true
 	hitbox.reset_hits()
 	hitbox.damage = _attack.damage
+	hitbox.hit_sound = _attack.hit_sound
 	_hit_shape.size = _attack.hitbox_size
 	hitbox.active = true
 	_place_hitbox()
 	_spawn_effect()
+	if _attack.swing_sound != &"":
+		Audio.play(_attack.swing_sound)
+	if _is_ground_attack and _attack.ground_wave_scene:
+		_spawn_ground_waves()
 
 
 func _end_cut() -> void:
@@ -232,6 +275,27 @@ func _last_window_end() -> float:
 	if _combo_index < 0 or _combo_index >= combo.size():
 		return 0.0
 	return combo[_combo_index].combo_window
+
+
+## Mergulho que só acaba no chão (`dive_until_floor`) ainda no ar?
+func _dives_until_floor() -> bool:
+	return is_diving() and _attack.dive_until_floor
+
+
+## O mergulho tocou o chão: acaba e, se houver, emenda o golpe de pouso
+## (`landing_attack`), que conta como golpe no chão (ondas, trava).
+func _land_dive() -> void:
+	var landing: MeleeAttackData = _attack.landing_attack
+	_finish_attack()
+	dive_landed.emit()
+	if landing == null:
+		cancelled.emit()
+		return
+	_attack_form = player.form
+	_attack_facing = player.facing
+	_start_input = player.get_input_direction()
+	_step_start_speed = landing.step_speed
+	_begin(landing, true)
 
 
 func _reset_combo() -> void:
@@ -275,9 +339,31 @@ func _hitbox_offset_now() -> Vector2:
 	return path[index].lerp(path[index + 1], position - index)
 
 
-func _on_hit_landed(_hurtbox: HurtboxComponent) -> void:
-	if _attack and _attack.hit_shake.x > 0.0:
+func _on_hit_landed(hurtbox: HurtboxComponent) -> void:
+	if _attack == null:
+		return
+	if _attack.hit_shake.x > 0.0:
 		EventBus.screen_shake_requested.emit(_attack.hit_shake.x, _attack.hit_shake.y)
+	_push_target(hurtbox)
+	impact.emit(_attack)
+	# Mergulho que acerta: quica para cima e o golpe acaba.
+	if is_diving() and _attack.bounce_on_hit > 0.0:
+		player.velocity.y = -_attack.bounce_on_hit
+		_finish_attack()
+		cancelled.emit()
+
+
+## Empurra quem levou o golpe para longe do herói (`knockback` do golpe).
+## Quem sabe reagir tem `apply_knockback`: inimigos comuns são empurrados,
+## os presos no chão e os chefes só dão um tranco no desenho.
+func _push_target(hurtbox: HurtboxComponent) -> void:
+	var target: Node = hurtbox.owner
+	if target == null or not target.has_method(&"apply_knockback") or _attack.knockback == Vector2.ZERO:
+		return
+	var side: float = signf(hurtbox.global_position.x - player.global_position.x)
+	if side == 0.0:
+		side = player.facing
+	target.call(&"apply_knockback", Vector2(_attack.knockback.x * side, _attack.knockback.y))
 
 
 ## O arco é filho deste nó, então acompanha o herói enquanto some.
@@ -289,3 +375,15 @@ func _spawn_effect() -> void:
 	effect.position = Vector2(_attack.effect_offset.x * facing, _attack.effect_offset.y)
 	effect.face(facing)
 	add_child(effect)
+
+
+## Soco no chão: uma onda para cada lado, saindo dos pés (fica na sala,
+## não segue o herói).
+func _spawn_ground_waves() -> void:
+	for side: int in [-1, 1]:
+		var wave: Projectile = _attack.ground_wave_scene.instantiate() as Projectile
+		wave.direction = side
+		wave.global_position = player.global_position + Vector2(side * _attack.ground_wave_offset, 0.0)
+		player.get_parent().add_child(wave)
+	if _attack.ground_wave_shake.x > 0.0:
+		EventBus.screen_shake_requested.emit(_attack.ground_wave_shake.x, _attack.ground_wave_shake.y)

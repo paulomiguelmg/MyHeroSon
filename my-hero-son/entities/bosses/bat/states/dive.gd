@@ -110,6 +110,7 @@ func physics_update(delta: float) -> void:
 
 
 func exit() -> void:
+	boss.set_body_attack(0)
 	boss.set_telegraph(false)
 	boss.hide_dive_sight()
 	boss.play_pose(BossBat.POSE_HOVER)
@@ -148,6 +149,7 @@ func _start_dive() -> void:
 	boss.set_facing(int(signf(_direction.x)))
 	_phase = Phase.DOWN
 	_timer = boss.dive_max_time
+	boss.set_body_attack(boss.dive_damage)
 	_speed = boss.dive_speed * boss.get_speed_multiplier() * boss.dive_start_ratio
 	boss.play_pose(BossBat.POSE_DIVE)
 

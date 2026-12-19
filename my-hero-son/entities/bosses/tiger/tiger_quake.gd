@@ -6,6 +6,9 @@ extends Projectile
 ## com pedras do chão quebrado e um rastro de pedrinhas voando.
 ## A origem fica no chão; a arte olha para a direita e espelha sozinha.
 
+## Ronco da onda correndo pelo chão.
+const QUAKE_SOUND: StringName = &"quake"
+
 ## Altura (px) e largura (px) da área de dano.
 @export var height: float = 30.0
 @export var width: float = 14.0
@@ -17,6 +20,7 @@ extends Projectile
 
 func _ready() -> void:
 	super()
+	Audio.play(QUAKE_SOUND, global_position)
 	var rect := RectangleShape2D.new()
 	rect.size = Vector2(width, height)
 	_hit_shape.shape = rect

@@ -11,14 +11,15 @@ config_version=5
 [application]
 
 config/name="MyHeroSon"
-run/main_scene="res://ui/menus/title_screen.tscn"
-config/features=PackedStringArray("4.6", "GL Compatibility")
+run/main_scene="res://ui/menus/intro_screen.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="uid://xnvt2rup3ies"
 
 [autoload]
 
 EventBus="*res://autoload/event_bus.gd"
 GameState="*res://autoload/game_state.gd"
+Audio="*res://autoload/audio.gd"
 
 [display]
 

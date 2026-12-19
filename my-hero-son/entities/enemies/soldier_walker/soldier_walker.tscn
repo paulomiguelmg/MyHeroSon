@@ -16,6 +16,9 @@ size = Vector2(22, 54)
 [sub_resource type="RectangleShape2D" id="Shape_contact"]
 size = Vector2(14, 36)
 
+[sub_resource type="RectangleShape2D" id="Shape_attack"]
+size = Vector2(34, 16)
+
 [node name="SoldierWalker" type="CharacterBody2D"]
 collision_layer = 4
 collision_mask = 1
@@ -72,9 +75,20 @@ shape = SubResource("Shape_hurt")
 collision_layer = 16
 collision_mask = 32
 script = ExtResource("5_hit")
-damage = 2
+damage = 0
 continuous = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
 position = Vector2(0, -18)
 shape = SubResource("Shape_contact")
+
+[node name="AttackHitbox" type="Area2D" parent="."]
+position = Vector2(23, -26)
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("5_hit")
+damage = 2
+active = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitbox"]
+shape = SubResource("Shape_attack")

@@ -7,7 +7,13 @@ extends Room
 ## retorno: morrer na arena recomeça a luta na entrada, com a vida cheia
 ## (é o que o jogador espera de um chefe), e não no checkpoint da fase.
 
+## Todos os chefes da luta caíram (emitido uma vez, ao abrir a arena).
+signal all_bosses_defeated
+
 @export var boss: Boss
+## Outros chefes da mesma luta (ex.: a dupla). A arena só abre e grava a
+## vitória quando `boss` e todos os extras caem.
+@export var extra_bosses: Array[Boss] = []
 @export var exit_hint: CanvasItem
 ## Porta para a próxima sala, ligada só depois da vitória (opcional).
 @export var exit_door: SceneDoor
@@ -27,6 +33,11 @@ extends Room
 ## Rapidez com que a câmera acompanha o puxão (maior = mais rápido).
 @export var camera_pull_speed: float = 4.0
 
+var _bosses: Array[Boss] = []
+var _alive: Array[Boss] = []
+## Chefes que caíram e só gravam quando o último cair (id e Forma de prêmio).
+var _to_save: Array[Dictionary] = []
+
 @onready var _camera: Camera2D = player.get_node("Camera2D") as Camera2D
 
 
@@ -34,16 +45,35 @@ func _ready() -> void:
 	super._ready()
 	exit_hint.visible = false
 	_set_doors_active(false)
-	if GameState.is_boss_defeated(boss.boss_id):
-		boss.queue_free()
+	_bosses = get_bosses()
+	if _is_all_defeated():
+		for each: Boss in _bosses:
+			each.queue_free()
 		_open_exit()
 		return
-	boss.target = player
-	boss.defeated.connect(_open_exit)
+	_alive = _bosses.duplicate()
+	for each: Boss in _bosses:
+		each.target = player
+		each.defeated.connect(_on_boss_down.bind(each))
+
+
+## O chefe principal mais os extras.
+func get_bosses() -> Array[Boss]:
+	var all: Array[Boss] = [boss]
+	for extra: Boss in extra_bosses:
+		if extra != null and not all.has(extra):
+			all.append(extra)
+	return all
+
+
+## A luta já foi vencida (todos os chefes gravados no GameState). Vale ao
+## abrir a sala (os chefes ainda existem); depois use `all_bosses_defeated`.
+func is_all_defeated() -> bool:
+	return _is_all_defeated()
 
 
 func get_start_camera_limits() -> Rect2i:
-	return open_camera_limits if GameState.is_boss_defeated(boss.boss_id) else fight_camera_limits
+	return open_camera_limits if _is_all_defeated() else fight_camera_limits
 
 
 ## Morrer na arena: recomeça a luta na entrada da arena, com a vida cheia.
@@ -68,6 +98,31 @@ func _process(delta: float) -> void:
 		var base: float = clampf(_camera.global_position.x, left, right)
 		goal = clampf(goal, left - base, right - base)
 	_camera.offset.x = lerpf(_camera.offset.x, goal, minf(camera_pull_speed * delta, 1.0))
+
+
+func _is_all_defeated() -> bool:
+	for each: Boss in get_bosses():
+		if not GameState.is_boss_defeated(each.boss_id):
+			return false
+	return true
+
+
+## Um chefe caiu: avisa os vivos; quando o último cai, grava todos e abre.
+func _on_boss_down(fallen: Boss) -> void:
+	_alive.erase(fallen)
+	# guarda o que gravar agora: o chefe some (queue_free) logo depois do sinal
+	if not fallen.persist_defeat:
+		_to_save.append({"id": fallen.boss_id, "form": fallen.reward_form})
+	for survivor: Boss in _alive:
+		survivor.on_partner_defeated()
+	if not _alive.is_empty():
+		return
+	for record: Dictionary in _to_save:
+		GameState.mark_boss_defeated(record["id"])
+		GameState.unlock_form(record["form"])
+	GameState.autosave()
+	_open_exit()
+	all_bosses_defeated.emit()
 
 
 func _open_exit() -> void:

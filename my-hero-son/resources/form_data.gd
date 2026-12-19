@@ -28,6 +28,8 @@ extends Resource
 @export_group("Corrida")
 ## Velocidade de corrida em pixels por segundo.
 @export var run_speed: float = 90.0
+## Sons dos passos, alternados (vazio = passo leve padrão do herói).
+@export var footstep_sounds: Array[StringName] = []
 
 @export_group("Pulo e gravidade")
 ## Velocidade inicial do pulo (px/s, para cima).
@@ -86,6 +88,15 @@ extends Resource
 ## Área de dano do rasante (largura, altura), em volta do corpo.
 @export var swoop_hitbox_size: Vector2 = Vector2(32.0, 40.0)
 
+@export_group("Planar")
+## Velocidade máxima de queda planando (px/s), segurando o especial no ar.
+## 0 = a Forma não plana. A Forma também precisa da tag `&"glide"`.
+@export var glide_fall_speed: float = 0.0
+## Velocidade horizontal planando (px/s).
+@export var glide_speed: float = 0.0
+## Freada (px/s²) ao abrir as asas caindo rápido, até `glide_fall_speed`.
+@export var glide_brake: float = 1500.0
+
 @export_group("Escalada")
 ## Velocidade subindo a parede com as garras cravadas (px/s), segurando o
 ## especial na parede. 0 = a Forma não escala (só faz wall-slide).
@@ -93,6 +104,23 @@ extends Resource
 @export var climb_speed: float = 0.0
 ## Velocidade descendo a parede escalando (px/s).
 @export var climb_down_speed: float = 0.0
+
+@export_group("Investida")
+## Investida com o chifre (ex.: Rinoceronte): apertar o especial no chão
+## dispara o herói para a frente, intocável, com o corpo dando dano e
+## empurrando inimigos. 0 = a Forma não tem investida.
+@export var charge_speed: float = 0.0
+## Duração máxima da investida (s).
+@export var charge_duration: float = 0.45
+## Espera (s) depois de uma investida antes de outra.
+@export var charge_cooldown: float = 0.35
+@export var charge_damage: int = 3
+## Área de dano do corpo na investida (centro à frente do corpo).
+@export var charge_hitbox_size: Vector2 = Vector2(28.0, 44.0)
+## Empurrão (px/s) nos inimigos comuns atingidos.
+@export var charge_knockback: float = 320.0
+## Tremor de tela (força, s) ao bater numa parede.
+@export var charge_wall_shake: Vector2 = Vector2(3.0, 0.2)
 
 @export_group("Habilidades")
 ## Tags de exploração (ex.: &"wall_climb"). Portões checam estas tags.

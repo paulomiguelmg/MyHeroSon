@@ -4,7 +4,8 @@ extends Node
 ##   godot --headless --path my-hero-son res://tests/test_hero_attacks.tscn
 ## Confere: pose de tiro parado/correndo/no ar/na parede, tiro saindo da boca
 ## do canhão, clarão, faísca ao bater na parede, pisca da carga e golpe com
-## a pose e o arco da lâmina.
+## a pose e o arco da lâmina; no ar, o mortal para a frente (círculo de corte
+## que acerta atrás, embaixo e em cima, sem travar o movimento).
 
 const PLAYER_SCENE: PackedScene = preload("res://entities/player/player.tscn")
 const FLOOR_Y: float = 300.0
@@ -15,6 +16,8 @@ const BLOCKS: Array[Rect2] = [
 	Rect2(900, -600, 40, 1240),
 ]
 const ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"jump", &"dash", &"shoot", &"melee"]
+## Camada 7 (enemy_hurtbox): onde o golpe do herói procura alvos.
+const ENEMY_HURTBOX_LAYER: int = 64
 
 var _failures: int = 0
 var _player: Player
@@ -176,13 +179,47 @@ func _run() -> void:
 	Input.action_release(&"move_left")
 	await _frames(30)
 
-	# 10. No ar: giro.
-	await _place(Vector2(200, FLOOR_Y))
+	# 10. No ar: mortal para a frente com a lâmina (círculo de corte).
+	var air: MeleeAttackData = melee.air_attack
+	var frames: SpriteFrames = _sprite.sprite_frames
+	var flip_frames: int = frames.get_frame_count(&"slash_air")
+	_check(flip_frames >= 8 and not frames.get_animation_loop(&"slash_air"),
+		"o mortal tem %d quadros e não repete" % flip_frames)
+	var flip_time: float = flip_frames / frames.get_animation_speed(&"slash_air")
+	_check(absf(flip_time - air.duration) < 0.02,
+		"o mortal dura o golpe inteiro (%.3f x %.3f s)" % [flip_time, air.duration])
+	# Alvos presos ao herói (andam com ele): atrás, embaixo e em cima.
+	# Sem hit-stop aqui: o congelamento de cada acerto atrasaria o giro e o
+	# teste mede só a geometria do corte.
+	_player.hit_stop_enabled = false
+	await _place(Vector2(400, FLOOR_Y))
+	var behind: HealthComponent = _spawn_target(Vector2(-40, -30), Vector2(12, 24))
+	var below: HealthComponent = _spawn_target(Vector2(0, 14), Vector2(16, 12))
+	var above: HealthComponent = _spawn_target(Vector2(0, -78), Vector2(16, 12))
+	await _frames(2)
 	await _tap(&"jump")
-	await _frames(4)
+	await _frames(2)
+	Input.action_press(&"move_right")
+	var x_flip: float = _player.global_position.x
 	await _tap(&"melee")
-	_check(_sprite.animation == &"slash_air", "golpe no ar usa o giro (%s)" % _sprite.animation)
+	_check(_sprite.animation == &"slash_air", "golpe no ar usa o mortal (%s)" % _sprite.animation)
+	_check(melee.hitbox.damage == air.damage, "o mortal tira %d de vida" % air.damage)
+	var flip_steps: int = int(air.active_time * 60.0)
+	await _frames(flip_steps)
+	var moved_air: float = _player.global_position.x - x_flip
+	var free_air: float = form.run_speed * (flip_steps + 3) / 60.0
+	_check(moved_air > free_air * 0.7,
+		"o mortal não trava o movimento no ar (andou %.0f px, livre seria %.0f)" % [moved_air, free_air])
+	Input.action_release(&"move_right")
+	_check(behind.current_health < behind.max_health, "o mortal acerta quem está atrás do herói")
+	_check(below.current_health < below.max_health, "o mortal acerta quem está embaixo do herói")
+	_check(above.current_health < above.max_health, "o mortal acerta quem está em cima do herói")
+	for target: HealthComponent in [behind, below, above]:
+		target.get_parent().queue_free()
+	_player.hit_stop_enabled = true
 	await _wait_ground()
+	await _frames(int(air.duration * 60.0))
+	_check(_sprite.animation != &"slash_air", "depois do mortal sai da pose (%s)" % _sprite.animation)
 
 	# 11. Forma Tigre: as garras laser no lugar da lâmina (combo da FormData):
 	#     garra descendo, garra subindo e o X com as duas mãos.
@@ -217,6 +254,29 @@ func _run() -> void:
 	await _tap(&"melee")
 	_check(_sprite.animation == &"slash_1", "na Forma base volta a lâmina (%s)" % _sprite.animation)
 	await _frames(30)
+
+
+## Alvo (vida + hurtbox) preso ao herói em `offset` (dos pés, olhando para
+## a direita), sem invencibilidade: anda junto com ele no pulo.
+func _spawn_target(offset: Vector2, size: Vector2) -> HealthComponent:
+	var target := Node2D.new()
+	target.position = offset
+	var health := HealthComponent.new()
+	health.max_health = 20
+	health.invincibility_time = 0.0
+	target.add_child(health)
+	var hurtbox := HurtboxComponent.new()
+	hurtbox.health = health
+	hurtbox.collision_layer = ENEMY_HURTBOX_LAYER
+	hurtbox.collision_mask = 0
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = size
+	shape.shape = rect
+	hurtbox.add_child(shape)
+	target.add_child(hurtbox)
+	_player.add_child(target)
+	return health
 
 
 func _find_shot() -> Projectile:

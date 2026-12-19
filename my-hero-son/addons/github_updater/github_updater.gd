@@ -24,7 +24,7 @@ const TIMEOUT_MS: int = 180000
 ## Configurações do project.godot que o editor guarda na memória. O Xogot
 ## regrava a versão da memória por cima do arquivo baixado, então elas são
 ## copiadas para a memória também (ex.: a cena principal).
-const SYNCED_SETTINGS: Array[String] = ["application/run/main_scene"]
+const SYNCED_SETTINGS: Array[String] = ["application/run/main_scene", "autoload/Audio"]
 
 
 ## Baixa a branch e aplica em res://. Devolve um resumo em texto.

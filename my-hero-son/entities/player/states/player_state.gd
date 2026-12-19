@@ -14,6 +14,8 @@ const WALL_JUMP: StringName = &"WallJump"
 const HURT: StringName = &"Hurt"
 const SWOOP: StringName = &"Swoop"
 const WALL_CLIMB: StringName = &"WallClimb"
+const GLIDE: StringName = &"Glide"
+const CHARGE: StringName = &"Charge"
 
 ## Preenchido pelo Player no _ready.
 var player: Player
@@ -47,6 +49,25 @@ func try_swoop() -> bool:
 		change_state(SWOOP)
 		return true
 	return false
+
+
+## Investida com o chifre (Formas com `charge_speed` > 0, ex.: Rinoceronte):
+## apertar o especial no chão. Retorna true se trocou.
+func try_charge() -> bool:
+	if Input.is_action_just_pressed(&"special") and player.can_charge():
+		change_state(CHARGE)
+		return true
+	return false
+
+
+## Planar (Formas com `glide_fall_speed` > 0, ex.: Águia): segurando o
+## especial caindo, as asas abrem. Retorna true se trocou.
+func try_glide() -> bool:
+	if player.velocity.y < 0.0 or not Input.is_action_pressed(&"special") or not player.can_glide() \
+			or player.is_diving():
+		return false
+	change_state(GLIDE)
+	return true
 
 
 ## Escalada (Formas com `climb_speed` > 0, ex.: Tigre): segurando o

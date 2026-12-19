@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/hero_idle.png" id="1_old"]
+[ext_resource type="SpriteFrames" path="res://data/forms/base_frames.tres" id="2_new"]
+
+[sub_resource type="AtlasTexture" id="OldFrame_0"]
+atlas = ExtResource("1_old")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="OldFrame_1"]
+atlas = ExtResource("1_old")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="SpriteFrames" id="Frames_old"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("OldFrame_0")}, {"duration": 1.0, "texture": SubResource("OldFrame_1")}],
+"loop": true,
+"name": &"idle",
+"speed": 2.2
+}]
+
+[node name="ProjectZanePreview" type="Node2D"]
+texture_filter = 1
+
+[node name="Backdrop" type="ColorRect" parent="."]
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+color = Color(0.10, 0.12, 0.16, 1)
+
+[node name="Title" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 22.0
+offset_right = 616.0
+offset_bottom = 48.0
+theme_override_font_sizes/font_size = 22
+text = "MIGUEL ZANE | ESTUDO DE ARMADURA"
+horizontal_alignment = 1
+
+[node name="OldPanel" type="ColorRect" parent="."]
+offset_left = 40.0
+offset_top = 76.0
+offset_right = 310.0
+offset_bottom = 302.0
+mouse_filter = 2
+color = Color(0.15, 0.17, 0.22, 1)
+
+[node name="NewPanel" type="ColorRect" parent="."]
+offset_left = 330.0
+offset_top = 76.0
+offset_right = 600.0
+offset_bottom = 302.0
+mouse_filter = 2
+color = Color(0.15, 0.17, 0.22, 1)
+
+[node name="OldLabel" type="Label" parent="."]
+offset_left = 40.0
+offset_top = 84.0
+offset_right = 310.0
+text = "FORMA BASE ATUAL"
+horizontal_alignment = 1
+
+[node name="NewLabel" type="Label" parent="."]
+offset_left = 330.0
+offset_top = 84.0
+offset_right = 600.0
+theme_override_colors/font_color = Color(1, 0.48, 0.42, 1)
+text = "PROJECT ZANE"
+horizontal_alignment = 1
+
+[node name="Old" type="AnimatedSprite2D" parent="."]
+position = Vector2(175, 201)
+scale = Vector2(3, 3)
+sprite_frames = SubResource("Frames_old")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="New" type="AnimatedSprite2D" parent="."]
+position = Vector2(465, 201)
+scale = Vector2(3, 3)
+sprite_frames = ExtResource("2_new")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="Footer" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 320.0
+offset_right = 616.0
+theme_override_font_sizes/font_size = 14
+text = "Project Zane V2 | 124 quadros | armadura articulada"
+horizontal_alignment = 1

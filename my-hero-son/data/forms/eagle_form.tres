@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="FormData" format=3]
+
+[ext_resource type="Script" path="res://resources/form_data.gd" id="1_form"]
+[ext_resource type="SpriteFrames" path="res://data/forms/eagle_form_frames.tres" id="2_frames"]
+[ext_resource type="Script" path="res://resources/melee_attack_data.gd" id="3_attack"]
+[ext_resource type="Resource" path="res://data/attacks/talon_1.tres" id="4_talon_1"]
+[ext_resource type="Resource" path="res://data/attacks/talon_2.tres" id="5_talon_2"]
+[ext_resource type="Resource" path="res://data/attacks/talon_3.tres" id="6_talon_3"]
+[ext_resource type="Resource" path="res://data/attacks/talon_air.tres" id="7_talon_air"]
+[ext_resource type="Resource" path="res://data/weapons/eagle_feathers.tres" id="8_feathers"]
+
+[resource]
+script = ExtResource("1_form")
+id = &"eagle"
+display_name = "Aguia"
+sprite_frames = ExtResource("2_frames")
+placeholder_color = Color(0.95, 0.93, 0.86, 1)
+trail_color = Color(1, 0.8, 0.38, 0.8)
+muzzle_offsets = Dictionary[StringName, Vector2]({
+&"shoot": Vector2(29, -37),
+&"shoot_air": Vector2(30, -36),
+&"shoot_run": Vector2(38, -34),
+&"shoot_wall": Vector2(44, -34)
+})
+body_size = Vector2(16, 48)
+hurtbox_size = Vector2(14, 44)
+run_speed = 150.0
+jump_velocity = 480.0
+gravity = 1350.0
+max_fall_speed = 510.0
+jump_cut_multiplier = 0.3
+dash_speed = 315.0
+dash_duration = 0.45
+max_air_dashes = 1
+can_wall_jump = true
+wall_slide_speed = 135.0
+wall_jump_velocity = Vector2(225, 450)
+wall_jump_lock_time = 0.12
+melee_combo = Array[ExtResource("3_attack")]([ExtResource("4_talon_1"), ExtResource("5_talon_2"), ExtResource("6_talon_3")])
+melee_air_attack = ExtResource("7_talon_air")
+buster = ExtResource("8_feathers")
+glide_fall_speed = 50.0
+glide_speed = 150.0
+glide_brake = 1500.0
+abilities = Array[StringName]([&"glide"])
+special_hint = "Planar (segure no ar)"

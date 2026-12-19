@@ -1,0 +1,71 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/drill_small.png" id="1_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/drill_medium.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/drill_large.png" id="3_tex"]
+
+[sub_resource type="AtlasTexture" id="small_0"]
+atlas = ExtResource("1_tex")
+region = Rect2(0, 0, 24, 15)
+
+[sub_resource type="AtlasTexture" id="small_1"]
+atlas = ExtResource("1_tex")
+region = Rect2(24, 0, 24, 15)
+
+[sub_resource type="AtlasTexture" id="small_2"]
+atlas = ExtResource("1_tex")
+region = Rect2(48, 0, 24, 15)
+
+[sub_resource type="AtlasTexture" id="small_3"]
+atlas = ExtResource("1_tex")
+region = Rect2(72, 0, 24, 15)
+
+[sub_resource type="AtlasTexture" id="medium_0"]
+atlas = ExtResource("2_tex")
+region = Rect2(0, 0, 30, 19)
+
+[sub_resource type="AtlasTexture" id="medium_1"]
+atlas = ExtResource("2_tex")
+region = Rect2(30, 0, 30, 19)
+
+[sub_resource type="AtlasTexture" id="medium_2"]
+atlas = ExtResource("2_tex")
+region = Rect2(60, 0, 30, 19)
+
+[sub_resource type="AtlasTexture" id="medium_3"]
+atlas = ExtResource("2_tex")
+region = Rect2(90, 0, 30, 19)
+
+[sub_resource type="AtlasTexture" id="large_0"]
+atlas = ExtResource("3_tex")
+region = Rect2(0, 0, 40, 25)
+
+[sub_resource type="AtlasTexture" id="large_1"]
+atlas = ExtResource("3_tex")
+region = Rect2(40, 0, 40, 25)
+
+[sub_resource type="AtlasTexture" id="large_2"]
+atlas = ExtResource("3_tex")
+region = Rect2(80, 0, 40, 25)
+
+[sub_resource type="AtlasTexture" id="large_3"]
+atlas = ExtResource("3_tex")
+region = Rect2(120, 0, 40, 25)
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("small_0")}, {"duration": 1.0, "texture": SubResource("small_1")}, {"duration": 1.0, "texture": SubResource("small_2")}, {"duration": 1.0, "texture": SubResource("small_3")}],
+"loop": true,
+"name": &"small",
+"speed": 20.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("medium_0")}, {"duration": 1.0, "texture": SubResource("medium_1")}, {"duration": 1.0, "texture": SubResource("medium_2")}, {"duration": 1.0, "texture": SubResource("medium_3")}],
+"loop": true,
+"name": &"medium",
+"speed": 20.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("large_0")}, {"duration": 1.0, "texture": SubResource("large_1")}, {"duration": 1.0, "texture": SubResource("large_2")}, {"duration": 1.0, "texture": SubResource("large_3")}],
+"loop": true,
+"name": &"large",
+"speed": 20.0
+}]

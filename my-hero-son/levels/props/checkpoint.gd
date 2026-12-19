@@ -6,6 +6,8 @@ extends Area2D
 ## Morrer na fase volta aqui com a vida cheia. A entrada (RoomEntry filha)
 ## é onde o herói reaparece; o id vem de `entry_id` (único na sala).
 
+## Som do farol acendendo.
+const ACTIVATE_SOUND: StringName = &"checkpoint"
 ## Quadros da folha `checkpoint.png`.
 const FRAME_OFF: int = 0
 const FRAME_ON: int = 1
@@ -62,6 +64,7 @@ func activate(player: Player) -> bool:
 		return false
 	_set_lit(true)
 	EventBus.hud_message.emit(message)
+	Audio.play(ACTIVATE_SOUND, global_position)
 	modulate = Color(activate_flash, activate_flash, activate_flash)
 	create_tween().tween_property(self, "modulate", Color.WHITE, activate_flash_time)
 	return true

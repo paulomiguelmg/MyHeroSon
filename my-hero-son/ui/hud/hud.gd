@@ -26,10 +26,14 @@ static var _hint_shown: bool = false
 
 var _message_timer: float = 0.0
 var _hint_tween: Tween
+## Barras de chefe em uso: boss_id -> posição (0 = de cima, 1 = de baixo).
+var _boss_slots: Dictionary = {}
 
 @onready var _player_bar: SegmentBar = $PlayerBar
 @onready var _boss_bar: SegmentBar = $BossBar
 @onready var _boss_name: Label = $BossName
+@onready var _boss_bar_2: SegmentBar = $BossBar2
+@onready var _boss_name_2: Label = $BossName2
 @onready var _message: Label = $Message
 @onready var _controls_hint: PanelContainer = $ControlsHint
 @onready var _pause_menu: PauseMenu = $PauseMenu
@@ -40,8 +44,8 @@ func _ready() -> void:
 	_setup_controls_hint()
 	_pause_menu.toggled.connect(_on_pause_toggled)
 	_touch_controls.touch_mode_changed.connect(_on_touch_mode_changed)
-	_boss_bar.visible = false
-	_boss_name.visible = false
+	_hide_boss_slot(0)
+	_hide_boss_slot(1)
 	_message.visible = false
 	EventBus.player_health_changed.connect(_on_player_health_changed)
 	EventBus.boss_fight_started.connect(_on_boss_fight_started)
@@ -115,22 +119,49 @@ func _on_player_health_changed(current: int, maximum: int) -> void:
 	_player_bar.value = current
 
 
-func _on_boss_fight_started(display_name: String, max_health: int) -> void:
-	_boss_name.text = display_name
-	_boss_bar.max_value = max_health
-	_boss_bar.value = max_health
-	_boss_bar.visible = true
-	_boss_name.visible = true
+func _on_boss_fight_started(boss_id: StringName, display_name: String, max_health: int) -> void:
+	var slot: int = _boss_slots.get(boss_id, _free_boss_slot())
+	_boss_slots[boss_id] = slot
+	var name_label: Label = _boss_name_for(slot)
+	var bar: SegmentBar = _boss_bar_for(slot)
+	name_label.text = display_name
+	bar.max_value = max_health
+	bar.value = max_health
+	bar.visible = true
+	name_label.visible = true
 
 
-func _on_boss_health_changed(current: int, maximum: int) -> void:
-	_boss_bar.max_value = maximum
-	_boss_bar.value = current
+func _on_boss_health_changed(boss_id: StringName, current: int, maximum: int) -> void:
+	if not _boss_slots.has(boss_id):
+		return
+	var bar: SegmentBar = _boss_bar_for(_boss_slots[boss_id])
+	bar.max_value = maximum
+	bar.value = current
 
 
-func _on_boss_defeated(_boss_id: StringName) -> void:
-	_boss_bar.visible = false
-	_boss_name.visible = false
+func _on_boss_defeated(boss_id: StringName) -> void:
+	if not _boss_slots.has(boss_id):
+		return
+	_hide_boss_slot(_boss_slots[boss_id])
+	_boss_slots.erase(boss_id)
+
+
+## Primeira posição de barra livre (a 2ª só entra se a 1ª estiver ocupada).
+func _free_boss_slot() -> int:
+	return 0 if not _boss_slots.values().has(0) else 1
+
+
+func _boss_bar_for(slot: int) -> SegmentBar:
+	return _boss_bar if slot == 0 else _boss_bar_2
+
+
+func _boss_name_for(slot: int) -> Label:
+	return _boss_name if slot == 0 else _boss_name_2
+
+
+func _hide_boss_slot(slot: int) -> void:
+	_boss_bar_for(slot).visible = false
+	_boss_name_for(slot).visible = false
 
 
 func _on_form_unlocked(form: FormData) -> void:

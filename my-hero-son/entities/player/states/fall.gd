@@ -18,6 +18,8 @@ func physics_update(delta: float) -> void:
 		return
 	if try_wall_climb(direction):
 		return
+	if try_glide():
+		return
 	# Caindo e segurando na direção de uma parede: desliza nela.
 	if (
 		direction != 0

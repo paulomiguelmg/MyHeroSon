@@ -4,6 +4,8 @@
 
 [resource]
 script = ExtResource("1_data")
+knockback = Vector2(120, -60)
+hit_stop = 0.04
 animation = &"neck_2"
 effect_offset = Vector2(0, -32)
 damage = 2
@@ -16,3 +18,5 @@ duration = 0.455
 combo_window = 0.22
 step_speed = 60.0
 step_time = 0.1
+swing_sound = &"neck_swing"
+hit_sound = &"neck_hit"

@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/jungle_spitter/spitter_seed.gd" id="1_seed"]
+[ext_resource type="Script" path="res://components/hitbox_component.gd" id="2_hitbox"]
+[ext_resource type="PackedScene" path="res://entities/enemies/jungle_spitter/spitter_burst.tscn" id="3_burst"]
+[ext_resource type="Texture2D" path="res://assets/sprites/jungle_spitter/jungle_spitter_seed.png" id="4_tex"]
+
+[sub_resource type="RectangleShape2D" id="Shape_world"]
+size = Vector2(6, 6)
+
+[sub_resource type="CircleShape2D" id="Shape_hit"]
+radius = 5.0
+
+[sub_resource type="CircleShape2D" id="Shape_burst"]
+radius = 14.0
+
+[sub_resource type="AtlasTexture" id="Frame0"]
+atlas = ExtResource("4_tex")
+region = Rect2(0, 0, 12, 12)
+
+[sub_resource type="AtlasTexture" id="Frame1"]
+atlas = ExtResource("4_tex")
+region = Rect2(12, 0, 12, 12)
+
+[sub_resource type="SpriteFrames" id="Frames"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("Frame0")}, {"duration": 1.0, "texture": SubResource("Frame1")}],
+"loop": true,
+"name": &"default",
+"speed": 12.0
+}]
+
+[node name="SpitterSeed" type="Area2D"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_seed")
+burst_effect_scene = ExtResource("3_burst")
+
+[node name="WorldShape" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_world")
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("2_hitbox")
+damage = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("Shape_hit")
+
+[node name="BurstHitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("2_hitbox")
+damage = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BurstHitbox"]
+shape = SubResource("Shape_burst")
+
+[node name="Visual" type="AnimatedSprite2D" parent="."]
+z_index = 2
+sprite_frames = SubResource("Frames")
+autoplay = "default"

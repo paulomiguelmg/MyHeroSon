@@ -15,6 +15,13 @@ const SAVE_VERSION: int = 1
 const DEFAULT_SAVE_PATH: String = "user://save.json"
 ## Entrada da primeira sala num jogo novo.
 const START_ENTRY: StringName = &"start"
+## Reféns da Central da Polícia: cada policial salvo vira uma marca com este
+## prefixo (ex.: `&"hostage_lobby"`). A arena da dupla conta as marcas.
+const HOSTAGE_PREFIX: String = "hostage_"
+const ALL_HOSTAGES: int = 5
+## Marca de quando os 5 policiais foram salvos. O prêmio ainda vai ser
+## decidido pelo dono; por enquanto só a marca fica gravada.
+const ALL_RESCUED_FLAG: StringName = &"police_all_rescued"
 
 ## Arquivo do save (os testes trocam por um arquivo próprio).
 var save_path: String = DEFAULT_SAVE_PATH
@@ -90,6 +97,43 @@ func collect_capsule(capsule_id: StringName, amount: int) -> bool:
 	max_health_bonus += amount
 	autosave()
 	return true
+
+
+## Salva o refém `id` (marca com o prefixo `hostage_`) e grava.
+## Com todos salvos, marca também `ALL_RESCUED_FLAG`.
+## Retorna false se ele já tinha sido salvo.
+func rescue_hostage(id: StringName) -> bool:
+	var flag: StringName = hostage_flag(id)
+	if flag.is_empty():
+		push_warning("GameState: refém sem id (não conta).")
+		return false
+	if has_flag(flag):
+		return false
+	set_flag(flag)
+	if rescued_hostage_count() >= ALL_HOSTAGES:
+		set_flag(ALL_RESCUED_FLAG)
+	autosave()
+	return true
+
+
+## Marca do refém `id`: com o prefixo `hostage_` (põe se faltar, ex.:
+## `garage` -> `hostage_garage`). Id vazio (ou só o prefixo) = sem marca ("").
+func hostage_flag(id: StringName) -> StringName:
+	var text: String = String(id)
+	if text.is_empty() or text == HOSTAGE_PREFIX:
+		return &""
+	if not text.begins_with(HOSTAGE_PREFIX):
+		text = HOSTAGE_PREFIX + text
+	return StringName(text)
+
+
+## Quantos policiais já foram salvos (marcas com o prefixo `hostage_`).
+func rescued_hostage_count() -> int:
+	var count: int = 0
+	for flag: StringName in _flags:
+		if String(flag).begins_with(HOSTAGE_PREFIX):
+			count += 1
+	return count
 
 
 ## Novo checkpoint (sala + entrada). Avisa quem escuta e salva.

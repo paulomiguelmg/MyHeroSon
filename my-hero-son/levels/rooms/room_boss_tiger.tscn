@@ -83,8 +83,8 @@ horizontal_alignment = 1
 
 [node name="DoorToGiraffe" parent="." instance=ExtResource("9_door")]
 position = Vector2(908, 240)
-target_scene = "res://levels/rooms/room_boss_giraffe.tscn"
-target_entry = &"start"
+target_scene = "res://levels/rooms/room_tower_01.tscn"
+target_entry = &"from_tiger"
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 position = Vector2(64, 240)

@@ -12,6 +12,9 @@ extends Area2D
 ## Desligada (`active = false`), fica invisível e não leva a lugar nenhum;
 ## a BossArena liga as portas da arena quando o chefe é derrotado.
 
+## Som da porta abrindo (toca mesmo com o jogo pausado na troca de sala).
+const DOOR_SOUND: StringName = &"door"
+
 @export_file("*.tscn") var target_scene: String = ""
 ## Id da RoomEntry na sala de destino. Vazio = onde a cena põe o herói.
 @export var target_entry: StringName = &""
@@ -44,7 +47,11 @@ func _ready() -> void:
 func enter(player: Player) -> bool:
 	if not active or target_scene.is_empty() or player.get_health().is_dead():
 		return false
-	return RoomTransition.go(get_tree(), RoomArrival.from_player(player, target_scene, target_entry))
+	var started: bool = RoomTransition.go(get_tree(), RoomArrival.from_player(player, target_scene, target_entry))
+	# Porta de verdade faz som; sair pela borda da tela, não.
+	if started and show_frame:
+		Audio.play(DOOR_SOUND)
+	return started
 
 
 func _on_body_entered(body: Node2D) -> void:

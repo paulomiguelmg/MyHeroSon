@@ -42,6 +42,11 @@ func _test_title() -> void:
 	await _press(&"move_down")
 	_check(play.has_focus(), "título: a lista dá a volta")
 	_check(ResourceLoader.exists(title.first_scene), "título: JOGAR leva a uma sala que existe")
+	_check(Audio.is_music_playing(), "título: a música de abertura toca")
+	var ogg: AudioStreamOggVorbis = title.music as AudioStreamOggVorbis
+	_check(ogg != null and ogg.loop and ogg.loop_offset > 0.0
+		and ogg.loop_offset < ogg.get_length(), "título: a música repete depois da intro")
+	Audio.stop_music(0.0)
 	title.queue_free()
 	await _frames(2)
 

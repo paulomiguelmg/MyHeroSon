@@ -1,0 +1,331 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/eagle/eagle_hover.png" id="1_hover"]
+[ext_resource type="Texture2D" path="res://assets/sprites/eagle/eagle_hover_lean.png" id="2_hover_lean"]
+[ext_resource type="Texture2D" path="res://assets/sprites/eagle/eagle_wings_up.png" id="3_wings_up"]
+[ext_resource type="Texture2D" path="res://assets/sprites/eagle/eagle_strike.png" id="4_strike"]
+[ext_resource type="Texture2D" path="res://assets/sprites/eagle/eagle_stuck.png" id="5_stuck"]
+[ext_resource type="Texture2D" path="res://assets/sprites/eagle/eagle_beat.png" id="6_beat"]
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_0"]
+atlas = ExtResource("1_hover")
+region = Rect2(0, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_1"]
+atlas = ExtResource("1_hover")
+region = Rect2(136, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_2"]
+atlas = ExtResource("1_hover")
+region = Rect2(272, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_3"]
+atlas = ExtResource("1_hover")
+region = Rect2(408, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_4"]
+atlas = ExtResource("1_hover")
+region = Rect2(544, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_5"]
+atlas = ExtResource("1_hover")
+region = Rect2(680, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_6"]
+atlas = ExtResource("1_hover")
+region = Rect2(816, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_7"]
+atlas = ExtResource("1_hover")
+region = Rect2(952, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_lean_0"]
+atlas = ExtResource("2_hover_lean")
+region = Rect2(0, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_lean_1"]
+atlas = ExtResource("2_hover_lean")
+region = Rect2(136, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_lean_2"]
+atlas = ExtResource("2_hover_lean")
+region = Rect2(272, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_lean_3"]
+atlas = ExtResource("2_hover_lean")
+region = Rect2(408, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_lean_4"]
+atlas = ExtResource("2_hover_lean")
+region = Rect2(544, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_lean_5"]
+atlas = ExtResource("2_hover_lean")
+region = Rect2(680, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_lean_6"]
+atlas = ExtResource("2_hover_lean")
+region = Rect2(816, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_lean_7"]
+atlas = ExtResource("2_hover_lean")
+region = Rect2(952, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_lean_8"]
+atlas = ExtResource("2_hover_lean")
+region = Rect2(1088, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_lean_9"]
+atlas = ExtResource("2_hover_lean")
+region = Rect2(1224, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_lean_10"]
+atlas = ExtResource("2_hover_lean")
+region = Rect2(1360, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_lean_11"]
+atlas = ExtResource("2_hover_lean")
+region = Rect2(1496, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_lean_12"]
+atlas = ExtResource("2_hover_lean")
+region = Rect2(1632, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_lean_13"]
+atlas = ExtResource("2_hover_lean")
+region = Rect2(1768, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_lean_14"]
+atlas = ExtResource("2_hover_lean")
+region = Rect2(1904, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_hover_lean_15"]
+atlas = ExtResource("2_hover_lean")
+region = Rect2(2040, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_wings_up_0"]
+atlas = ExtResource("3_wings_up")
+region = Rect2(0, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_wings_up_1"]
+atlas = ExtResource("3_wings_up")
+region = Rect2(136, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_wings_up_2"]
+atlas = ExtResource("3_wings_up")
+region = Rect2(272, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_wings_up_3"]
+atlas = ExtResource("3_wings_up")
+region = Rect2(408, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_strike_0"]
+atlas = ExtResource("4_strike")
+region = Rect2(0, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_stuck_0"]
+atlas = ExtResource("5_stuck")
+region = Rect2(0, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_stuck_1"]
+atlas = ExtResource("5_stuck")
+region = Rect2(136, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_beat_0"]
+atlas = ExtResource("6_beat")
+region = Rect2(0, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_beat_1"]
+atlas = ExtResource("6_beat")
+region = Rect2(136, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_beat_2"]
+atlas = ExtResource("6_beat")
+region = Rect2(272, 0, 136, 136)
+
+[sub_resource type="AtlasTexture" id="Atlas_beat_3"]
+atlas = ExtResource("6_beat")
+region = Rect2(408, 0, 136, 136)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_7")
+}],
+"loop": true,
+"name": &"hover",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_lean_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_lean_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_lean_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_lean_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_lean_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_lean_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_lean_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_lean_7")
+}],
+"loop": true,
+"name": &"hover_lean_fwd",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_lean_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_lean_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_lean_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_lean_11")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_lean_12")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_lean_13")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_lean_14")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hover_lean_15")
+}],
+"loop": true,
+"name": &"hover_lean_back",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_wings_up_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_wings_up_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_wings_up_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_wings_up_3")
+}],
+"loop": false,
+"name": &"wings_up",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_wings_up_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_wings_up_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_wings_up_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_wings_up_0")
+}],
+"loop": false,
+"name": &"wings_settle",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_strike_0")
+}],
+"loop": false,
+"name": &"strike",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_stuck_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_stuck_1")
+}],
+"loop": true,
+"name": &"stuck",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_beat_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_beat_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_beat_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_beat_3")
+}],
+"loop": false,
+"name": &"beat",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_wings_up_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_wings_up_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_beat_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_beat_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_beat_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_beat_3")
+}],
+"loop": true,
+"name": &"gust",
+"speed": 12.0
+}]

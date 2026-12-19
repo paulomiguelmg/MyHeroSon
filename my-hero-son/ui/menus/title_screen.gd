@@ -10,6 +10,11 @@ extends Node2D
 @export_file("*.tscn") var first_scene: String = "res://levels/rooms/room_city_01.tscn"
 ## Tempo (s) do escurecer/clarear da tela.
 @export var fade_time: float = 0.5
+## Música de abertura (gerada por tools/gen_music.py). Toca a intro uma vez e
+## depois repete a partir de `music_loop_start`.
+@export var music: AudioStream = preload("res://assets/audio/music/title_theme.ogg")
+## Onde o loop recomeça (s): fim da intro, impresso pelo gen_music.py.
+@export var music_loop_start: float = 6.0
 
 var _leaving: bool = false
 
@@ -32,6 +37,7 @@ func _ready() -> void:
 	_fade.color.a = 1.0
 	_fade.visible = true
 	create_tween().tween_property(_fade, "color:a", 0.0, fade_time)
+	_start_music()
 
 
 func _on_continue_pressed() -> void:
@@ -60,6 +66,17 @@ func _leave_to(scene: String) -> void:
 	var tween: Tween = create_tween()
 	tween.tween_property(_fade, "color:a", 1.0, fade_time)
 	tween.tween_callback(get_tree().change_scene_to_file.bind(scene))
+	# a música some junto com a tela
+	Audio.stop_music(fade_time)
+
+
+func _start_music() -> void:
+	var ogg: AudioStreamOggVorbis = music as AudioStreamOggVorbis
+	if ogg != null:
+		ogg.loop = true
+		ogg.loop_offset = music_loop_start
+	if music != null:
+		Audio.play_music(music, 0.0)
 
 
 func _on_quit_pressed() -> void:

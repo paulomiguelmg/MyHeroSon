@@ -1,0 +1,99 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/props/hostage.gd" id="1_hostage"]
+[ext_resource type="Script" path="res://levels/props/police_officer.gd" id="2_officer"]
+[ext_resource type="Script" path="res://levels/props/hostage_lock_hurtbox.gd" id="3_hurtbox"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="4_health"]
+
+[sub_resource type="RectangleShape2D" id="Shape_lock"]
+size = Vector2(14, 18)
+
+[node name="Hostage" type="Node2D"]
+script = ExtResource("1_hostage")
+
+[node name="CellBack" type="ColorRect" parent="."]
+offset_left = -24.0
+offset_top = -64.0
+offset_right = 24.0
+offset_bottom = 0.0
+mouse_filter = 2
+color = Color(0.05, 0.06, 0.09, 1)
+
+[node name="Officer" type="Node2D" parent="."]
+script = ExtResource("2_officer")
+
+[node name="Frame" type="ColorRect" parent="."]
+offset_left = -26.0
+offset_top = -66.0
+offset_right = 26.0
+offset_bottom = -60.0
+mouse_filter = 2
+color = Color(0.36, 0.4, 0.48, 1)
+
+[node name="Door" type="Node2D" parent="."]
+
+[node name="Bar1" type="ColorRect" parent="Door"]
+offset_left = -21.0
+offset_top = -60.0
+offset_right = -18.0
+offset_bottom = 0.0
+mouse_filter = 2
+color = Color(0.42, 0.46, 0.55, 1)
+
+[node name="Bar2" type="ColorRect" parent="Door"]
+offset_left = -12.0
+offset_top = -60.0
+offset_right = -9.0
+offset_bottom = 0.0
+mouse_filter = 2
+color = Color(0.42, 0.46, 0.55, 1)
+
+[node name="Bar4" type="ColorRect" parent="Door"]
+offset_left = 6.0
+offset_top = -60.0
+offset_right = 9.0
+offset_bottom = 0.0
+mouse_filter = 2
+color = Color(0.42, 0.46, 0.55, 1)
+
+[node name="Bar5" type="ColorRect" parent="Door"]
+offset_left = 15.0
+offset_top = -60.0
+offset_right = 18.0
+offset_bottom = 0.0
+mouse_filter = 2
+color = Color(0.42, 0.46, 0.55, 1)
+
+[node name="Lock" type="Node2D" parent="."]
+position = Vector2(0, -34)
+
+[node name="Plate" type="ColorRect" parent="Lock"]
+offset_left = -6.0
+offset_top = -8.0
+offset_right = 6.0
+offset_bottom = 8.0
+mouse_filter = 2
+color = Color(0.85, 0.66, 0.2, 1)
+
+[node name="Keyhole" type="ColorRect" parent="Lock"]
+offset_left = -1.0
+offset_top = -3.0
+offset_right = 1.0
+offset_bottom = 3.0
+mouse_filter = 2
+color = Color(0.15, 0.1, 0.05, 1)
+
+[node name="HealthComponent" type="Node" parent="Lock"]
+script = ExtResource("4_health")
+max_health = 3
+invincibility_time = 0.05
+
+[node name="Hurtbox" type="Area2D" parent="Lock" node_paths=PackedStringArray("health")]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("3_hurtbox")
+health = NodePath("../HealthComponent")
+hit_sound = &"hit_enemy"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Lock/Hurtbox"]
+shape = SubResource("Shape_lock")
