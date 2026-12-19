@@ -64,7 +64,9 @@ func inspect_run():
 	var extended := 0
 	var toe_up := {"R":0,"L":0}
 	var lowest_pitch := 90.
-	for i in 50:
+	var recovery := {"R":0,"L":0}
+	# Dois ciclos completos a 60 Hz, incluindo os apoios breves da corrida.
+	for i in 69:
 		await advance(1)
 		var a=game.animator
 		var p=a.poses
@@ -80,6 +82,10 @@ func inspect_run():
 		# Na abertura da canela, medir o eixo da bota no espaço do jogador.
 		for side in ["L","R"]:
 			var cycle=fposmod(a.step+(.5 if side=="R" else 0.),1.)
+			# O calcanhar de trás chega perto do quadril ainda em suspensão.
+			if cycle>=.39 and cycle<=.45 and not a.foot_planted.R and not a.foot_planted.L:
+				if p.Hip.origin.y-p[side+"Foot"].origin.y<.17:
+					recovery[side]+=1
 			if cycle>=.825 and cycle<=.91:
 				var axis:Vector3=p[side+"Foot"].basis.z
 				var pitch=rad_to_deg(atan2(axis.y,axis.x*game.facing))
@@ -90,7 +96,9 @@ func inspect_run():
 			extended+=1
 			if feet*(p.LHand.origin.x-p.RHand.origin.x)<0.:
 				opposed+=1
-	check(toe_up.R>1 and toe_up.L>1 and lowest_pitch>14.,
+	check(recovery.R>=3 and recovery.L>=3,"Recolhimento dos calcanhares antes do contato")
+	check(angles.size()-grounded>=28,"Suspensão em %d de %d quadros"%[angles.size()-grounded,angles.size()])
+	check(toe_up.R>1 and toe_up.L>1 and lowest_pitch>26.,
 		"Ponta das duas botas elevada antes do contato, mínimo %.1f°"%lowest_pitch)
 	var tilt=angles.max()-angles.min()
 	check(hips.max()-hips.min()>.02, "Quadril transfere o peso durante a passada")

@@ -109,7 +109,7 @@ func advance(dt,dx):
 	if active and not airborne:
 		pace=smoothstep(game.WALK_SPEED,game.RUN_SPEED,absf(game.speed_x))
 		stride_length=lerpf(1.32,2.4,pace)
-		support=lerpf(.52,.308,pace)
+		support=lerpf(.52,.275,pace)
 		if not stride_active and run<.1: step=.005 if turn>0 else .505
 		step=fposmod(step+distance/stride_length,1.)
 	if stride_active and not active and not airborne and not dash: brake=0.
@@ -156,10 +156,10 @@ func advance(dt,dx):
 	h+=.03*fly
 	h=lerpf(h,.788+.069*banking+.028*fly,rush)
 	var shift=.046*_bell(brake,0.,.07,.24)+combo.shift*pull+.109*rush-.025*drop
-	shift+=.015*walk+(.042+.02*cos(load_phase+.83))*sprint
+	shift+=.015*walk+(.055+.029*cos(load_phase+1.44))*sprint
 	var base=Vector3(yaw*shift,h,sway)
 	var hip_yaw=.87*yaw-.15*stride*walk-.291*hip_drive*sprint+.12*pull*yaw
-	var lean=.071+.055*walk+(.35+.079*chest_load*(1.-firing))*sprint
+	var lean=.071+.055*walk+(.35+(.095+.079*chest_load)*(1.-firing))*sprint
 	lean+=.168*fly+combo.lean*pull+.126*drop
 	lean=lerpf(lean,1.31-.098*banking,rush)
 	hip_yaw=lerpf(hip_yaw,1.28*yaw,rush)
@@ -202,16 +202,16 @@ func _leg(k,s):
 		x=travel*(smoothstep(0.,1.,stroke)-.5)-stride_length*(1.-support)*sin(TAU*stroke)/TAU
 	# O calcanhar sobe atrás. O joelho passa primeiro, com o tornozelo
 	# ainda recolhido, e a canela só abre no último terço do balanço.
-	var heel=_bell(stroke,0.,.26,.57)
-	var knee=_bell(stroke,.32,.58,.91)
-	var reach_out=_bell(stroke,.55,.77,1.)
-	x+=pace*(.045*heel-.137*knee-.113*reach_out)
+	var heel=_bell(stroke,0.,.174,.51)
+	var knee=_bell(stroke,.28,.525,.805)
+	var reach_out=_bell(stroke,.56,.799,1.)
+	x+=pace*(.031*heel-.143*knee+.034*reach_out)
 	var walk_height=lift*(.113+.046*cos(stroke*PI))
-	var run_height=lift*(.32+.18*cos(stroke*PI))+.038*heel+.064*knee
+	var run_height=lift*(.36+.14*cos(stroke*PI))+.181*heel+.079*knee
 	var y=lerpf(walk_height,run_height,pace)
 	# Flexão dorsal antes de estender a perna. A sola nivela no contato.
 	var walk_pitch=lift*(-.18-.41*cos(stroke*PI))
-	var run_pitch=-.99*_bell(stroke,0.,.25,.6)+.431*_bell(stroke,.49,.824,1.)
+	var run_pitch=-1.27*_bell(stroke,0.,.172,.56)+.635*_bell(stroke,.48,.838,1.)
 	var toe=lerpf(walk_pitch,run_pitch,pace)
 	foot_planted[k]=cycle<support and gait>.96 and absf(yaw)>.99
 	if foot_planted[k]:
@@ -273,8 +273,8 @@ func _arm(k,s,firing):
 	# antes de subir ao peito, sem cruzar o rosto.
 	var pump=-s*cos(arm_phase)
 	var returning=s*sin(arm_phase)
-	var drive=-.523+1.09*pump
-	var bend=1.33+.137*pump+.159*returning
+	var drive=-.58+1.23*pump
+	var bend=1.27+.172*pump+.159*returning
 	var a=(-.244+.22*side)*(1.-gait)+(-.27+.52*swing)*walk+drive*sprint
 	var b=a+(.586+.064*sin(time*3.5-.44))*(1.-gait)+elbow*walk+bend*sprint
 	a=lerpf(a,-.18-.86*near_side+.29*jump,fly)
