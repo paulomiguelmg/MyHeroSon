@@ -21,3 +21,15 @@ godot --path my-hero-son --fixed-fps 60 --write-movie aurora.avi --script res://
 ```
 
 O percurso reproduz os comandos durante 400 passos. As poses de parede e de dano ainda são estudos. O teste cobre o início da primeira rua, sem certificar as demais salas ou o desempenho em hardware de entrada.
+
+## Rua em chamas
+
+Os cinco grupos de tambores com faixa amarela tiram um ponto de vida por contato, respeitando a invencibilidade do herói. Os três carros explodem uma vez por visita quando Miguel se aproxima. As explosões e as faíscas são cenográficas. As superfícies de pouso têm luz azul e a cratera ganhou um contêiner de apoio. A rua pode ser atravessada na Forma Base sem dash.
+
+O teste de saltos isola os obstáculos dos inimigos. O percurso mantém os inimigos, usa as ações de movimento, salto e tiro e termina no checkpoint. Com o argumento adicional, verifica a entrada na segunda sala.
+
+```sh
+godot --headless --path my-hero-son res://tests/test_aurora_fire.tscn
+godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/incendio.gd -- --completa
+godot --path my-hero-son --fixed-fps 60 --write-movie rua.avi --script res://tests/aurora/incendio.gd
+```

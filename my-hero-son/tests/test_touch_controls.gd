@@ -73,7 +73,13 @@ func _ready() -> void:
 	await _touch_event(1, jump.global_position, false)
 	_check(not Input.is_action_pressed(&"jump") and Input.is_action_pressed(&"shoot"),
 		"multitoque: soltar o pulo não solta o tiro")
-	await _physics_frames(roundi(buster.charge_level_2_time * Engine.physics_ticks_per_second) + 10)
+	# Volta antes dos tambores em chamas. Dano interrompe a carga.
+	var hold_frames := roundi(buster.charge_level_2_time * Engine.physics_ticks_per_second) + 10
+	await _physics_frames(30)
+	await _drag_event(0, home + Vector2(-20, 0))
+	_check(Input.is_action_pressed(&"move_left") and Input.is_action_pressed(&"shoot"),
+		"multitoque: inverter a corrida mantém o tiro pressionado")
+	await _physics_frames(hold_frames - 30)
 	_check(Input.is_action_pressed(&"shoot") and buster.get_charge_level() == 2,
 		"segurar: o tiro carrega até o nível máximo")
 
