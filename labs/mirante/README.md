@@ -20,9 +20,9 @@ O laboratório tem duas cenas jogáveis no Godot 4.8. Abra [ZaneLab/project.godo
 
 ## Mirante
 
-Aproxime-se do drone e toque **K** três vezes, um toque a cada quarto de segundo. Cada golpe aceita um comando antecipado para o próximo. O corte descendente e o corte ascendente tiram um ponto cada. A estocada final tira três. O drone tem três pontos e reaparece após a destruição. O contador registra acertos, inclusive do canhão. O indicador azul sob o nome mostra a recarga do dash.
+Aproxime-se do drone e toque **K** três vezes, um toque a cada quarto de segundo. Cada golpe aceita um comando antecipado para o próximo. O corte descendente e o corte ascendente tiram um ponto cada. O remate por cima do ombro tira três. O drone tem três pontos e reaparece após a destruição. O contador registra acertos, inclusive do canhão. O indicador azul sob o nome mostra a recarga do dash.
 
-Aperte **V** para ver a pega do sabre. A guarda e o pomo ficam junto à mão. Nos dois primeiros golpes, o rastro segue o arco da lâmina. Na estocada, duas linhas convergem na ponta. Apenas a lâmina causa dano.
+Aperte **V** para ver a pega do sabre. A guarda e o pomo ficam junto à mão. Nos três golpes no chão, o rastro segue o arco da lâmina. Na estocada aérea, duas linhas convergem na ponta. Apenas a lâmina causa dano.
 
 ## Corrida e propulsão
 

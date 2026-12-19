@@ -24,7 +24,7 @@ func _draw():
 			draw_rect(Rect2(474,37,332,42),Color("071226ee"))
 			draw_string(f,Vector2(474,64),"RUA LIVRE    /    R   Reiniciar",HORIZONTAL_ALIGNMENT_CENTER,332,17,cyan)
 	if game.combo.stage:
-		var title=["","01    CORTE","02    ASCENSÃO","03    ESTOCADA"][game.combo.stage]
+		var title=["","01    CORTE","02    ASCENSÃO","ESTOCADA" if game.combo.airborne else "03    REMATE"][game.combo.stage]
 		draw_string(f,Vector2(32,116),title,0,-1,17,cyan)
 		for i in 3:
 			draw_rect(Rect2(33+i*39,124,34,4), Color.WHITE if i<game.combo.stage else Color("32567b"))

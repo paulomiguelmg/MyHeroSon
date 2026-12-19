@@ -158,7 +158,7 @@ func exercise():
 			await advance(7)
 			if stage==3:
 				axis=g.tip-g.edge
-				check(axis.x*game.facing>1.5 and abs(axis.y)<.04,"Estocada final horizontal")
+				check(axis.x*game.facing>.65 and axis.y<-.3,"Remate termina à frente e abaixo da mão")
 		await advance(25)
 		key(KEY_CTRL,true)
 		key(dir,true)

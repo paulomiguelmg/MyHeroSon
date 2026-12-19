@@ -246,7 +246,7 @@ func _leg(k,s):
 	if not leading:
 		glide=hip+Vector3(-.337*yaw,-.347-.036*banking,-s*.083*yaw)
 	target=target.lerp(glide,rush)
-	var lunge=Vector3((.422 if not leading else -.281)*yaw,.16,-s*.149*yaw)
+	var lunge=Vector3((.493 if not leading else -.342)*yaw,.16,-s*.149*yaw)
 	if game.combo.stage and not game.combo.airborne:
 		# Passo curto. Cada pé avança em seu próprio tempo, com a sola elevada.
 		var c=game.combo
@@ -306,15 +306,8 @@ func _arm(k,s,firing):
 	if s<0:
 		a=lerpf(a,1.476-.23*recoil,firing)
 		b=lerpf(b,PI/2+.072*recoil,firing)
-		# O gume gira no punho. O cotovelo dobra para dentro, sem inverter
-		# a articulação quando a ponta desce. Na estocada o braço se alinha.
-		var thrust=smoothstep(.106,.197,combo.elapsed) if combo.stage==3 else 0.
-		var guard=lerpf(.86,.285,smoothstep(0.,.11,combo.elapsed)) if combo.stage==3 else .86
-		var forearm=PI*.5+combo.angle-guard
-		var center=lerpf((combo.upper+forearm)*.5,PI*.5,thrust)
-		var flex=lerpf(clampf(forearm-combo.upper,.24,1.56),.07,thrust)
-		a=lerpf(a,center-flex*.5,pull)
-		b=lerpf(b,center+flex*.5,pull)
+		a=lerpf(a,combo.upper,pull)
+		b=lerpf(b,combo.upper+combo.bend,pull)
 		side_lift=lerpf(side_lift,.0,action)
 	else:
 		a=lerpf(a,-1.153,firing)
@@ -345,4 +338,4 @@ func _arm(k,s,firing):
 		var axis=(rot2*lower).normalized()
 		var grip=wrist+axis*.085
 		var sword_angle=combo.angle if combo.stage else 0.
-		gear.place(wrist,axis,plane*aim2*Z,firing,reach,grip,sword_angle,game.facing,pull,combo.stage,combo.elapsed)
+		gear.place(wrist,axis,plane*aim2*Z,firing,reach,grip,sword_angle,game.facing,pull,combo.stage,combo.elapsed,combo.bank,combo.airborne)

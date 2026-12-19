@@ -32,7 +32,7 @@ func setup_target(direction, distance):
 	root.add_child(room)
 	room.facing = direction
 	room.drone.position.x = room.player.position.x + direction*distance
-	# O drone deve sobreviver à estocada para detectar dano duplicado.
+	# O drone deve sobreviver ao remate para detectar dano duplicado.
 	room.drone_hp = 6
 	await steps(12)
 
@@ -42,12 +42,13 @@ func chain(direction):
 	var stages := []
 	var trails := {}
 	var min_bend := 180.
-	var straight := false
+	var arc := 0
+	var lowest := INF
 	var damage := []
 	var last_hp := 6
 	var start_x = room.player.position.x
 	for i in 96:
-		# Um quarto toque durante a estocada não deve iniciar outro combo.
+		# Um quarto toque durante o remate não deve iniciar outro combo.
 		if i in [0, 12, 32, 55]: tap(KEY_K)
 		await physics_frame
 		if room.gear._trail.mesh.get_surface_count()>0:
@@ -58,13 +59,18 @@ func chain(direction):
 			var lower:Vector3=p.RHand.origin-p.RForearm.origin
 			var bend=rad_to_deg(atan2(upper.cross(lower).z*direction,upper.dot(lower)))
 			min_bend=minf(min_bend,bend)
-			if room.combo.stage==3 and room.combo.elapsed>.20 and absf(bend)<6.:
-				straight=true
+			lowest=minf(lowest,room.gear.tip.y)
+			if room.combo.stage==3:
+				var axis:Vector3=room.gear.tip-room.gear.edge
+				if arc==0 and axis.x*direction<-.5 and axis.y>.5: arc=1
+				if arc==1 and axis.x*direction>1.35: arc=2
+				if arc==2 and axis.y<-.3: arc=3
 		if room.drone_hp != last_hp:
 			stages.append(room.combo.stage)
 			damage.append(last_hp - room.drone_hp)
 			last_hp = room.drone_hp
-	verify(min_bend>=0. and straight,"Cotovelo sem inversão e estocada alinhada, %s (%.1f°)"%[label,min_bend])
+	verify(min_bend>10.,"Cotovelo sem inversão, %s (%.1f°)"%[label,min_bend])
+	verify(arc==3 and lowest>0.,"Remate de trás para baixo sem atravessar o piso, "+label)
 	verify(trails.has(1) and trails.has(2) and trails.has(3),"Rastro nos três golpes, "+label)
 	verify(room.gear._trail.mesh.get_surface_count()==0,"Rastro dissipado, "+label)
 	verify(stages == [1, 2, 3] and room.hits == 3, "Impacto único por golpe, %s %s" % [label, stages])

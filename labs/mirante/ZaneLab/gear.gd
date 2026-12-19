@@ -9,7 +9,7 @@ var tip := Vector3.ZERO
 var _trail: MeshInstance3D
 const EMITTER := .224
 const BLADE_LENGTH := 1.884-EMITTER # Mantém o alcance total a partir da palma.
-const TRAIL_TIME := .185
+const TRAIL_TIME := .122
 var _path: Array[Vector3] = []
 var _times: Array[float] = []
 var _stage := 0
@@ -106,7 +106,7 @@ func _sleeve(parent, profile, color, neon=false, sides=12) -> MeshInstance3D:
 	return obj
 
 func place(wrist: Vector3, axis: Vector3, up: Vector3, deploy: float, reach: float,
-		grip: Vector3, angle: float, facing: float, weight: float, stage: int, elapsed: float):
+		grip: Vector3, angle: float, facing: float, weight: float, stage: int, elapsed: float, bank: float, airborne: bool):
 	var side=axis.cross(up).normalized()
 	var frame=Basis(axis,side.cross(axis),side)
 	gun.visible=deploy>.02
@@ -114,15 +114,17 @@ func place(wrist: Vector3, axis: Vector3, up: Vector3, deploy: float, reach: flo
 	muzzle=gun.to_global(Vector3(.26,0,0))
 	var direction=Vector3(facing*cos(angle),sin(angle),0.)
 	var sword=Basis(direction,Vector3(-facing*sin(angle),cos(angle),0.),Vector3.BACK*facing)
+	sword=Basis(Vector3.RIGHT,-bank)*sword
+	direction=sword.x
 	hilt.visible=weight>.06
 	hilt.transform=Transform3D(sword,grip)
 	blade.visible=reach>.02
 	blade.transform=Transform3D(sword.scaled_local(Vector3(maxf(.01,reach)*BLADE_LENGTH/1.59,1.,1.)),grip+direction*EMITTER)
 	edge=blade.global_position
 	tip=blade.to_global(Vector3(1.59,0,0))
-	_ribbon(reach, stage, elapsed)
+	_ribbon(reach, stage, elapsed, airborne)
 
-func _ribbon(reach:float, stage:int, elapsed:float):
+func _ribbon(reach:float, stage:int, elapsed:float, airborne:bool):
 	var im: ImmediateMesh=_trail.mesh
 	im.clear_surfaces()
 	if stage!=_stage or reach<.65:
@@ -130,7 +132,7 @@ func _ribbon(reach:float, stage:int, elapsed:float):
 		_times.clear()
 		_stage=stage
 	if stage==0 or reach<.65: return
-	if stage==3:
+	if airborne:
 		# O avanço retilíneo não varre área. Duas linhas convergem na ponta.
 		var energy=smoothstep(.115,.183,elapsed)*(1.-smoothstep(.208,.338,elapsed))
 		if energy<=0.: return
@@ -144,7 +146,7 @@ func _ribbon(reach:float, stage:int, elapsed:float):
 		im.surface_end()
 		return
 	# Amostras em coordenadas de mundo. Parar de emitir na recuperação.
-	if elapsed<(.245 if stage==1 else .265):
+	if elapsed>=[0.,.091,.046,.118][stage] and elapsed<[0.,.264,.288,.302][stage]:
 		_path.push_front(tip)
 		_path.push_front(edge)
 		_times.push_front(elapsed)
