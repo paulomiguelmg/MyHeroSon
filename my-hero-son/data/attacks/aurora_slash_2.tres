@@ -11,6 +11,6 @@ hitbox_path = PackedVector2Array()
 knockback = Vector2(120, -60)
 startup_time = 0.05
 active_time = 0.1
-duration = 0.3
+duration = 0.36666666666666664
 combo_window = 0.22
 step_speed = 100.0

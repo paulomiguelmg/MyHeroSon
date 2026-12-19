@@ -6,7 +6,7 @@ A Forma Base usa os sprites do Aurora em toda a campanha. A chuva e os reflexos 
 
 ## Sabre
 
-Dê três toques em **K**. O primeiro corte baixa pela frente e termina atrás da perna. O segundo volta por baixo até a guarda alta. A mão de apoio entra no fim da subida e solta depois do impacto do terceiro corte. A animação usa 20, 18 e 24 poses, respectivamente. O teste com alvos a 31 px à frente e 18 px atrás verifica o dano acumulado de 2, 4 e 8 só à frente, nas duas orientações. O giro aéreo tem sua própria área de dano e não mudou.
+Dê três toques em **K**. O cabo vai nas costas. Miguel o alcança antes de acender a lâmina e o guarda na recuperação. O primeiro corte baixa pela frente e termina atrás da perna. O segundo volta por baixo até a guarda alta. A mão de apoio entra no fim da subida e solta depois do impacto do terceiro corte. A animação usa 24, 22 e 24 poses, respectivamente. O teste com alvos a 31 px à frente e 18 px atrás verifica o dano acumulado de 2, 4 e 8 só à frente, nas duas orientações. O giro aéreo tem sua própria área de dano e não mudou.
 
 ## Origem da arte
 
