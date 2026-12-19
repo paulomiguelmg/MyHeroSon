@@ -48,6 +48,13 @@ func run():
 				pad.position.x-=.166
 				pad.position.z+=.024
 				support_glove.append(pad)
+		if anim in ["slash_1","slash_2","slash_3"]:
+			var light := StandardMaterial3D.new()
+			light.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			light.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			light.vertex_color_use_as_albedo = true
+			light.cull_mode = BaseMaterial3D.CULL_DISABLED
+			m.gear._trail.material_override = light
 		var n=poses[anim]
 		var sheet=Image.create(192*n,192,false,Image.FORMAT_RGBA8)
 		var jog=anim.contains("run")
@@ -99,12 +106,9 @@ func run():
 					var center=Vector3(0,1.08,0)
 					m.player.position=center-m.player.basis*center
 			m.animator.advance(dt,.07 if jog else 0.)
-			_support(support)
+			if anim in ["slash_1","slash_2","slash_3"]:
+				_arc(m.combo.stage,i,support)
 			_carry(anim,i)
-			# A fita não deve sobrar solta quando a ponta aponta para a câmera.
-			if anim=="slash_1": m.gear._trail.visible=i<10
-			if anim=="slash_2": m.gear._trail.visible=i>=3 and i<10
-			if anim=="slash_3": m.gear._trail.visible=i<11
 			if anim in ["slash_1","slash_2","slash_3"] and m.gear.blade.visible:
 				var tip=m.gear.blade.to_global(Vector3(1.59,0,0))
 				assert(tip.y>0., "Ponta abaixo do chão em %s/%d" % [anim,i])
@@ -138,8 +142,80 @@ func run():
 		await process_frame
 	quit()
 
-# Ângulo do gume em relação à frente. A lâmina passa pelo lado da câmera
-# e sai atrás da canela. A profundidade conserva o comprimento da espada.
+# A projeção da ponta e a borda do rastro usam a mesma curva ortográfica.
+const CENTER := Vector2(.26, 1.56)
+const RADII := Vector2(2.06, 1.45)
+
+func _phase(stage: int, f: float) -> float:
+	match stage:
+		1: return lerpf(1.36,-2.56,smoothstep(3.,15.,f))
+		2: return lerpf(-2.56,1.36,smoothstep(-1.,10.,f))
+		_: return lerpf(1.36,-2.56,smoothstep(0.,17.,f))
+
+func _rim(angle: float) -> Vector2:
+	return CENTER + RADII * Vector2.from_angle(angle)
+
+func _edge_axis(grip: Vector3, angle: float) -> Vector3:
+	var xy := (_rim(angle)-Vector2(grip.x,grip.y))/1.884
+	xy = xy.limit_length(1.)
+	return Vector3(xy.x,xy.y,sqrt(maxf(0.,1.-xy.length_squared()))).normalized()
+
+func _arc(stage: int, f: float, support: float):
+	var g=m.gear
+	var angle := _phase(stage,f)
+	var grip: Vector3=g.hilt.position
+	# O cotovelo abre em direção à ponta, conservando os dois ossos.
+	var extension: float = (1.-smoothstep(.80,1.37,absf(angle)))*m.combo.weight
+	if extension>0.:
+		var shoulder: Vector3 = m.animator.poses.RArm.origin
+		var line := (_rim(angle)-Vector2(shoulder.x,shoulder.y)).normalized()
+		grip = grip.lerp(shoulder+Vector3(line.x,line.y,0.)*.556,extension)
+		_grip_arm(m.animator,"R",grip,Vector3(-.3,-1.,.48))
+		g.hilt.position = grip
+	var axis := _edge_axis(grip,angle)
+	# Recalcular a posição do pomo depois de aproximar a segunda mão.
+	if support>0.:
+		g.hilt.basis=Basis(Quaternion(Vector3.RIGHT,axis))
+		_support(support)
+		grip=g.hilt.position
+		axis=_edge_axis(grip,angle)
+	var basis := Basis(Vector3.BACK,angle)*Basis(Vector3.UP,-asin(axis.z))
+	basis=Basis(Quaternion(basis.x,axis))*basis
+	g.hilt.basis=basis
+	g.blade.transform=Transform3D(basis.scaled_local(Vector3(g.blade.basis.x.length(),1.,1.)),grip+axis*g.EMITTER)
+	var mesh: ImmediateMesh=g._trail.mesh
+	mesh.clear_surfaces()
+	if m.combo.reach<.995: return
+	var tip: Vector3=g.blade.to_global(Vector3(1.59,0,0))
+	assert(Vector2(tip.x,tip.y).distance_to(_rim(angle))<.001, "Arco %d, quadro %d, erro %f" % [stage,f,Vector2(tip.x,tip.y).distance_to(_rim(angle))])
+	var old := _phase(stage,f-6.5)
+	var speed := absf(_phase(stage,f+.5)-_phase(stage,f-.5))
+	var opacity := smoothstep(.04,.25,speed)*smoothstep(.16,.96,absf(angle-old))
+	opacity *= smoothstep(-1.8,-.9,angle)
+	if opacity<=0.: return
+	# A ponta penetra no crescente. A borda externa continua um pouco
+	# além da lâmina, sem uma emenda reta entre a ponta e o rastro.
+	var lead := angle+signf(angle-old)*minf(.83,absf(angle-old)*.5)*opacity
+	var band := [.0,.08,.24,.55,.82,.94,1.]
+	var colors := [Color(.0,.54,1.,0.),Color(.0,.73,1.,.64),
+		Color(.24,.93,1.),Color(.95,1.,1.),Color(1.,1.,1.),
+		Color(.26,.90,1.,.82),Color(.03,.48,1.,.0)]
+	for k in band.size()-1:
+		mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+		for j in 65:
+			var t := j/64.
+			var theta := lerpf(lead,old,t)
+			var radial := _rim(theta)-CENTER
+			var taper := pow(maxf(0.,sin(PI*t)),.86)*(.98-.37*t)
+			for side in [k,k+1]:
+				var radius: float = 1.065 - (1.-band[side])*.57*taper
+				var point := CENTER + radial*radius
+				var tint: Color = colors[side]
+				tint.a *= opacity*(1.-smoothstep(.51,1.,t))
+				mesh.surface_set_color(tint)
+				mesh.surface_add_vertex(Vector3(point.x,point.y,-.8))
+		mesh.surface_end()
+
 func _cut(c, frame: int):
 	var f := float(frame)
 	var phase: float
@@ -162,23 +238,17 @@ func _cut(c, frame: int):
 			back = smoothstep(17., 24., f)
 			c.elapsed = .10*smoothstep(0., 2., f) + .146*phase + .056*follow + .258*back
 	c._sample()
-	var rise: float = phase if c.stage==2 else 1.-phase
-	var high := 1.31
 	if c.stage==2:
-		high = 1.03 + .32*smoothstep(7.,15.,f)
-	if c.stage==3:
-		high = 1.35 - .14*smoothstep(0.,4.,f)
-	# O punho conduz uma elipse inclinada contínua, sem inverter o
-	# plano ao cruzar a vertical. Evita a quina no rastro junto ao chão.
-	var sweep := smoothstep(5.5,15.5,f)
-	if c.stage==2: sweep = 1.-smoothstep(-1.5,7.,f)
-	if c.stage==3: sweep = smoothstep(4.5,17.,f)
-	c.angle = high*rise - 2.83*sweep
-	var inclination := lerpf(.345,.91,smoothstep(0.,.92,c.angle))
-	c.bank = acos(inclination)
-	# O braço atravessa o quadril após o corte, com a mão ao lado da coxa.
-	c.upper = lerpf(c.upper, -.90, follow*(1.-back)) + .59*sin(PI*sweep)
-	c.bend = lerpf(c.bend, 1.12, follow*(1.-back)) + .48*sin(PI*sweep)
+		c.twist += .35*sin(phase*PI)
+		c.shift += .093*sin(phase*PI)
+	# Cotovelo suavemente flexionado ao cruzar a frente, livre na guarda.
+	var theta := _phase(c.stage,f)
+	var guard := smoothstep(.36,1.32,theta)
+	var low := smoothstep(1.5,2.56,-theta)
+	c.upper = 1.46 + .66*theta - .69*guard - .52*low
+	c.bend = .21 + 1.07*guard + .74*low
+	c.angle = theta
+	c.bank = 0.
 	c.trailing = lerpf(c.trailing, .24, follow*(1.-back))
 	c.twist = lerpf(c.twist, -.12, follow*(1.-back))
 	c.lean = lerpf(c.lean, .32, follow*(1.-back))
@@ -204,11 +274,8 @@ func _cut(c, frame: int):
 		c.weight = smoothstep(1.,5.,f)*(1.-back)
 	else:
 		c.weight = 1.-back
-	# O relógio do rastro do Mirante só emite dentro da janela do corte.
-	c.elapsed = [.0,.015,.002,.078][c.stage] + f*[.0,.022,.024,.018][c.stage]
-	# Dissipa o rastro antes de a ponta cruzar a perna.
-	if c.stage!=2:
-		c.elapsed += maxf(0.,f-8.)*.020
+	# Substituímos o rastro do Mirante no renderizador 2D.
+	c.elapsed = 0.
 	return (smoothstep(6.,10.,f)*(1.-smoothstep(15.,17.,f)) if c.stage==2 else (1.-smoothstep(7.,10.,f) if c.stage==3 else 0.))
 
 # Solução de dois segmentos. O polo fixa o lado para onde o cotovelo dobra.
@@ -260,11 +327,6 @@ func _support(blend: float):
 			assert(center.distance_to(anchor)<.01,"Palma fora do cabo: "+side)
 	g.hilt.position = grip
 	g.blade.position += grip-original
-	# A fita acompanha a empunhadura corrigida, inclusive no próximo quadro.
-	if not g._times.is_empty() and is_equal_approx(g._times[0],m.combo.elapsed):
-		g._path[0] += grip-original
-		g._path[1] += grip-original
-
 # Presilha junto à escápula. O cabo é o mesmo usado na mão.
 func _carry(anim: String, frame: int):
 	var g=m.gear
