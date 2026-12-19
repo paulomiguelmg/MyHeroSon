@@ -41,6 +41,8 @@ var ground := 0.
 var args = OS.get_cmdline_user_args()
 
 func _ready():
+	var version=Engine.get_version_info()
+	get_window().title="%s  •  Godot %d.%d.%d" % [ProjectSettings.get_setting("application/config/name"),version.major,version.minor,version.patch]
 	cam.add_child(bg)
 	bg.texture=preload("res://horizonte.png")
 	bg.transparent=false

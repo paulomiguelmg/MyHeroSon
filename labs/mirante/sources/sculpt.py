@@ -67,14 +67,17 @@ def joint(name,parent,origin,weight):
     return i
 
 # Place the seams inside flexible black fabric, not on the armour rims.
-head=ramp(y,1.315,1.389)
+# The chin overhangs the neck seam. Keep its underside on the skull,
+# feathering only behind the jaw and clear of the shoulder plates.
+jaw=ramp(y,1.33,1.349)*ramp(z,.092,.15)*(1-ramp(u,.157,.21))
+head=np.maximum(ramp(y,1.315,1.389),jaw)
 arm=(1-head)*ramp(u+.54*(y-1.18),.174,.249)*ramp(y,.52,.605)
 leg=(1-arm)*(1-ramp(y,.662+.24*u,.791+.23*u))
 body=1-head-arm-leg
 spine=ramp(y,.853,1.04)
 root=joint('Hip',None,(0,.793,-.024),body*(1-spine))
 chest=joint('Chest',root,(0,.919,-.015),body*spine)
-neck=ramp(y,1.334,1.39)
+neck=np.maximum(ramp(y,1.334,1.39),jaw)
 collar=joint('Neck',chest,(0,1.28,-.024),head*(1-neck))
 tuft=ramp(y,1.891,2.30)*ramp(-z,-.33,-.008)
 skull=joint('Head',collar,(0,1.354,-.019),head*neck*(1-tuft))
@@ -100,6 +103,8 @@ for s,label in [(-1,'R'),(1,'L')]:
     shin=joint(label+'Shin',thigh,(s*.188,.478,.01),l*(1-knee)*ankle)
     joint(label+'Foot',shin,(s*.25,.158,-.053),l*(1-ankle))
 w=np.stack(weights,axis=1)
+chin=(y>=1.35)&(y<1.39)&(z>.18)&(u<.155)
+assert chin.any() and np.all(w[chin,skull]==1), 'Chin must follow Head rigidly'
 assert w.min()>-1e-5 and np.allclose(w.sum(1),1,atol=.0001)
 ids=np.argsort(-w,axis=1)[:,:4]
 mw=np.take_along_axis(w,ids,axis=1)
