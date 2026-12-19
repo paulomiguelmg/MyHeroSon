@@ -1,7 +1,18 @@
-# Skills para o MyHeroSon
+# Skills do MyHeroSon
 
-O Codex encontra estas skills no checkout do projeto. A seleção inclui Godot, GDScript, 2D, 3D, animação, áudio, física, menus, controles, sensação de jogo, testes e exportação.
+O [AGENTS.md](../../AGENTS.md) contém as regras comuns do projeto. A skill [myheroson-dev](myheroson-dev/SKILL.md) orienta o trabalho do pedido à entrega. Pode ser chamada com `$myheroson-dev`. Use o índice para selecionar a especialidade necessária.
 
-Siga as decisões de `CLAUDE.md`, `design/GAME_BRIEF.md` e `ROADMAP.md` para o MyHeroSon. Use o Godot 4.8 estável com GDScript e o renderizador Compatibility. Antes de chamar a alteração de pronta, rode `godot --headless --path my-hero-son --import` e `bash tools/run_tests.sh`. Para arte, animação e áudio, também confira o resultado em execução no jogo.
+| Trabalho | Referências técnicas |
+| --- | --- |
+| Projeto e código | [Godot](godot-core/SKILL.md), [GDScript](godot-gdscript/SKILL.md) |
+| Campanha e laboratório | [2D](godot-2d/SKILL.md), [3D](godot-3d/SKILL.md) |
+| Movimento e combate | [Animação](godot-animation/SKILL.md), [sensação dos controles](godot-game-feel/SKILL.md) |
+| Controles e colisão | [Entradas](godot-input/SKILL.md), [física](godot-physics/SKILL.md) |
+| Interface e som | [Menus](godot-ui/SKILL.md), [áudio](godot-audio/SKILL.md) |
+| Verificação e distribuição | [Testes](godot-testing-debug/SKILL.md), [exportação](godot-export-platforms/SKILL.md) |
 
-As pastas `godot-*` vieram do [Godot Agent Skills v2.0.0](https://github.com/EL4CTEO/godot-skills/tree/v2.0.0), com a [licença MIT](LICENSE-godot-agent-skills). Os pacotes [Game Dev Agentic Skills](https://github.com/thedivergentai/Game-Dev-Agentic-Skills/tree/db004d74c40686ca2f7a35fe067b119a9cda593e) e [Claude Code Game Studios v1.3.0](https://github.com/Donchitos/Claude-Code-Game-Studios/tree/v1.3.0) podem servir de consulta para planejamento e playtests.
+## Origem e seleção
+
+- As 12 pastas `godot-*` são uma seleção de [Godot Agent Skills v2.0.0](https://github.com/EL4CTEO/godot-skills/tree/v2.0.0), com [licença MIT](LICENSE-godot-agent-skills).
+- Para a skill própria, consultamos o [controle de escopo](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/v1.3.0/.claude/skills/scope-check/SKILL.md) e o [registro de playtest](https://github.com/Donchitos/Claude-Code-Game-Studios/blob/v1.3.0/.claude/skills/playtest-report/SKILL.md) do Claude Code Game Studios. Adotamos a comparação entre intenção e resultado, com evidência reproduzível.
+- A referência [Game Dev Agentic Skills](https://github.com/thedivergentai/Game-Dev-Agentic-Skills/blob/db004d74c40686ca2f7a35fe067b119a9cda593e/skills/godot-testing-patterns/SKILL.md) descreve testes por camada com GdUnit4. Aqui, o [verificador](myheroson-dev/scripts/check.py) usa as cenas e scripts que já existem.

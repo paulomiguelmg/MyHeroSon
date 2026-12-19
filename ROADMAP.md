@@ -11,6 +11,8 @@ Lista de tarefas **em ordem**. O Claude pega a primeira tarefa `[ ]` que não es
 
 - [x] **Ferramentas:** Godot 4.8 estável e skills do Codex para Godot, GDScript, 2D, áudio e QA. Instruções em `docs/godot/VERSION.md` e `.agents/skills/README.md`.
 
+- [x] [Fluxo de produção do MyHeroSon](AGENTS.md) com [skill de desenvolvimento](.agents/skills/myheroson-dev/SKILL.md), playtest e verificação por caso.
+
 ## Marco 1: protótipo de movimento (pronto)
 - [x] Física do herói: corrida, pulo variável, dash (chão e ar), dash-jump, wall-slide, wall-jump, coyote time e jump buffer.
 - [x] Troca de Forma com checagem de espaço (Forma Tigre greybox).
@@ -87,6 +89,10 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 - Arte final das áreas (tilesets) e de todos os personagens.
 
 ---
+
+## Observação técnica para a próxima revisão da campanha
+
+No Godot 4.8 em modo headless, `test_movement`, `test_hero_attacks` e `test_rooms` aprovam o comportamento, mas o motor relata recursos em uso ao encerrar. Reproduzir com o [verificador por caso](.agents/skills/myheroson-dev/SKILL.md), identificar os responsáveis pelo ciclo de vida desses recursos e confirmar o encerramento limpo. O efeito durante uma partida ainda não foi determinado.
 
 ## Registro de entregas
 | Data | Tarefa | O que testar |

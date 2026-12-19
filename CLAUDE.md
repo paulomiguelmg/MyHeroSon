@@ -8,7 +8,7 @@ Fonte da verdade do projeto: arquitetura, padrões de GDScript e regras de traba
 - `docs/godot/`: referência histórica do Godot e notas de versão (mudanças de API, boas práticas). Consulte antes de usar uma API de que não tenha certeza.
 
 - **Projeto Godot:** `my-hero-son/` (abrir `my-hero-son/project.godot`)
-- **Engine:** Godot **4.6.1** com GDScript. O executável fica em `Godot_v4.6.1-stable_win64.exe/` (é uma pasta).
+- O projeto usa **Godot 4.8 estável**, GDScript e Compatibility. Confira [a referência de versão](docs/godot/VERSION.md).
 - **Idioma:** conversa, documentação e comentários de código em **português (PT-BR)**. Identificadores (variáveis, funções, classes, nós, arquivos) em **inglês**.
 - **Perfil do dono:** iniciante/intermediário em programação. Explique as decisões de forma curta e didática, sem jargão desnecessário.
 
@@ -461,6 +461,8 @@ assets/
 ---
 
 ## 4. Regras de trabalho para o Claude
+
+No Codex, siga o [AGENTS.md](AGENTS.md) para a escolha da branch e a separação entre campanha e laboratório.
 
 O dono tem pouco tempo. O Claude trabalha de forma **autônoma** pelo `ROADMAP.md` e só para quando precisa de uma decisão que é do dono.
 
