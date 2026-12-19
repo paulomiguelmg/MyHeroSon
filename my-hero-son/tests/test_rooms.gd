@@ -46,6 +46,12 @@ const AIRBASE: Array[String] = [
 	"res://levels/rooms/room_airbase_03.tscn", "res://levels/rooms/room_airbase_04.tscn",
 	"res://levels/rooms/room_airbase_05.tscn", "res://levels/rooms/room_boss_eagle.tscn",
 ]
+## Central da Polícia (área da dupla, entra-se pela sacada da room_city_02).
+const POLICE: Array[String] = [
+	"res://levels/rooms/room_police_01.tscn", "res://levels/rooms/room_police_02.tscn",
+	"res://levels/rooms/room_police_03.tscn", "res://levels/rooms/room_police_04.tscn",
+	"res://levels/rooms/room_police_05.tscn", "res://levels/rooms/room_boss_police.tscn",
+]
 ## Save só deste teste (nunca o do dono).
 const TEST_SAVE_PATH: String = "user://test_rooms_save.json"
 const BAT_FORM: FormData = preload("res://data/forms/bat_form.tres")
@@ -248,7 +254,7 @@ func _test_save_round_trip() -> void:
 ## As portas ligam as salas na ordem Fase -> área do Tigre -> Tigre ->
 ## Girafa -> Morcego (e de volta), e cada porta aponta para uma entrada que existe.
 func _test_links() -> void:
-	for path: String in [CITY, TIGER, GIRAFFE, BAT] + AREA + TOWER + MINE + AIRBASE:
+	for path: String in [CITY, TIGER, GIRAFFE, BAT] + AREA + TOWER + MINE + AIRBASE + POLICE:
 		var room: Node = (load(path) as PackedScene).instantiate()
 		for door: Node in room.find_children("*", "SceneDoor", true, false):
 			var scene_door: SceneDoor = door as SceneDoor

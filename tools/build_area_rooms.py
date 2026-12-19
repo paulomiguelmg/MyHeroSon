@@ -426,10 +426,16 @@ def room_02() -> RoomDef:
     r.girder(62, 66, 10)
     r.fill(69, 15, 71, 16)            # pedestal da torre 3
     r.fill(76, 15, 77, 16)            # mureta 3
+    # Sacada da Central da Polícia por cima da passarela (fora do caminho
+    # da rua): sobe-se da passarela ao lado dela; a porta fica no fim.
+    r.girder(28, 32, 7)
+    r.backwall(26, 1, 36, 10)         # fachada da central atrás da sacada
     r.start = (56, 272)
     r.entry('EntryFromCity01', 'from_city_01', (56, 272))
     r.entry('EntryFromCity03', 'from_city_03', foot(91, 17), facing=-1, air=True)
+    r.entry('EntryFromPolice', 'from_police', foot(29, 7), facing=-1)
     r.door('DoorToCity01', (16, 272), 'room_city_01', 'from_city_02')
+    r.door('DoorToPolice', foot(32, 7), 'room_police_01', 'from_city')
     r.edge_door('ExitRight', 'right', 6, 16, 'room_city_03', 'from_city_02')
     r.turret('Turret1', foot(19, 14))
     r.turret('Turret2', foot(47, 9))

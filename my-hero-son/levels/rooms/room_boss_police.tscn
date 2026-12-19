@@ -9,13 +9,15 @@
 [ext_resource type="PackedScene" path="res://entities/bosses/police_duo/boss_ninja_monkey.tscn" id="7_monkey"]
 [ext_resource type="Script" path="res://entities/bosses/police_duo/duo_director.gd" id="8_director"]
 [ext_resource type="Script" path="res://levels/props/police_support.gd" id="9_support"]
+[ext_resource type="PackedScene" path="res://levels/props/scene_door.tscn" id="10_door"]
 
-[node name="RoomBossPolice" type="Node2D" node_paths=PackedStringArray("player", "boss", "extra_bosses", "exit_hint")]
+[node name="RoomBossPolice" type="Node2D" node_paths=PackedStringArray("player", "boss", "extra_bosses", "exit_hint", "doors_after_victory")]
 script = ExtResource("1_arena")
 player = NodePath("Player")
 boss = NodePath("BossSamuraiPig")
 extra_bosses = [NodePath("BossNinjaMonkey")]
 exit_hint = NodePath("ExitHint")
+doors_after_victory = [NodePath("DoorToGarage")]
 fight_camera_limits = Rect2i(0, -90, 640, 360)
 open_camera_limits = Rect2i(0, -90, 640, 360)
 
@@ -418,7 +420,7 @@ offset_right = 470.0
 offset_bottom = 30.0
 theme_override_font_sizes/font_size = 8
 text = "DUPLA DERROTADA!
-(a saida para a garagem vem depois)"
+(volte pela porta da garagem)"
 horizontal_alignment = 1
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
@@ -465,5 +467,10 @@ position = Vector2(80, 248)
 script = ExtResource("6_entry")
 entry_id = &"start"
 is_checkpoint = true
+
+[node name="DoorToGarage" parent="." instance=ExtResource("10_door")]
+position = Vector2(28, 248)
+target_scene = "res://levels/rooms/room_police_05.tscn"
+target_entry = &"from_boss"
 
 [node name="Hud" parent="." instance=ExtResource("5_hud")]
