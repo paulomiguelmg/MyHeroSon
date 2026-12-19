@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://levels/props/hostage.gd" id="1_hostage"]
 [ext_resource type="Script" path="res://levels/props/police_officer.gd" id="2_officer"]
-[ext_resource type="Script" path="res://components/hurtbox_component.gd" id="3_hurtbox"]
+[ext_resource type="Script" path="res://levels/props/hostage_lock_hurtbox.gd" id="3_hurtbox"]
 [ext_resource type="Script" path="res://components/health_component.gd" id="4_health"]
 
 [sub_resource type="RectangleShape2D" id="Shape_lock"]

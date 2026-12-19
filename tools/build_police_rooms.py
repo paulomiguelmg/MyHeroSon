@@ -259,36 +259,42 @@ def police_03() -> PoliceRoom:
 
 
 def police_04() -> PoliceRoom:
-    """Subsolo e arquivo morto: estantes para pular e, no fim, degraus até
-    a laje da escada da garagem (porta no fim da laje). Embaixo da laje o
-    chão continua até uma parede rachada: atrás dela, o cofre com o refém
-    escondido (só a Forma Rinoceronte quebra)."""
-    r = PoliceRoom('room_police_04', 80, 23, 'Subsolo e arquivo morto')
+    """Subsolo e arquivo morto: estantes para pular e, no fim, dois degraus
+    (32 px cada) até a laje da escada da garagem, na mesma altura do último
+    degrau (porta no fim da laje). Entre o degrau e a laje, um poço de 3
+    células (pula-se reto, sem subir) desce para o porão embaixo da laje
+    (32 px abaixo do chão da sala; um bloco de 1 célula no poço é o degrau
+    de volta: 48 + 48 px, que até o Rinoceronte sobe). No fim do porão, a
+    parede rachada (3 colunas) e, atrás dela, o cofre com o refém
+    escondido, longe da parede para nenhum golpe atravessar (só a Forma
+    Rinoceronte quebra)."""
+    r = PoliceRoom('room_police_04', 82, 23, 'Subsolo e arquivo morto')
     r.outdoor = False
-    r.backwall(0, 4, 79, 17)
-    r.fill(0, 0, 79, 3)               # teto
-    r.fill(0, 18, 79, 22)             # chão
+    r.backwall(0, 4, 81, 19)
+    r.fill(0, 0, 81, 3)               # teto
+    r.fill(0, 18, 81, 22)             # chão
     r.fill(14, 16, 16, 17)            # estantes (32, 48, 32 px)
     r.fill(26, 15, 28, 17)
     r.fill(38, 16, 40, 17)
     r.girder(20, 22, 8)               # luminária
     r.fill(48, 16, 51, 17)            # degraus (32 e 64 px)
     r.fill(52, 14, 55, 17)
-    # vão de 2 células (cai-se no chão embaixo da laje)
-    r.fill(58, 10, 71, 11)            # laje da escada (96 px acima do chão)
-    r.fill(72, 4, 79, 13)             # teto do cofre
-    r.cracked('CrackedWall', 72, 14, 2, 4, 'police_vault')
+    r.clear(57, 18, 81, 19)           # porão embaixo da laje (chão em y = 320)
+    r.fill(56, 17, 56, 19)            # degrau de volta no poço (y = 272)
+    r.fill(59, 14, 71, 14)            # laje (y = 224, 80 px livres embaixo)
+    r.fill(72, 4, 81, 15)             # teto do cofre
+    r.cracked('CrackedWall', 72, 16, 3, 4, 'police_vault')
     r.start = foot(3, 18)
     r.entry('EntryFromPolice03', 'from_police_03', foot(3, 18), air=True)
-    r.entry('EntryFromPolice05', 'from_police_05', foot(66, 10), facing=-1)
+    r.entry('EntryFromPolice05', 'from_police_05', foot(66, 14), facing=-1)
     r.edge_door('ExitLeft', 'left', 13, 17, 'room_police_03', 'from_police_04')
-    r.door('DoorToGarage', foot(70, 10), 'room_police_05', 'from_police_04')
-    r.hostage('HostageVault', foot(77, 18), 'hostage_vault', 'PENSEI QUE NINGUEM VIRIA!')
+    r.door('DoorToGarage', foot(70, 14), 'room_police_05', 'from_police_04')
+    r.hostage('HostageVault', foot(80, 20), 'hostage_vault', 'PENSEI QUE NINGUEM VIRIA!')
     r.pig('PigGrunt1', foot(33, 18))
     r.monkey('MonkeyGrunt1', 21, 8)
-    r.sign(59 * TS, 7 * TS, 6 * TS, 'GARAGEM')
+    r.sign(62 * TS, 11 * TS, 6 * TS, 'GARAGEM')
     r.sprite('rubble', 44 * TS, 18 * TS)
-    r.sprite('sign_danger', 65 * TS, 18 * TS)
+    r.sprite('sign_danger', 55 * TS, 14 * TS)
     r.lamp(8 * TS, 18 * TS)
     return r
 

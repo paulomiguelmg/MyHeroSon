@@ -38,12 +38,30 @@ const HOSTAGES: Dictionary = {
 const TIGER_FORM: FormData = preload("res://data/forms/tiger_form.tres")
 const GIRAFFE_FORM: FormData = preload("res://data/forms/giraffe_form.tres")
 const RHINO_FORM: FormData = preload("res://data/forms/rhino_form.tres")
+const BAT_FORM: FormData = preload("res://data/forms/bat_form.tres")
+const EAGLE_FORM: FormData = preload("res://data/forms/eagle_form.tres")
+## Subsolo (04): último degrau e laje na mesma altura, com o poço entre
+## eles (células); o porão embaixo da laje fica em `ARCHIVE_FLOOR_Y`.
+const ARCHIVE_STEP_END_CX: int = 55
+const ARCHIVE_SLAB_START_CX: int = 59
+const ARCHIVE_SLAB_ROW: int = 14
+## Ataques encostado no bloco do cofre: apertos do combo, espera entre eles,
+## quadros segurando o tiro carregado e esperas.
+const COMBO_PRESSES: int = 6
+const COMBO_PRESS_GAP_FRAMES: int = 10
+const AIR_ATTACK_DELAY_FRAMES: int = 8
+const CHARGE_HOLD_FRAMES: int = 150
+const ATTACK_SETTLE_FRAMES: int = 60
+## Avenida: passarela (x das pontas e y) por baixo da sacada.
+const WALKWAY_LEFT_X: float = 408.0
+const WALKWAY_RIGHT_X: float = 584.0
+const WALKWAY_Y: float = 176.0
 ## Recepção (02): chão, x do meio da chaminé lisa e chão do arquivo lá em cima.
 const LOBBY_FLOOR_Y: float = 336.0
 const CHIMNEY_X: float = 1112.0
 const RECORDS_FLOOR_Y: float = 128.0
 ## Subsolo (04): chão embaixo da laje e x de onde o herói começa a investida.
-const ARCHIVE_FLOOR_Y: float = 288.0
+const ARCHIVE_FLOOR_Y: float = 320.0
 const VAULT_START_X: float = 1000.0
 ## Investida do Rinoceronte: distância (px) até o bloco e quadros de espera.
 const CHARGE_START_DISTANCE: float = 50.0
@@ -102,6 +120,8 @@ func _run() -> void:
 	await _test_checkpoints()
 	await _test_records_climb()
 	await _test_vault()
+	await _test_vault_safe()
+	await _test_archive_steps()
 	await _test_routes()
 
 
@@ -423,6 +443,26 @@ func _test_routes() -> void:
 		"avenida: chega à porta da polícia")
 	await _run_to(100.0)
 	_check_at(100.0, 272.0, "avenida: desce de volta para a rua")
+	# A passarela inteira por baixo da sacada, sem travar nem encostar na porta.
+	await _place(Vector2(WALKWAY_LEFT_X, WALKWAY_Y))
+	var door_area: Rect2 = Rect2(door.global_position - Vector2(door.size.x / 2.0, door.size.y), door.size)
+	var touched: bool = false
+	for target: float in [WALKWAY_RIGHT_X, WALKWAY_LEFT_X]:
+		_release_all()
+		for frame: int in RUN_TIMEOUT_FRAMES:
+			var dx: float = target - _player.global_position.x
+			if absf(dx) <= ARRIVE_TOLERANCE:
+				break
+			Input.action_press(&"move_right" if dx > 0.0 else &"move_left")
+			Input.action_release(&"move_left" if dx > 0.0 else &"move_right")
+			await get_tree().physics_frame
+			var body: Rect2 = Rect2(_player.global_position - Vector2(HERO_HALF_WIDTH, HERO_HEIGHT),
+				Vector2(HERO_HALF_WIDTH * 2.0, HERO_HEIGHT))
+			touched = touched or body.intersects(door_area)
+		_release_all()
+		await _wait_floor()
+		_check_at(target, WALKWAY_Y, "avenida: anda pela passarela por baixo da sacada até x %.0f" % target)
+	_check(not touched, "avenida: andando na passarela, o herói não encosta na porta da polícia")
 	await _close()
 
 	# 01 fachada: rua com viaturas, refém no caminho, escadaria da entrada.
@@ -457,10 +497,7 @@ func _test_routes() -> void:
 
 	# 04 subsolo: estantes, degraus e a laje da escada para a garagem.
 	await _open(POLICE_04, true)
-	await _place(Vector2(56, 288))
-	var stairs: SceneDoor = _room.get_node("DoorToGarage") as SceneDoor
-	await _run_to(stairs.global_position.x - 24.0)
-	_check_at(stairs.global_position.x - 24.0, stairs.global_position.y, "04: sobe até a porta da garagem")
+	await _climb_archive("04")
 	await _run_to(56.0)
 	_check_at(56.0, 288.0, "04: volta até a saída da esquerda")
 	await _close()
@@ -475,6 +512,110 @@ func _test_routes() -> void:
 	await _close()
 	_check(GameState.rescued_hostage_count() == 3, "os 3 reféns do caminho foram salvos (%d)" % GameState.rescued_hostage_count())
 	GameState.reset()
+
+
+## Cofre (04): sem quebrar o bloco, nenhum golpe (combo inteiro e no ar)
+## nem tiro (normal e carregado) abre a tranca. Formas sem `break_blocks`
+## (base, Tigre, Girafa, Morcego, Águia) e o Rinoceronte só com os socos (a
+## investida e a broca dele quebram o bloco de propósito).
+func _test_vault_safe() -> void:
+	for form: FormData in [null, TIGER_FORM, GIRAFFE_FORM, BAT_FORM, EAGLE_FORM, RHINO_FORM]:
+		GameState.reset()
+		await _open(POLICE_04, true)
+		if form != null:
+			_player.get_form_component().switch_to(form)
+		var label: String = "04: %s encostado no cofre" % _player.form.display_name
+		var hostage: Hostage = _find_hostage(&"hostage_vault")
+		var block: BreakableBlock = _room.get_node_or_null("CrackedWall") as BreakableBlock
+		if block == null or hostage == null:
+			_check(false, label + ": cofre existe")
+			await _close()
+			continue
+		var touch: Vector2 = Vector2(block.global_position.x - _player.form.body_size.x / 2.0 - 1.0, ARCHIVE_FLOOR_Y)
+		# Combo inteiro no chão.
+		await _place(touch)
+		_player.set_facing(1)
+		for i: int in COMBO_PRESSES:
+			await _tap(&"melee")
+			await _physics_frames(COMBO_PRESS_GAP_FRAMES)
+		await _physics_frames(ATTACK_SETTLE_FRAMES)
+		_check_vault_closed(hostage, block, label + ": combo")
+		# Golpe no ar.
+		await _place(touch)
+		_player.set_facing(1)
+		Input.action_press(&"jump")
+		await _physics_frames(AIR_ATTACK_DELAY_FRAMES)
+		await _tap(&"melee")
+		Input.action_release(&"jump")
+		await _wait_floor()
+		await _physics_frames(ATTACK_SETTLE_FRAMES)
+		_check_vault_closed(hostage, block, label + ": golpe no ar")
+		if form == RHINO_FORM:
+			await _close()
+			continue
+		# Tiros normais e carregado.
+		await _place(touch)
+		_player.set_facing(1)
+		for i: int in 3:
+			await _tap(&"shoot")
+			await _physics_frames(SHOT_GAP_FRAMES)
+		Input.action_press(&"shoot")
+		await _physics_frames(CHARGE_HOLD_FRAMES)
+		Input.action_release(&"shoot")
+		await _physics_frames(ATTACK_SETTLE_FRAMES * 2)
+		_check_vault_closed(hostage, block, label + ": tiros e tiro carregado")
+		await _close()
+	GameState.reset()
+
+
+func _check_vault_closed(hostage: Hostage, block: BreakableBlock, label: String) -> void:
+	_check(is_instance_valid(block) and not block.is_queued_for_deletion() and not hostage.is_rescued()
+		and hostage.get_lock_health() != null and hostage.get_lock_health().current_health == hostage.get_lock_health().max_health,
+		"%s: o bloco segura e a tranca não leva dano" % label)
+
+
+func _tap(action: StringName) -> void:
+	Input.action_press(action)
+	await _physics_frames(1)
+	Input.action_release(action)
+
+
+## Subsolo (04): da última subida para a laje não há vão subindo (laje na
+## altura do degrau, poço de 3 células no meio); o porão do cofre se alcança
+## e se deixa andando e pulando, com a Forma base e com o Rinoceronte (que
+## pula pouco e é largo).
+func _test_archive_steps() -> void:
+	await _open(POLICE_04, true)
+	var ground: TileMapLayer = _room.get_node("Ground") as TileMapLayer
+	var pit_open: bool = true
+	for cx: int in range(ARCHIVE_STEP_END_CX + 1, ARCHIVE_SLAB_START_CX):
+		pit_open = pit_open and ground.get_cell_source_id(Vector2i(cx, ARCHIVE_SLAB_ROW)) == -1
+	_check(ground.get_cell_source_id(Vector2i(ARCHIVE_STEP_END_CX, ARCHIVE_SLAB_ROW)) != -1
+		and ground.get_cell_source_id(Vector2i(ARCHIVE_STEP_END_CX, ARCHIVE_SLAB_ROW - 1)) == -1
+		and ground.get_cell_source_id(Vector2i(ARCHIVE_SLAB_START_CX, ARCHIVE_SLAB_ROW)) != -1
+		and ground.get_cell_source_id(Vector2i(ARCHIVE_SLAB_START_CX, ARCHIVE_SLAB_ROW - 1)) == -1 and pit_open,
+		"04: o último degrau e a laje ficam na mesma altura (sem vão subindo)")
+	await _close()
+	for form: FormData in [null, RHINO_FORM]:
+		await _open(POLICE_04, true)
+		if form != null:
+			_player.get_form_component().switch_to(form)
+		var label: String = "04: %s" % _player.form.display_name
+		await _place(Vector2(56, 288))
+		await _run_to(VAULT_START_X, false)
+		_check_at(VAULT_START_X, ARCHIVE_FLOOR_Y, "%s desce ao porão do cofre" % label)
+		await _run_to(56.0)
+		_check_at(56.0, 288.0, "%s sai do porão e volta até a saída" % label)
+		await _climb_archive(label)
+		await _close()
+
+
+## Sobe do chão da 04 até a porta da garagem (degraus, pulo do poço, laje).
+func _climb_archive(label: String) -> void:
+	var stairs: SceneDoor = _room.get_node("DoorToGarage") as SceneDoor
+	await _place(Vector2(56, 288))
+	await _run_to(stairs.global_position.x - 24.0)
+	_check_at(stairs.global_position.x - 24.0, stairs.global_position.y, "%s sobe até a porta da garagem" % label)
 
 
 # Robô
