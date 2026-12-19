@@ -17,7 +17,12 @@ var clock = 0.0
 var facing = 1
 var air = 0.0
 var speed_y = 0.0
+# A versão anterior avançava por 13 passos de física a 60 Hz.
+const DASH_TRAVEL = 13./60.
+const DASH_TIME = .217
+const DASH_DISTANCE = 12.9*DASH_TRAVEL
 var dash = 0.0
+var jets = preload("res://jatos.gd").new()
 var combo = preload("res://combo.gd").new()
 var speed_x := 0.
 const RUN_SPEED = 4.18
@@ -62,6 +67,7 @@ func _ready():
 	body.material_override=mat
 	body.layers=2
 	player.add_child(gear)
+	player.add_child(jets)
 	add_child(flash)
 	flash.light_color=Color("ff2145")
 	flash.omni_range=2.4
@@ -300,10 +306,16 @@ func boost():
 		dash_air=false
 	else: counts.ground+=1
 	combo.cancel()
-	dash=.217
+	# Capturar também uma inversão pedida no mesmo quadro do dash.
+	var direction=move_direction()
+	if direction and direction!=facing:
+		facing=direction
+		counts.turn+=1
+	dash=DASH_TIME
 	dash_cd=.54
 	speed_y=0
-	burst(player.position+UP*.24,Color("89e3ff"),9)
+	armed=0.
+	queued_shot=false
 
 func strike():
 	if dash>0: return
@@ -407,12 +419,8 @@ func update_fx(dt):
 	flash.light_energy=max(shot*19.,.62 if blade.visible else 0.)
 	shadow.position=Vector3(player.position.x,ground+.015,0)
 	shadow.scale=Vector3(.85+air*.16,1,.51+air*.09)
-	if dash>.02 and frame%2==0:
-		var obj=glow(self,player.position+Vector3(-.48*facing,.72,-.2),2.5,"ff2540")
-		obj.scale.y=.47
-		var tween=obj.create_tween()
-		tween.tween_property(obj,"scale",Vector3(.1,.01,.1),.17)
-		tween.tween_callback(obj.queue_free)
+	# A luz de exaustão nasce nas solas, inclusive durante a recuperação.
+	jets.follow(animator)
 
 func blocked(_point):
 	return false
@@ -431,10 +439,19 @@ func fall(dt,floor_y):
 		dash_air=true
 	player.position.y=air+ground
 
+func move_direction() -> int:
+	return int(Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A))
+
+# Distância acumulada. Arranque, pico de propulsão e frenagem sem somar
+# velocidade por quadro. Nos extremos a curva vale exatamente 0 e 1.
+func dash_progress(left: float) -> float:
+	var t=clampf((DASH_TIME-left)/DASH_TRAVEL,0.,1.)
+	return t+.68*t*(1.-t)*(1.72*t-.48)
+
 func _physics_process(dt):
 	clock+=dt
 	frame+=1
-	var direction=int(Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A))
+	var direction=move_direction()
 	var walking=Input.is_key_pressed(KEY_CTRL)
 	var shoot=tap or Input.is_key_pressed(KEY_J)
 	tap=false
@@ -473,6 +490,7 @@ func _physics_process(dt):
 			combo.elapsed=.205
 		if args.has("left"): facing=-1
 	dash_cd=maxf(0,dash_cd-dt)
+	var previous_dash=dash
 	dash=maxf(0,dash-dt)
 	var previous_stage=combo.stage
 	combo.tick(dt)
@@ -483,6 +501,9 @@ func _physics_process(dt):
 		facing=direction
 		counts.turn+=1
 	var speed=RUN_SPEED if not walking or air>0 else WALK_SPEED
+	# Quem continua segurando a direção sai diretamente na passada.
+	if previous_dash>0. and dash==0. and direction!=0:
+		speed_x=direction*speed
 	var target=direction*speed
 	if dash>0 or combo.stage:
 		speed_x=0.
@@ -492,7 +513,7 @@ func _physics_process(dt):
 		if direction*speed_x<0: speed_x=0.
 		speed_x=move_toward(speed_x,target,dt*(65. if not direction else 48.))
 	var dx=speed_x*dt
-	if dash>0: dx=facing*12.9*dt
+	if dash>0: dx=facing*DASH_DISTANCE*(dash_progress(dash)-dash_progress(previous_dash))
 	if combo.stage: dx=facing*combo.advance_x
 	var previous_x = player.position.x
 	var previous_air = air

@@ -4,8 +4,8 @@ extends SkeletonModifier3D
 const X = Vector3.RIGHT
 const Y = Vector3.UP
 const Z = Vector3.BACK
-var stride_length := 2.34
-var support := .31
+var stride_length := 2.40
+var support := .308
 var pace := 0.
 var game
 var gear
@@ -21,6 +21,8 @@ var brake := 1.
 var run := 0.
 var fly := 0.
 var rush := 0.
+var ignition := 0.
+var banking := 0.
 var aim := 0.
 var pull := 0.
 var reach := 0.
@@ -80,6 +82,7 @@ func advance(dt,dx):
 	var dash:bool=game.dash>0
 	var airborne:bool=game.air>.0001
 	if was_air and not airborne: land_time=0.
+	var continuing=was_dash and not dash and not airborne and absf(dx)>.00001
 	if was_dash and not dash: recovering=0.
 	if dash and not was_dash: dash_time=0.
 	was_air=airborne
@@ -88,18 +91,22 @@ func advance(dt,dx):
 	dash_time+=dt
 	recovering+=dt
 	var turn=game.facing
-	yaw=move_toward(yaw,turn,dt*12.5)
-	look=move_toward(look,turn,dt*17.)
+	yaw=move_toward(yaw,turn,dt*(42. if dash else 12.5))
+	look=move_toward(look,turn,dt*(49. if dash else 17.))
 	if game.args.has("snap"):
 		yaw=turn
 		look=turn
 	var active:bool=absf(dx)>.00001 and not dash and not game.combo.stage
 	var distance=absf(dx)
 	# Uma passada cobre a distância real, inclusive ao acelerar e frear.
+	if continuing:
+		# Estender a perna da frente antes do contato, sem uma parada intermediária.
+		step=.929 if turn>0 else .429
+		run=.88
 	if active and not airborne:
 		pace=smoothstep(game.WALK_SPEED,game.RUN_SPEED,absf(game.speed_x))
-		stride_length=lerpf(1.32,2.34,pace)
-		support=lerpf(.52,.31,pace)
+		stride_length=lerpf(1.32,2.4,pace)
+		support=lerpf(.52,.308,pace)
 		if not stride_active and run<.1: step=.005 if turn>0 else .505
 		step=fposmod(step+distance/stride_length,1.)
 	if stride_active and not active and not airborne and not dash: brake=0.
@@ -107,43 +114,51 @@ func advance(dt,dx):
 	stride_active=active
 	run=_ease(run,float(active),21. if active else 16.,dt)
 	fly=move_toward(fly,float(airborne),dt*(12. if airborne else 17.))
-	rush=smoothstep(0.,.078,dash_time)*smoothstep(0.,.077,game.dash)
-	var entering=_bell(dash_time,0.,.04,.114)
+	# Pré-carga curta, extensão em voo e retorno progressivo ao apoio.
+	var phase=minf(dash_time/game.DASH_TIME,1.26)
+	rush=smoothstep(.025,.29,phase)*(1.-smoothstep(.71,1.22,phase))
+	ignition=smoothstep(.115,.28,phase)*(1.-smoothstep(.635,.975,phase))
+	banking=sin((phase-.16)*TAU)*rush
+	var entering=_bell(phase,0.,.103,.295)
 	drop=_bell(land_time,0.,.055,.235)+_bell(recovering,0.,.044,.187)*.54+.49*_bell(brake,0.,.066,.238)
 	jump=clampf(game.speed_y/9.,-1.,1.)
 	var combo=game.combo
 	pull=combo.weight
 	reach=combo.reach
-	aim=move_toward(aim,1. if game.armed>.12 and not dash else 0.,dt*12.)
+	aim=0. if dash else move_toward(aim,1. if game.armed>.12 else 0.,dt*12.)
 	var firing=smoothstep(0.,1.,aim) if not combo.stage else 0.
 	if game.args.has("snap") and game.args.has("gun"): firing=1.
 	recoil=_bell(.136-game.shot,0.,.034,.132)
 	gait=run*(1.-fly)*(1.-rush)*(1.-pull)
 	var breath=sin(time*3.5)
-	var stride=cos(TAU*(step-.025))
+	var stride=cos(TAU*(step-.012))
 	var bounce=cos(2.*TAU*(step-support*.5))
 	var offset=cos(TAU*(step-support*.5))
 	sway=-yaw*offset*lerpf(.039,.023,pace)*gait+.008*sin(time*1.83)
-	var h=.741+breath*.012*(1.-run)-lerpf(.054+.014*bounce,.071+.044*bounce,pace)*gait
-	h-=.102*drop+combo.depth*pull+.178*rush+.035*entering
+	var h=.741+breath*.012*(1.-run)-lerpf(.054+.014*bounce,.081+.05*bounce,pace)*gait
+	h-=.102*drop+combo.depth*pull+.09*entering
 	h+=.03*fly
-	var shift=.046*_bell(brake,0.,.07,.24)+lerpf(.015,.045,pace)*gait+combo.shift*pull+.066*rush-.025*drop
+	h=lerpf(h,.788+.069*banking+.028*fly,rush)
+	var shift=.046*_bell(brake,0.,.07,.24)+lerpf(.015,.048,pace)*gait+combo.shift*pull+.109*rush-.025*drop
 	var base=Vector3(yaw*shift,h,sway)
 	var hip_yaw=.87*yaw-lerpf(.15,.245,pace)*stride*gait+.12*pull*yaw
-	var lean=.071+lerpf(.055,.216,pace)*gait+.168*fly+.574*rush+combo.lean*pull+.126*drop
-	var hip=Basis(Z,-.32*lean*yaw)*Basis(Y,hip_yaw)*Basis(X,.074*offset*gait)
+	var lean=.071+lerpf(.055,.338-.024*bounce,pace)*gait+.168*fly+combo.lean*pull+.126*drop
+	lean=lerpf(lean,1.31-.098*banking,rush)
+	hip_yaw=lerpf(hip_yaw,1.28*yaw,rush)
+	var hip_pitch=lerpf(.32*lean,1.153-.105*banking,rush)
+	var hip=Basis(Z,-hip_pitch*yaw)*Basis(Y,hip_yaw)*Basis(X,.074*offset*gait)
 	poses.Hip=Transform3D(hip,base)
 	locals[link.Hip]=poses.Hip
-	var torso_yaw=.729*yaw+lerpf(.167,.31,pace)*gait*stride+.41*rush*yaw
+	var torso_yaw=.729*yaw+lerpf(.167,.366,pace)*gait*stride+(.424+.112*banking)*rush*yaw
 	torso_yaw=lerpf(torso_yaw,1.22*yaw+.35,firing)
 	torso_yaw=lerpf(torso_yaw,1.27*yaw+combo.twist,pull)
 	var chest=Basis(Z,-lean*yaw)*Basis(Y,torso_yaw)*Basis(X,sway*.88+.021*breath)
 	_pose("Chest",chest)
 	var gaze=.887*look+.105*rush*look+.072*gait*look+.039*sin(time*1.71)*(1.-maxf(gait,maxf(firing,pull)))
 	_pose("Neck",Basis(Z,-lean*.53*yaw)*Basis(Y,gaze))
-	var head=Basis(Z,(-.026+.088*jump-.061*drop-.147*rush+.018*breath+.052*combo.angle*pull-.018*bounce*gait)*yaw)*Basis(Y,gaze)*Basis(X,-.049+.022*breath)
+	var head=Basis(Z,(-.026+.088*jump-.061*drop-(.26-.043*banking)*rush+.018*breath+.052*combo.angle*pull-.022*bounce*gait)*yaw)*Basis(Y,gaze)*Basis(X,-.049+.022*breath)
 	_pose("Head",head)
-	_pose("Hair",head*Basis(X,.036*sin(time*4.)+.052*sin(2.*TAU*step)*gait+.092*jump-.11*drop+.13*rush))
+	_pose("Hair",head*Basis(X,.036*sin(time*4.)+.052*sin(2.*TAU*step)*gait+.092*jump-.11*drop+.187*rush))
 	for s in [-1,1]:
 		var key="R" if s<0 else "L"
 		_leg(key,s)
@@ -159,8 +174,11 @@ func _leg(k,s):
 	if cycle>support:
 		# Continuidade de velocidade na saída do pé e no contato do calcanhar.
 		x=travel*(smoothstep(0.,1.,stroke)-.5)-stride_length*(1.-support)*sin(TAU*stroke)/TAU
-	var y=lift*(lerpf(.113,.291,pace)+lerpf(.046,.117,pace)*cos(stroke*PI))
-	var toe=lift*(lerpf(-.18,-.54,pace)-lerpf(.41,.65,pace)*cos(stroke*PI))
+	# Calcanhar recolhe cedo e o joelho conduz a passada antes de abrir a canela.
+	var y=lift*(lerpf(.113,.315,pace)+lerpf(.046,.158,pace)*cos(stroke*PI))
+	y+=pace*.069*_bell(stroke,.40,.61,.94)
+	x-=pace*.082*_bell(stroke,.28,.52,.85)
+	var toe=lift*(lerpf(-.18,-.67,pace)-lerpf(.41,.88,pace)*cos(stroke*PI))
 	foot_planted[k]=cycle<support and gait>.96 and absf(yaw)>.99
 	if foot_planted[k]:
 		if not anchors.has(k):
@@ -175,7 +193,11 @@ func _leg(k,s):
 	var leading=s*game.facing<0
 	var flight=Vector3(.32*yaw,.475+.136*jump,-s*.176*yaw) if leading else Vector3((-.365-.07*jump)*yaw,.244+.14*maxf(jump,0.),-s*.16*yaw)
 	target=target.lerp(flight,fly)
-	var glide=Vector3(-.441*yaw,.164+.093*fly,-s*.144*yaw) if leading else Vector3(.291*yaw,.16+.243*fly,-s*.16*yaw)
+	# Uma bota mais estendida, a outra ligeiramente recolhida. O alvo
+	# acompanha o quadril e a solução de dois ossos mantém os comprimentos.
+	var glide=hip+Vector3(-.592*yaw,-.112+.033*banking,-s*.04*yaw)
+	if not leading:
+		glide=hip+Vector3(-.337*yaw,-.347-.036*banking,-s*.083*yaw)
 	target=target.lerp(glide,rush)
 	var lunge=Vector3((.422 if not leading else -.281)*yaw,.16,-s*.149*yaw)
 	if game.combo.stage and not game.combo.airborne:
@@ -190,6 +212,7 @@ func _leg(k,s):
 		if c.stage==3 and not leading: lunge.x+=.068*yaw*plant
 	target=target.lerp(lunge,pull*(1.-fly))
 	var pitch=toe*gait+(-.20+.162*jump if leading else -.542)*fly*(1.-rush)
+	pitch=lerpf(pitch,(-1.452 if leading else -1.317)+.066*banking,rush)
 	var dir=target-hip
 	var a=rest[k+"Shin"]-rest[k+"Thigh"]
 	var b=rest[k+"Foot"]-rest[k+"Shin"]
@@ -197,7 +220,7 @@ func _leg(k,s):
 	var r=b.length()
 	var d=clampf(dir.length(),.094,l+r-.0001)
 	dir=dir.normalized()
-	var pole=Vector3(yaw,.02,1.-absf(yaw)+.17)
+	var pole=Vector3(yaw,lerpf(.02,-.75,rush),1.-absf(yaw)+.17)
 	var perp=(pole-dir*dir.dot(pole)).normalized()
 	var proj=(d*d+l*l-r*r)/(2.*d)
 	var upper=dir*proj+perp*sqrt(maxf(.0001,l*l-proj*proj))
@@ -210,15 +233,16 @@ func _leg(k,s):
 func _arm(k,s,firing):
 	var near_side=-s*yaw
 	var side=float(s)
-	var swing=-s*cos(TAU*(step-.021))
-	var a=lerpf(-.244+.22*side,lerpf(-.27,-.63,pace)+lerpf(.52,1.013,pace)*swing,gait)
-	var elbow=lerpf(.64,1.36,pace)+.16*swing+.105*s*sin(TAU*(step-.017))
+	var swing=-s*cos(TAU*(step-.048))
+	var a=lerpf(-.244+.22*side,lerpf(-.27,-.578,pace)+lerpf(.52,1.271,pace)*swing,gait)
+	var elbow=lerpf(.64,1.29,pace)+.215*swing+.22*s*sin(TAU*(step-.048))
 	var b=a+lerpf(.586+.064*sin(time*3.5-.44),elbow,gait)
 	a=lerpf(a,-.18-.86*near_side+.29*jump,fly)
 	b=lerpf(b,a+1.09-.31*jump,fly)
-	a=lerpf(a,-.64-1.01*near_side,rush)
-	b=lerpf(b,a+.32+.86*(1.-near_side),rush)
-	var side_lift=.211+.165*drop+.14*fly+.162*rush
+	var trailing=near_side>0.
+	a=lerpf(a,-1.67+.18*banking if trailing else .755,rush)
+	b=lerpf(b,-1.19 if trailing else 1.64-.17*banking,rush)
+	var side_lift=.211+.165*drop+.14*fly-.067*rush
 	var action=maxf(firing,pull)
 	var combo=game.combo
 	if s<0:

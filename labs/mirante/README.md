@@ -22,6 +22,12 @@ O laboratório tem duas cenas jogáveis no Godot 4.8. Abra [ZaneLab/project.godo
 
 Aproxime-se do drone e toque **K** três vezes, um toque a cada quarto de segundo. Cada golpe aceita um comando antecipado para o próximo. O corte descendente e o corte ascendente tiram um ponto cada. A estocada final tira três. O drone tem três pontos e reaparece após a destruição. O contador registra acertos, inclusive do canhão. O indicador azul sob o nome mostra a recarga do dash.
 
+## Corrida e propulsão
+
+Segure uma direção e toque em **X** ou **Shift** para avançar. A direção escolhida no instante do toque vale para todo o impulso. Se mantiver a tecla lateral, Miguel sai do dash correndo. Com Ctrl, ele volta à caminhada. O dash no ar mantém a altura e só pode ser repetido após o pouso e a recarga. A física percorre 2,795 unidades em 13 passos a 60 Hz em terreno livre.
+
+![Miguel em voo com os propulsores nas solas](propulsao.jpg)
+
 ## Rua 01
 
 ![Primeira tela da rua em 2,5D](rua.png)
@@ -35,6 +41,7 @@ O trecho representa os primeiros 640 pixels de `room_city_01` em escala de 30 pi
 A [prancha de três poses](sources/Miguel-referencia.png) orienta o Miguel. Os [critérios visuais](sources/REFERENCIA.md) registram as decisões mais recentes. As [quatro vistas](sources/Miguel-vistas.png) geradas no Higgsfield serviram de base ao Tripo H3.1. O GLB já tem 21 ossos e 53.740 triângulos. As duas cenas reutilizam esse modelo e a pintura do horizonte.
 
 - `ZaneLab/motion.gd` anima o corpo, incluindo apoio das botas, transferência de peso, passada, troca de direção, salto e dash.
+- `ZaneLab/jatos.gd` calcula o ponto de exaustão de cada bota a partir da pose do tornozelo. `jatos.gdshader` desenha o núcleo e a cauda do jato.
 - `ZaneLab/combo.gd` controla a sequência, a janela de comando, a pausa de impacto e os passos do ataque.
 - `ZaneLab/gear.gd` prende o cabo na mão, estende a lâmina a partir do emissor e desenha o rastro. A colisão mede a distância do alvo ao segmento da lâmina no plano de jogo.
 - `ZaneLab/rua.gd`, `avenida.gd` e `patrulha.gd` implementam a tela, a cenografia e o soldado.
@@ -50,14 +57,16 @@ godot --headless --path ZaneLab --fixed-fps 60 --script ../sources/verificar.gd
 godot --headless --path ZaneLab --fixed-fps 60 --script ../sources/verificar_movimento.gd
 godot --headless --path ZaneLab --fixed-fps 60 --script ../sources/verificar_combo.gd
 godot --headless --path ZaneLab --fixed-fps 60 --script ../sources/verificar_rua.gd
+godot --headless --path ZaneLab --fixed-fps 60 --script ../sources/verificar_dash.gd
 ```
 
 Para inspecionar os movimentos com controles programados, execute uma demonstração por vez.
 
 ```sh
+godot --path ZaneLab --fixed-fps 60 --script ../sources/percurso_dash.gd
 godot --path ZaneLab --fixed-fps 60 -- treino close
 godot --path ZaneLab --fixed-fps 60 res://rua.tscn -- percurso
 godot --path ZaneLab --fixed-fps 60 -- demo
 ```
 
-O treino mostra caminhada, corrida e dois combos em sentidos opostos. O percurso atravessa a barreira, testa os três golpes contra o soldado e chega ao fim da tela. A demonstração original exercita salto, dash, tiro, espada e câmera. O passo fixo serve para comparar movimentos e não mede desempenho em tempo real.
+O percurso de dash usa a câmera próxima e mostra os dois tipos de impulso nas duas direções. O treino mostra caminhada, corrida e dois combos em sentidos opostos. O percurso atravessa a barreira, testa os três golpes contra o soldado e chega ao fim da tela. A demonstração original exercita salto, dash, tiro, espada e câmera. O passo fixo serve para comparar movimentos e não mede desempenho em tempo real.
