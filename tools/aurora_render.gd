@@ -121,6 +121,8 @@ func run():
 					pad.visible = support>.74
 			await RenderingServer.frame_post_draw
 			var im=v.get_texture().get_image()
+			if anim in ["slash_1","slash_2","slash_3"]:
+				_detail_grip(im)
 			im.resize(192,192,Image.INTERPOLATE_LANCZOS)
 			im.convert(Image.FORMAT_RGBA8)
 			var box=im.get_used_rect().grow(1).intersection(Rect2i(1,1,190,190))
@@ -391,3 +393,39 @@ func _carry(anim: String, frame: int):
 	g.hilt.visible=true
 	g.hilt.transform=Transform3D(rot,palm)
 	g.blade.transform=g.hilt.transform*old.affine_inverse()*g.blade.transform
+
+# Detalhe de pixel art no espaço do cabo, antes da redução de 2:1.
+# A silhueta dos dedos precisa sobreviver ao brilho aditivo do emissor.
+const GRASP := [
+	"  ###      ## ",
+	" #mss#    #yG#",
+	"#shhm# ###gyG#",
+	"#mm#sh#yy#GGg#",
+	"#dd#ms#gG#ggb#",
+	"#sms#d#bb#bg##",
+	" #mdm# ###bb# ",
+	"  ###     ##  ",
+]
+const INK := {
+	"#":"101222","d":"23273c","m":"596884","s":"b0bed4","h":"e4f1ff",
+	"b":"713415","g":"d68121","G":"ffb32f","y":"fff493"
+}
+
+func _detail_grip(im: Image):
+	var hilt: Node3D = m.gear.hilt
+	if not hilt.visible or not hilt.get_child(6).visible: return
+	var palm: Vector2 = m.cam.unproject_position(hilt.global_position)
+	var emitter: Vector2 = m.cam.unproject_position(hilt.to_global(Vector3.RIGHT*m.gear.EMITTER))
+	var axis := palm.direction_to(emitter)
+	var normal := Vector2(-axis.y,axis.x)
+	var scale_x := clampf(palm.distance_to(emitter)/16.,.78,1.)
+	var start := Vector2i(palm.floor())-Vector2i(24,24)
+	for y in 48:
+		for x in 48:
+			var at := start+Vector2i(x,y)
+			var offset := Vector2(at)+Vector2(.5,.5)-palm
+			var u := floori(offset.dot(axis)/(2.*scale_x)+3.5)
+			var v_row := floori(offset.dot(normal)*.5+4.)
+			if v_row<0 or v_row>=GRASP.size() or u<0 or u>=GRASP[v_row].length(): continue
+			var ink: String = GRASP[v_row][u]
+			if ink!=" ": im.set_pixelv(at,Color(INK[ink]))
