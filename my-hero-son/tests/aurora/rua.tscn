@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/rooms/room_city_01.tscn" id="1"]
+[ext_resource type="Script" path="res://tests/aurora/rua.gd" id="2"]
+
+[node name="Aurora" instance=ExtResource("1")]
+script = ExtResource("2")
