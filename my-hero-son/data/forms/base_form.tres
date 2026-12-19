@@ -3,17 +3,24 @@
 [ext_resource type="Script" path="res://resources/form_data.gd" id="1_form"]
 [ext_resource type="SpriteFrames" path="res://data/forms/base_frames.tres" id="2_frames"]
 
+[ext_resource type="Script" path="res://resources/melee_attack_data.gd" id="3_attack"]
+[ext_resource type="Resource" path="res://data/attacks/aurora_slash_1.tres" id="4_first"]
+[ext_resource type="Resource" path="res://data/attacks/aurora_slash_2.tres" id="5_second"]
+[ext_resource type="Resource" path="res://data/attacks/aurora_slash_3.tres" id="6_third"]
+
 [resource]
 script = ExtResource("1_form")
+trail_color = Color(0.19, 0.73, 1, 0.66)
+melee_combo = Array[ExtResource("3_attack")]([ExtResource("4_first"), ExtResource("5_second"), ExtResource("6_third")])
 id = &"base"
 display_name = "Base"
 sprite_frames = ExtResource("2_frames")
 placeholder_color = Color(0.25, 0.55, 0.95, 1)
 muzzle_offsets = Dictionary[StringName, Vector2]({
-&"shoot": Vector2(28, -35),
-&"shoot_air": Vector2(28, -36),
-&"shoot_run": Vector2(36, -32),
-&"shoot_wall": Vector2(43, -32)
+&"shoot": Vector2(21, -33),
+&"shoot_air": Vector2(22, -32),
+&"shoot_run": Vector2(26, -31),
+&"shoot_wall": Vector2(25, -30)
 })
 body_size = Vector2(16, 48)
 hurtbox_size = Vector2(14, 44)

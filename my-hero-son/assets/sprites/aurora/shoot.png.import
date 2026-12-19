@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cunfbjsnw8nk8"
-path="res://.godot/imported/shoot.png-961788f5c86ce73993e2b8c898895582.ctex"
+path="res://.godot/imported/shoot.png-f65a1e1584601b31aa1bc70dd874fa6a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://tests/aurora/shoot.png"
-dest_files=["res://.godot/imported/shoot.png-961788f5c86ce73993e2b8c898895582.ctex"]
+source_file="res://assets/sprites/aurora/shoot.png"
+dest_files=["res://.godot/imported/shoot.png-f65a1e1584601b31aa1bc70dd874fa6a.ctex"]
 
 [params]
 

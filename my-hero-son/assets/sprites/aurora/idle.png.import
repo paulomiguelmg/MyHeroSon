@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://da2xi2f2h4nfc"
-path="res://.godot/imported/slash_air.png-6e03e176484cd23882a143ebdd9a25db.ctex"
+uid="uid://cbyvg5ybgk4nu"
+path="res://.godot/imported/idle.png-f1ff05bcbe88335b3c16421afb73edff.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://tests/aurora/slash_air.png"
-dest_files=["res://.godot/imported/slash_air.png-6e03e176484cd23882a143ebdd9a25db.ctex"]
+source_file="res://assets/sprites/aurora/idle.png"
+dest_files=["res://.godot/imported/idle.png-f1ff05bcbe88335b3c16421afb73edff.ctex"]
 
 [params]
 

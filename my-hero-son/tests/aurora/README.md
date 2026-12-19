@@ -1,8 +1,8 @@
-# Aurora · estudo 2D
+# Aurora · campanha 2D
 
-Abra o projeto da campanha no Godot 4.8, selecione `res://tests/aurora/rua.tscn` e use F6. F5 continua na abertura normal. Experimente correr, saltar a primeira barreira com dash no ar e virar para atacar o soldado. A sala seguinte mantém a arte da campanha.
+Abra `my-hero-son/project.godot` no Godot 4.8 e pressione F5. Pule a abertura e escolha Jogar. Para abrir direto a primeira rua use F6 em `res://levels/rooms/room_city_01.tscn`. A antiga cena de teste herda essa sala.
 
-A cena herda a primeira rua. Só a instância local da Forma Base usa as novas folhas. O ciclo de 16 poses dura 0,48 s e compartilha a fase entre corrida e tiro. Os três golpes terrestres usam cópias locais dos recursos. O dano e o alcance frontal são os da campanha. A área começa 8 px à frente do eixo de Miguel e o corte encerra o dano antes da passagem atrás da perna. Os disparos usam deslocamentos próprios da nova luva.
+A Forma Base usa os sprites do Aurora em toda a campanha. A chuva e os reflexos pertencem à primeira sala. O ciclo de 16 poses dura 0,48 s e compartilha a fase entre corrida e tiro. O combo terrestre usa os recursos `data/attacks/aurora_slash_*.tres`. A versão jogável anterior está na branch `backup/miguel-pre-aurora` (1252d6c).
 
 ## Sabre
 
@@ -16,8 +16,8 @@ O céu e o modelo articulado vieram do Mirante no commit 4cc5333. O gerador calc
 
 ```sh
 godot --headless --path my-hero-son --import
-godot --headless --path my-hero-son --fixed-fps 60 res://tests/aurora/verificar.tscn
+godot --headless --path my-hero-son res://tests/aurora/verificar.tscn
 godot --path my-hero-son --fixed-fps 60 --write-movie aurora.avi --script res://tests/aurora/percurso.gd
 ```
 
-Acrescente `-- base` ao último comando e mude o nome do vídeo para comparar com a campanha. O percurso reproduz os comandos durante 400 passos. As poses de parede e de dano ainda são estudos. O teste cobre o início da primeira rua, sem certificar as demais salas ou o desempenho em hardware de entrada.
+O percurso reproduz os comandos durante 400 passos. As poses de parede e de dano ainda são estudos. O teste cobre o início da primeira rua, sem certificar as demais salas ou o desempenho em hardware de entrada.

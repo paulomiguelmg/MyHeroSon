@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cf5qmud1hrck3"
-path="res://.godot/imported/jump.png-a5e89b63b3c6eb24992773aa4736af4e.ctex"
+uid="uid://bdkfrx1ejbpbu"
+path="res://.godot/imported/dash.png-512aa8b8a803e1493150fc3deba46b21.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://tests/aurora/jump.png"
-dest_files=["res://.godot/imported/jump.png-a5e89b63b3c6eb24992773aa4736af4e.ctex"]
+source_file="res://assets/sprites/aurora/dash.png"
+dest_files=["res://.godot/imported/dash.png-512aa8b8a803e1493150fc3deba46b21.ctex"]
 
 [params]
 

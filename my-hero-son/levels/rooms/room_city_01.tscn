@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="2_player"]
-[ext_resource type="Script" path="res://levels/room.gd" id="3_room"]
+[ext_resource type="Script" path="res://levels/aurora/rua.gd" id="3_room"]
 [ext_resource type="PackedScene" path="res://entities/enemies/soldier_walker/soldier_walker.tscn" id="4_walker"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="5_hud"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_far.png" id="6_bg_far"]
@@ -49,7 +49,7 @@ color = Color(0.098, 0.09, 0.27, 1)
 
 [node name="FarCity" type="Parallax2D" parent="."]
 z_index = -9
-scroll_scale = Vector2(0.15, 1)
+scroll_scale = Vector2(0.13, 0.08)
 repeat_size = Vector2(544, 0)
 repeat_times = 3
 

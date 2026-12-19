@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://77xflsm5hnuu"
-path="res://.godot/imported/wall_jump.png-3fb87712d5f64686ac62d48ef4194290.ctex"
+uid="uid://dngtlhk65ft3j"
+path="res://.godot/imported/shoot_wall.png-c70838b8ba932f50720771f00cf24d96.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://tests/aurora/wall_jump.png"
-dest_files=["res://.godot/imported/wall_jump.png-3fb87712d5f64686ac62d48ef4194290.ctex"]
+source_file="res://assets/sprites/aurora/shoot_wall.png"
+dest_files=["res://.godot/imported/shoot_wall.png-c70838b8ba932f50720771f00cf24d96.ctex"]
 
 [params]
 

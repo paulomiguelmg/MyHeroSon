@@ -1,7 +1,7 @@
 extends SceneTree
 func _initialize(): call_deferred("go")
 func go():
-	var scene="res://levels/rooms/room_city_01.tscn" if "base" in OS.get_cmdline_user_args() else "res://tests/aurora/rua.tscn"
+	var scene="res://levels/rooms/room_city_01.tscn"
 	var room=load(scene).instantiate()
 	root.add_child(room)
 	current_scene=room

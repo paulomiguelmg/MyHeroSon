@@ -75,9 +75,16 @@ func _run() -> void:
 	Input.action_press(&"move_right")
 	await _frames(12)
 	var run_frame: int = _sprite.frame
+	var cycle := _sprite.sprite_frames.get_frame_count(&"run")
+	var cadence := _sprite.sprite_frames.get_animation_speed(&"run")
 	await _tap(&"shoot")
 	_check(_sprite.animation == &"shoot_run", "correndo atirando usa shoot_run (%s)" % _sprite.animation)
-	_check(absi(_sprite.frame - run_frame) <= 1, "a corrida atirando continua no mesmo passo")
+	# _tap dura três passos de física. A 33,33 fps a passada pode avançar dois quadros.
+	var advance := posmod(_sprite.frame - run_frame, cycle)
+	_check(advance <= ceili(3.0 * cadence / Engine.physics_ticks_per_second)
+		and _sprite.sprite_frames.get_frame_count(&"shoot_run") == cycle
+		and is_equal_approx(cadence, _sprite.sprite_frames.get_animation_speed(&"shoot_run")),
+		"a corrida atirando continua no mesmo passo (%d → %d)" % [run_frame, _sprite.frame])
 	Input.action_release(&"move_right")
 
 	# 4. No ar: shoot_air.
@@ -128,24 +135,24 @@ func _run() -> void:
 		_check(_sprite.animation == combo_animations[step],
 			"golpe %d do combo usa %s (%s)" % [step + 1, combo_animations[step], _sprite.animation])
 		await _frames(4)
-		var attack: MeleeAttackData = melee.ground_combo[step]
+		var attack: MeleeAttackData = melee.get_combo()[step]
 		# golpes com arco separado: o arco aparece (os outros têm o rastro no sprite)
 		if attack.effect_scene:
 			_check(melee.get_children().any(func(n: Node) -> bool: return n is OneShotEffect),
 				"golpe %d mostra o arco da lâmina" % (step + 1))
 		# espera o corte acabar para poder encadear
 		await _frames(int((attack.startup_time + attack.active_time) * 60.0))
-	# Alcance da estocada final.
-	var finisher: MeleeAttackData = melee.ground_combo[2]
+	# Alcance do corte final.
+	var finisher: MeleeAttackData = melee.get_combo()[2]
 	var reach: float = finisher.hitbox_offset.x + finisher.hitbox_size.x / 2.0
-	_check(reach >= 60.0, "estocada final alcança %.0f px à frente" % reach)
+	_check(reach >= 60.0, "corte final alcança %.0f px à frente" % reach)
 	await _frames(int(finisher.duration * 60.0) + 10)
 	_check(_sprite.animation == &"idle", "depois do combo volta ao idle (%s)" % _sprite.animation)
 
 	# 8. Sem apertar de novo, o combo recomeça do primeiro golpe.
 	await _place(Vector2(200, FLOOR_Y))
 	await _tap(&"melee")
-	var first: MeleeAttackData = melee.ground_combo[0]
+	var first: MeleeAttackData = melee.get_combo()[0]
 	await _frames(int((first.duration + first.combo_window) * 60.0) + 6)
 	await _tap(&"melee")
 	_check(_sprite.animation == &"slash_1", "depois de uma pausa o combo recomeça (%s)" % _sprite.animation)
@@ -167,7 +174,7 @@ func _run() -> void:
 	# 9b. Depois do corte, apertar outra direção cancela o fim do golpe.
 	await _place(Vector2(400, FLOOR_Y))
 	await _tap(&"melee")
-	var cut: MeleeAttackData = melee.ground_combo[0]
+	var cut: MeleeAttackData = melee.get_combo()[0]
 	await _frames(int((cut.startup_time + cut.active_time) * 60.0) + 2)
 	Input.action_press(&"move_left")
 	await _frames(3)

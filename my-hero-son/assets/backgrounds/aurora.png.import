@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dtqmnhjl7dnv6"
-path="res://.godot/imported/slash_2.png-12a8543b98b0ccd3230ddb04089047c5.ctex"
+uid="uid://doykhpivldpbh"
+path="res://.godot/imported/aurora.png-3d048b29aea30b48fb9f3c659b141028.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://tests/aurora/slash_2.png"
-dest_files=["res://.godot/imported/slash_2.png-12a8543b98b0ccd3230ddb04089047c5.ctex"]
+source_file="res://assets/backgrounds/aurora.png"
+dest_files=["res://.godot/imported/aurora.png-3d048b29aea30b48fb9f3c659b141028.ctex"]
 
 [params]
 

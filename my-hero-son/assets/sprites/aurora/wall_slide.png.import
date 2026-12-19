@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bqoag0eonv06b"
-path="res://.godot/imported/run.png-b0f3416bef4e7f1435438d569096c372.ctex"
+uid="uid://c8k0li68tgh1b"
+path="res://.godot/imported/wall_slide.png-5d66baf768c1fd6ada0a8fc08b64d653.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://tests/aurora/run.png"
-dest_files=["res://.godot/imported/run.png-b0f3416bef4e7f1435438d569096c372.ctex"]
+source_file="res://assets/sprites/aurora/wall_slide.png"
+dest_files=["res://.godot/imported/wall_slide.png-5d66baf768c1fd6ada0a8fc08b64d653.ctex"]
 
 [params]
 

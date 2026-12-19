@@ -4,8 +4,8 @@ func _ready() -> void:
 	call_deferred("check_room")
 
 func check_room() -> void:
-	var original: FormData = load("res://data/forms/base_form.tres")
-	var room := preload("rua.tscn").instantiate()
+	var base: FormData = load("res://data/forms/base_form.tres")
+	var room := preload("res://levels/rooms/room_city_01.tscn").instantiate()
 	add_child(room)
 	for tick in 8:
 		await get_tree().physics_frame
@@ -13,11 +13,12 @@ func check_room() -> void:
 	var forms: FormComponent = hero.get_node("FormComponent")
 	var frames := hero.form.sprite_frames
 	assert(hero.is_on_floor() and absf(hero.position.y-352.)<1.)
-	assert(hero.form != original and frames != original.sprite_frames)
-	assert(hero.form.run_speed == original.run_speed and hero.form.jump_velocity == original.jump_velocity)
-	assert(hero.get_node("CollisionShape2D").shape.size == original.body_size)
-	assert(hero.get_node("Hurtbox/CollisionShape2D").shape.size == original.hurtbox_size)
-	for anim in original.sprite_frames.get_animation_names():
+	assert(hero.form == base and frames == base.sprite_frames)
+	assert(hero.form.run_speed == 135. and hero.form.jump_velocity == 480.)
+	assert(hero.get_node("CollisionShape2D").shape.size == base.body_size)
+	assert(hero.get_node("Hurtbox/CollisionShape2D").shape.size == base.hurtbox_size)
+	assert(frames.get_animation_names().size()==16)
+	for anim in frames.get_animation_names():
 		assert(frames.has_animation(anim))
 		for i in frames.get_frame_count(anim):
 			assert(frames.get_frame_texture(anim,i).get_size() == Vector2(192,192))
