@@ -60,7 +60,7 @@ func exercise():
 	for dir in [KEY_D,KEY_A]:
 		contacts={"R":0,"L":0}
 		key(dir,true)
-		await advance(104)
+		await advance(74)
 		key(dir,false)
 		check(contacts.R>14 and contacts.L>14,"Apoio nos dois pés "+str(contacts))
 		await advance(24)
@@ -70,13 +70,28 @@ func exercise():
 		await advance(6)
 		check(game.shot>0 and game.gear.gun.visible and abs(game.gear.gun.basis.x.normalized().x-game.facing)<.01,"Toque breve e eixo do canhão")
 		await advance(26)
-		key(KEY_K,true)
-		await advance(1)
-		key(KEY_K,false)
-		await advance(10)
-		var axis=game.gear.tip-game.gear.edge
-		check(axis.x*game.facing>1.5 and abs(axis.y)<.04 and not game.gear.gun.visible,"Estocada alinhada à manopla")
-		await advance(22)
+		for stage in [1,2,3]:
+			key(KEY_K,true)
+			await advance(1)
+			key(KEY_K,false)
+			await advance(12)
+			var g=game.gear
+			check(g.hilt.visible and g.blade.visible and not g.gun.visible and g.hilt.position.distance_to(game.animator.poses.RHand.origin)<.15,"Cabo na mão, golpe %d"%stage)
+			var axis=g.tip-g.edge
+			check(axis.normalized().dot(g.hilt.basis.x)>.999 and absf(g.edge.distance_to(g.hilt.global_position)-.294)<.001,"Lâmina no emissor")
+			await advance(7)
+			if stage==3:
+				axis=g.tip-g.edge
+				check(axis.x*game.facing>1.5 and abs(axis.y)<.04,"Estocada final horizontal")
+		await advance(25)
+		key(KEY_CTRL,true)
+		key(dir,true)
+		await advance(54)
+		check(is_equal_approx(absf(game.speed_x),game.WALK_SPEED),"Caminhada controlada")
+		key(KEY_CTRL,false)
+		await advance(16)
+		key(dir,false)
+		await advance(20)
 	check(max_stride>.56 and max_bend>.24,"Amplitude da passada e flexão dos joelhos")
 	check(worst_slide<.001,"Deslizamento horizontal máximo %.8f"%worst_slide)
 	check(worst_level<.001,"Variação vertical no apoio pleno %.8f"%worst_level)

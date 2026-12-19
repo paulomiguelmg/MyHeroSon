@@ -1,45 +1,63 @@
-# Mirante · Miguel V2 em 2,5D
+# Mirante e Rua 01 · Miguel em 2,5D
 
-![Miguel e o drone na passarela do Mirante, em uma captura do Godot](mirante.png)
+![Miguel no primeiro corte com o sabre de energia](mirante.png)
 
-Este laboratório permite avaliar a silhueta do Miguel, as animações e a iluminação em tempo real. Miguel, o drone e a passarela são modelos 3D. A cidade ao fundo é uma pintura criada com geração de imagens. O protótipo é silencioso e independente do jogo principal, com controles e física próprios.
-
-## Como jogar
-
-No Godot 4.8, importe [ZaneLab/project.godot](ZaneLab/project.godot) e pressione **F5**. A cena monta os modelos quando o jogo começa. Acerte o drone com três tiros ou uma estocada. Depois de destruído, ele reaparece.
+O laboratório tem duas cenas jogáveis no Godot 4.8. Abra [ZaneLab/project.godot](ZaneLab/project.godot), pressione **F5** e use **Tab** para ir à rua. As duas cenas compartilham o mesmo Miguel e os mesmos controles. O protótipo é silencioso, com física própria e sem acesso aos saves da campanha.
 
 | Tecla | Ação |
 | --- | --- |
-| A e D ou setas laterais | Mover |
+| A e D ou setas laterais | Correr |
+| Ctrl e direção | Caminhar |
 | Z, espaço ou seta para cima | Pular |
-| X ou Shift | Dash no chão ou no ar. A barra azul mostra a recarga. |
+| X ou Shift | Dash terrestre ou aéreo. Cancela o combo. |
 | J | Disparar. Segure para repetir. |
-| K | Estocar com a espada |
+| K | Atacar. Toque três vezes no chão para encadear os golpes. No ar, use a estocada. |
+| Tab | Alternar entre o Mirante e a rua, reiniciando a cena |
 | V | Alternar entre câmera de ação, close e visão ampla |
 | H | Mostrar ou esconder a interface |
-| R | Reiniciar |
+| R | Reiniciar a cena atual |
 | Esc | Sair |
 
-## Referência e modelo
+## Mirante
 
-A [prancha de três poses](sources/Miguel-referencia.png) orienta o novo Miguel. Os [critérios visuais](sources/REFERENCIA.md) descrevem o que preservar. O modelo deste laboratório é experimental.
+Aproxime-se do drone e toque **K** três vezes, um toque a cada quarto de segundo. Cada golpe aceita um comando antecipado para o próximo. O corte descendente e o corte ascendente tiram um ponto cada. A estocada final tira três. O drone tem três pontos e reaparece após a destruição. O contador registra acertos, inclusive do canhão. O indicador azul sob o nome mostra a recarga do dash.
 
-[Quatro vistas geradas no Higgsfield](sources/Miguel-vistas.png) serviram de base à malha do Tripo H3.1. O projeto já contém o GLB texturizado com 21 ossos e 53.740 triângulos. Basta importar o projeto, sem instalar Blender ou Python.
+## Rua 01
 
-- `ZaneLab/motion.gd` calcula apoio, flexão dos joelhos, giro dos ombros, direção do olhar, impulso, recuo e recuperação.
-- `ZaneLab/gear.gd` acompanha a mão direita com o canhão e a lâmina.
-- `ZaneLab/metal.gdshader` aplica iluminação e reflexos sobre os mapas de cor e material.
-- `sources/sculpt.py` converte a malha bruta específica do Tripo em GLB articulado. Para reproduzir com o pacote de produção, use Python com NumPy e execute `python sculpt.py tripo.glb candidato.glb` na pasta dos arquivos de produção. O GLB bruto é necessário apenas para reconstruir os pesos. As animações são executadas pelo Godot.
+![Primeira tela da rua em 2,5D](rua.png)
+
+Use **Tab** ou execute [rua.tscn](ZaneLab/rua.tscn) com **F6**. Salte a barreira, derrote o soldado e alcance a extremidade direita para ver “Rua livre”. A barra vermelha indica a vida do Miguel. O soldado tem cinco pontos de vida e sinaliza a investida com uma luz vermelha. Se a vida do Miguel acabar, a rua reinicia.
+
+O trecho representa os primeiros 640 pixels de `room_city_01` em escala de 30 pixels por unidade. Miguel parte de X 72, a barreira cobre X 352–400 e a patrulha começa em X 560. A câmera acompanha o jogador. A vitrine, o carro, as luzes, a rua e o soldado são uma interpretação em 3D. O restante da fase, o giro aéreo e a conexão à campanha ficam fora deste protótipo.
+
+## Produção
+
+A [prancha de três poses](sources/Miguel-referencia.png) orienta o Miguel. Os [critérios visuais](sources/REFERENCIA.md) registram as decisões mais recentes. As [quatro vistas](sources/Miguel-vistas.png) geradas no Higgsfield serviram de base ao Tripo H3.1. O GLB já tem 21 ossos e 53.740 triângulos. As duas cenas reutilizam esse modelo e a pintura do horizonte.
+
+- `ZaneLab/motion.gd` anima o corpo, incluindo apoio das botas, transferência de peso, passada, troca de direção, salto e dash.
+- `ZaneLab/combo.gd` controla a sequência, a janela de comando, a pausa de impacto e os passos do ataque.
+- `ZaneLab/gear.gd` prende o cabo na mão, estende a lâmina a partir do emissor e desenha o rastro. A colisão mede a distância do alvo ao segmento da lâmina no plano de jogo.
+- `ZaneLab/rua.gd`, `avenida.gd` e `patrulha.gd` implementam a tela, a cenografia e o soldado.
+- `sources/sculpt.py` reconstrói os pesos da malha original do pacote de produção com Python e NumPy. Execute `python sculpt.py tripo.glb candidato.glb` somente para reconstruir o GLB.
 
 ## Verificação
 
-Execute na pasta `labs/mirante` com o Godot 4.8 disponível como `godot`. O primeiro comando importa os recursos. Os dois testes verificam controles, estados, alinhamento do punho e estabilidade do apoio em corrida. O último comando abre uma demonstração com entradas programadas.
+Na pasta `labs/mirante`, com o Godot 4.8 no PATH, execute os testes.
 
 ```sh
 godot --headless --path ZaneLab --import
 godot --headless --path ZaneLab --fixed-fps 60 --script ../sources/verificar.gd
 godot --headless --path ZaneLab --fixed-fps 60 --script ../sources/verificar_movimento.gd
+godot --headless --path ZaneLab --fixed-fps 60 --script ../sources/verificar_combo.gd
+godot --headless --path ZaneLab --fixed-fps 60 --script ../sources/verificar_rua.gd
+```
+
+Para inspecionar os movimentos com controles programados, execute uma demonstração por vez.
+
+```sh
+godot --path ZaneLab --fixed-fps 60 -- treino close
+godot --path ZaneLab --fixed-fps 60 res://rua.tscn -- percurso
 godot --path ZaneLab --fixed-fps 60 -- demo
 ```
 
-O ensaio deve registrar uma virada, dois tipos de dash, um salto, quatro disparos, duas estocadas e seis acertos. O passo fixo facilita a comparação de quadros e não mede a velocidade da máquina.
+O treino mostra caminhada, corrida e dois combos em sentidos opostos. O percurso atravessa a barreira, testa os três golpes contra o soldado e chega ao fim da tela. A demonstração original exercita salto, dash, tiro, espada e câmera. O passo fixo serve para comparar movimentos e não mede desempenho em tempo real.
