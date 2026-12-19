@@ -302,7 +302,8 @@ Jogo Antigravit/
 │   ├── assets/sprites/jungle_mother/  # Planta-mãe 128×128: jungle_mother (5 quadros: fechada, fechada respirando, ataque, aberta, aberta respirando), jungle_mother_glow, mother_vine(_tip), mother_vine_wall, mother_warning
 │   ├── assets/sprites/soldier_walker/  # soldado robô 64×64: soldier_walker_walk (6 quadros)
 │   ├── data/forms/base_form.tres    # Forma base (valores de física ajustáveis)
-│   ├── data/forms/base_frames.tres  # SpriteFrames da Forma base (idle, run, jump, fall, dash, wall_slide)
+│   ├── data/forms/base_frames.tres  # SpriteFrames originais da Forma Base, usados no rollback
+│   ├── data/forms/project_zane_frames.tres  # 16 animações em assets/sprites/hero/project_zane/
 │   ├── data/forms/bat_form.tres     # Forma Morcego (grito sônico, revoada de morceguinhos, rasante, 2 dashes no ar, echo)
 │   ├── data/forms/bat_frames.tres   # SpriteFrames da Forma Morcego (movimentos + `shoot` de boca aberta)
 │   ├── data/forms/tiger_form.tres   # Forma Tigre (20×54, sem dash aéreo, garra arremessada, escalada `wall_climb`)

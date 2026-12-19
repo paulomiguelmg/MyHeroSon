@@ -1,0 +1,706 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/project_zane/idle.png" id="idle"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/project_zane/run.png" id="run"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/project_zane/jump.png" id="jump"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/project_zane/fall.png" id="fall"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/project_zane/dash.png" id="dash"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/project_zane/wall_jump.png" id="wall_jump"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/project_zane/hurt.png" id="hurt"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/project_zane/wall_slide.png" id="wall_slide"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/project_zane/shoot.png" id="shoot"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/project_zane/shoot_run.png" id="shoot_run"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/project_zane/shoot_air.png" id="shoot_air"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/project_zane/shoot_wall.png" id="shoot_wall"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/project_zane/slash_1.png" id="slash_1"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/project_zane/slash_2.png" id="slash_2"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/project_zane/slash_3.png" id="slash_3"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/hero/project_zane/slash_air.png" id="slash_air"]
+
+[sub_resource type="AtlasTexture" id="Frame_idle_00"]
+atlas = ExtResource("idle")
+region = Rect2(0, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_idle_01"]
+atlas = ExtResource("idle")
+region = Rect2(64, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_idle_02"]
+atlas = ExtResource("idle")
+region = Rect2(128, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_idle_03"]
+atlas = ExtResource("idle")
+region = Rect2(192, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_run_00"]
+atlas = ExtResource("run")
+region = Rect2(0, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_run_01"]
+atlas = ExtResource("run")
+region = Rect2(64, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_run_02"]
+atlas = ExtResource("run")
+region = Rect2(128, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_run_03"]
+atlas = ExtResource("run")
+region = Rect2(192, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_run_04"]
+atlas = ExtResource("run")
+region = Rect2(256, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_run_05"]
+atlas = ExtResource("run")
+region = Rect2(320, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_run_06"]
+atlas = ExtResource("run")
+region = Rect2(384, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_run_07"]
+atlas = ExtResource("run")
+region = Rect2(448, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_jump_00"]
+atlas = ExtResource("jump")
+region = Rect2(0, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_jump_01"]
+atlas = ExtResource("jump")
+region = Rect2(64, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_jump_02"]
+atlas = ExtResource("jump")
+region = Rect2(128, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_jump_03"]
+atlas = ExtResource("jump")
+region = Rect2(192, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_jump_04"]
+atlas = ExtResource("jump")
+region = Rect2(256, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_jump_05"]
+atlas = ExtResource("jump")
+region = Rect2(320, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_jump_06"]
+atlas = ExtResource("jump")
+region = Rect2(384, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_fall_00"]
+atlas = ExtResource("fall")
+region = Rect2(0, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_fall_01"]
+atlas = ExtResource("fall")
+region = Rect2(64, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_fall_02"]
+atlas = ExtResource("fall")
+region = Rect2(128, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_fall_03"]
+atlas = ExtResource("fall")
+region = Rect2(192, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_fall_04"]
+atlas = ExtResource("fall")
+region = Rect2(256, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_fall_05"]
+atlas = ExtResource("fall")
+region = Rect2(320, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_fall_06"]
+atlas = ExtResource("fall")
+region = Rect2(384, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_dash_00"]
+atlas = ExtResource("dash")
+region = Rect2(0, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_dash_01"]
+atlas = ExtResource("dash")
+region = Rect2(64, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_dash_02"]
+atlas = ExtResource("dash")
+region = Rect2(128, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_dash_03"]
+atlas = ExtResource("dash")
+region = Rect2(192, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_dash_04"]
+atlas = ExtResource("dash")
+region = Rect2(256, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_dash_05"]
+atlas = ExtResource("dash")
+region = Rect2(320, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_dash_06"]
+atlas = ExtResource("dash")
+region = Rect2(384, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_dash_07"]
+atlas = ExtResource("dash")
+region = Rect2(448, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_wall_jump_00"]
+atlas = ExtResource("wall_jump")
+region = Rect2(0, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_wall_jump_01"]
+atlas = ExtResource("wall_jump")
+region = Rect2(64, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_wall_jump_02"]
+atlas = ExtResource("wall_jump")
+region = Rect2(128, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_wall_jump_03"]
+atlas = ExtResource("wall_jump")
+region = Rect2(192, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_wall_jump_04"]
+atlas = ExtResource("wall_jump")
+region = Rect2(256, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_wall_jump_05"]
+atlas = ExtResource("wall_jump")
+region = Rect2(320, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_wall_jump_06"]
+atlas = ExtResource("wall_jump")
+region = Rect2(384, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_hurt_00"]
+atlas = ExtResource("hurt")
+region = Rect2(0, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_hurt_01"]
+atlas = ExtResource("hurt")
+region = Rect2(64, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_hurt_02"]
+atlas = ExtResource("hurt")
+region = Rect2(128, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_hurt_03"]
+atlas = ExtResource("hurt")
+region = Rect2(192, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_hurt_04"]
+atlas = ExtResource("hurt")
+region = Rect2(256, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_hurt_05"]
+atlas = ExtResource("hurt")
+region = Rect2(320, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_hurt_06"]
+atlas = ExtResource("hurt")
+region = Rect2(384, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_wall_slide_00"]
+atlas = ExtResource("wall_slide")
+region = Rect2(0, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_wall_slide_01"]
+atlas = ExtResource("wall_slide")
+region = Rect2(64, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_wall_slide_02"]
+atlas = ExtResource("wall_slide")
+region = Rect2(128, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_wall_slide_03"]
+atlas = ExtResource("wall_slide")
+region = Rect2(192, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_wall_slide_04"]
+atlas = ExtResource("wall_slide")
+region = Rect2(256, 0, 64, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_00"]
+atlas = ExtResource("shoot")
+region = Rect2(0, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_01"]
+atlas = ExtResource("shoot")
+region = Rect2(128, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_02"]
+atlas = ExtResource("shoot")
+region = Rect2(256, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_03"]
+atlas = ExtResource("shoot")
+region = Rect2(384, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_04"]
+atlas = ExtResource("shoot")
+region = Rect2(512, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_05"]
+atlas = ExtResource("shoot")
+region = Rect2(640, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_06"]
+atlas = ExtResource("shoot")
+region = Rect2(768, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_run_00"]
+atlas = ExtResource("shoot_run")
+region = Rect2(0, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_run_01"]
+atlas = ExtResource("shoot_run")
+region = Rect2(128, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_run_02"]
+atlas = ExtResource("shoot_run")
+region = Rect2(256, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_run_03"]
+atlas = ExtResource("shoot_run")
+region = Rect2(384, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_run_04"]
+atlas = ExtResource("shoot_run")
+region = Rect2(512, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_run_05"]
+atlas = ExtResource("shoot_run")
+region = Rect2(640, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_run_06"]
+atlas = ExtResource("shoot_run")
+region = Rect2(768, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_run_07"]
+atlas = ExtResource("shoot_run")
+region = Rect2(896, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_air_00"]
+atlas = ExtResource("shoot_air")
+region = Rect2(0, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_air_01"]
+atlas = ExtResource("shoot_air")
+region = Rect2(128, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_air_02"]
+atlas = ExtResource("shoot_air")
+region = Rect2(256, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_air_03"]
+atlas = ExtResource("shoot_air")
+region = Rect2(384, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_air_04"]
+atlas = ExtResource("shoot_air")
+region = Rect2(512, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_air_05"]
+atlas = ExtResource("shoot_air")
+region = Rect2(640, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_air_06"]
+atlas = ExtResource("shoot_air")
+region = Rect2(768, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_wall_00"]
+atlas = ExtResource("shoot_wall")
+region = Rect2(0, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_wall_01"]
+atlas = ExtResource("shoot_wall")
+region = Rect2(128, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_wall_02"]
+atlas = ExtResource("shoot_wall")
+region = Rect2(256, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_wall_03"]
+atlas = ExtResource("shoot_wall")
+region = Rect2(384, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_wall_04"]
+atlas = ExtResource("shoot_wall")
+region = Rect2(512, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_wall_05"]
+atlas = ExtResource("shoot_wall")
+region = Rect2(640, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_shoot_wall_06"]
+atlas = ExtResource("shoot_wall")
+region = Rect2(768, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_1_00"]
+atlas = ExtResource("slash_1")
+region = Rect2(0, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_1_01"]
+atlas = ExtResource("slash_1")
+region = Rect2(128, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_1_02"]
+atlas = ExtResource("slash_1")
+region = Rect2(256, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_1_03"]
+atlas = ExtResource("slash_1")
+region = Rect2(384, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_1_04"]
+atlas = ExtResource("slash_1")
+region = Rect2(512, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_1_05"]
+atlas = ExtResource("slash_1")
+region = Rect2(640, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_1_06"]
+atlas = ExtResource("slash_1")
+region = Rect2(768, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_2_00"]
+atlas = ExtResource("slash_2")
+region = Rect2(0, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_2_01"]
+atlas = ExtResource("slash_2")
+region = Rect2(128, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_2_02"]
+atlas = ExtResource("slash_2")
+region = Rect2(256, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_2_03"]
+atlas = ExtResource("slash_2")
+region = Rect2(384, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_2_04"]
+atlas = ExtResource("slash_2")
+region = Rect2(512, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_2_05"]
+atlas = ExtResource("slash_2")
+region = Rect2(640, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_3_00"]
+atlas = ExtResource("slash_3")
+region = Rect2(0, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_3_01"]
+atlas = ExtResource("slash_3")
+region = Rect2(128, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_3_02"]
+atlas = ExtResource("slash_3")
+region = Rect2(256, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_3_03"]
+atlas = ExtResource("slash_3")
+region = Rect2(384, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_3_04"]
+atlas = ExtResource("slash_3")
+region = Rect2(512, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_3_05"]
+atlas = ExtResource("slash_3")
+region = Rect2(640, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_3_06"]
+atlas = ExtResource("slash_3")
+region = Rect2(768, 0, 128, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_air_00"]
+atlas = ExtResource("slash_air")
+region = Rect2(0, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_air_01"]
+atlas = ExtResource("slash_air")
+region = Rect2(128, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_air_02"]
+atlas = ExtResource("slash_air")
+region = Rect2(256, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_air_03"]
+atlas = ExtResource("slash_air")
+region = Rect2(384, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_air_04"]
+atlas = ExtResource("slash_air")
+region = Rect2(512, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_air_05"]
+atlas = ExtResource("slash_air")
+region = Rect2(640, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_air_06"]
+atlas = ExtResource("slash_air")
+region = Rect2(768, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_air_07"]
+atlas = ExtResource("slash_air")
+region = Rect2(896, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_air_08"]
+atlas = ExtResource("slash_air")
+region = Rect2(1024, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_air_09"]
+atlas = ExtResource("slash_air")
+region = Rect2(1152, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_air_10"]
+atlas = ExtResource("slash_air")
+region = Rect2(1280, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_air_11"]
+atlas = ExtResource("slash_air")
+region = Rect2(1408, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_slash_air_12"]
+atlas = ExtResource("slash_air")
+region = Rect2(1536, 0, 128, 128)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("Frame_idle_00")}, {"duration": 1.0, "texture": SubResource("Frame_idle_01")}, {"duration": 1.0, "texture": SubResource("Frame_idle_02")}, {"duration": 1.0, "texture": SubResource("Frame_idle_03")}],
+"loop": true,
+"name": &"idle",
+"speed": 4.400000
+},
+{
+"frames": [{"duration": 1.0, "texture": SubResource("Frame_run_00")}, {"duration": 1.0, "texture": SubResource("Frame_run_01")}, {"duration": 1.0, "texture": SubResource("Frame_run_02")}, {"duration": 1.0, "texture": SubResource("Frame_run_03")}, {"duration": 1.0, "texture": SubResource("Frame_run_04")}, {"duration": 1.0, "texture": SubResource("Frame_run_05")}, {"duration": 1.0, "texture": SubResource("Frame_run_06")}, {"duration": 1.0, "texture": SubResource("Frame_run_07")}],
+"loop": true,
+"name": &"run",
+"speed": 14.000000
+},
+{
+"frames": [{"duration": 1.0, "texture": SubResource("Frame_jump_00")}, {"duration": 1.0, "texture": SubResource("Frame_jump_01")}, {"duration": 1.0, "texture": SubResource("Frame_jump_02")}, {"duration": 1.0, "texture": SubResource("Frame_jump_03")}, {"duration": 1.0, "texture": SubResource("Frame_jump_04")}, {"duration": 1.0, "texture": SubResource("Frame_jump_05")}, {"duration": 1.0, "texture": SubResource("Frame_jump_06")}],
+"loop": false,
+"name": &"jump",
+"speed": 35.000000
+},
+{
+"frames": [{"duration": 1.0, "texture": SubResource("Frame_fall_00")}, {"duration": 1.0, "texture": SubResource("Frame_fall_01")}, {"duration": 1.0, "texture": SubResource("Frame_fall_02")}, {"duration": 1.0, "texture": SubResource("Frame_fall_03")}, {"duration": 1.0, "texture": SubResource("Frame_fall_04")}, {"duration": 1.0, "texture": SubResource("Frame_fall_05")}, {"duration": 1.0, "texture": SubResource("Frame_fall_06")}],
+"loop": true,
+"name": &"fall",
+"speed": 28.000000
+},
+{
+"frames": [{"duration": 1.0, "texture": SubResource("Frame_dash_00")}, {"duration": 1.0, "texture": SubResource("Frame_dash_01")}, {"duration": 1.0, "texture": SubResource("Frame_dash_02")}, {"duration": 1.0, "texture": SubResource("Frame_dash_03")}, {"duration": 1.0, "texture": SubResource("Frame_dash_04")}, {"duration": 1.0, "texture": SubResource("Frame_dash_05")}, {"duration": 1.0, "texture": SubResource("Frame_dash_06")}, {"duration": 1.0, "texture": SubResource("Frame_dash_07")}],
+"loop": false,
+"name": &"dash",
+"speed": 18.000000
+},
+{
+"frames": [{"duration": 1.0, "texture": SubResource("Frame_wall_jump_00")}, {"duration": 1.0, "texture": SubResource("Frame_wall_jump_01")}, {"duration": 1.0, "texture": SubResource("Frame_wall_jump_02")}, {"duration": 1.0, "texture": SubResource("Frame_wall_jump_03")}, {"duration": 1.0, "texture": SubResource("Frame_wall_jump_04")}, {"duration": 1.0, "texture": SubResource("Frame_wall_jump_05")}, {"duration": 1.0, "texture": SubResource("Frame_wall_jump_06")}],
+"loop": false,
+"name": &"wall_jump",
+"speed": 35.000000
+},
+{
+"frames": [{"duration": 1.0, "texture": SubResource("Frame_hurt_00")}, {"duration": 1.0, "texture": SubResource("Frame_hurt_01")}, {"duration": 1.0, "texture": SubResource("Frame_hurt_02")}, {"duration": 1.0, "texture": SubResource("Frame_hurt_03")}, {"duration": 1.0, "texture": SubResource("Frame_hurt_04")}, {"duration": 1.0, "texture": SubResource("Frame_hurt_05")}, {"duration": 1.0, "texture": SubResource("Frame_hurt_06")}],
+"loop": false,
+"name": &"hurt",
+"speed": 42.000000
+},
+{
+"frames": [{"duration": 1.0, "texture": SubResource("Frame_wall_slide_00")}, {"duration": 1.0, "texture": SubResource("Frame_wall_slide_01")}, {"duration": 1.0, "texture": SubResource("Frame_wall_slide_02")}, {"duration": 1.0, "texture": SubResource("Frame_wall_slide_03")}, {"duration": 1.0, "texture": SubResource("Frame_wall_slide_04")}],
+"loop": false,
+"name": &"wall_slide",
+"speed": 25.000000
+},
+{
+"frames": [{"duration": 1.0, "texture": SubResource("Frame_shoot_00")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_01")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_02")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_03")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_04")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_05")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_06")}],
+"loop": false,
+"name": &"shoot",
+"speed": 35.000000
+},
+{
+"frames": [{"duration": 1.0, "texture": SubResource("Frame_shoot_run_00")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_run_01")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_run_02")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_run_03")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_run_04")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_run_05")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_run_06")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_run_07")}],
+"loop": true,
+"name": &"shoot_run",
+"speed": 14.000000
+},
+{
+"frames": [{"duration": 1.0, "texture": SubResource("Frame_shoot_air_00")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_air_01")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_air_02")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_air_03")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_air_04")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_air_05")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_air_06")}],
+"loop": false,
+"name": &"shoot_air",
+"speed": 35.000000
+},
+{
+"frames": [{"duration": 1.0, "texture": SubResource("Frame_shoot_wall_00")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_wall_01")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_wall_02")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_wall_03")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_wall_04")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_wall_05")}, {"duration": 1.0, "texture": SubResource("Frame_shoot_wall_06")}],
+"loop": false,
+"name": &"shoot_wall",
+"speed": 35.000000
+},
+{
+"frames": [{"duration": 2.5, "texture": SubResource("Frame_slash_1_00")}, {"duration": 2.0, "texture": SubResource("Frame_slash_1_01")}, {"duration": 2.5, "texture": SubResource("Frame_slash_1_02")}, {"duration": 3.5, "texture": SubResource("Frame_slash_1_03")}, {"duration": 3.5, "texture": SubResource("Frame_slash_1_04")}, {"duration": 4.0, "texture": SubResource("Frame_slash_1_05")}, {"duration": 4.5, "texture": SubResource("Frame_slash_1_06")}],
+"loop": false,
+"name": &"slash_1",
+"speed": 60.0
+},
+{
+"frames": [{"duration": 2.0, "texture": SubResource("Frame_slash_2_00")}, {"duration": 1.8, "texture": SubResource("Frame_slash_2_01")}, {"duration": 1.8, "texture": SubResource("Frame_slash_2_02")}, {"duration": 2.0, "texture": SubResource("Frame_slash_2_03")}, {"duration": 2.5, "texture": SubResource("Frame_slash_2_04")}, {"duration": 4.3, "texture": SubResource("Frame_slash_2_05")}],
+"loop": false,
+"name": &"slash_2",
+"speed": 60.0
+},
+{
+"frames": [{"duration": 2.0, "texture": SubResource("Frame_slash_3_00")}, {"duration": 1.5, "texture": SubResource("Frame_slash_3_01")}, {"duration": 2.0, "texture": SubResource("Frame_slash_3_02")}, {"duration": 5.5, "texture": SubResource("Frame_slash_3_03")}, {"duration": 3.2, "texture": SubResource("Frame_slash_3_04")}, {"duration": 6.0, "texture": SubResource("Frame_slash_3_05")}, {"duration": 8.0, "texture": SubResource("Frame_slash_3_06")}],
+"loop": false,
+"name": &"slash_3",
+"speed": 60.0
+},
+{
+"frames": [{"duration": 1.0, "texture": SubResource("Frame_slash_air_00")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_01")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_02")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_03")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_04")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_05")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_06")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_07")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_08")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_09")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_10")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_11")}, {"duration": 1.0, "texture": SubResource("Frame_slash_air_12")}],
+"loop": false,
+"name": &"slash_air",
+"speed": 35.454545
+}]
