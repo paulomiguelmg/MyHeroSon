@@ -34,6 +34,9 @@ var dash_time := 1.
 var recovering := 1.
 var was_air := false
 var was_dash := false
+var sprint := 0.
+var walk := 0.
+var arm_phase := 0.
 var sway := 0.
 var gait := 0.
 var time := 0.
@@ -131,34 +134,57 @@ func advance(dt,dx):
 	recoil=_bell(.136-game.shot,0.,.034,.132)
 	gait=run*(1.-fly)*(1.-rush)*(1.-pull)
 	var breath=sin(time*3.5)
+	# O pé esquerdo toca em 0 e o direito em 0,5. Quadril, caixa torácica e
+	# braço chegam ao extremo em momentos diferentes do mesmo ciclo.
+	sprint=gait*pace*smoothstep(.25,.98,absf(yaw))
+	walk=gait-sprint
+	var hip_drive=cos(TAU*(step+.105))
+	var shoulder_drive=cos(TAU*(step+.088))
+	arm_phase=TAU*(step+.073)
 	var stride=cos(TAU*(step-.012))
 	var bounce=cos(2.*TAU*(step-support*.5))
 	var offset=cos(TAU*(step-support*.5))
-	sway=-yaw*offset*lerpf(.039,.023,pace)*gait+.008*sin(time*1.83)
-	var h=.741+breath*.012*(1.-run)-lerpf(.054+.014*bounce,.081+.05*bounce,pace)*gait
+	# Cada apoio tem uma fase de absorção e outra de impulsão. O peito
+	# continua descendo por uma fração de passo depois da flexão do quadril.
+	var load_phase=2.*TAU*(step-.131)
+	var load=cos(load_phase)
+	var chest_load=cos(load_phase-.45)
+	var weight=cos(TAU*(step-.132))
+	sway=-yaw*(.039*offset*walk+.041*weight*sprint)+.008*sin(time*1.83)
+	var h=.741+breath*.012*(1.-run)-(.054+.014*bounce)*walk-(.079+.046*load)*sprint
 	h-=.102*drop+combo.depth*pull+.09*entering
 	h+=.03*fly
 	h=lerpf(h,.788+.069*banking+.028*fly,rush)
-	var shift=.046*_bell(brake,0.,.07,.24)+lerpf(.015,.048,pace)*gait+combo.shift*pull+.109*rush-.025*drop
+	var shift=.046*_bell(brake,0.,.07,.24)+combo.shift*pull+.109*rush-.025*drop
+	shift+=.015*walk+(.042+.02*cos(load_phase+.83))*sprint
 	var base=Vector3(yaw*shift,h,sway)
-	var hip_yaw=.87*yaw-lerpf(.15,.245,pace)*stride*gait+.12*pull*yaw
-	var lean=.071+lerpf(.055,.338-.024*bounce,pace)*gait+.168*fly+combo.lean*pull+.126*drop
+	var hip_yaw=.87*yaw-.15*stride*walk-.291*hip_drive*sprint+.12*pull*yaw
+	var lean=.071+.055*walk+(.35+.079*chest_load*(1.-firing))*sprint
+	lean+=.168*fly+combo.lean*pull+.126*drop
 	lean=lerpf(lean,1.31-.098*banking,rush)
 	hip_yaw=lerpf(hip_yaw,1.28*yaw,rush)
-	var hip_pitch=lerpf(.32*lean,1.153-.105*banking,rush)
+	var hip_pitch=lerpf(.32*lean+sprint*(.073*load+.018),1.153-.105*banking,rush)
 	var hip=Basis(Z,-hip_pitch*yaw)*Basis(Y,hip_yaw)*Basis(X,.074*offset*gait)
+	hip*=Basis(Z,.093*weight*sprint)
 	poses.Hip=Transform3D(hip,base)
 	locals[link.Hip]=poses.Hip
-	var torso_yaw=.729*yaw+lerpf(.167,.366,pace)*gait*stride+(.424+.112*banking)*rush*yaw
+	var torso_yaw=.729*yaw+.167*walk*stride+(.424+.112*banking)*rush*yaw
+	torso_yaw+=sprint*(.166*yaw+.425*shoulder_drive)
 	torso_yaw=lerpf(torso_yaw,1.22*yaw+.35,firing)
 	torso_yaw=lerpf(torso_yaw,1.27*yaw+combo.twist,pull)
 	var chest=Basis(Z,-lean*yaw)*Basis(Y,torso_yaw)*Basis(X,sway*.88+.021*breath)
+	var roll=-.114*weight*sprint*(1.-firing)
+	chest*=Basis(Z,roll)
 	_pose("Chest",chest)
 	var gaze=.887*look+.105*rush*look+.072*gait*look+.039*sin(time*1.71)*(1.-maxf(gait,maxf(firing,pull)))
-	_pose("Neck",Basis(Z,-lean*.53*yaw)*Basis(Y,gaze))
-	var head=Basis(Z,(-.026+.088*jump-.061*drop-(.26-.043*banking)*rush+.018*breath+.052*combo.angle*pull-.022*bounce*gait)*yaw)*Basis(Y,gaze)*Basis(X,-.049+.022*breath)
+	# O pescoço compensa parte da inclinação para manter o olhar na trajetória.
+	gaze+=.025*sprint*shoulder_drive*(1.-firing)
+	_pose("Neck",Basis(Z,(-lean*.53+.036*chest_load*sprint*(1.-firing))*yaw)*Basis(Y,gaze))
+	var nod=-.022*bounce*walk-.025*cos(load_phase-1.04)*sprint
+	var pitch=-.026+.088*jump-.061*drop-(.26-.043*banking)*rush+.018*breath+.052*combo.angle*pull
+	var head=Basis(Z,(pitch+nod)*yaw)*Basis(Y,gaze)*Basis(X,-.049+.022*breath)
 	_pose("Head",head)
-	_pose("Hair",head*Basis(X,.036*sin(time*4.)+.052*sin(2.*TAU*step)*gait+.092*jump-.11*drop+.187*rush))
+	_pose("Hair",head*Basis(X,.036*sin(time*4.)+.052*sin(2.*TAU*step)*gait-.045*load*sprint+.092*jump-.11*drop+.187*rush))
 	for s in [-1,1]:
 		var key="R" if s<0 else "L"
 		_leg(key,s)
@@ -234,9 +260,15 @@ func _arm(k,s,firing):
 	var near_side=-s*yaw
 	var side=float(s)
 	var swing=-s*cos(TAU*(step-.048))
-	var a=lerpf(-.244+.22*side,lerpf(-.27,-.578,pace)+lerpf(.52,1.271,pace)*swing,gait)
-	var elbow=lerpf(.64,1.29,pace)+.215*swing+.22*s*sin(TAU*(step-.048))
-	var b=a+lerpf(.586+.064*sin(time*3.5-.44),elbow,gait)
+	var elbow=.64+.215*swing+.22*s*sin(TAU*(step-.048))
+	# O cotovelo abre atrás e dobra na volta. A mão passa pela cintura
+	# antes de subir ao peito, sem cruzar o rosto.
+	var pump=-s*cos(arm_phase)
+	var returning=s*sin(arm_phase)
+	var drive=-.523+1.09*pump
+	var bend=1.33+.137*pump+.159*returning
+	var a=(-.244+.22*side)*(1.-gait)+(-.27+.52*swing)*walk+drive*sprint
+	var b=a+(.586+.064*sin(time*3.5-.44))*(1.-gait)+elbow*walk+bend*sprint
 	a=lerpf(a,-.18-.86*near_side+.29*jump,fly)
 	b=lerpf(b,a+1.09-.31*jump,fly)
 	var trailing=near_side>0.
@@ -258,9 +290,12 @@ func _arm(k,s,firing):
 		b=lerpf(b,-.595,firing)
 		a=lerpf(a,combo.trailing,pull)
 		b=lerpf(b,combo.trailing+.855,pull)
-	var shoulder=poses.Chest.basis*Basis(Z,s*(.047+.09*sin(time*3.5)+.214*action-.138*drop))
+	var lift=.047+.09*sin(time*3.5)+.214*action-.138*drop
+	lift=lerpf(lift,.086+.114*pump+.043*returning,sprint*(1.-action))
+	var shoulder=poses.Chest.basis*Basis(Z,s*lift)
 	_pose(k+"Shoulder",shoulder)
 	var direction=lerpf(1.22*yaw,PI*.5*look,action)
+	direction=lerpf(direction,1.47*yaw+.118*s*returning,sprint*(1.-action))
 	var plane=Basis(Y,direction)
 	var upper=rest[k+"Forearm"]-rest[k+"Arm"]
 	var lower=rest[k+"Hand"]-rest[k+"Forearm"]

@@ -24,6 +24,10 @@ Aproxime-se do drone e toque **K** três vezes, um toque a cada quarto de segund
 
 ## Corrida e propulsão
 
+Use **A** ou **D** para correr e **V** no Mirante para ver de perto. A cada apoio, o quadril absorve o peso e o peito se inclina logo depois. Quando o pé empurra o chão, o tronco volta a subir. Os ombros giram no sentido oposto ao quadril e o pescoço compensa parte da inclinação. O ciclo acompanha a distância percorrida.
+
+O teste de movimento mede a transferência de peso, compara a inclinação no apoio e no voo e confere a oposição entre a mão e o pé da frente nas duas direções. Também verifica o deslizamento das botas no chão e os comprimentos dos ossos.
+
 Segure uma direção e toque em **X** ou **Shift** para avançar. A direção escolhida no instante do toque vale para todo o impulso. Se mantiver a tecla lateral, Miguel sai do dash correndo. Com Ctrl, ele volta à caminhada. O dash no ar mantém a altura e só pode ser repetido após o pouso e a recarga. A física percorre 2,795 unidades em 13 passos a 60 Hz em terreno livre.
 
 ![Miguel em voo com os propulsores nas solas](propulsao.jpg)
@@ -63,10 +67,11 @@ godot --headless --path ZaneLab --fixed-fps 60 --script ../sources/verificar_das
 Para inspecionar os movimentos com controles programados, execute uma demonstração por vez.
 
 ```sh
+godot --path ZaneLab --fixed-fps 60 --script ../sources/percurso_corrida.gd
 godot --path ZaneLab --fixed-fps 60 --script ../sources/percurso_dash.gd
 godot --path ZaneLab --fixed-fps 60 -- treino close
 godot --path ZaneLab --fixed-fps 60 res://rua.tscn -- percurso
 godot --path ZaneLab --fixed-fps 60 -- demo
 ```
 
-O percurso de dash usa a câmera próxima e mostra os dois tipos de impulso nas duas direções. O treino mostra caminhada, corrida e dois combos em sentidos opostos. O percurso atravessa a barreira, testa os três golpes contra o soldado e chega ao fim da tela. A demonstração original exercita salto, dash, tiro, espada e câmera. O passo fixo serve para comparar movimentos e não mede desempenho em tempo real.
+O percurso de corrida mostra a partida, a freada e a volta em close. O percurso de dash usa a câmera próxima e mostra os dois tipos de impulso nas duas direções. O treino mostra caminhada, corrida e dois combos em sentidos opostos. O percurso atravessa a barreira, testa os três golpes contra o soldado e chega ao fim da tela. A demonstração original exercita salto, dash, tiro, espada e câmera. O passo fixo serve para comparar movimentos e não mede desempenho em tempo real.

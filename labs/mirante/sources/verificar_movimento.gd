@@ -52,6 +52,41 @@ func advance(n):
 		await physics_frame
 		inspect_pose()
 
+# Com a velocidade estabilizada, separar o apoio da fase com as duas botas no ar.
+# Medir em relação ao quadril evita confundir a inclinação com o avanço do jogador.
+func inspect_run():
+	var hips:Array[float]=[]
+	var angles:Array[float]=[]
+	var stance := 0.
+	var flight := 0.
+	var grounded := 0
+	var opposed := 0
+	var extended := 0
+	for i in 50:
+		await advance(1)
+		var a=game.animator
+		var p=a.poses
+		var spine:Vector3=p.Neck.origin-p.Hip.origin
+		var angle=rad_to_deg(atan2(spine.x*game.facing,spine.y))
+		hips.append(p.Hip.origin.x)
+		angles.append(angle)
+		if a.foot_planted.R or a.foot_planted.L:
+			stance+=angle
+			grounded+=1
+		else:
+			flight+=angle
+		var feet=p.LFoot.origin.x-p.RFoot.origin.x
+		if absf(feet)>.45:
+			extended+=1
+			if feet*(p.LHand.origin.x-p.RHand.origin.x)<0.:
+				opposed+=1
+	var tilt=angles.max()-angles.min()
+	check(hips.max()-hips.min()>.02, "Quadril transfere o peso durante a passada")
+	check(tilt>6. and tilt<15., "Variação da inclinação do tronco %.2f°"%tilt)
+	check(grounded>0 and grounded<angles.size() and stance/grounded>flight/(angles.size()-grounded)+2.,
+		"Peito inclina no apoio e abre no impulso")
+	check(extended>10 and opposed>=extended*.9, "Braço oposto conduz a passada %d/%d"%[opposed,extended])
+
 func exercise():
 	game=load("res://mirante.tscn").instantiate()
 	root.add_child(game)
@@ -60,7 +95,8 @@ func exercise():
 	for dir in [KEY_D,KEY_A]:
 		contacts={"R":0,"L":0}
 		key(dir,true)
-		await advance(74)
+		await advance(24)
+		await inspect_run()
 		key(dir,false)
 		check(contacts.R>14 and contacts.L>14,"Apoio nos dois pés "+str(contacts))
 		await advance(24)
