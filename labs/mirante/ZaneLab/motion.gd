@@ -200,11 +200,19 @@ func _leg(k,s):
 	if cycle>support:
 		# Continuidade de velocidade na saída do pé e no contato do calcanhar.
 		x=travel*(smoothstep(0.,1.,stroke)-.5)-stride_length*(1.-support)*sin(TAU*stroke)/TAU
-	# Calcanhar recolhe cedo e o joelho conduz a passada antes de abrir a canela.
-	var y=lift*(lerpf(.113,.315,pace)+lerpf(.046,.158,pace)*cos(stroke*PI))
-	y+=pace*.069*_bell(stroke,.40,.61,.94)
-	x-=pace*.082*_bell(stroke,.28,.52,.85)
-	var toe=lift*(lerpf(-.18,-.67,pace)-lerpf(.41,.88,pace)*cos(stroke*PI))
+	# O calcanhar sobe atrás. O joelho passa primeiro, com o tornozelo
+	# ainda recolhido, e a canela só abre no último terço do balanço.
+	var heel=_bell(stroke,0.,.26,.57)
+	var knee=_bell(stroke,.32,.58,.91)
+	var reach_out=_bell(stroke,.55,.77,1.)
+	x+=pace*(.045*heel-.137*knee-.113*reach_out)
+	var walk_height=lift*(.113+.046*cos(stroke*PI))
+	var run_height=lift*(.32+.18*cos(stroke*PI))+.038*heel+.064*knee
+	var y=lerpf(walk_height,run_height,pace)
+	# Flexão dorsal antes de estender a perna. A sola nivela no contato.
+	var walk_pitch=lift*(-.18-.41*cos(stroke*PI))
+	var run_pitch=-.99*_bell(stroke,0.,.25,.6)+.431*_bell(stroke,.49,.824,1.)
+	var toe=lerpf(walk_pitch,run_pitch,pace)
 	foot_planted[k]=cycle<support and gait>.96 and absf(yaw)>.99
 	if foot_planted[k]:
 		if not anchors.has(k):

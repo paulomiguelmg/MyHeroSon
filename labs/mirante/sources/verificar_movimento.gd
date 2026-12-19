@@ -62,6 +62,8 @@ func inspect_run():
 	var grounded := 0
 	var opposed := 0
 	var extended := 0
+	var toe_up := {"R":0,"L":0}
+	var lowest_pitch := 90.
 	for i in 50:
 		await advance(1)
 		var a=game.animator
@@ -75,11 +77,21 @@ func inspect_run():
 			grounded+=1
 		else:
 			flight+=angle
+		# Na abertura da canela, medir o eixo da bota no espaço do jogador.
+		for side in ["L","R"]:
+			var cycle=fposmod(a.step+(.5 if side=="R" else 0.),1.)
+			if cycle>=.825 and cycle<=.91:
+				var axis:Vector3=p[side+"Foot"].basis.z
+				var pitch=rad_to_deg(atan2(axis.y,axis.x*game.facing))
+				lowest_pitch=minf(lowest_pitch,pitch)
+				toe_up[side]+=1
 		var feet=p.LFoot.origin.x-p.RFoot.origin.x
 		if absf(feet)>.45:
 			extended+=1
 			if feet*(p.LHand.origin.x-p.RHand.origin.x)<0.:
 				opposed+=1
+	check(toe_up.R>1 and toe_up.L>1 and lowest_pitch>14.,
+		"Ponta das duas botas elevada antes do contato, mínimo %.1f°"%lowest_pitch)
 	var tilt=angles.max()-angles.min()
 	check(hips.max()-hips.min()>.02, "Quadril transfere o peso durante a passada")
 	check(tilt>6. and tilt<15., "Variação da inclinação do tronco %.2f°"%tilt)
