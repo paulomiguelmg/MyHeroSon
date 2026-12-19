@@ -19,6 +19,7 @@ const LONG_SHOT_GROUP: StringName = &"long_shot"
 const SHOT_SOUND: StringName = &"sniper_shot"
 ## Camada do cenário (a mira para na primeira parede).
 const WORLD_MASK: int = 1
+const WALL_BACKOFF: float = 1.0
 const MATERIALIZE_SHADER: Shader = preload("res://entities/player/rifle_materialize.gdshader")
 ## Desenhado na frente do corpo e atrás da mira laser.
 const RIFLE_Z_INDEX: int = 1
@@ -152,7 +153,7 @@ func _fire(data: SniperData) -> void:
 	shot.lifetime = data.shot_lifetime
 	shot.pierce = true
 	shot.rotation = direction.angle()
-	shot.global_position = player.global_position + get_muzzle_position()
+	shot.global_position = player.global_position + _muzzle_outside_wall()
 	shot.add_to_group(LONG_SHOT_GROUP)
 	player.get_parent().add_child(shot)
 	shot.hitbox.damage = data.damage
@@ -160,6 +161,23 @@ func _fire(data: SniperData) -> void:
 	_hold_timer = data.hold_time
 	Audio.play(SHOT_SOUND)
 	fired.emit(0)
+
+
+## Colado numa parede fina, a boca do rifle (~64 px à frente do corpo) fica
+## do outro lado dela. Um raio da mão até a boca acha a parede: o tiro e o
+## laser nascem encostados nela, em vez de atravessar (como no BusterComponent).
+func _muzzle_outside_wall() -> Vector2:
+	var muzzle: Vector2 = get_muzzle_position()
+	var pivot: Vector2 = get_data().rifle_pivot
+	var from: Vector2 = player.global_position + Vector2(pivot.x * player.facing, pivot.y)
+	var to: Vector2 = player.global_position + muzzle
+	var query := PhysicsRayQueryParameters2D.create(from, to, WORLD_MASK, [player.get_rid()])
+	var hit: Dictionary = player.get_world_2d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return muzzle
+	# 1 px antes da parede: o raio do laser, saindo dali, ainda acha a parede.
+	var back: Vector2 = (to - from).normalized() * WALL_BACKOFF
+	return (hit.position as Vector2) - back - player.global_position
 
 
 func _stop_aim() -> void:
@@ -172,7 +190,7 @@ func _update_laser(data: SniperData) -> void:
 	if not _aiming:
 		_laser.visible = false
 		return
-	var start: Vector2 = player.global_position + get_muzzle_position()
+	var start: Vector2 = player.global_position + _muzzle_outside_wall()
 	var end: Vector2 = start + get_aim_direction() * data.laser_length
 	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(start, end, WORLD_MASK)
 	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(query)
