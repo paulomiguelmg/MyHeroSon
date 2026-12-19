@@ -5,7 +5,7 @@ Fonte da verdade do projeto: arquitetura, padrões de GDScript e regras de traba
 **Documentos irmãos:**
 - `design/GAME_BRIEF.md`: **o que** é o jogo (história, herói Miguel, chefes e Formas, escopo da 1.0). Decisões de design vivem lá.
 - `ROADMAP.md`: **em que ordem** fazer. Lista de tarefas com critério de pronto.
-- `docs/godot/`: referência do Godot 4.4 a 4.6 (mudanças de API, boas práticas). Consulte antes de usar uma API de que não tenha certeza.
+- `docs/godot/`: referência histórica do Godot e notas de versão (mudanças de API, boas práticas). Consulte antes de usar uma API de que não tenha certeza.
 
 - **Projeto Godot:** `my-hero-son/` (abrir `my-hero-son/project.godot`)
 - **Engine:** Godot **4.6.1** com GDScript. O executável fica em `Godot_v4.6.1-stable_win64.exe/` (é uma pasta).
@@ -239,7 +239,6 @@ Jogo Antigravit/
 ├── tools/build_sfx_recorded.py      # monta os efeitos feitos com gravações reais (Kenney, CC0; fontes em reference/sfx/kenney/): uma receita de camadas por som em RECORDED (arquivo, volume, altura, trecho, atraso); sons separados por Forma (garra, asa, pescoço, chute, soco e o tiro de cada uma); regrava a biblioteca. O gen_sfx.py não sobrescreve esses ids
 ├── tools/pixellab_sfx.py            # gera efeitos sonoros pela API da PixelLab (/v2/sound-effects) em reference/sfx/pixellab/; precisa do plano nível 2 da PixelLab (hoje a conta recusa)
 ├── tools/run_tests.sh               # roda todos os testes (tests/test_*.tscn)
-├── Godot_v4.6.1-stable_win64.exe/   # engine (pasta com o .exe)
 ├── my-hero-son/                     # projeto Godot
 │   ├── project.godot                # main scene: ui/menus/title_screen.tscn (tela de título); tema global em gui/theme/custom
 │   ├── addons/github_updater/       # plugin: Projeto > Ferramentas > "Atualizar do GitHub (Dev)" (baixa o zip da Dev e substitui os arquivos)
@@ -480,7 +479,7 @@ O dono tem pouco tempo. O Claude trabalha de forma **autônoma** pelo `ROADMAP.m
    - Nunca editar nada dentro de `.godot/` (é cache).
    - Ao mudar o `project.godot`, dizer no resumo o que mudou.
 4. **Definição de pronto** (vale para toda tarefa):
-   - O projeto importa sem erro: `godot --headless --path my-hero-son --import` (no Windows: `"Godot_v4.6.1-stable_win64.exe/Godot_v4.6.1-stable_win64_console.exe"`; na nuvem: ver seção 5).
+   - O projeto importa sem erro: `godot --headless --path my-hero-son --import` (no Windows, use o executável de console do Godot 4.8; na nuvem, ver seção 5).
    - O jogo roda alguns segundos sem erro (`--headless --quit-after 120`).
    - Quando der, há **teste automático** (cena de teste headless) que confere o comportamento.
    - Quando for visual, uma imagem do jogo foi conferida (`--write-movie`).
@@ -500,7 +499,7 @@ O dono tem pouco tempo. O Claude trabalha de forma **autônoma** pelo `ROADMAP.m
 - Sprites do herói: canvas 64×64 (PixelLab), personagem ~60 px de altura, pés na última linha do quadro. Colisão da Forma base 16×48. Física e sala de teste foram escaladas 1,5× em relação ao greybox inicial (mesmo "tempo" de pulo/dash).
 - Troca de Forma: `FormComponent.cycle()` testa o espaço com `intersect_shape` (pés fixos, 1 px de folga do chão); se não couber, tenta empurrar para os lados; senão nega (sinal `form_change_denied`, Player pisca vermelho). Trocar de Forma nunca recarrega o dash aéreo. Input: C/E/botão Y = próxima, Q/LB = anterior.
 - Testes automáticos: scripts com `extends SceneTree` (`--script`) **não** enxergam autoloads como `EventBus`. Rodar testes como cena dentro do projeto (`godot --headless --path my-hero-son res://tests/x.tscn`).
-- Validação na nuvem (sessões no tablet): usar o ambiente de nuvem **MyHeroSon**, cujo script de setup instala o Godot 4.6.1 em `/opt/godot` com o comando `godot` no PATH. Se `godot` não existir (outro ambiente), baixar o zip Linux da release 4.6.1 no GitHub. Validar com `godot --headless --path my-hero-son --import`. Para ver uma imagem do jogo: `xvfb-run` com `--rendering-method gl_compatibility --write-movie`.
+- Validação na nuvem (sessões no tablet): verifique `godot --version` antes da importação. Se o setup ainda fornecer o Godot 4.6.1, baixe o executável Linux da release oficial 4.8 e use esse binário no PATH da sessão. Validar com `godot --headless --path my-hero-son --import`. Para ver uma imagem do jogo: `xvfb-run` com `--rendering-method gl_compatibility --write-movie`.
 - Versão web (para jogar no navegador do tablet): preset `Web` em `my-hero-son/export_presets.cfg` (sem threads, não precisa de cabeçalhos especiais no servidor). Exportar com `--headless --path my-hero-son --export-release "Web" ../build/web/index.html`; a pasta `build/` não vai para o git. O zip da pasta é enviado ao itch.io como projeto HTML em rascunho (privado).
 - Testar no iPad (Xogot): o Xogot gratuito só **clona** o repositório (pega a branch padrão do GitHub) e não atualiza sozinho. Para testar uma versão nova: no editor do Xogot, **Projeto > Ferramentas > Atualizar do GitHub (Dev)** (plugin `addons/github_updater`, ativado no `project.godot`). Ele baixa o zip da `Dev` (repo público, sem senha), escreve só o que mudou (pula `.godot/` e `reference/`) e lista arquivos que sumiram do GitHub. Alternativas: abrir a cena `addons/github_updater/update_button.tscn` e apertar o botão "Atualizar do GitHub (Dev)" no Inspetor; ou abrir `run_update.gd` e Arquivo > Executar. O plugin usa `preload` (não `class_name`) para funcionar na primeira abertura de um clone. Se nada disso funcionar, apagar e clonar de novo.
 - Protótipo do chefe Tigre (dez/2026): a cena principal era `room_boss_tiger.tscn` (hoje é a tela de título). Teclas: J/V tiro (segurar carrega), K/F golpe, L/G especial (ação criada, sem uso ainda), Esc/P pausa (ação criada, sem menu ainda). No controle: X tiro, RT golpe, LT especial, Start pausa.

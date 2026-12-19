@@ -9,6 +9,8 @@ Lista de tarefas **em ordem**. O Claude pega a primeira tarefa `[ ]` que não es
 
 ---
 
+- [x] **Ferramentas:** Godot 4.8 estável e skills do Codex para Godot, GDScript, 2D, áudio e QA. Instruções em `docs/godot/VERSION.md` e `.agents/skills/README.md`.
+
 ## Marco 1: protótipo de movimento (pronto)
 - [x] Física do herói: corrida, pulo variável, dash (chão e ar), dash-jump, wall-slide, wall-jump, coyote time e jump buffer.
 - [x] Troca de Forma com checagem de espaço (Forma Tigre greybox).
