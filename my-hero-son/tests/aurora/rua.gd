@@ -5,7 +5,7 @@ const SECONDS := {
 	"idle": 1.795, "run": .48, "shoot_run": .48,
 	"jump": .31, "fall": .30, "dash": .45, "hurt": .21,
 	"shoot": .14, "shoot_air": .14, "shoot_wall": .14,
-	"slash_1": .375, "slash_2": .24, "slash_3": .47, "slash_air": .367,
+	"slash_1": 20./60., "slash_2": .30, "slash_3": .40, "slash_air": .367,
 	"wall_jump": .22, "wall_slide": .32,
 }
 
@@ -16,11 +16,26 @@ func _enter_tree() -> void:
 	forms.forms = forms.forms.duplicate()
 	forms.forms[0] = base
 	base.trail_color = Color(.19,.73,1.,.66)
-	# O arco já está nos quadros do sabre. Preservar dano e tempos da campanha.
+	# O arco já está nos quadros do sabre. Só a parte à frente da luva acerta.
 	base.melee_combo = []
 	for hit: MeleeAttackData in $Player/Melee.ground_combo:
 		var local_hit: MeleeAttackData = hit.duplicate()
 		local_hit.effect_scene = null
+		var front := hit.hitbox_offset.x + hit.hitbox_size.x * .5
+		local_hit.hitbox_size.x = front - 8.
+		local_hit.hitbox_offset.x = (front + 8.) * .5
+		local_hit.duration = SECONDS[hit.animation]
+		# O retorno por baixo da perna não pode produzir um novo acerto.
+		match hit.animation:
+			&"slash_1":
+				local_hit.startup_time = .042
+				local_hit.active_time = .105
+			&"slash_2":
+				local_hit.startup_time = .05
+				local_hit.active_time = .10
+			&"slash_3":
+				local_hit.startup_time = .05
+				local_hit.active_time = .125
 		base.melee_combo.append(local_hit)
 	base.sprite_frames = SpriteFrames.new()
 	base.sprite_frames.remove_animation(&"default")

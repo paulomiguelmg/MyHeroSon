@@ -1,7 +1,7 @@
 extends SceneTree
 var v=SubViewport.new()
 var m
-var poses={"idle":18,"run":16,"jump":7,"fall":7,"dash":12,"shoot":3,"shoot_run":16,"shoot_air":3,"slash_1":18,"slash_2":12,"slash_3":22,"slash_air":14,"hurt":4,"wall_slide":2,"wall_jump":5,"shoot_wall":3}
+var poses={"idle":18,"run":16,"jump":7,"fall":7,"dash":12,"shoot":3,"shoot_run":16,"shoot_air":3,"slash_1":20,"slash_2":18,"slash_3":24,"slash_air":14,"hurt":4,"wall_slide":2,"wall_jump":5,"shoot_wall":3}
 func _initialize(): call_deferred("run")
 func run():
 	# Executar no Mirante 4cc5333 com uma pasta de saída absoluta e vazia.
@@ -10,7 +10,7 @@ func run():
 		push_error("Informe uma pasta absoluta vazia depois de --")
 		quit(1)
 		return
-	var output=args[0].path_join("") + "/"
+	var output=args[0].trim_suffix("/") + "/"
 	var sky=load("res://horizonte.png").get_image()
 	sky.resize(848,477,Image.INTERPOLATE_LANCZOS)
 	for y in sky.get_height():
@@ -40,6 +40,14 @@ func run():
 		m.cam.size=192./27.
 		m.cam.position=Vector3(0,32./27.,8.)
 		m.cam.rotation=Vector3.ZERO
+		var support_glove := []
+		if anim in ["slash_2","slash_3"]:
+			for idx in range(6,14):
+				var pad=m.gear.hilt.get_child(idx).duplicate()
+				m.gear.hilt.add_child(pad)
+				pad.position.x-=.166
+				pad.position.z+=.024
+				support_glove.append(pad)
 		var n=poses[anim]
 		var sheet=Image.create(192*n,192,false,Image.FORMAT_RGBA8)
 		var jog=anim.contains("run")
@@ -50,6 +58,7 @@ func run():
 		for i in n:
 			var t=float(i)/n
 			var dt=1./60.
+			var support := 0.
 			if anim=="idle": dt=TAU/3.5/n
 			if jog: m.animator.step=t-.07/2.4
 			if anim=="dash":
@@ -73,11 +82,9 @@ func run():
 				c.stage=3 if anim=="slash_air" else int(anim.right(1))
 				c.airborne=anim=="slash_air"
 				if c.airborne: m.air=1.
-				var contact=[0.,.19,.156,.23][c.stage]
-				var fraction=[0.,.33,.38,.30][c.stage]
-				c.elapsed=lerpf(.02,contact,t/fraction) if t<fraction else lerpf(contact,c.DURATION[c.stage],(t-fraction)/(1.-fraction))
-				c._sample()
-				if c.airborne:
+				if not c.airborne:
+					support = _cut(c,i)
+				else:
 					m.animator.fly=1.
 					c.elapsed=.20
 					c._sample()
@@ -92,7 +99,12 @@ func run():
 					var center=Vector3(0,1.08,0)
 					m.player.position=center-m.player.basis*center
 			m.animator.advance(dt,.07 if jog else 0.)
+			_support(support)
 			m.jets.follow(m.animator)
+			if not support_glove.is_empty():
+				# Falanges da luva de apoio. O cabo mantém as medidas originais.
+				for pad in support_glove:
+					pad.visible = support>.74
 			await RenderingServer.frame_post_draw
 			var im=v.get_texture().get_image()
 			im.resize(192,192,Image.INTERPOLATE_LANCZOS)
@@ -115,3 +127,127 @@ func run():
 		m.queue_free()
 		await process_frame
 	quit()
+
+# Ângulo do gume em relação à frente. A lâmina passa pelo lado da câmera
+# e sai atrás da canela. A profundidade conserva o comprimento da espada.
+func _cut(c, frame: int):
+	var f := float(frame)
+	var phase: float
+	var follow: float
+	var back: float
+	match c.stage:
+		1:
+			phase = smoothstep(1., 7., f)
+			follow = .85*smoothstep(5., 11., f) + .15*smoothstep(8., 16., f)
+			back = smoothstep(16., 20., f)
+			c.elapsed = .038 + .193*phase + .039*follow + .20*back
+		2:
+			phase = smoothstep(2., 9., f)
+			follow = 1.-smoothstep(-.5, 5., f)
+			back = smoothstep(14., 18., f)
+			c.elapsed = .078*(1.-follow) + .21*phase + .202*back
+		3:
+			phase = smoothstep(2., 8., f)
+			follow = smoothstep(6., 17., f)
+			back = smoothstep(17., 24., f)
+			c.elapsed = .10*smoothstep(0., 2., f) + .146*phase + .056*follow + .258*back
+	c._sample()
+	var rise: float = phase if c.stage==2 else 1.-phase
+	var high := 1.31
+	if c.stage==2:
+		high = 1.03 + .32*smoothstep(7.,15.,f)
+	if c.stage==3:
+		high = 1.35 - .14*smoothstep(0.,4.,f)
+	var low := lerpf(-.35, -2.56, follow)
+	c.angle = lerpf(low, high, rise)
+	c.bank = .42
+	if c.angle < 0.:
+		# Incline o plano do corte para a câmera ao passar diante da bota.
+		var limit := .195 if c.stage==3 else .24
+		var downward := absf(sin(c.angle))
+		c.bank = -acos(limit / sqrt(limit*limit + downward*downward))
+	# O braço atravessa o quadril após o corte, com a mão ao lado da coxa.
+	c.upper = lerpf(c.upper, -.72, follow*(1.-back))
+	c.bend = lerpf(c.bend, .94, follow*(1.-back))
+	c.trailing = lerpf(c.trailing, .24, follow*(1.-back))
+	c.twist = lerpf(c.twist, -.12, follow*(1.-back))
+	c.lean = lerpf(c.lean, .32, follow*(1.-back))
+	if c.stage==1:
+		var load_leg := smoothstep(9.,16.,f)*(1.-back)
+		c.lean -= .095*load_leg
+		c.depth -= .055*load_leg
+		c.shift -= .065*load_leg
+	if c.stage==2:
+		c.lean -= .095*follow
+		c.depth -= .055*follow
+		c.shift -= .065*follow
+	if c.stage==3:
+		c.lean += .065*phase*(1.-back)
+		c.depth += .045*phase*(1.-back)
+	if c.stage==2:
+		c.trailing = lerpf(c.trailing,.85,smoothstep(3.,9.,f))
+	if c.stage==3:
+		c.trailing = lerpf(.85,c.trailing,smoothstep(6.,11.,f))
+	c.reach = 1.-smoothstep(.0,.85,back)
+	if c.stage==1:
+		c.reach *= smoothstep(-1.,2.,f)
+		c.weight = smoothstep(-1.,2.,f)*(1.-back)
+	else:
+		c.weight = 1.-back
+	# O relógio do rastro do Mirante só emite dentro da janela do corte.
+	c.elapsed = [.0,.071,.047,.09][c.stage] + f*[.0,.016,.023,.014][c.stage]
+	return (smoothstep(6.,10.,f) if c.stage==2 else (1.-smoothstep(7.,10.,f) if c.stage==3 else 0.))
+
+# Solução de dois segmentos. O polo fixa o lado para onde o cotovelo dobra.
+func _grip_arm(a, side: String, palm: Vector3, pole: Vector3):
+	var root_pos: Vector3 = a.poses[side+"Arm"].origin
+	var delta := palm-root_pos
+	var length := delta.length()
+	var axis := delta.normalized()
+	var up: Vector3 = a.rest[side+"Forearm"]-a.rest[side+"Arm"]
+	var fore: Vector3 = a.rest[side+"Hand"]-a.rest[side+"Forearm"]
+	var lower := fore.length()+.085
+	var foot := (length*length + up.length_squared() - lower*lower)/(2.*length)
+	var elbow := axis*foot + pole.slide(axis).normalized()*sqrt(maxf(0.,up.length_squared()-foot*foot))
+	var old: Basis = a.poses[side+"Arm"].basis
+	var rot := Basis(Quaternion((old*up).normalized(),elbow.normalized()))*old
+	a._pose(side+"Arm",rot)
+	old = a.poses[side+"Forearm"].basis
+	rot = Basis(Quaternion((old*fore).normalized(),(delta-elbow).normalized()))*old
+	a._pose(side+"Forearm",rot)
+	a._pose(side+"Hand",rot)
+	a._pose(side+"Grip",rot*Basis(Vector3.BACK,1.43 if side=="R" else -1.43))
+
+func _support(blend: float):
+	if blend<=0.: return
+	var a=m.animator
+	var g=m.gear
+	var axis: Vector3 = g.hilt.basis.x
+	var original: Vector3 = g.hilt.position
+	var grip := original
+	grip.z = .11
+	var right: Vector3 = a.poses.RArm.origin
+	var left: Vector3 = a.poses.LArm.origin
+	var span := .166
+	# A direita guia junto à guarda, a esquerda envolve a base do cabo.
+	for i in 5:
+		grip = right+(grip-right).limit_length(.536)
+		grip = left+axis*span+(grip-left-axis*span).limit_length(.536)
+	grip = original.lerp(grip,blend)
+	var old_left: Vector3 = a.poses.LHand.origin + (a.poses.LHand.origin-a.poses.LForearm.origin).normalized()*.085
+	var target := old_left.lerp(grip-axis*span,blend)
+	_grip_arm(a,"R",grip,Vector3(-.6,-.14,1.))
+	_grip_arm(a,"L",target,Vector3(-.55,-1.,-.12))
+	if blend >= .999:
+		for side in ["R","L"]:
+			var hand: Vector3 = a.poses[side+"Hand"].origin
+			var forearm: Vector3 = a.poses[side+"Forearm"].origin
+			var center := hand+(hand-forearm).normalized()*.085
+			var anchor := grip if side=="R" else grip-axis*span
+			assert(center.distance_to(anchor)<.01,"Palma fora do cabo: "+side)
+	g.hilt.position = grip
+	g.blade.position += grip-original
+	# A fita acompanha a empunhadura corrigida, inclusive no próximo quadro.
+	if not g._times.is_empty() and is_equal_approx(g._times[0],m.combo.elapsed):
+		g._path[0] += grip-original
+		g._path[1] += grip-original
