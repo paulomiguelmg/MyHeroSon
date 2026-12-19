@@ -64,6 +64,9 @@ func inspect_run():
 	var extended := 0
 	var toe_up := {"R":0,"L":0}
 	var lowest_pitch := 90.
+	var last_shin := {}
+	var max_rotation := {"L":0., "R":0.}
+	var min_separation := INF
 	var recovery := {"R":0,"L":0}
 	# Dois ciclos completos a 60 Hz, incluindo os apoios breves da corrida.
 	for i in 69:
@@ -79,8 +82,16 @@ func inspect_run():
 			grounded+=1
 		else:
 			flight+=angle
+		# As pernas trocam de profundidade apenas quando Miguel vira.
+		var separation=(p.RShin.origin.z-p.LShin.origin.z)*game.facing
+		min_separation=minf(min_separation,separation)
 		# Na abertura da canela, medir o eixo da bota no espaço do jogador.
 		for side in ["L","R"]:
+			var shin:Quaternion=p[side+"Shin"].basis.get_rotation_quaternion()
+			if last_shin.has(side):
+				var rotation=rad_to_deg(shin.angle_to(last_shin[side]))
+				max_rotation[side]=maxf(max_rotation[side],rotation)
+			last_shin[side]=shin
 			var cycle=fposmod(a.step+(.5 if side=="R" else 0.),1.)
 			# O calcanhar de trás chega perto do quadril ainda em suspensão.
 			if cycle>=.39 and cycle<=.45 and not a.foot_planted.R and not a.foot_planted.L:
@@ -96,6 +107,9 @@ func inspect_run():
 			extended+=1
 			if feet*(p.LHand.origin.x-p.RHand.origin.x)<0.:
 				opposed+=1
+	check(min_separation>.06,"Joelhos mantêm a ordem em profundidade, mínimo %.3f"%min_separation)
+	for side in ["L","R"]:
+		check(max_rotation[side]<25.,"Giro máximo da canela %s a 60 Hz %.2f°"%[side,max_rotation[side]])
 	check(recovery.R>=3 and recovery.L>=3,"Recolhimento dos calcanhares antes do contato")
 	check(angles.size()-grounded>=28,"Suspensão em %d de %d quadros"%[angles.size()-grounded,angles.size()])
 	check(toe_up.R>1 and toe_up.L>1 and lowest_pitch>26.,

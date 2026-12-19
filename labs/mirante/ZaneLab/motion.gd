@@ -190,6 +190,23 @@ func advance(dt,dx):
 		_leg(key,s)
 		_arm(key,s,firing)
 
+# Trajetória do tornozelo no balanço, relativa ao centro da passada.
+# As tangentes coincidem nas junções e acompanham a velocidade do chão
+# nas duas extremidades. A bota desce antes de passar sob a bacia.
+func _swing(t:float, span:float, speed:float) -> Vector2:
+	var start=Vector2(-span,0.)
+	var end=Vector2(span,0.)
+	var heel=Vector2(-.462,.408)
+	var under=Vector2(.012,.128)
+	var reach=Vector2(.455,.122)
+	if t<.205:
+		return start.bezier_interpolate(start+Vector2(-speed,2.12)*(.205/3.),heel+Vector2(-.042,0.),heel,t/.205)
+	if t<.55:
+		return heel.bezier_interpolate(heel+Vector2(.071,0.),under-Vector2(.19,-.022),under,(t-.205)/.345)
+	if t<.815:
+		return under.bezier_interpolate(under+Vector2(.146,-.017),reach+Vector2(0.,.046),reach,(t-.55)/.265)
+	return reach.bezier_interpolate(reach-Vector2(0.,.032),end+Vector2(speed,.48)*(.185/3.),end,(t-.815)/.185)
+
 func _leg(k,s):
 	var cycle=fposmod(step+(.5 if s<0 else 0.),1.)
 	var stroke=clampf((cycle-support)/(1.-support),0.,1.)
@@ -200,18 +217,14 @@ func _leg(k,s):
 	if cycle>support:
 		# Continuidade de velocidade na saída do pé e no contato do calcanhar.
 		x=travel*(smoothstep(0.,1.,stroke)-.5)-stride_length*(1.-support)*sin(TAU*stroke)/TAU
-	# O calcanhar sobe atrás. O joelho passa primeiro, com o tornozelo
-	# ainda recolhido, e a canela só abre no último terço do balanço.
-	var heel=_bell(stroke,0.,.174,.51)
-	var knee=_bell(stroke,.28,.525,.805)
-	var reach_out=_bell(stroke,.56,.799,1.)
-	x+=pace*(.031*heel-.143*knee+.034*reach_out)
-	var walk_height=lift*(.113+.046*cos(stroke*PI))
-	var run_height=lift*(.36+.14*cos(stroke*PI))+.181*heel+.079*knee
-	var y=lerpf(walk_height,run_height,pace)
+	var y=lift*(.113+.046*cos(stroke*PI))
+	if cycle>support and pace>0.:
+		var swing=_swing(stroke,travel*.5,stride_length*(1.-support))
+		x=lerpf(x,swing.x,pace)
+		y=lerpf(y,swing.y,pace)
 	# Flexão dorsal antes de estender a perna. A sola nivela no contato.
 	var walk_pitch=lift*(-.18-.41*cos(stroke*PI))
-	var run_pitch=-1.27*_bell(stroke,0.,.172,.56)+.635*_bell(stroke,.48,.838,1.)
+	var run_pitch=-1.17*_bell(stroke,0.,.215,.606)+.612*_bell(stroke,.515,.823,1.)
 	var toe=lerpf(walk_pitch,run_pitch,pace)
 	foot_planted[k]=cycle<support and gait>.96 and absf(yaw)>.99
 	if foot_planted[k]:
@@ -256,13 +269,18 @@ func _leg(k,s):
 	dir=dir.normalized()
 	var pole=Vector3(yaw,lerpf(.02,-.75,rush),1.-absf(yaw)+.17)
 	var perp=(pole-dir*dir.dot(pole)).normalized()
+	# A projeção do polo pode inverter quando a canela recolhe.
+	# O plano lateral mantém o joelho à frente e na sua própria pista.
+	var plane_normal=Z*yaw
+	var bend_axis=plane_normal.cross(dir).normalized()
+	perp=perp.lerp(bend_axis,sprint).normalized()
 	var proj=(d*d+l*l-r*r)/(2.*d)
 	var upper=dir*proj+perp*sqrt(maxf(.0001,l*l-proj*proj))
 	var lower=dir*d-upper
-	var forward=Basis(Y,1.35*yaw+.184*s)
+	var forward=Basis(Y,lerpf(1.35,1.54,sprint)*yaw+lerpf(.184,.04,sprint)*s)
 	_pose(k+"Thigh",Basis(Quaternion(forward*a.normalized(),upper.normalized()))*forward)
 	_pose(k+"Shin",Basis(Quaternion(forward*b.normalized(),lower.normalized()))*forward)
-	_pose(k+"Foot",Basis(Z,pitch*yaw)*Basis(Y,1.19*yaw+.073*s))
+	_pose(k+"Foot",Basis(Z,pitch*yaw)*Basis(Y,lerpf(1.19,1.46,sprint)*yaw+.073*s))
 
 func _arm(k,s,firing):
 	var near_side=-s*yaw
