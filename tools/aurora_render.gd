@@ -164,13 +164,17 @@ func _arc(stage: int, f: float, support: float):
 	var g=m.gear
 	var angle := _phase(stage,f)
 	var grip: Vector3=g.hilt.position
-	# O cotovelo abre em direção à ponta, conservando os dois ossos.
-	var extension: float = (1.-smoothstep(.80,1.37,absf(angle)))*m.combo.weight
-	if extension>0.:
+	# A mão conduz o corte. O pomo passa ao lado da manopla.
+	var swing: float = (1.-smoothstep(.72,1.36,angle))*m.combo.weight
+	if swing>0.:
 		var shoulder: Vector3 = m.animator.poses.RArm.origin
-		var line := (_rim(angle)-Vector2(shoulder.x,shoulder.y)).normalized()
-		grip = grip.lerp(shoulder+Vector3(line.x,line.y,0.)*.556,extension)
-		_grip_arm(m.animator,"R",grip,Vector3(-.3,-1.,.48))
+		var low := smoothstep(.28,2.5,-angle)
+		var line := _rim(angle)-Vector2(shoulder.x,shoulder.y)
+		var direction := lerp_angle(line.angle()-.14,angle+.09,low)
+		var span := lerpf(.554,.52,low)
+		var reach := Vector3(cos(direction),sin(direction),.10+.30*low).normalized()
+		grip = grip.lerp(shoulder+reach*span,swing)
+		_grip_arm(m.animator,"R",grip,Vector3(-.45+1.2*low,-.85,.65))
 		g.hilt.position = grip
 	var axis := _edge_axis(grip,angle)
 	# Recalcular a posição do pomo depois de aproximar a segunda mão.
@@ -179,6 +183,9 @@ func _arc(stage: int, f: float, support: float):
 		_support(support)
 		grip=g.hilt.position
 		axis=_edge_axis(grip,angle)
+	_align_wrist("R",axis,swing)
+	if support>0.:
+		_align_wrist("L",axis,support)
 	var basis := Basis(Vector3.BACK,angle)*Basis(Vector3.UP,-asin(axis.z))
 	basis=Basis(Quaternion(basis.x,axis))*basis
 	g.hilt.basis=basis
@@ -215,6 +222,20 @@ func _arc(stage: int, f: float, support: float):
 				mesh.surface_set_color(tint)
 				mesh.surface_add_vertex(Vector3(point.x,point.y,-.8))
 		mesh.surface_end()
+
+# A pronação gira em torno do antebraço sem deslocar o centro da palma.
+func _align_wrist(side: String, blade: Vector3, weight: float):
+	var a=m.animator
+	var hand: Transform3D=a.poses[side+"Hand"]
+	var fore: Vector3=(hand.origin-a.poses[side+"Forearm"].origin).normalized()
+	var across: Vector3=(a.poses[side+"Grip"].origin-hand.origin).slide(fore)
+	var target := blade.slide(fore)
+	if across.is_zero_approx() or target.is_zero_approx(): return
+	var roll := across.normalized().cross(target).dot(fore)
+	var twist := clampf(roll,-.55,.55)*weight
+	var rot := Basis(fore,twist)*hand.basis
+	a._pose(side+"Hand",rot)
+	a._pose(side+"Grip",rot*Basis(Vector3.BACK,1.43 if side=="R" else -1.43))
 
 func _cut(c, frame: int):
 	var f := float(frame)
