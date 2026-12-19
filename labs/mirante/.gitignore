@@ -1,0 +1,6 @@
+.godot/
+build/
+*.pck
+*.exe
+*.log
+*.avi
