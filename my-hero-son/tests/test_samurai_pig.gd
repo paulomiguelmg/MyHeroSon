@@ -24,6 +24,9 @@ const STEP_X: float = 176.0
 const AIR_HEIGHT: float = 84.0
 ## Distância mínima (px) que ele precisa andar em 3 s em guarda.
 const MIN_STALK_TRAVEL: float = 150.0
+## Empurrão do porco contra a parede no teste do combo (px/s e passos).
+const WALL_PUSH_SPEED: float = 400.0
+const WALL_PUSH_MAX_STEPS: int = 30
 ## Parede da direita da arena (face de dentro).
 const WALL_RIGHT_X: float = 624.0
 
@@ -569,10 +572,14 @@ func _test_combo_ignores_old_wall() -> void:
 	_player.get_health().invulnerable = true
 	await _reset_pig(Vector2(600, FLOOR_Y), -1)
 	await _frames(1)
-	# recuando para a parede da direita (de costas para ela)
-	_pig.velocity = Vector2(400.0, 0.0)
-	for i: int in 3:
+	# recuando para a parede da direita (de costas para ela). A batida zera a
+	# velocidade, então ela é posta de novo a cada passo, e o último passo
+	# é o que encosta: is_on_wall() fica verdadeiro, como no fim de um recuo.
+	for i: int in WALL_PUSH_MAX_STEPS:
+		_pig.velocity = Vector2(WALL_PUSH_SPEED, 0.0)
 		_pig.move_and_slide()
+		if _pig.is_on_wall():
+			break
 	var was_on_wall: bool = _pig.is_on_wall()
 	_pig.start_attack(&"combo")
 	var cut: bool = false
