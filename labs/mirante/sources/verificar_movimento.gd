@@ -147,8 +147,14 @@ func exercise():
 			await advance(12)
 			var g=game.gear
 			check(g.hilt.visible and g.blade.visible and not g.gun.visible and g.hilt.position.distance_to(game.animator.poses.RHand.origin)<.15,"Cabo na mão, golpe %d"%stage)
+			# O tamanho da luva é a referência, independentemente da câmera.
+			var bounds:AABB=g.hilt.get_child(0).get_aabb()
+			for part in g.hilt.get_children():
+				bounds=bounds.merge(part.transform*part.get_aabb())
+			check(bounds.size.x<.52 and absf(bounds.get_center().x)<.025,"Cabo compacto e centrado na palma")
+			check(absf(g.tip.distance_to(g.hilt.global_position)-1.884)<.002,"Alcance total da espada")
 			var axis=g.tip-g.edge
-			check(axis.normalized().dot(g.hilt.basis.x)>.999 and absf(g.edge.distance_to(g.hilt.global_position)-.294)<.001,"Lâmina no emissor")
+			check(axis.normalized().dot(g.hilt.basis.x)>.999 and absf(g.edge.distance_to(g.hilt.global_position)-g.EMITTER)<.001,"Lâmina no emissor")
 			await advance(7)
 			if stage==3:
 				axis=g.tip-g.edge

@@ -7,7 +7,12 @@ var muzzle := Vector3.ZERO
 var edge := Vector3.ZERO
 var tip := Vector3.ZERO
 var _trail: MeshInstance3D
-var _samples: Array[Vector3] = []
+const EMITTER := .224
+const BLADE_LENGTH := 1.884-EMITTER # Mantém o alcance total a partir da palma.
+const TRAIL_TIME := .185
+var _path: Array[Vector3] = []
+var _times: Array[float] = []
+var _stage := 0
 
 func _ready():
 	add_child(gun)
@@ -31,26 +36,27 @@ func _ready():
 	# Origem no centro da palma. O emissor e o pomo ficam fora da luva.
 	add_child(hilt)
 	hilt.name="Empunhadura"
-	_sleeve(hilt,[[-.32,.046],[.218,.052]],"673508")
-	for j in 6:
-		var x=-.32+j*.089
-		_sleeve(hilt,[[x,.046],[x+.011,.057],[x+.078,.057],[x+.086,.047]],"ffb72c")
+	# A luva ocupa 0,184. Deixar uma faixa de ouro de cada lado dos dedos.
+	_sleeve(hilt,[[-.156,.038],[.156,.038]],"673508")
+	for j in 5:
+		var x=-.155+j*.062
+		_sleeve(hilt,[[x,.038],[x+.007,.046],[x+.052,.046],[x+.06,.038]],"ffb72c")
 	# Quatro dedos da luva envolvem a seção central do cabo.
 	for finger in 4:
-		var x=.056-finger*.046
+		var x=.069-finger*.046
 		var r=.094-finger*.003
 		var knuckle=_sleeve(hilt,[[x-.023,r-.013],[x-.016,r],[x+.015,r],[x+.023,r-.013]],"202335",false,10)
 		knuckle.position.y=.008
 		var pad=_sleeve(hilt,[[x-.018,.015],[x-.012,.022],[x+.011,.022],[x+.017,.014]],"5c647b",false,8)
 		pad.position=Vector3(0,.045,r-.019)
-	_sleeve(hilt,[[-.49,.002],[-.388,.061]],"ba1837")
-	_sleeve(hilt,[[-.398,.057],[-.38,.085],[-.32,.085],[-.30,.064]],"e2edff")
-	_sleeve(hilt,[[.158,.062],[.185,.125],[.25,.13],[.272,.106]],"ffd45c")
-	_sleeve(hilt,[[.264,.107],[.28,.107],[.294,.077]],"2e7699")
-	_sleeve(hilt,[[.285,.094],[.306,.094]],"bcffff",true)
+	_sleeve(hilt,[[-.249,.004],[-.196,.045]],"ba1837")
+	_sleeve(hilt,[[-.203,.045],[-.192,.063],[-.155,.063],[-.144,.048]],"e2edff")
+	_sleeve(hilt,[[.142,.048],[.161,.097],[.197,.102],[.207,.088]],"ffd45c")
+	_sleeve(hilt,[[.204,.09],[.214,.09],[EMITTER,.074]],"2e7699")
+	_sleeve(hilt,[[EMITTER-.008,.081],[EMITTER+.006,.081]],"bcffff",true)
 	# A lâmina e o halo nascem no topo da guarda.
-	_sleeve(blade,[[0,.069],[.10,.079],[1.18,.046],[1.59,.001]],"62edff",true)
-	_sleeve(blade,[[0,.078],[.135,.085],[1.12,.052],[1.55,.001]],"efffff",true)
+	_sleeve(blade,[[0,.072],[.10,.078],[1.18,.037],[1.59,.001]],"62edff",true)
+	_sleeve(blade,[[0,.078],[.135,.085],[1.12,.051],[1.47,.018],[1.59,.001]],"efffff",true)
 	for i in 9:
 		var ray=_sleeve(blade,[[0,.033],[.11+.05*(i%3),.001]],"b8ffff",true,6)
 		ray.transform=Transform3D(Basis(Vector3.RIGHT,TAU*i/9.)*Basis(Vector3.BACK,.84),Vector3.ZERO)
@@ -67,12 +73,8 @@ func _ready():
 	add_child(_trail)
 	_trail.top_level=true
 	_trail.global_transform=Transform3D.IDENTITY
-	var paint=StandardMaterial3D.new()
-	paint.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-	paint.cull_mode=BaseMaterial3D.CULL_DISABLED
-	paint.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
-	paint.blend_mode=BaseMaterial3D.BLEND_MODE_ADD
-	paint.vertex_color_use_as_albedo=true
+	var paint=ShaderMaterial.new()
+	paint.shader=preload("res://rastro.gdshader")
 	_trail.material_override=paint
 	_trail.mesh=ImmediateMesh.new()
 
@@ -104,7 +106,7 @@ func _sleeve(parent, profile, color, neon=false, sides=12) -> MeshInstance3D:
 	return obj
 
 func place(wrist: Vector3, axis: Vector3, up: Vector3, deploy: float, reach: float,
-		grip: Vector3, angle: float, facing: float, weight: float):
+		grip: Vector3, angle: float, facing: float, weight: float, stage: int, elapsed: float):
 	var side=axis.cross(up).normalized()
 	var frame=Basis(axis,side.cross(axis),side)
 	gun.visible=deploy>.02
@@ -115,32 +117,57 @@ func place(wrist: Vector3, axis: Vector3, up: Vector3, deploy: float, reach: flo
 	hilt.visible=weight>.06
 	hilt.transform=Transform3D(sword,grip)
 	blade.visible=reach>.02
-	blade.transform=Transform3D(sword.scaled_local(Vector3(maxf(.01,reach),1.,1.)),grip+direction*.294)
+	blade.transform=Transform3D(sword.scaled_local(Vector3(maxf(.01,reach)*BLADE_LENGTH/1.59,1.,1.)),grip+direction*EMITTER)
 	edge=blade.global_position
 	tip=blade.to_global(Vector3(1.59,0,0))
-	_ribbon(reach)
+	_ribbon(reach, stage, elapsed)
 
-func _ribbon(reach):
+func _ribbon(reach:float, stage:int, elapsed:float):
 	var im: ImmediateMesh=_trail.mesh
 	im.clear_surfaces()
-	if reach<.69:
-		_samples.clear()
-		return
-	_samples.push_front(tip)
-	_samples.push_front(edge)
-	if _samples.size()>14: _samples.resize(14)
-	if _samples.size()<4: return
-	# Dois gradientes e uma borda fina seguem o arco percorrido pelo gume.
-	for band in 3:
+	if stage!=_stage or reach<.65:
+		_path.clear()
+		_times.clear()
+		_stage=stage
+	if stage==0 or reach<.65: return
+	if stage==3:
+		# O avanço retilíneo não varre área. Duas linhas convergem na ponta.
+		var energy=smoothstep(.115,.183,elapsed)*(1.-smoothstep(.208,.338,elapsed))
+		if energy<=0.: return
 		im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-		for i in range(0,_samples.size(),2):
-			var fade=1.-float(i)/_samples.size()
-			var start=_samples[i]
-			var end=_samples[i+1]
-			var crescent=sin(PI*fade)
-			var radii=[.28+.53*(1.-fade),.91-.32*crescent,.97,1.]
-			var colors=[Color(0,.45,1,0),Color(.17,.84,1,.58*fade),Color(.72,1,1,.96*fade),Color(.1,.71,1,.13*fade)]
-			for j in [band,band+1]:
-				im.surface_set_color(colors[j])
-				im.surface_add_vertex(start.lerp(end,radii[j]))
+		var normal=Vector3.BACK.cross(tip-edge).normalized()
+		for i in 2:
+			for side in [-1,1]:
+				im.surface_set_color(Color(1,1,1,energy))
+				im.surface_set_uv(Vector2(i,.5+.5*side))
+				im.surface_add_vertex(tip.lerp(edge,i)+normal*side*.48)
 		im.surface_end()
+		return
+	# Amostras em coordenadas de mundo. Parar de emitir na recuperação.
+	if elapsed<(.245 if stage==1 else .265):
+		_path.push_front(tip)
+		_path.push_front(edge)
+		_times.push_front(elapsed)
+	while not _times.is_empty() and elapsed-_times.back()>TRAIL_TIME:
+		_times.pop_back()
+		_path.pop_back()
+		_path.pop_back()
+	if _times.size()<2: return
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for n in range((_times.size()-1)*4+1):
+		var i=mini(n/4,_times.size()-2)
+		var t=n*.25-i
+		var age=(elapsed-lerpf(_times[i],_times[i+1],t))/TRAIL_TIME
+		var start=_curve(i,t,0)
+		var end=_curve(i,t,1)
+		var taper=smoothstep(0.,.044,lerpf(_times[i],_times[i+1],t)-_times.back())
+		for radius in [.14,1.10]:
+			im.surface_set_color(Color(0,0,0,taper))
+			im.surface_set_uv(Vector2(age,radius))
+			im.surface_add_vertex(start.lerp(end,radius))
+	im.surface_end()
+
+func _curve(i:int,t:float,side:int) -> Vector3:
+	var j=i*2+side
+	return _path[j].cubic_interpolate(_path[j+2],_path[maxi(j-2,side)],
+		_path[mini(j+4,_path.size()-2+side)],t)

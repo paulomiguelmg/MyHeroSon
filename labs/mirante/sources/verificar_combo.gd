@@ -40,6 +40,9 @@ func chain(direction):
 	await setup_target(direction, 1.7)
 	var label := "direita" if direction > 0 else "esquerda"
 	var stages := []
+	var trails := {}
+	var min_bend := 180.
+	var straight := false
 	var damage := []
 	var last_hp := 6
 	var start_x = room.player.position.x
@@ -47,10 +50,23 @@ func chain(direction):
 		# Um quarto toque durante a estocada não deve iniciar outro combo.
 		if i in [0, 12, 32, 55]: tap(KEY_K)
 		await physics_frame
+		if room.gear._trail.mesh.get_surface_count()>0:
+			trails[room.combo.stage]=true
+		if room.combo.weight>.98:
+			var p=room.animator.poses
+			var upper:Vector3=p.RForearm.origin-p.RArm.origin
+			var lower:Vector3=p.RHand.origin-p.RForearm.origin
+			var bend=rad_to_deg(atan2(upper.cross(lower).z*direction,upper.dot(lower)))
+			min_bend=minf(min_bend,bend)
+			if room.combo.stage==3 and room.combo.elapsed>.20 and absf(bend)<6.:
+				straight=true
 		if room.drone_hp != last_hp:
 			stages.append(room.combo.stage)
 			damage.append(last_hp - room.drone_hp)
 			last_hp = room.drone_hp
+	verify(min_bend>=0. and straight,"Cotovelo sem inversão e estocada alinhada, %s (%.1f°)"%[label,min_bend])
+	verify(trails.has(1) and trails.has(2) and trails.has(3),"Rastro nos três golpes, "+label)
+	verify(room.gear._trail.mesh.get_surface_count()==0,"Rastro dissipado, "+label)
 	verify(stages == [1, 2, 3] and room.hits == 3, "Impacto único por golpe, %s %s" % [label, stages])
 	verify(damage == [1, 1, 3], "Dano por golpe, %s %s" % [label, damage])
 	verify(room.counts.blade == 3 and room.combo.stage == 0 and not room.blade.visible,

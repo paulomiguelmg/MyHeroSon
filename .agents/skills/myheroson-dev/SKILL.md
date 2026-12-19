@@ -13,6 +13,12 @@ Em uma frase, descreva o que o jogador deve conseguir fazer, o que deve permanec
 
 Exemplo para “o dash parece duro” — revisar postura e saída em velocidade, preservar alcance e recarga, comparar o mesmo percurso nos dois sentidos. Primeiro meça a situação atual. Registre valores de referência antes de mexer em física, dano ou janela de comando.
 
+### Simetria e proporção de Miguel
+
+Para Paulo, simetria, proporção e continuidade da silhueta são critérios de aprovação. Dimensione equipamentos pelo corpo que os usa. Compare a mesma pose em ambos os sentidos, de perto e na câmera de jogo. Mantenha escala, comprimentos e pontos de contato entre quadros. Preserve assimetrias intencionais da armadura e a mão que empunha a arma.
+
+Na espada, comece pela largura da palma fechada e pela espessura dos dedos. Centralize a empunhadura na luva, confira a sobra de cabo até a guarda e o pomo e alinhe braço, punho, emissor e lâmina. O cotovelo não pode dobrar ao contrário. Reveja a antecipação, o impacto e a recuperação também com o rastro desligado. Corrija proporções sem redimensionar Miguel. Verifique o alcance e as colisões após cada ajuste.
+
 ## 2. Escolha o esforço proporcional
 
 | Trabalho | Primeira ação | Quando ampliar |

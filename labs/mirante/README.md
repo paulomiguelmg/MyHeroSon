@@ -22,6 +22,8 @@ O laboratório tem duas cenas jogáveis no Godot 4.8. Abra [ZaneLab/project.godo
 
 Aproxime-se do drone e toque **K** três vezes, um toque a cada quarto de segundo. Cada golpe aceita um comando antecipado para o próximo. O corte descendente e o corte ascendente tiram um ponto cada. A estocada final tira três. O drone tem três pontos e reaparece após a destruição. O contador registra acertos, inclusive do canhão. O indicador azul sob o nome mostra a recarga do dash.
 
+Aperte **V** para ver a pega do sabre. A guarda e o pomo ficam junto à mão. Nos dois primeiros golpes, o rastro segue o arco da lâmina. Na estocada, duas linhas convergem na ponta. Apenas a lâmina causa dano.
+
 ## Corrida e propulsão
 
 Use **A** ou **D** para correr e **V** no Mirante para ver de perto. A cada apoio, o quadril absorve o peso e o peito se inclina logo depois. Quando o pé empurra o chão, o tronco volta a subir. Os ombros giram no sentido oposto ao quadril e o pescoço compensa parte da inclinação. O ciclo acompanha a distância percorrida.
@@ -47,7 +49,7 @@ A [prancha de três poses](sources/Miguel-referencia.png) orienta o Miguel. Os [
 - `ZaneLab/motion.gd` anima o corpo, incluindo apoio das botas, transferência de peso, passada, troca de direção, salto e dash.
 - `ZaneLab/jatos.gd` calcula o ponto de exaustão de cada bota a partir da pose do tornozelo. `jatos.gdshader` desenha o núcleo e a cauda do jato.
 - `ZaneLab/combo.gd` controla a sequência, a janela de comando, a pausa de impacto e os passos do ataque.
-- `ZaneLab/gear.gd` prende o cabo na mão, estende a lâmina a partir do emissor e desenha o rastro. A colisão mede a distância do alvo ao segmento da lâmina no plano de jogo.
+- `ZaneLab/gear.gd` prende o cabo na mão, estende a lâmina a partir do emissor e usa `rastro.gdshader` para desenhar o caminho do gume. A colisão mede a distância do alvo ao segmento da lâmina no plano de jogo.
 - `ZaneLab/rua.gd`, `avenida.gd` e `patrulha.gd` implementam a tela, a cenografia e o soldado.
 - `sources/sculpt.py` reconstrói os pesos da malha original do pacote de produção com Python e NumPy. Execute `python sculpt.py tripo.glb candidato.glb` somente para reconstruir o GLB.
 
@@ -67,6 +69,8 @@ godot --headless --path ZaneLab --fixed-fps 60 --script ../sources/verificar_das
 Para inspecionar os movimentos com controles programados, execute uma demonstração por vez.
 
 ```sh
+godot --path ZaneLab --fixed-fps 60 --script ../sources/percurso_sabre.gd
+godot --path ZaneLab --fixed-fps 60 --script ../sources/percurso_sabre.gd -- esquerda sem_rastro
 godot --path ZaneLab --fixed-fps 60 --script ../sources/percurso_corrida.gd
 godot --path ZaneLab --fixed-fps 60 --script ../sources/percurso_dash.gd
 godot --path ZaneLab --fixed-fps 60 -- treino close
