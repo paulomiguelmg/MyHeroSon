@@ -11,3 +11,17 @@ A prancha Miguel-referencia.png, com Miguel em repouso, com canhão e com espada
 - Revisar as três poses de perfil e nas duas direções. Repetir a conferência em movimento com efeitos ligados e desligados.
 
 Esta referência se aplica ao trabalho futuro de identidade. O vídeo de referência externa serve para estudar ritmo, luz e clareza durante a ação.
+
+## Produção de Miguel V2 no Mirante
+
+A [prancha original](Miguel-referencia.png) orientou as [quatro vistas da Forma Base](Miguel-vistas.png). Seedream 5.5 gerou essas vistas no Higgsfield, com braços afastados e mãos livres. Tripo H3.1 recebeu frente, perfil esquerdo, costas e perfil direito para construir a malha.
+
+O esqueleto e os pesos foram feitos sob medida para a proporção infantil. A versão editável do Blender contém a malha em repouso. O jogo controla as articulações e os acessórios em tempo real no Godot.
+
+## Revisão com o proprietário
+
+1. Deixar Miguel respirar e verificar se o queixo se mantém próximo da gola.
+2. Correr, inverter a direção, pular e pousar. Observar o contato das botas e a oposição dos ombros ao quadril.
+3. Usar o dash no solo e no ar. Ver se a cabeça acompanha o tronco sem oscilar.
+4. Com a câmera próxima, atirar e estocar para os dois lados. Verificar se a luva se recolhe sob o canhão e se a lâmina acompanha a manopla.
+5. Conferir a silhueta na câmera ampla e medir o desempenho no PC. A construção da próxima sala depende da aprovação deste teste.

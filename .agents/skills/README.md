@@ -1,6 +1,6 @@
 # Skills para o MyHeroSon
 
-O Codex encontra estas skills no checkout do projeto. A seleção inclui Godot, GDScript, 2D, animação, áudio, física, menus, controles, sensação de jogo, testes e exportação.
+O Codex encontra estas skills no checkout do projeto. A seleção inclui Godot, GDScript, 2D, 3D, animação, áudio, física, menus, controles, sensação de jogo, testes e exportação.
 
 Siga as decisões de `CLAUDE.md`, `design/GAME_BRIEF.md` e `ROADMAP.md` para o MyHeroSon. Use o Godot 4.8 estável com GDScript e o renderizador Compatibility. Antes de chamar a alteração de pronta, rode `godot --headless --path my-hero-son --import` e `bash tools/run_tests.sh`. Para arte, animação e áudio, também confira o resultado em execução no jogo.
 

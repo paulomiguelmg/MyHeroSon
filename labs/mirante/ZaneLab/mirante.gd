@@ -8,18 +8,20 @@ const METAL = preload("res://metal.gdshader")
 var cam = Camera3D.new()
 var player = Node3D.new()
 var rig = MODEL.instantiate()
-var pieces = {}
+var animator = preload("res://motion.gd").new()
+var gear = preload("res://gear.gd").new()
+var blade = gear.blade
 var flash = OmniLight3D.new()
 var bg = Sprite3D.new()
 var clock = 0.0
-var phase = 0.0
-var move = 0.0
 var facing = 1
 var air = 0.0
 var speed_y = 0.0
 var dash = 0.0
 var attack = 0.0
 var shot = 0.0
+var tap = false
+var queued_shot = false
 var armed = 0.0
 var close = false
 var wide = false
@@ -47,11 +49,14 @@ func _ready():
 	player.add_child(rig)
 	var mat=ShaderMaterial.new()
 	mat.shader=METAL
-	for m in rig.get_children():
-		if m is MeshInstance3D:
-			pieces[m.name]=m
-			m.material_override=mat
-			m.lod_bias=10
+	var skin=rig.get_node("Skeleton3D")
+	var body=skin.get_node("Corpo")
+	var source=body.get_active_material(0)
+	mat.set_shader_parameter("pigment", source.albedo_texture)
+	mat.set_shader_parameter("orm", source.metallic_texture)
+	body.material_override=mat
+	body.layers=2
+	player.add_child(gear)
 	add_child(flash)
 	flash.light_color=Color("ff2145")
 	flash.omni_range=2.4
@@ -60,7 +65,7 @@ func _ready():
 	close=args.has("close")
 	wide=args.has("wide")
 	setup_stage()
-	animate(0)
+	animator.bind(skin,self,gear)
 	camera(0)
 
 func camera(dt):
@@ -74,72 +79,6 @@ func camera(dt):
 	cam.position=center+Vector3(0,zoom_distance*.106,zoom_distance)
 	cam.look_at(center)
 
-func put(part,at,rz=0.,ry=0.,rx=0.):
-	var mesh=pieces[part]
-	mesh.transform=Transform3D(Basis(FRONT,rz)*Basis(UP,ry)*Basis(RIGHT,rx),at)
-	return mesh
-
-func animate(dt):
-	var swing=sin(phase)
-	var flight=clampf(air*5.,0.,1.)
-	var turbo=smoothstep(0.,.07,dash)*(1.-smoothstep(.165,.226,dash))
-	var aim=smoothstep(0.,.13,armed)
-	var jab=smoothstep(.0,.20,attack)*(1.-smoothstep(.34,.43,attack))
-	var action=max(aim,jab)
-	var breathe=.011*sin(clock*3.8)*(1.-move)
-	var h=.864+breathe+move*(.036*cos(phase*2)-.063)-turbo*.24-.113*jab
-	var lean=-.065-move*.245-turbo*.58-.24*jab
-	var hip=UP*h
-	var yaw=lerp(.65+.19*swing*move,1.41,action)
-	var torso=put("Torso",hip,lean,yaw)
-	var neck=torso.transform*Vector3(0,.49,0)
-	put("Head",neck+Vector3(.027+turbo*.12,.37-turbo*.082,.014),-.015-turbo*.14,.874+turbo*.16).scale=Vector3.ONE*1.165
-	for s in [-1,1]:
-		var key="Near" if s==-1 else "Far"
-		var foot=Vector2(.299*s,.106)
-		var wave=sin(phase+(PI if s<0 else 0.))
-		var lift=maxf(0,cos(phase+(PI if s<0 else 0.)))
-		foot=foot.lerp(Vector2(wave*.435,.106+lift*.325),move)
-		foot=foot.lerp(Vector2(.32,.39) if s<0 else Vector2(-.50,.244),flight)
-		foot=foot.lerp(Vector2(-.649,.112) if s<0 else Vector2(.32,.11),turbo)
-		foot=foot.lerp(Vector2(-.566,.108) if s<0 else Vector2(.489,.108),jab)
-		var top=hip+Vector3(.076*s,0,-.124*s)
-		var dir=foot-Vector2(top.x,h)
-		var half=acos(clampf(dir.length()/.82,0.,1.))
-		var theta=dir.angle()+PI/2
-		var leg=put(key+"Thigh",top,theta+half,1.39)
-		var knee=leg.transform*Vector3(0,-.41,0)
-		var shin=put(key+"Shin",knee,theta-half,1.4)
-		put(key+"Foot",shin.transform*Vector3(0,-.41,0),-.46*move*lift-.3*flight,1.24)
-		var base=torso.transform*Vector3(.259*s,.402,0)
-		var a=lerp(-.28+.27*s,-.48-s*1.04*swing,move)
-		var b=a+lerp(.49,1.48,move)
-		a=lerp(a,-1.15*s-.25,flight)
-		b=lerp(b,a+1.25,flight)
-		a=lerp(a,-1.54 if s<0 else .22,turbo)
-		b=lerp(b,-1.39 if s<0 else 1.92,turbo)
-		a=lerp(a,PI/2 if s<0 else -1.14,action)
-		b=lerp(b,PI/2 if s<0 else -.32,action)
-		if s<0:
-			base.x-=shot*.29
-			base.y-=.052*action
-		else:
-			a=lerp(a,-1.30,action)
-			b=lerp(b,-.86,action)
-		var arm=put(key+"Arm",base,a,1.54)
-		var elbow=arm.transform*Vector3(0,-.289,0)
-		var fore=put(key+"Fore",elbow,b,1.54)
-		var wrist=fore.transform*Vector3(0,-.285,0)
-		var fist=put(key+"Hand",wrist,b,1.54)
-		if s<0:
-			var gun=put("Buster",wrist,b,1.54)
-			gun.visible=aim>.05
-			fist.visible=not gun.visible
-			gun.scale=Vector3.ONE*max(.05,aim)
-			weapon(wrist,b,jab)
-	rig.scale=Vector3(facing,1,1)
-
-var blade = Node3D.new()
 var barrel = Vector3.ZERO
 var shadow = MeshInstance3D.new()
 var drone = Node3D.new()
@@ -156,14 +95,6 @@ var attack_done = false
 var hud = preload("res://hud.gd").new()
 var materials = {}
 var counts = {"turn":0,"ground":0,"air":0,"jump":0,"shot":0,"blade":0}
-
-func weapon(wrist,b,jab):
-	var axis=Vector3(sin(b),-cos(b),0)
-	barrel=player.position+(wrist+axis*.32)*Vector3(facing,1,1)
-	blade.visible=jab>.03
-	blade.position=wrist-axis*.145+Vector3(cos(b),sin(b),0)*.102+FRONT*.063
-	blade.rotation.z=b-PI/2
-	blade.scale=Vector3(maxf(.01,jab),maxf(.01,jab),1)
 
 func material(color,lit):
 	var id=color+str(lit)
@@ -224,7 +155,6 @@ func setup_stage():
 	sun.light_color=Color("cae8ff")
 	sun.light_energy=1.26
 	sun.light_cull_mask=1
-	for m in pieces.values(): m.layers=2
 	flash.light_cull_mask=3
 	var stage=Node3D.new()
 	add_child(stage)
@@ -307,10 +237,6 @@ func setup_stage():
 	var mat=ShaderMaterial.new()
 	mat.shader=preload("res://shadow.gdshader")
 	shadow.material_override=mat
-	rig.add_child(blade)
-	orb(blade,Vector3(.76,0,0),1.64,.127,.125,"ff1038")
-	orb(blade,Vector3(.765,0,.043),1.58,.059,.072,"fff5cc")
-	glow(blade,Vector3(.758,0,.12),2.38,"ff0824").scale.y=.32
 	add_child(drone)
 	drone.add_child(engine)
 	for s in [-1,1]:
@@ -344,6 +270,7 @@ func _input(event):
 			KEY_Z,KEY_SPACE,KEY_UP: jump()
 			KEY_X,KEY_SHIFT: boost()
 			KEY_K: strike()
+			KEY_J: tap = true
 			KEY_H: hud.visible=not hud.visible
 
 func jump():
@@ -403,6 +330,15 @@ func contact(damage):
 		drone.hide()
 		burst(drone.position,Color("fff7d3"),27)
 
+func landing():
+	for s in [-1,1]:
+		var dust=glow(self,player.position+Vector3(.12*s,.082,0),.94,"728eb5")
+		dust.scale=Vector3(1.,.23,1.)
+		var tween=dust.create_tween()
+		tween.tween_property(dust,"position:x",player.position.x+.86*s,.235).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.parallel().tween_property(dust,"scale",Vector3(.25,.01,1.),.24)
+		tween.tween_callback(dust.queue_free)
+
 func update_fx(dt):
 	if cooldown>0:
 		cooldown-=dt
@@ -436,12 +372,12 @@ func update_fx(dt):
 		if row[2]<0:
 			row[0].queue_free()
 			sparks.erase(row)
-	flash.position=barrel+Vector3(0,0,.39)
+	flash.position=(gear.edge if blade.visible else barrel)+Vector3(0,0,.39)
 	flash.light_energy=max(shot*19.,2.3 if blade.visible else 0.)
 	shadow.position=Vector3(player.position.x,.015,0)
 	shadow.scale=Vector3(.85+air*.16,1,.51+air*.09)
 	if dash>.02 and frame%2==0:
-		var obj=glow(self,player.position+Vector3(-.48*facing,.87,-.2),2.5,"ff2540")
+		var obj=glow(self,player.position+Vector3(-.48*facing,.72,-.2),2.5,"ff2540")
 		obj.scale.y=.47
 		var tween=obj.create_tween()
 		tween.tween_property(obj,"scale",Vector3(.1,.01,.1),.17)
@@ -451,7 +387,8 @@ func _physics_process(dt):
 	clock+=dt
 	frame+=1
 	var direction=int(Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A))
-	var shoot=Input.is_key_pressed(KEY_J)
+	var shoot=tap or Input.is_key_pressed(KEY_J)
+	tap=false
 	if args.has("demo"):
 		direction=int(frame>=35 and frame<61)-int((frame>=203 and frame<244) or (frame>=299 and frame<327))
 		if frame==59: jump()
@@ -480,6 +417,8 @@ func _physics_process(dt):
 	if dash>0: direction=facing
 	if attack>0: direction=0
 	var vel=direction*(12.9 if dash>0 else 4.18)
+	var previous_x = player.position.x
+	var previous_air = air
 	player.position.x=clampf(player.position.x+dt*vel,-8.8,8.8)
 	if dash<=0:
 		speed_y-=dt*23.
@@ -488,16 +427,27 @@ func _physics_process(dt):
 			speed_y=0
 			dash_air=true
 	player.position.y=air
-	move=move_toward(move,abs(direction),dt*10)
-	phase+=dt*12.44*move
 	armed=maxf(0.,armed-dt)
 	var trigger=shoot and attack<=0 and dash<=0 and shot==0
-	if trigger: armed=.38
-	animate(dt)
-	if trigger: fire()
+	if trigger:
+		armed=.38
+		queued_shot=true
+	if attack>0 or dash>0: queued_shot=false
+	animator.advance(dt,player.position.x-previous_x)
+	barrel=gear.muzzle
+	if queued_shot and animator.aim>.99 and absf(animator.look-facing)<.01:
+		queued_shot=false
+		fire()
+	if previous_air>0 and air==0: landing()
 	update_fx(dt)
 	camera(dt)
+	if args.has("study") and frame in [20,42,50,72,84,112,126,167,219,232,269,275,280,320,352,434]:
+		capture(frame)
 	if args.has("snap") and frame==6:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("user://mirante.png")
 		get_tree().quit()
+
+func capture(index):
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("user://mirante_%03d.png"%index)
