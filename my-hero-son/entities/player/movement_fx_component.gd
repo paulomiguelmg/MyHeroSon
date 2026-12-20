@@ -40,13 +40,33 @@ const TRAIL_STATES: Array[StringName] = [PlayerState.DASH, PlayerState.SWOOP]
 var player: Player
 var sprite: AnimatedSprite2D
 
+var _contact_width := 0.0
 var _last_state: StringName = &""
 var _last_facing: int = 1
 var _spark_timer: float = 0.0
 var _afterimage_timer: float = 0.0
 
 
+func _ready() -> void:
+	show_behind_parent = true
+
+
+func _draw() -> void:
+	if _contact_width <= 0.0:
+		return
+	# Sombra de contato estreita, sem projetar sombra no vazio durante o salto.
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(_contact_width, 2.5))
+	draw_circle(Vector2.ZERO, 1.0, Color(.02,.025,.09,.32))
+	draw_circle(Vector2.ZERO, .68, Color(.02,.025,.09,.45))
+
+
 func physics_update(delta: float) -> void:
+	var width := 0.0
+	if enabled and player and sprite.visible and player.form.id == &"base" and player.is_on_floor():
+		width = 22.0 if player.is_dashing() else 16.0
+	if width != _contact_width:
+		_contact_width = width
+		queue_redraw()
 	if not enabled or player == null:
 		return
 	var state: StringName = player.get_state_name()
@@ -107,6 +127,10 @@ func _update_trail(state: StringName, delta: float) -> void:
 		return
 	_afterimage_timer = afterimage_interval
 	var afterimage: Afterimage = AFTERIMAGE_SCRIPT.new() as Afterimage
+	if player.form.id == &"base":
+		# Não duplicar o brilho das duas turbinas ao longo de todo o rastro.
+		afterimage.start_alpha = .27
+		afterimage.lifetime = .13
 	afterimage.setup(sprite, player.form.trail_color)
 	_add_to_world(afterimage, sprite.global_position, true)
 

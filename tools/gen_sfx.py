@@ -667,6 +667,22 @@ def aurora_hum(rng):
     return make_loop(lambda d: aurora_field(rng, np.arange(n_of(d))/SR, 1.), .6)
 
 
+def aurora_jet(rng):
+    """Ignição curta, fluxo de ar e ressonância da turbina da Forma Base."""
+    d = .45
+    t = np.arange(n_of(d)) / SR
+    pressure = (1-np.exp(-t/.012))*np.exp(-t/.19)
+    release = np.clip((d-t)/.16, 0., 1.)
+    blast = (.28*aurora_band(rng, d, 310, .95)
+             + .14*aurora_band(rng, d, 1250, 1.3)
+             + .07*aurora_band(rng, d, 4700, .8))
+    whine = 510 + 1140*np.exp(-t/.06) + 74*np.sin(11*t)
+    rotor = osc(whine, kind='sine') + .26*osc(whine*1.51, kind='sine')
+    body = osc(90+152*np.exp(-t/.055), kind='sine')
+    air = aurora_band(rng, d, 2400, .85) * np.exp(-((t-.123)/.10)**2)
+    return release*np.tanh((blast*.76+.22*rotor+.34*body)*pressure + .055*air)
+
+
 def aurora_cut(rng, duration, peak, width, weight):
     """Aproximação e afastamento da lâmina em torno do instante de corte."""
     t = np.arange(n_of(duration)) / SR
@@ -1047,16 +1063,18 @@ RECIPES = {
 AURORA = {
     'aurora_cut': (lambda rng: aurora_cut(rng, .260, .070, .084, .92), 71, dict(volume_db=-6., max_voices=2)),
     'aurora_rise': (lambda rng: aurora_cut(rng, .221, .069, .081, .83), 72, dict(volume_db=-6., max_voices=2)),
-    'aurora_finish': (lambda rng: aurora_cut(rng, .318, .108, .106, 1.19), 73, dict(volume_db=-5., max_voices=2)),
+    'aurora_finish': (lambda rng: aurora_cut(rng, .318, .078, .106, 1.19), 73, dict(volume_db=-5., max_voices=2)),
     'aurora_on': (lambda rng: aurora_switch(rng, True), 75, dict(volume_db=-12., max_voices=1)),
     'aurora_off': (lambda rng: aurora_switch(rng, False), 76, dict(volume_db=-11., max_voices=1)),
     'aurora_hum': (aurora_hum, 77, dict(volume_db=-17., max_voices=1, loop=True, pitch_jitter=0.)),
     'aurora_hit': (aurora_hit, 74, dict(volume_db=-6., max_voices=3)),
+    'aurora_jet': (aurora_jet, 78, dict(volume_db=-5., max_voices=2, pitch_jitter=.02)),
 }
 RECIPES.update(AURORA)
 
 ## O que cada som é (vai para a lista da prévia).
 DESCRIPTIONS = {
+    'aurora_jet': 'turbinas das botas do Miguel na Forma Base',
     'aurora_cut': 'sabre do Miguel: corte frontal',
     'aurora_rise': 'sabre do Miguel: retorno ascendente',
     'aurora_finish': 'sabre do Miguel: finalização',

@@ -43,6 +43,16 @@ func _ready() -> void:
 	add_child(_player)
 	await _frames(10)
 	await _run()
+	# A última queda ainda está tocando ao terminar a suíte. Deixe o mixer
+	# liberar as vozes antes de encerrar a árvore.
+	_player.queue_free()
+	for voice in Audio.get_children():
+		if voice is AudioStreamPlayer or voice is AudioStreamPlayer2D:
+			voice.stop()
+	# O mixer usa tempo real mesmo com --fixed-fps.
+	await get_tree().process_frame
+	OS.delay_msec(150)
+	await get_tree().process_frame
 	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
 	get_tree().quit(1 if _failures > 0 else 0)
 

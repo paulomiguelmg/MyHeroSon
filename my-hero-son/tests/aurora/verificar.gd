@@ -23,6 +23,10 @@ func check_room() -> void:
 		for i in frames.get_frame_count(anim):
 			assert(frames.get_frame_texture(anim,i).get_size() == Vector2(192,192))
 	assert(frames.get_frame_count("run")==16 and frames.get_frame_count("shoot_run")==16)
+	assert(frames.get_frame_count("dash") == 27)
+	assert(frames.get_frame_count("slash_air") == 22)
+	assert(is_equal_approx(27.0 / frames.get_animation_speed("dash"), base.dash_duration))
+	assert(is_equal_approx(22.0 / frames.get_animation_speed("slash_air"), hero.get_node("Melee").air_attack.duration))
 	for i in 3:
 		var hit: MeleeAttackData = hero.form.melee_combo[i]
 		assert(hit.swing_sound == [&"aurora_cut",&"aurora_rise",&"aurora_finish"][i])

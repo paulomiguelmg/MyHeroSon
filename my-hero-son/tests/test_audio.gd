@@ -16,7 +16,7 @@ const ROOM_SCENE: PackedScene = preload("res://levels/rooms/room_city_01.tscn")
 const TEST_SETTINGS_PATH: String = "user://test_audio_settings.cfg"
 ## Sons que o jogo precisa ter (o pedido do dono).
 const REQUIRED_SOUNDS: Array[StringName] = [
-	&"jump", &"land", &"land_heavy", &"dash", &"wall_slide", &"wall_jump", &"hurt", &"death",
+	&"jump", &"land", &"land_heavy", &"dash", &"aurora_jet", &"wall_slide", &"wall_jump", &"hurt", &"death",
 	&"shoot_small", &"shoot_medium", &"shoot_large", &"charge_loop", &"charge_level1",
 	&"charge_level2", &"slash", &"slash_hit", &"aurora_on", &"aurora_off", &"aurora_hum", &"punch", &"punch_hit", &"slam", &"form_change",
 	&"form_denied", &"footstep_1", &"footstep_2",

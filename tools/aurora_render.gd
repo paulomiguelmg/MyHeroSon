@@ -1,7 +1,7 @@
 extends SceneTree
 var v=SubViewport.new()
 var m
-var poses={"idle":18,"run":16,"jump":7,"fall":7,"dash":12,"shoot":3,"shoot_run":16,"shoot_air":3,"slash_1":24,"slash_2":22,"slash_3":24,"slash_air":14,"hurt":4,"wall_slide":2,"wall_jump":5,"shoot_wall":3}
+var poses={"idle":18,"run":16,"jump":7,"fall":7,"dash":27,"shoot":3,"shoot_run":16,"shoot_air":3,"slash_1":24,"slash_2":22,"slash_3":24,"slash_air":22,"hurt":4,"wall_slide":2,"wall_jump":5,"shoot_wall":3}
 func _initialize(): call_deferred("run")
 func run():
 	# Executar no Mirante 4cc5333 com uma pasta de saída absoluta e vazia.
@@ -29,11 +29,7 @@ func run():
 		for child in m.get_children():
 			if child!=m.player and child!=m.cam and child is Node3D: child.hide()
 		m.hud.hide()
-		for nozzle in m.jets.nozzles.values():
-			var mat=nozzle.get_child(0).material_override
-			var shader=mat.shader.duplicate()
-			shader.code=shader.code.replace("blend_add","blend_mix").replace("sqrt(power);","sqrt(power)*smoothstep(.03,.46,c.b);")
-			mat.shader=shader
+		m.jets.hide()
 		m.bg.hide()
 		m.player.position=Vector3.ZERO
 		m.cam.projection=Camera3D.PROJECTION_ORTHOGONAL
@@ -70,7 +66,10 @@ func run():
 			if jog: m.animator.step=t-.07/2.4
 			if anim=="dash":
 				m.dash=.3
-				dt=.217/n
+				# Acelera a entrada e reserva seis poses para frear.
+				var phase: float = float(i) / (n-1)
+				m.animator.was_dash=true
+				m.animator.dash_time=.217*(phase+.22*phase*phase)-dt
 			if anim in ["jump","wall_jump","fall","shoot_air","wall_slide","shoot_wall"]:
 				m.air=1.
 				m.speed_y=9.*(1.-t) if anim.contains("jump") else -9.*(.25+.75*t)
@@ -95,16 +94,7 @@ func run():
 					m.animator.fly=1.
 					c.elapsed=.20
 					c._sample()
-					c.reach=.50*sin(PI*t)*smoothstep(1.,3.,i)*(1.-smoothstep(9.,12.,i))
-					c.upper=.76
-					c.bend=.92
-					c.angle=.53
-					c.shift=0.
-					c.lean=.28
-					c.trailing=-.7
-					m.player.rotation.z=-TAU*smoothstep(0.,.95,t)
-					var center=Vector3(0,1.08,0)
-					m.player.position=center-m.player.basis*center
+					_spin(c,i)
 			m.animator.advance(dt,.07 if jog else 0.)
 			if anim in ["slash_1","slash_2","slash_3"]:
 				_arc(m.combo.stage,i,support)
@@ -114,7 +104,10 @@ func run():
 				assert(tip.y>0., "Ponta abaixo do chão em %s/%d" % [anim,i])
 				if m.combo.reach>.999:
 					assert(absf(tip.distance_to(m.gear.hilt.position)-1.884)<.001)
-			m.jets.follow(m.animator)
+			if anim=="dash":
+				_flight()
+			elif anim=="slash_air":
+				_tuck(i)
 			if not support_glove.is_empty():
 				# Falanges da luva de apoio. O cabo mantém as medidas originais.
 				for pad in support_glove:
@@ -129,7 +122,11 @@ func run():
 			for y in range(box.position.y,box.end.y):
 				for x in range(box.position.x,box.end.x):
 					var p=im.get_pixel(x,y)
-					if p.a>.45:
+					# Um rastro translúcido não recebe a borda escura da armadura.
+					if anim.begins_with("slash_") and p.a>.04 and p.a<.99 and p.b>=p.a*.91 and p.g>=p.a*.60:
+						# A captura tem RGB pré-multiplicado. PNG usa alfa direto.
+						p=Color(p.r/p.a,p.g/p.a,p.b/p.a,p.a)
+					elif p.a>.45:
 						p.a=1.
 						p.r=snappedf(p.r*1.09,.065)
 						p.g=snappedf(p.g*1.08,.065)
@@ -138,6 +135,12 @@ func run():
 						p=Color("101026")
 					elif p.a<.09: continue
 					sheet.set_pixel(192*i+x,y,p)
+			if anim.begins_with("slash_") and m.gear.blade.visible:
+				_spill(sheet,i)
+			if anim=="dash":
+				_exhaust(sheet,i)
+			elif anim=="slash_air":
+				_spin_trail(sheet,i)
 		print(anim," ",sheet.get_used_rect())
 		sheet.save_png(output+anim+".png")
 		m.queue_free()
@@ -150,9 +153,9 @@ const RADII := Vector2(2.06, 1.45)
 
 func _phase(stage: int, f: float) -> float:
 	match stage:
-		1: return lerpf(1.36,-2.56,smoothstep(3.,15.,f))
+		1: return lerpf(1.36,-2.56,smoothstep(3.5,13.5,f))
 		2: return lerpf(-2.56,1.36,smoothstep(-1.,10.,f))
-		_: return lerpf(1.36,-2.56,smoothstep(0.,17.,f))
+		_: return lerpf(1.36,-2.56,smoothstep(.5,15.,f))
 
 func _rim(angle: float) -> Vector2:
 	return CENTER + RADII * Vector2.from_angle(angle)
@@ -202,7 +205,7 @@ func _arc(stage: int, f: float, support: float):
 	var old := _phase(stage,f-6.5)
 	var speed := absf(_phase(stage,f+.5)-_phase(stage,f-.5))
 	var opacity := smoothstep(.04,.25,speed)*smoothstep(.16,.96,absf(angle-old))
-	opacity *= smoothstep(-1.8,-.9,angle)
+	opacity *= smoothstep(-2.44,-1.36,angle)
 	if opacity<=0.: return
 	# A ponta penetra no crescente. A borda externa continua um pouco
 	# além da lâmina, sem uma emenda reta entre a ponta e o rastro.
@@ -437,3 +440,127 @@ func _detail_grip(im: Image):
 			if v_row<0 or v_row>=GRASP.size() or u<0 or u>=GRASP[v_row].length(): continue
 			var ink: String = GRASP[v_row][u]
 			if ink!=" ": im.set_pixelv(at,Color(INK[ink]))
+
+# Cinemática de dois ossos. Mantém os comprimentos do GLB durante a flexão.
+func _knee(side: String, ankle: Vector3, pitch: float, mix: float):
+	var a = m.animator
+	var hip: Vector3 = a.poses[side+"Thigh"].origin
+	var foot: Transform3D = a.poses[side+"Foot"]
+	var delta := foot.origin.lerp(hip+ankle,mix)-hip
+	var thigh: Vector3 = a.rest[side+"Shin"]-a.rest[side+"Thigh"]
+	var shin: Vector3 = a.rest[side+"Foot"]-a.rest[side+"Shin"]
+	var d := clampf(delta.length(),.1,thigh.length()+shin.length()-.0001)
+	var axis := delta.normalized()
+	var along := (d*d+thigh.length_squared()-shin.length_squared())/(2.*d)
+	var bend := Vector3.BACK.cross(axis).normalized()
+	var knee := axis*along+bend*sqrt(maxf(0.,thigh.length_squared()-along*along))
+	var forward := Basis(Vector3.UP,1.42)
+	for bone in ["Thigh","Shin"]:
+		var rest := thigh if bone=="Thigh" else shin
+		var goal := knee if bone=="Thigh" else axis*d-knee
+		var rot := Basis(Quaternion(forward*rest.normalized(),goal.normalized()))*forward
+		a._pose(side+bone,rot)
+	a._pose(side+"Foot",foot.basis.slerp(Basis(Vector3.BACK,pitch)*forward,mix))
+
+func _flight():
+	var a=m.animator
+	var power: float = smoothstep(.05,.9,a.rush)
+	if power<=0.: return
+	_knee("L",Vector3(-.612,.11+.05*a.banking,-.04),-1.56,power)
+	_knee("R",Vector3(.27,-.432-.03*a.banking,.14),-1.09,power)
+
+# A luz se mistura atrás do contorno, já na resolução da arte.
+func _energy(sheet: Image, frame: int, at: Vector2i, color: Color):
+	if at.x<0 or at.x>=192 or at.y<0 or at.y>=192 or color.a<.018: return
+	var x := frame*192+at.x
+	var old := sheet.get_pixel(x,at.y)
+	sheet.set_pixel(x,at.y,color.blend(old))
+
+func _exhaust(sheet: Image, frame: int):
+	var power: float = smoothstep(2.,5.,frame)*(1.-smoothstep(19.,24.,frame))
+	if power<=.01: return
+	for side in ["L","R"]:
+		var foot: Transform3D=m.animator.poses[side+"Foot"]
+		var nozzle: Vector3=foot*m.jets.SOLE
+		var start := Vector2i(round(96.+27.*nozzle.x),round(128.-27.*nozzle.y))
+		var phase := frame*1.36+(PI if side=="L" else 0.)
+		var span := (52. if side=="L" else 39.)*power*(1.+.075*sin(phase))
+		for x in range(-6,64):
+			var u := maxf(0.,x/span)
+			var mid := foot.basis.y.y*minf(5.,x*.58)
+			var wave := .55*sin(12.*u-phase)*u
+			var width := (3.4+3.7*exp(-68.*pow(u-.19,2.))+.6*sin(20.*u-phase))*(1.-smoothstep(.14,1.,u))
+			for y in range(-15,16):
+				var v := absf(y-mid-wave)
+				var halo := exp(-.023*v*v-.003*x*x)
+				var hot := (1.-smoothstep(.12,.94,u))*(1.-smoothstep(width*.18,width*.75+.4,v))
+				var shell := (1.-smoothstep(width*.72,width+1.,v))*(1.-smoothstep(.67,1.,u))
+				var spark := maxf(0.,1.-absf(v-7.*(1.-u)))*smoothstep(.19,.35,u)*(1.-smoothstep(.47,.83,u))
+				# Anel de compressão e clarão na saída da sola.
+				var rim := 1.-smoothstep(.045,.27,absf(Vector2((x-6.)/3.5,v/8.2).length()-1.))
+				var flash := maxf(0.,1.-absf(x-5.-.34*v)/1.7)*(1.-smoothstep(3.,12.,v))
+				var crown := (rim*.76+flash)*power
+				var c := Color("156dff").lerp(Color("27eaff"),shell).lerp(Color("f1ffff"),hot)
+				c = c.lerp(Color("9effff"),minf(crown,1.))
+				c.a = clampf((.75*halo+shell+spark*.84+crown)*power,0.,1.)*smoothstep(-6.,0.,x)
+				_energy(sheet,frame,start+Vector2i(-x,y),c)
+
+func _spin(c, i: int):
+	var coil := smoothstep(0.,6.,i)*(1.-smoothstep(13.,21.,i))
+	c.reach=.365*smoothstep(3.,5.,i)*(1.-smoothstep(16.,19.,i))
+	c.upper=.21+.09*coil
+	c.bend=1.57-.19*coil
+	c.angle=lerpf(.94,-.17,smoothstep(1.,9.,i))+.42*smoothstep(14.,19.,i)
+	c.shift=-.06*coil
+	c.lean=.09+.31*coil
+	c.trailing=-.76
+	var t := clampf((i-1.)/19.,0.,1.)
+	m.player.rotation.z=.105*sin(PI*i/3.)*(1.-smoothstep(1.,4.,i))-TAU*(.35*t+.65*smoothstep(0.,1.,t))
+	var center=Vector3(0,1.08,0)
+	m.player.position=center-m.player.basis*center
+
+func _tuck(i: int):
+	var w := smoothstep(0.,6.,i)*(1.-smoothstep(13.,21.,i))
+	if w<=0.: return
+	_knee("R",Vector3(.086,-.25,.09),-.75,w)
+	_knee("L",Vector3(-.30,-.31,-.09),-1.04,w)
+
+func _spin_trail(sheet: Image, frame: int):
+	var strength := smoothstep(3.,7.,frame)*(1.-smoothstep(15.,18.,frame))
+	if strength<=0.: return
+	var tip: Vector3=m.gear.blade.to_global(Vector3(1.59,0,0))
+	var center := Vector2(96,99)
+	var edge := Vector2(96.+27.*tip.x,128.-27.*tip.y)-center
+	for x in range(-55,56):
+		for y in range(-55,56):
+			var p := Vector2(x,y)
+			var t := fposmod(edge.angle_to(p)*-1.+.13,TAU)/2.65
+			if t>=1.: continue
+			var radial := p.length()-edge.length()
+			var width := 9.*sin(PI*pow(t,.7))
+			var a := 1.-smoothstep(.45,1.,t)
+			var tint := Color("0cb3ff").lerp(Color("e5ffff"),1.-smoothstep(.2,.8,absf(radial+.43*width)/(width+.1)))
+			tint.a = strength*a*smoothstep(-width-3.,-width,radial)*(1.-smoothstep(.0,3.,radial))
+			_energy(sheet,frame,Vector2i(center+p),tint)
+
+# Luz refletida na luva e nas placas próximas. Sem luzes dinâmicas no jogo.
+func _spill(sheet: Image, frame: int):
+	var blade: Node3D = m.gear.blade
+	var a: Vector2 = m.cam.unproject_position(blade.global_position)*.5
+	var b: Vector2 = m.cam.unproject_position(blade.to_global(Vector3(1.59,0,0)))*.5
+	var power := smoothstep(2.,18.,a.distance_to(b))
+	for y in range(maxi(0,int(minf(a.y,b.y))-20),mini(192,int(maxf(a.y,b.y))+21)):
+		for x in range(maxi(0,int(minf(a.x,b.x))-20),mini(192,int(maxf(a.x,b.x))+21)):
+			var point := Vector2(x,y)
+			var near := Geometry2D.get_closest_point_to_segment(point,a,b)
+			var d := point.distance_squared_to(near)
+			var intensity := power*(.36*exp(-d/45.)+.16*exp(-d/165.))
+			if intensity<.015: continue
+			var px := x+frame*192
+			var c := sheet.get_pixel(px,y)
+			if c.a>.85:
+				c.g+=intensity*.55
+				c.b+=intensity*.84
+				sheet.set_pixel(px,y,c)
+			else:
+				_energy(sheet,frame,Vector2i(x,y),Color(.03,.65,1.,intensity))

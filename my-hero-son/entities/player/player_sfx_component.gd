@@ -53,7 +53,8 @@ func physics_update(_delta: float) -> void:
 		return
 	var state: StringName = player.get_state_name()
 	if state != _last_state and STATE_SOUNDS.has(state):
-		Audio.play(STATE_SOUNDS[state])
+		var jet := state == PlayerState.DASH and player.form.id == &"base"
+		Audio.play(&"aurora_jet" if jet else STATE_SOUNDS[state])
 	_update_wall_loop(state)
 	_update_footsteps(state)
 	_last_state = state

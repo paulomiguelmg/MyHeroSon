@@ -6,7 +6,7 @@ A Forma Base usa os sprites do Aurora em toda a campanha. A chuva e os reflexos 
 
 ## Sabre
 
-Dê três toques em **K**. O cabo vai nas costas. Miguel o alcança antes de acender a lâmina e o guarda na recuperação. O primeiro corte baixa pela frente e termina atrás da perna. O segundo volta por baixo até a guarda alta. A mão de apoio entra no fim da subida e solta depois do impacto do terceiro corte. A animação usa 24, 22 e 24 poses, respectivamente. O teste com alvos a 31 px à frente e 18 px atrás verifica o dano acumulado de 2, 4 e 8 só à frente, nas duas orientações. O giro aéreo tem sua própria área de dano e não mudou.
+Dê três toques em **K**. O cabo vai nas costas. Miguel o alcança antes de acender a lâmina e o guarda na recuperação. O primeiro corte baixa pela frente e termina atrás da perna. O segundo volta por baixo até a guarda alta. A mão de apoio entra no fim da subida e solta depois do impacto do terceiro corte. A animação usa 24, 22 e 24 poses, respectivamente. O teste com alvos a 31 px à frente e 18 px atrás verifica o dano acumulado de 2, 4 e 8 só à frente, nas duas orientações. O giro aéreo mantém a própria área de dano.
 
 ## Origem da arte
 
@@ -39,3 +39,15 @@ godot --path my-hero-son --fixed-fps 60 --write-movie rua.avi --script res://tes
 A marca `energy_saber` nos três golpes da Base e no giro aéreo liga o som contínuo no primeiro corte. Enquanto Miguel encadeia ataques sem recolher a lâmina, o mesmo loop continua. O fim ou cancelamento do ataque desliga o loop. O som de impacto depende de contato com um alvo.
 
 Para reconstruir os sete arquivos de áudio a partir da raiz do repositório, use `python tools/gen_sfx.py aurora_on aurora_hum aurora_cut aurora_rise aurora_finish aurora_hit aurora_off`. Reimporte o projeto e execute `res://tests/aurora/verificar.tscn` para testar o combo, o golpe isolado, o giro e a troca de Forma.
+
+## Comparação de combate e propulsão
+
+Na raiz do repositório, grave a primeira rua a 60 Hz usando o mesmo percurso em cada revisão. Escolha nomes de saída diferentes.
+
+```sh
+godot --path my-hero-son --fixed-fps 60 --write-movie impulso.avi --script res://tests/aurora/impulso.gd
+```
+
+A sequência tem dash terrestre à direita, dash aéreo à esquerda, dois combos com intervalos diferentes e um giro em cada sentido. Compare os registros de posição e estado, confira a ponta do sabre perto das pernas e a saída de cada jato pela sola. O percurso não tem contato de espada com inimigos. O teste separado `verificar.tscn` cobre o dano frontal e a troca de Forma.
+
+O dash da Base tem 27 poses em 450 ms e o giro tem 22 em 367 ms. O gerador calcula a dobra dos joelhos no esqueleto e grava luz, rastro e exaustão nas folhas de sprites. O chão recebe uma sombra de contato enquanto Miguel está apoiado. Para refazer o som das botas e o terceiro corte, use `python tools/gen_sfx.py aurora_jet aurora_finish` e reimporte no Godot 4.8.
