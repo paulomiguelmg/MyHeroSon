@@ -644,40 +644,63 @@ def r_charge_level2(rng):
     return reverb(mix((ding, 1.0), (sweep_up, 0.15)), 0.12, tail=0.3)
 
 
-def aurora_cut(rng, duration, start, end, weight):
-    """Ar varrido, ressonância de plasma e um núcleo grave curto."""
+def aurora_band(rng, duration, center, q):
+    """Ruído em banda com energia uniforme entre as camadas."""
+    samples = bandpass(noise(duration, rng), center, q)
+    return samples / samples.std()
+
+
+def aurora_field(rng, t, rate):
+    """Duas frequências próximas e seus harmônicos formam o corpo da lâmina."""
+    drift = .009*np.sin(t*29) + .005*np.sin(t*53)
+    phase = np.cumsum(rate * (1 + drift)) * (2*np.pi / SR)
+    a, b = 99*phase, 121.7*phase
+    hum = (np.sin(a) + .48*np.sin(2*a+.3) + .2*np.sin(4*a) + .14*np.sin(6*a+1.3)
+           + .65*np.sin(b+.4*np.sin(a)) + .18*np.sin(3*b) + .12*np.sin(5*b)
+           + .07*np.sin(8*b))
+    grain = bandpass(rng.standard_normal(len(t)), 445, 1.25)
+    return (.31*np.tanh(hum*1.12) + .052*np.sin(3*a+.8*np.sin(2*b))
+            + .028*np.sin(6*a+.9*np.sin(2*b)) + .025*grain/grain.std())
+
+
+def aurora_hum(rng):
+    return make_loop(lambda d: aurora_field(rng, np.arange(n_of(d))/SR, 1.), .6)
+
+
+def aurora_cut(rng, duration, peak, width, weight):
+    """Aproximação e afastamento da lâmina em torno do instante de corte."""
     t = np.arange(n_of(duration)) / SR
-    u = t / duration
-    arc = np.exp(-((u - .31) / np.where(u < .31, .17, .28)) ** 2)
-    sweep_hz = start * (end / start) ** (.5 + .5 * np.tanh((u - .35) * 5))
-    air = svf(noise(duration, rng), sweep_hz, q=2.3, mode='bp')
-    edge = svf(noise(duration, rng), 2400 + 3900 * arc, q=1.1, mode='bp')
-    plasma = svf(noise(duration, rng), sweep_hz * .52, q=8., mode='bp')
-    # O emissor acende em poucos milissegundos. O campo da lâmina continua
-    # vibrando após a passagem pelo ar e se apaga antes do próximo acento.
-    ignition = (1 - np.exp(-t * 680)) * np.exp(-t * 49)
-    ignite = osc(1210 + 2180 * np.exp(-t * 90), kind='sine')
-    power = (1 - np.exp(-t * 150)) * np.exp(-2.65 * u ** 2)
-    hz = 116 + 36 * arc + .022 * sweep_hz
-    phase = np.cumsum(hz) * (2 * np.pi / SR)
-    field = np.sin(phase + (.48 + .78 * arc) * np.sin(2.03 * phase))
-    shimmer = np.sin(phase * 3.01 + .4 * np.sin(phase * 4.1))
-    body = osc(82 + weight * 86 * arc, kind='sine')
-    motion = arc * (1.2 * air + .66 * edge + 1.65 * plasma + .25 * weight * body)
-    laser = power * (.27 * field + .15 * shimmer) + .19 * ignition * ignite
-    corona = svf(noise(duration, rng), 1380 + 970 * arc, q=11., mode="bp")
-    glint = osc(970 + .18 * sweep_hz, kind="sine") * np.exp(-4 * u)
-    return np.tanh(motion + laser + .14 * glint + power * (1.25 * corona + .17 * np.sin(phase * 1.014)))
+    u = (t - peak) / width
+    arc = np.exp(-u*u) * weight
+    rate = 1 + weight*(.57*np.exp(-((u+.39)/.68)**2) - .22*np.exp(-((u-.74)/.68)**2))
+    air = (.09*aurora_band(rng, duration, 430, 1.)
+           + .038*aurora_band(rng, duration, 1600, 1.)
+           + .016*aurora_band(rng, duration, 5350, 1.4))
+    return np.tanh(1.35 * arc * (aurora_field(rng, t, rate) + air))
+
+
+def aurora_switch(rng, opening):
+    d = .22 if opening else .26
+    t = np.arange(n_of(d)) / SR
+    pulse = np.exp(-((t-.075)/.064)**2 if opening else -((t-.095)/.075)**2)
+    freq = 215 + (660 if opening else 290)*pulse
+    spark = (.13*aurora_band(rng, d, 1400, .7)
+             + .066*aurora_band(rng, d, 4900, 1.) + .19*osc(freq, kind='sine'))
+    if opening:
+        spark += .20*np.exp(-((t-.046)/.020)**2)*osc(600+2400*np.exp(-45*t), kind='sine')
+        rate = 1 + .39*pulse
+    else:
+        rate = 1 - .46*np.minimum(t/.24, 1)
+    return np.tanh(1.35*pulse*(spark + .53*aurora_field(rng, t, rate)))
 
 
 def aurora_hit(rng):
-    """Descarga curta ao tocar o alvo, sem o apito do projétil."""
-    d = .16
+    d = .19
     t = np.arange(n_of(d)) / SR
-    spark = bandpass(noise(d, rng), 3900, .74) * np.exp(-t * 66)
-    snap = bandpass(noise(d, rng), 920, .9) * np.exp(-t * 39)
-    shock = osc(106 + 197 * np.exp(-t * 103), kind='sine') * np.exp(-t * 34)
-    return np.tanh(2.6 * spark + 3.8 * snap + .83 * shock)
+    spark = bandpass(noise(d, rng), 4450, .8) * np.exp(-t*35)
+    snap = bandpass(noise(d, rng), 1470, .65) * np.exp(-t*21)
+    shock = osc(90+180*np.exp(-t*105), kind='sine') * np.exp(-t*29)
+    return np.tanh(1.35*(.82*spark + 1.44*snap + .5*shock))
 
 
 def r_slash(rng):
@@ -1022,9 +1045,12 @@ RECIPES = {
 
 # Mantém os ids da biblioteca original, inclusive a receita usada pela garra.
 AURORA = {
-    'aurora_cut': (lambda rng: aurora_cut(rng, .260, 2850, 530, 1.), 71, dict(volume_db=-6., max_voices=2)),
-    'aurora_rise': (lambda rng: aurora_cut(rng, .221, 820, 2950, .75), 72, dict(volume_db=-6., max_voices=2)),
-    'aurora_finish': (lambda rng: aurora_cut(rng, .318, 2300, 345, 1.6), 73, dict(volume_db=-5., max_voices=2)),
+    'aurora_cut': (lambda rng: aurora_cut(rng, .260, .070, .084, .92), 71, dict(volume_db=-6., max_voices=2)),
+    'aurora_rise': (lambda rng: aurora_cut(rng, .221, .069, .081, .83), 72, dict(volume_db=-6., max_voices=2)),
+    'aurora_finish': (lambda rng: aurora_cut(rng, .318, .108, .106, 1.19), 73, dict(volume_db=-5., max_voices=2)),
+    'aurora_on': (lambda rng: aurora_switch(rng, True), 75, dict(volume_db=-12., max_voices=1)),
+    'aurora_off': (lambda rng: aurora_switch(rng, False), 76, dict(volume_db=-11., max_voices=1)),
+    'aurora_hum': (aurora_hum, 77, dict(volume_db=-17., max_voices=1, loop=True, pitch_jitter=0.)),
     'aurora_hit': (aurora_hit, 74, dict(volume_db=-6., max_voices=3)),
 }
 RECIPES.update(AURORA)
@@ -1034,6 +1060,9 @@ DESCRIPTIONS = {
     'aurora_cut': 'sabre do Miguel: corte frontal',
     'aurora_rise': 'sabre do Miguel: retorno ascendente',
     'aurora_finish': 'sabre do Miguel: finalização',
+    'aurora_on': 'sabre do Miguel: ignição',
+    'aurora_off': 'sabre do Miguel: retração',
+    'aurora_hum': 'sabre do Miguel: campo contínuo',
     'aurora_hit': 'sabre do Miguel: descarga no alvo',
     'jump': 'pulo: jato hidráulico, servo e tilintar de armadura',
     'land': 'pouso leve: baque grave + poeira',

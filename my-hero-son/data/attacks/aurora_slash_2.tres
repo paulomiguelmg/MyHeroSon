@@ -16,3 +16,4 @@ combo_window = 0.22
 step_speed = 100.0
 swing_sound = &"aurora_rise"
 hit_sound = &"aurora_hit"
+energy_saber = true

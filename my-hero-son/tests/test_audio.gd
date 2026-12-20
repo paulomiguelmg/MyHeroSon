@@ -18,7 +18,7 @@ const TEST_SETTINGS_PATH: String = "user://test_audio_settings.cfg"
 const REQUIRED_SOUNDS: Array[StringName] = [
 	&"jump", &"land", &"land_heavy", &"dash", &"wall_slide", &"wall_jump", &"hurt", &"death",
 	&"shoot_small", &"shoot_medium", &"shoot_large", &"charge_loop", &"charge_level1",
-	&"charge_level2", &"slash", &"slash_hit", &"punch", &"punch_hit", &"slam", &"form_change",
+	&"charge_level2", &"slash", &"slash_hit", &"aurora_on", &"aurora_off", &"aurora_hum", &"punch", &"punch_hit", &"slam", &"form_change",
 	&"form_denied", &"footstep_1", &"footstep_2",
 	&"hit_enemy", &"shield_block", &"enemy_explode", &"enemy_shoot", &"boss_hit",
 	&"boss_explode", &"boss_warn", &"quake", &"boss_roar",
@@ -26,7 +26,7 @@ const REQUIRED_SOUNDS: Array[StringName] = [
 	&"menu_back", &"pause",
 	&"sniper_shot", &"horn_hit", &"swoop_hit",
 ]
-const LOOP_SOUNDS: Array[StringName] = [&"charge_loop", &"wall_slide"]
+const LOOP_SOUNDS: Array[StringName] = [&"charge_loop", &"wall_slide", &"aurora_hum"]
 ## Sons "de uma vez" ficam curtos (s); nenhum som passa disso.
 const MAX_LENGTH: float = 2.5
 const MIN_LENGTH: float = 0.03

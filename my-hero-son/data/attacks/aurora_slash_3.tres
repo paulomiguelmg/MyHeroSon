@@ -20,3 +20,4 @@ step_speed = 260.0
 step_time = 0.14
 swing_sound = &"aurora_finish"
 hit_sound = &"aurora_hit"
+energy_saber = true

@@ -239,6 +239,19 @@ func _begin(attack: MeleeAttackData, on_ground: bool) -> void:
 		_start_cut()
 
 
+# Os cortes encadeados passam direto para _begin, sem recolher a lâmina.
+func _set_saber(enabled: bool) -> void:
+	if enabled == Audio.is_loop_playing(&"aurora_hum", self):
+		return
+	if enabled:
+		Audio.stop(&"aurora_off")
+		Audio.play(&"aurora_on")
+		Audio.start_loop(&"aurora_hum", self)
+	else:
+		Audio.stop_loop(&"aurora_hum", self)
+		Audio.play(&"aurora_off")
+
+
 func _start_cut() -> void:
 	_cut_started = true
 	hitbox.reset_hits()
@@ -248,6 +261,7 @@ func _start_cut() -> void:
 	hitbox.active = true
 	_place_hitbox()
 	_spawn_effect()
+	_set_saber(_attack.energy_saber)
 	if _attack.swing_sound != &"":
 		Audio.play(_attack.swing_sound)
 	if _is_ground_attack and _attack.ground_wave_scene:
@@ -262,6 +276,7 @@ func _end_cut() -> void:
 func _finish_attack() -> void:
 	_end_cut()
 	var was_last: bool = not _is_ground_attack or _combo_index + 1 >= get_combo().size()
+	_set_saber(false)
 	_attack = null
 	_time = 0.0
 	if was_last:
@@ -307,6 +322,7 @@ func _cancel() -> void:
 	if _attack == null and _combo_index < 0:
 		return
 	_end_cut()
+	_set_saber(false)
 	_attack = null
 	_reset_combo()
 	cancelled.emit()

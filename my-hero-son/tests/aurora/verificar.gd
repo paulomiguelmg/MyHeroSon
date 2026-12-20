@@ -40,6 +40,9 @@ func check_room() -> void:
 	hero.hit_stop_enabled = false
 	for side in [1,-1]:
 		await _check_hits(hero,side)
+	await _check_saber(hero, forms)
+	for id in [&"aurora_on", &"aurora_off"]:
+		Audio.stop(id)
 	for attack in hero.form.melee_combo:
 		Audio.stop(attack.swing_sound)
 		Audio.stop(attack.hit_sound)
@@ -74,12 +77,38 @@ func _check_hits(hero: Player, side: int) -> void:
 		if i in [3,15,26]: Input.action_press(&"melee")
 		if i in [5,17,28]: Input.action_release(&"melee")
 		await get_tree().physics_frame
+		if i in range(11, 45):
+			assert(Audio.is_loop_playing(&"aurora_hum", hero.get_node("Melee")))
 		var damage := front.max_health - front.current_health
 		if damage and (sequence.is_empty() or sequence.back()!=damage):
 			sequence.append(damage)
 		assert(behind.current_health==behind.max_health)
 	print("Combo ",side," frente ",sequence," atrás ",behind.max_health-behind.current_health)
+	assert(not Audio.is_loop_playing(&"aurora_hum", hero.get_node("Melee")))
 	assert(sequence==[2,4,8])
 	front.get_parent().queue_free()
 	behind.get_parent().queue_free()
 	await get_tree().physics_frame
+
+func _check_saber(hero: Player, forms: FormComponent) -> void:
+	var melee: MeleeComponent = hero.get_node("Melee")
+	hero.set_facing(1)
+	for scenario in ["solo", "aéreo", "troca"]:
+		if scenario == "aéreo":
+			Input.action_press(&"jump")
+			for i in 8: await get_tree().physics_frame
+			Input.action_release(&"jump")
+			assert(not hero.is_on_floor())
+		Input.action_press(&"melee")
+		await get_tree().physics_frame
+		Input.action_release(&"melee")
+		for i in 10: await get_tree().physics_frame
+		assert(Audio.is_loop_playing(&"aurora_hum", melee))
+		if scenario == "troca":
+			assert(forms.switch_to(forms.forms[1]))
+			for i in 2: await get_tree().physics_frame
+			assert(not Audio.is_loop_playing(&"aurora_hum", melee))
+			assert(forms.switch_to(forms.forms[0]))
+		for i in 45: await get_tree().physics_frame
+		assert(not Audio.is_loop_playing(&"aurora_hum", melee))
+		print("Sabre OK: ", scenario)

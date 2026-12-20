@@ -20,3 +20,4 @@ step_speed = 0.0
 step_time = 0.0
 swing_sound = &"aurora_cut"
 hit_sound = &"aurora_hit"
+energy_saber = true

@@ -33,3 +33,9 @@ godot --headless --path my-hero-son res://tests/test_aurora_fire.tscn
 godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/incendio.gd -- --completa
 godot --path my-hero-son --fixed-fps 60 --write-movie rua.avi --script res://tests/aurora/incendio.gd
 ```
+
+## Áudio do sabre
+
+A marca `energy_saber` nos três golpes da Base e no giro aéreo liga o som contínuo no primeiro corte. Enquanto Miguel encadeia ataques sem recolher a lâmina, o mesmo loop continua. O fim ou cancelamento do ataque desliga o loop. O som de impacto depende de contato com um alvo.
+
+Para reconstruir os sete arquivos de áudio a partir da raiz do repositório, use `python tools/gen_sfx.py aurora_on aurora_hum aurora_cut aurora_rise aurora_finish aurora_hit aurora_off`. Reimporte o projeto e execute `res://tests/aurora/verificar.tscn` para testar o combo, o golpe isolado, o giro e a troca de Forma.
