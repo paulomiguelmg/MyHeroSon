@@ -22,6 +22,7 @@ const TABLET := preload("res://ui/tablet_layout.gd")
 @export var player: Player
 
 var _vertical_limits: Rect2i
+var _entry_floor_y: int
 
 
 func _enter_tree() -> void:
@@ -33,6 +34,8 @@ func _ready() -> void:
 		player = get_tree().get_first_node_in_group(Player.GROUP) as Player
 	EventBus.player_died.connect(_on_player_died)
 	if player:
+		# A referência da cena é fixa, mesmo ao entrar por uma porta em outra altura.
+		_entry_floor_y = roundi(player.global_position.y)
 		_apply_health_bonus()
 		var arrival: RoomArrival = GameState.take_arrival(scene_file_path)
 		if arrival:
@@ -42,6 +45,7 @@ func _ready() -> void:
 	_set_camera_limits(get_start_camera_limits())
 	if TABLET.enabled() and player:
 		get_viewport().size_changed.connect(_fit_height)
+		_hide_ceiling_tiles()
 
 
 ## Limites da câmera ao entrar na sala (a BossArena troca pelos da luta).
@@ -148,5 +152,21 @@ func _fit_height() -> void:
 	camera.limit_top = _vertical_limits.position.y
 	camera.limit_bottom = _vertical_limits.end.y
 	if TABLET.enabled():
-		# Em arenas baixas, deixar o espaço extra sob o piso para os controles.
-		camera.limit_bottom = maxi(camera.limit_bottom, camera.limit_top + ceili(get_viewport_rect().size.y))
+		# O espaço que não couber abaixo do piso revela a parte alta da sala.
+		var height := ceili(get_viewport_rect().size.y)
+		var surplus := maxi(0, height - _vertical_limits.size.y)
+		var space_below := camera.limit_bottom - _entry_floor_y
+		camera.limit_bottom += clampi(TABLET.FLOOR_MARGIN - space_below, 0, surplus)
+		camera.limit_top = mini(camera.limit_top, camera.limit_bottom - height)
+
+
+func _hide_ceiling_tiles() -> void:
+	# A câmera mais alta expõe a fileira de colisão acima do cenário.
+	# Recortar só a arte, sem apagar células nem alterar a física.
+	var ground := get_node_or_null("Ground") as TileMapLayer
+	if not ground or ground.material or camera_limits.size.y >= TABLET.MAX_HEIGHT:
+		return
+	var clip := ShaderMaterial.new()
+	clip.shader = preload("res://ui/tablet_ceiling.gdshader")
+	clip.set_shader_parameter(&"room_top", float(camera_limits.position.y))
+	ground.material = clip

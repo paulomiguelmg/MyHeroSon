@@ -4,6 +4,8 @@ extends RefCounted
 
 const BASE := Vector2i(640, 360)
 const MAX_HEIGHT := 512
+## Faixa para os polegares em salas mais baixas que a janela, em unidades do jogo.
+const FLOOR_MARGIN := 68
 
 
 static func _ios() -> bool:

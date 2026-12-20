@@ -1,5 +1,13 @@
 extends Room
 
+func get_start_camera_limits() -> Rect2i:
+	var limits := super.get_start_camera_limits()
+	if TABLET.enabled():
+		# O apoio mais baixo da cratera termina em y = 416, 64 px abaixo da rua.
+		limits.end.y = 416
+	return limits
+
+
 func _ready() -> void:
 	super()
 	$FarCity.repeat_size.x = 848

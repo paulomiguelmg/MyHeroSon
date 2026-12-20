@@ -37,8 +37,14 @@ func _run() -> void:
 		_check(absf(area.size.x-640.) < 1 and physical.size.distance_to(Vector2(root.size)) < 2,
 				"tela cheia %s" % resolution)
 		_check(pad.size.is_equal_approx(area.size), "HUD acompanha a janela")
+		var feet: Vector2 = street.get_node("Player").get_global_transform_with_canvas().origin
+		_check(absf(area.end.y - feet.y - 64.) <= 1., "piso da rua a 64 px da base")
+		var support: Node2D = street.get_node("Cargo720")
+		_check(support.get_global_transform_with_canvas().origin.y + 17. <= area.end.y + 1.,
+				"apoio da cratera inteiro no enquadramento")
 		for button: TouchButton in pad.get_buttons():
 			_check(area.grow(-button.hit_radius + 1).has_point(button.global_position), str(button.name))
+			_check(button.global_position.y - button.hit_radius >= feet.y, "ações abaixo da rua")
 		await _shot("rua_%d" % resolution.x)
 	# A janela pode ficar estreita no multitarefa e depois voltar à tela cheia.
 	root.size = Vector2i(700, 760)
@@ -48,6 +54,12 @@ func _run() -> void:
 	await _frames(5)
 	_check(root.get_visible_rect().size == Vector2(640, 480), "retorno a 4:3")
 	var dpad: TouchDpad = pad.get_node("Left/Dpad")
+	var form: Vector2 = pad.get_node("Right/FormNext").global_position
+	_touch(4, form, true)
+	await _frames(3)
+	_check(Input.is_action_pressed("form_next") and not dpad.is_active, "Forma separada do direcional")
+	_touch(4, form, false)
+	await _frames(3)
 	var move := dpad.get_home() + Vector2(20, 0)
 	var jump: Vector2 = pad.get_node("Right/Jump").global_position
 	var shot: Vector2 = pad.get_node("Right/Shoot").global_position
@@ -71,10 +83,15 @@ func _run() -> void:
 	_touch(3, pad.get_node("Top/Pause").global_position, false)
 	paused = false
 	await _remove(street)
+	var second := await _scene("levels/rooms/room_city_02")
+	_check(second.get_node("Player/Camera2D").limit_bottom == 368, "segunda sala sem piso adicional")
+	await _shot("segunda")
+	await _remove(second)
 	var arena := await _scene("levels/rooms/room_boss_police")
 	var camera: Camera2D = arena.get_node("Player/Camera2D")
 	_check(camera.limit_right - camera.limit_left == 640, "largura da arena da dupla")
 	_check(camera.limit_bottom - camera.limit_top >= root.get_visible_rect().size.y, "altura da arena")
+	_check(camera.limit_bottom == 248 + 68, "margem da arena da dupla")
 	await _shot("dupla")
 	await _remove(arena)
 	await _frames(60)

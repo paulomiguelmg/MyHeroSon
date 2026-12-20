@@ -226,15 +226,17 @@ func _fit_tablet() -> void:
 	# Não manter o dedo preso a uma posição antiga após redimensionar a janela.
 	release_all()
 	var safe := TABLET.safe_rect(get_viewport())
-	$Left.position = Vector2(safe.position.x, safe.end.y + 12.)
+	$Left.position = Vector2(safe.position.x - 16., safe.end.y + 20.)
 	_buttons_root.position = safe.end
 	_pause_button.position = safe.position + Vector2(40, 22)
-	# Duas fileiras mantêm os seis alvos ao alcance do polegar, abaixo da ação.
-	var rows := [[$Right/Jump, $Right/Shoot, $Right/Special],
-			[$Right/Dash, $Right/Melee, $Right/FormNext]]
-	for row in rows.size():
-		for col in rows[row].size():
-			var button: TouchButton = rows[row][col]
-			button.position = -Vector2(31 + 48 * col, 26 + 48 * row)
-			button.hit_radius = 24.
-	_dpad.scale = Vector2.ONE * .9
+	# Um arco baixo à direita mantém a área de ação livre acima dos polegares.
+	$Right/Jump.position = Vector2(-30, -29)
+	$Right/Shoot.position = Vector2(-79, -33)
+	$Right/Dash.position = Vector2(-128, -35)
+	$Right/Melee.position = Vector2(-177, -33)
+	# O especial pode ser segurado enquanto o polegar esquerdo mira.
+	$Right/Special.position = Vector2(-226, -29)
+	$Right/FormNext.global_position = Vector2(safe.position.x + 117, safe.end.y - 30)
+	for button in get_buttons():
+		button.hit_radius = 24.
+	_dpad.scale = Vector2.ONE * .8

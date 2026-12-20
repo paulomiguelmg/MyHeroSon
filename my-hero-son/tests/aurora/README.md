@@ -75,7 +75,7 @@ O dash da Base tem 27 poses em 450 ms e o giro tem 22 em 367 ms. O gerador calcu
 
 Use o tablet na horizontal. Em **Projeto > Ferramentas > Atualizar do GitHub (Dev)**, atualize e reabra o projeto. Execute com **Play** ou **Game > Start Game in New Window**. Se o iPadOS abrir uma janela pequena, maximize-a. O jogo só controla o conteúdo da janela.
 
-No iOS a área da campanha mantém 640 unidades de largura. A tela 4:3 mostra 480 de altura e as arenas baixas deixam a área extra sob o piso para os controles. A abertura ocupa a janela com recorte lateral centralizado. Em proporções fora do intervalo de 5:4 a 16:9, podem aparecer margens para manter o enquadramento. No PC a configuração padrão continua em 640 × 360 com escala inteira.
+No iOS a área da campanha mantém 640 unidades de largura. Em 4:3 a tela mostra 480 de altura. Na rua inicial, a câmera deixa 64 unidades abaixo dos pés para mostrar o apoio da cratera. Nas salas baixas, o espaço extra completa até 68 unidades sob o piso de entrada e o restante vai para cima. Os botões de ação ficam em arco à direita, com a troca de Forma junto ao direcional à esquerda. A abertura ocupa a janela com recorte lateral centralizado. Em proporções fora do intervalo de 5:4 a 16:9, podem aparecer margens para manter o enquadramento. No PC a configuração padrão continua em 640 × 360 com escala inteira.
 
 Para reproduzir o modo tablet no Godot de desktop, com saída gráfica, use os comandos abaixo na raiz do repositório.
 
