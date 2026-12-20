@@ -17,6 +17,8 @@ extends Control
 ## Mudou entre modo toque e teclado/controle (a HUD esconde o aviso de teclas).
 signal touch_mode_changed(active: bool)
 
+const TABLET := preload("res://ui/tablet_layout.gd")
+
 ## Argumento de linha de comando (depois de `--`) que força a exibição.
 const FORCE_ARG: String = "--touch-controls"
 ## Valor de eixo do controle que conta como "usou o controle".
@@ -25,7 +27,7 @@ const JOY_AXIS_WAKE: float = 0.5
 ## Força os controles visíveis (testes, `--write-movie`).
 static var force_visible: bool = false
 ## Já tocaram na tela nesta sessão (vale ao trocar de sala).
-static var _touch_mode: bool = false
+static var _touch_mode: bool = TABLET.enabled()
 
 ## Opacidade dos controles (o PNG já é semitransparente por dentro).
 @export_range(0.0, 1.0) var idle_alpha: float = 0.65
@@ -63,6 +65,10 @@ static func is_touch_mode() -> bool:
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	modulate.a = idle_alpha
+	if TABLET.enabled():
+		modulate.a = .80
+		get_viewport().size_changed.connect(_fit_tablet)
+		_fit_tablet()
 	if FORCE_ARG in OS.get_cmdline_user_args():
 		force_visible = true
 	_refresh_visibility()
@@ -214,3 +220,21 @@ func _set_touch_mode(active: bool) -> void:
 
 func _refresh_visibility() -> void:
 	visible = (force_visible or _touch_mode) and not get_tree().paused
+
+
+func _fit_tablet() -> void:
+	# Não manter o dedo preso a uma posição antiga após redimensionar a janela.
+	release_all()
+	var safe := TABLET.safe_rect(get_viewport())
+	$Left.position = Vector2(safe.position.x, safe.end.y + 12.)
+	_buttons_root.position = safe.end
+	_pause_button.position = safe.position + Vector2(40, 22)
+	# Duas fileiras mantêm os seis alvos ao alcance do polegar, abaixo da ação.
+	var rows := [[$Right/Jump, $Right/Shoot, $Right/Special],
+			[$Right/Dash, $Right/Melee, $Right/FormNext]]
+	for row in rows.size():
+		for col in rows[row].size():
+			var button: TouchButton = rows[row][col]
+			button.position = -Vector2(31 + 48 * col, 26 + 48 * row)
+			button.hit_radius = 24.
+	_dpad.scale = Vector2.ONE * .9

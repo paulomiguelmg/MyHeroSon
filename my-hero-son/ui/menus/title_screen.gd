@@ -6,6 +6,8 @@ extends Node2D
 ## leva ao último checkpoint; "Jogar" começa do zero. As duas escurecem a
 ## tela antes de abrir a sala.
 
+const TABLET := preload("res://ui/tablet_layout.gd")
+
 ## Primeira sala do jogo.
 @export_file("*.tscn") var first_scene: String = "res://levels/rooms/room_city_01.tscn"
 ## Tempo (s) do escurecer/clarear da tela.
@@ -25,9 +27,16 @@ var _leaving: bool = false
 @onready var _quit_button: Button = $UI/Menu/Quit
 
 
+func _enter_tree() -> void:
+	TABLET.configure(get_window())
+
+
 func _ready() -> void:
 	# o jogo pode ter voltado do menu de pausa: garante que nada fica pausado
 	get_tree().paused = false
+	if TABLET.enabled():
+		get_viewport().size_changed.connect(_fit_title)
+		_fit_title()
 	_continue_button.visible = GameState.has_save()
 	# no navegador não existe "sair do jogo"
 	_quit_button.visible = not OS.has_feature("web")
@@ -81,3 +90,19 @@ func _start_music() -> void:
 
 func _on_quit_pressed() -> void:
 	get_tree().quit()
+
+
+func _fit_title() -> void:
+	var area := get_viewport_rect().size
+	var extra := area.y - TABLET.BASE.y
+	$Sky.size = area
+	_fade.size = area
+	$UI/SideShade.size.y = area.y
+	$FarCity/Sprite2D.position.y = 40. + extra * .55
+	$MidRuins/Sprite2D.position.y = 136. + extra
+	$Rooftop.position.y = extra
+	$Lamp.position.y = 272. + extra
+	$Miguel.position.y = 272. + extra
+	$UI/Title.position.y = 48. + extra * .3
+	_menu.position.y = 160. + extra * .55
+	$UI/Hint.hide()

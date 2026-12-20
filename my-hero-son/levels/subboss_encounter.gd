@@ -80,8 +80,12 @@ func _blend_camera_limits(limits: Rect2i) -> void:
 	var center: Vector2 = camera.get_screen_center_position()
 	camera.limit_left = int(center.x - half.x)
 	camera.limit_right = int(center.x + half.x)
-	camera.limit_top = limits.position.y
-	camera.limit_bottom = limits.end.y
+	var room := get_parent() as Room
+	if room:
+		room.set_vertical_limits(limits)
+	else:
+		camera.limit_top = limits.position.y
+		camera.limit_bottom = limits.end.y
 	var tween: Tween = create_tween().set_parallel()
 	tween.tween_property(camera, "limit_left", limits.position.x, camera_blend_time)
 	tween.tween_property(camera, "limit_right", limits.end.x, camera_blend_time)

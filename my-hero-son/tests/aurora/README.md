@@ -70,3 +70,18 @@ godot --path my-hero-son --fixed-fps 60 --write-movie impulso.avi --script res:/
 A sequência tem dash terrestre à direita, dash aéreo à esquerda, dois combos com intervalos diferentes e um giro em cada sentido. Compare os registros de posição e estado, confira a ponta do sabre perto das pernas e a saída de cada jato pela sola. O percurso não tem contato de espada com inimigos. O teste separado `verificar.tscn` cobre o dano frontal e a troca de Forma.
 
 O dash da Base tem 27 poses em 450 ms e o giro tem 22 em 367 ms. O gerador calcula a dobra dos joelhos no esqueleto e grava luz, rastro e exaustão nas folhas de sprites. O chão recebe uma sombra de contato enquanto Miguel está apoiado. Para refazer o som das botas e o terceiro corte, use `python tools/gen_sfx.py aurora_jet aurora_finish` e reimporte no Godot 4.8.
+
+## Xogot no iPad
+
+Use o tablet na horizontal. Em **Projeto > Ferramentas > Atualizar do GitHub (Dev)**, atualize e reabra o projeto. Execute com **Play** ou **Game > Start Game in New Window**. Se o iPadOS abrir uma janela pequena, maximize-a. O jogo só controla o conteúdo da janela.
+
+No iOS a área da campanha mantém 640 unidades de largura. A tela 4:3 mostra 480 de altura e as arenas baixas deixam a área extra sob o piso para os controles. A abertura ocupa a janela com recorte lateral centralizado. Em proporções fora do intervalo de 5:4 a 16:9, podem aparecer margens para manter o enquadramento. No PC a configuração padrão continua em 640 × 360 com escala inteira.
+
+Para reproduzir o modo tablet no Godot de desktop, com saída gráfica, use os comandos abaixo na raiz do repositório.
+
+```sh
+godot --path my-hero-son --resolution 1024x768 -- --ipad
+godot --path my-hero-son --fixed-fps 60 --script res://tests/aurora/ipad.gd -- --ipad
+```
+
+O segundo comando confere abertura, título, redimensionamento, HUD, três toques simultâneos, pausa e a arena da dupla. Para guardar capturas, passe o caminho absoluto de uma pasta existente após `--ipad`. A simulação não reproduz a barra de gestos do iPadOS nem o gerenciamento de janelas do Xogot.

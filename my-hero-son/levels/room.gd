@@ -11,6 +11,8 @@ extends Node2D
 ##
 ## Para criar uma sala nova: ver "Como criar uma sala" no CLAUDE.md.
 
+const TABLET := preload("res://ui/tablet_layout.gd")
+
 ## Espera (s) antes de voltar ao checkpoint quando o herói morre.
 @export var restart_delay: float = 1.5
 ## Limites da câmera do herói (a tela não mostra fora da sala).
@@ -18,6 +20,12 @@ extends Node2D
 @export var camera_limits: Rect2i = Rect2i()
 ## Herói da sala. Vazio = procura pelo grupo do Player.
 @export var player: Player
+
+var _vertical_limits: Rect2i
+
+
+func _enter_tree() -> void:
+	TABLET.configure(get_window())
 
 
 func _ready() -> void:
@@ -32,6 +40,8 @@ func _ready() -> void:
 	GameState.mark_room_visited(scene_file_path)
 	EventBus.room_entered.emit(scene_file_path)
 	_set_camera_limits(get_start_camera_limits())
+	if TABLET.enabled() and player:
+		get_viewport().size_changed.connect(_fit_height)
 
 
 ## Limites da câmera ao entrar na sala (a BossArena troca pelos da luta).
@@ -115,9 +125,8 @@ func _set_camera_limits(limits: Rect2i) -> void:
 		return
 	var camera: Camera2D = player.get_node("Camera2D") as Camera2D
 	camera.limit_left = limits.position.x
-	camera.limit_top = limits.position.y
 	camera.limit_right = limits.end.x
-	camera.limit_bottom = limits.end.y
+	set_vertical_limits(limits)
 	camera.reset_smoothing()
 
 
@@ -125,3 +134,19 @@ func _on_player_died() -> void:
 	# timer pausável: com o menu de pausa aberto, a sala espera
 	await get_tree().create_timer(restart_delay, false).timeout
 	RoomTransition.go(get_tree(), get_respawn_arrival())
+
+
+func set_vertical_limits(limits: Rect2i) -> void:
+	_vertical_limits = limits
+	_fit_height()
+
+
+func _fit_height() -> void:
+	if _vertical_limits.size.y <= 0:
+		return
+	var camera: Camera2D = player.get_node("Camera2D")
+	camera.limit_top = _vertical_limits.position.y
+	camera.limit_bottom = _vertical_limits.end.y
+	if TABLET.enabled():
+		# Em arenas baixas, deixar o espaço extra sob o piso para os controles.
+		camera.limit_bottom = maxi(camera.limit_bottom, camera.limit_top + ceili(get_viewport_rect().size.y))

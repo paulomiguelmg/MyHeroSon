@@ -4,6 +4,8 @@ extends CanvasLayer
 ## mensagens rápidas no centro, aviso de controles (some sozinho), os
 ## controles de toque (só em tela de toque) e o menu de pausa. Só escuta o EventBus.
 
+const TABLET := preload("res://ui/tablet_layout.gd")
+
 ## Teclas mostradas no aviso de controles: tecla, ação.
 const HINT_KEYS: Array[Array] = [
 	["Z", "Pular"], ["X", "Dash"], ["J", "Tiro"], ["K", "Golpe"], ["C", "Forma"], ["Esc", "Pausa"],
@@ -41,7 +43,12 @@ var _boss_slots: Dictionary = {}
 
 
 func _ready() -> void:
-	_setup_controls_hint()
+	if TABLET.enabled():
+		_controls_hint.hide()
+		get_viewport().size_changed.connect(_fit_tablet)
+		_fit_tablet()
+	else:
+		_setup_controls_hint()
 	_pause_menu.toggled.connect(_on_pause_toggled)
 	_touch_controls.touch_mode_changed.connect(_on_touch_mode_changed)
 	_hide_boss_slot(0)
@@ -166,3 +173,12 @@ func _hide_boss_slot(slot: int) -> void:
 
 func _on_form_unlocked(form: FormData) -> void:
 	show_message("FORMA %s OBTIDA!\nC / Q: trocar de Forma" % form.display_name.to_upper())
+
+
+func _fit_tablet() -> void:
+	var safe := TABLET.safe_rect(get_viewport())
+	_player_bar.position = safe.position + Vector2(8, 32)
+	_boss_name.position = Vector2(safe.end.x - 80, safe.position.y + 16)
+	_boss_name_2.position = Vector2(safe.end.x - 80, safe.position.y + 84)
+	_boss_bar.position = Vector2(safe.end.x - 18, safe.position.y + 28)
+	_boss_bar_2.position = Vector2(safe.end.x - 18, safe.position.y + 96)
