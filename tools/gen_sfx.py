@@ -653,11 +653,21 @@ def aurora_cut(rng, duration, start, end, weight):
     air = svf(noise(duration, rng), sweep_hz, q=2.3, mode='bp')
     edge = svf(noise(duration, rng), 2400 + 3900 * arc, q=1.1, mode='bp')
     plasma = svf(noise(duration, rng), sweep_hz * .52, q=8., mode='bp')
-    phase = np.cumsum(sweep_hz * .14 + 62.) * (2 * np.pi / SR)
-    core = np.sin(phase + 1.24 * np.sin(2.01 * phase))
+    # O emissor acende em poucos milissegundos. O campo da lâmina continua
+    # vibrando após a passagem pelo ar e se apaga antes do próximo acento.
+    ignition = (1 - np.exp(-t * 680)) * np.exp(-t * 49)
+    ignite = osc(1210 + 2180 * np.exp(-t * 90), kind='sine')
+    power = (1 - np.exp(-t * 150)) * np.exp(-2.65 * u ** 2)
+    hz = 116 + 36 * arc + .022 * sweep_hz
+    phase = np.cumsum(hz) * (2 * np.pi / SR)
+    field = np.sin(phase + (.48 + .78 * arc) * np.sin(2.03 * phase))
+    shimmer = np.sin(phase * 3.01 + .4 * np.sin(phase * 4.1))
     body = osc(82 + weight * 86 * arc, kind='sine')
-    return np.tanh(arc * (1.5 * air + .74 * edge + 2.3 * plasma +
-                          .43 * core + .24 * weight * body))
+    motion = arc * (1.2 * air + .66 * edge + 1.65 * plasma + .25 * weight * body)
+    laser = power * (.27 * field + .15 * shimmer) + .19 * ignition * ignite
+    corona = svf(noise(duration, rng), 1380 + 970 * arc, q=11., mode="bp")
+    glint = osc(970 + .18 * sweep_hz, kind="sine") * np.exp(-4 * u)
+    return np.tanh(motion + laser + .14 * glint + power * (1.25 * corona + .17 * np.sin(phase * 1.014)))
 
 
 def aurora_hit(rng):
