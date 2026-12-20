@@ -14,9 +14,9 @@ Responda em português do Brasil. Paulo decide a direção criativa. Traduza o q
 | Alvo | Projeto | Limite |
 | --- | --- | --- |
 | Mirante e Rua 01 em 2,5D | `labs/mirante/ZaneLab/project.godot` | Experimentos em `codex/mirante-25d`. Teste as duas cenas quando alterar código compartilhado. |
-| Campanha em 2D com Aurora | `my-hero-son/project.godot` | Trabalhe em branch derivada da Dev. Leve experimentos à campanha somente com autorização. |
+| Campanha em 2D com Aurora | `my-hero-son/project.godot` | Trabalhe diretamente na `Dev`. Leve experimentos à campanha somente com autorização. |
 
-Preserve `main`, `backup/miguel-original` e `reference/hero/backups/miguel-original-2026-12-16/`. Não sobrescreva mudanças locais para resolver um conflito. Não edite o cache `.godot/`.
+Só crie uma nova branch quando Paulo pedir explicitamente. Preserve `main`, `backup/miguel-original` e `reference/hero/backups/miguel-original-2026-12-16/`. Não sobrescreva mudanças locais para resolver um conflito. Não edite o cache `.godot/`.
 
 ## Controle de esforço
 
