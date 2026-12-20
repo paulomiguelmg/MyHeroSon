@@ -34,12 +34,14 @@ O teste pressiona ataque nos ticks 10, 23 e 34 na primeira rua sem pausa de impa
    | Trecho aproximado | Ação do Miguel | Sinal de erro |
    |---|---|---|
    | 3,72–3,82 s | Corte de cima para baixo, peso sobre a perna da frente | Só o antebraço avança |
-   | 3,85–3,97 s | Corte horizontal à altura da cintura. Ombro e quadril giram, o fio cruza o corpo | A ponta sobe, o dorso conduz o golpe ou o braço apenas empurra a arma |
+   | 3,85–3,97 s | Corte lateral em arco. Ombro e quadril giram, o fio cruza o corpo e desce pela frente | A ponta avança em linha reta como numa estocada, o dorso conduz o golpe ou só o rastro faz a curva |
    | 4,00–4,30 s | Retomada curta junto ao ombro, segunda mão no cabo e corte descendente com avanço | A retomada ganha rastro de ataque ou a espada termina virada para trás |
 
-   No gerador da campanha, compare os quadros 3 a 9 do segundo golpe. Meça o deslocamento da ponta em altura, largura e profundidade e a orientação do fio. Confira a troca rápida de 2 para 3 e pare depois do segundo comando para isolar o corte. Analise as duas direções. Os limites de `_check_cut` se aplicam a este combo na escala atual. Um teste técnico aprovado ainda exige inspeção do vídeo.
+   No gerador da campanha, compare os quadros 3 a 9 do segundo golpe. Meça a maior distância da ponta à reta entre a entrada e a saída do corte. Verifique se a ponta continua o arco depois da extensão máxima. Confira o fio na direção do movimento e observe a espada com o rastro desligado. Uma faixa horizontal de altura quase constante aprovou uma estocada na revisão `02c5993`. Não use esse critério para avaliar um corte. Confira a troca rápida de 2 para 3 e pare depois do segundo comando para isolar o corte. Analise as duas direções. Os limites de `_check_cut` se aplicam a este combo na escala atual. Um teste técnico aprovado ainda exige inspeção do vídeo.
 
 4. Compare a direção do antebraço com a do cabo na imagem sem o rastro. A perspectiva pode encurtar a lâmina ou inverter sua direção mesmo com os ossos intactos. Confira especialmente a passagem entre os golpes e repita com os efeitos e o som. Verifique contato com o alvo, pausa de impacto, alcance e ausência de dano atrás.
+
+5. Procure o efeito de mola nas voltas. Compare os comprimentos aparentes de ombro a cotovelo e de cotovelo a punho com o comprimento de cada osso. Meça também o maior salto da flexão em quadros consecutivos. Um osso de comprimento constante em 3D pode sumir na câmera lateral. Na versão rejeitada, a projeção do braço caiu a 14% no segundo golpe e a flexão variou até 78° num quadro. Confira os quadros 0–3, 7–11, a troca para o terceiro golpe e o retorno à presilha quando não há próximo comando. Inspecione se a mão livre atravessa a lâmina.
 
 ## Corrida e dash
 
