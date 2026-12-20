@@ -18,7 +18,8 @@ O teste pressiona ataque nos ticks 10, 23 e 34 na primeira rua sem pausa de impa
 
 1. Compare cortes isolados, combo rápido e comandos tardios em execução. Se a quebra só aparece na troca, investigue a ligação das poses e o momento da entrada antes de redesenhar. Preserve resposta ao comando e dano frontal.
 2. Siga pés, quadril, tronco, ombro, cotovelo, luva e ponta. Procure inversão do cotovelo, salto de posição ou velocidade e punho quebrado. Verifique saque das costas, cabo proporcional à palma, dedos visíveis, guarda e troca de pega. A lâmina nasce no emissor.
-3. Confira se a ponta percorre a curva até atrás da perna com continuidade e desaceleração. Verifique a mão sem rastro, depois restaure efeitos e som. Confira contato com alvo, pausa de impacto, alcance e ausência de dano atrás. Se a pose falhar, refaça as poses principais antes de interpolar.
+3. No combo terrestre, acompanhe a ponta e o rastro separadamente. O primeiro e o terceiro cortes terminam em diagonal baixa à frente do pé. O segundo prepara a guarda alta. O rastro pode prolongar o arco. Confira se a energia apaga antes de o cabo girar de volta às costas.
+4. Compare a direção do antebraço com a do cabo na imagem sem o rastro. A perspectiva pode encurtar a lâmina ou inverter sua direção mesmo com os ossos intactos. Confira especialmente a passagem entre os golpes e repita com os efeitos e o som. Verifique contato com o alvo, pausa de impacto, alcance e ausência de dano atrás.
 
 ## Corrida e dash
 
