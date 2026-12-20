@@ -39,6 +39,7 @@ func run():
 		m.cam.size=192./27.
 		m.cam.position=Vector3(0,32./27.,8.)
 		m.cam.rotation=Vector3.ZERO
+		var katana := _katana(m.gear.blade) if anim.begins_with("slash") else null
 		var support_glove := []
 		if anim in ["slash_2","slash_3"]:
 			for idx in range(6,14):
@@ -110,7 +111,7 @@ func run():
 				_arc(m.combo.stage,i,support)
 			_carry(anim,i)
 			if anim in ["slash_1","slash_2","slash_3"] and m.gear.blade.visible:
-				var tip=m.gear.blade.to_global(Vector3(1.59,0,0))
+				var tip=m.gear.blade.to_global(Vector3(EDGE_END,0,0))
 				assert(tip.y>0., "Ponta abaixo do chão em %s/%d" % [anim,i])
 				if m.combo.reach>.999:
 					assert(absf(tip.distance_to(m.gear.hilt.position)-1.884)<.001)
@@ -120,12 +121,15 @@ func run():
 				# Sem a fita do Mirante, o giro usa só o crescente em pixels.
 				m.gear._trail.mesh.clear_surfaces()
 				if i>=5 and i<=16:
-					assert(is_equal_approx(m.gear.blade.basis.x.length()*1.59,m.gear.BLADE_LENGTH), "Lâmina curta no giro")
+					assert(is_equal_approx(m.gear.blade.basis.x.length()*EDGE_END,m.gear.BLADE_LENGTH), "Lâmina curta no giro")
 				_tuck(i)
 			if not support_glove.is_empty():
 				# Falanges da luva de apoio. O cabo mantém as medidas originais.
 				for pad in support_glove:
 					pad.visible = support>.74
+			var bow := 0.
+			if katana and m.gear.blade.visible:
+				bow = _present_edge(katana)
 			await RenderingServer.frame_post_draw
 			var im = v.get_texture().get_image()
 			im.convert(Image.FORMAT_RGBA8)
@@ -139,8 +143,9 @@ func run():
 					var pos: Vector3 = foot*m.jets.SOLE
 					info.jets.append([96.+27.*pos.x,128.-27.*pos.y,m.animator.rush])
 			if anim.begins_with("slash") and m.gear.blade.visible:
+				info.bow = bow
 				info.blade = []
-				for pos in [m.gear.blade.global_position,m.gear.blade.to_global(Vector3(1.59,0,0))]:
+				for pos in [m.gear.blade.global_position,m.gear.blade.to_global(Vector3(EDGE_END,0,0))]:
 					info.blade.append([96.+27.*pos.x,128.-27.*pos.y])
 			if im.get_region(box).save_png(output+frame+".png") != OK:
 				push_error("Falha ao gravar "+frame)
@@ -152,6 +157,61 @@ func run():
 		await process_frame
 	metadata.close()
 	quit()
+
+# Malha usada só na renderização da campanha. O eixo X continua ligando
+# o emissor à ponta medida pelo combo. As cotas transversais são em px lógicos.
+const EDGE_END := 1.59
+const KISSAKI := .84
+const BOW := 1.65
+const TIP_HALF := 1.82
+
+func _katana(blade: Node3D) -> MeshInstance3D:
+	for child in blade.get_children():
+		child.hide()
+	var blade_face := MeshInstance3D.new()
+	blade.add_child(blade_face)
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	blade_face.material_override = mat
+	return blade_face
+
+func _present_edge(face: MeshInstance3D) -> float:
+	# Girar apenas a face em torno da lâmina evita que o perfil desapareça
+	# quando o punho gira em profundidade. O cabo e o alcance não se movem.
+	var blade: Node3D = face.get_parent()
+	var axis := blade.global_basis.x.normalized()
+	var side := Vector3.BACK.cross(axis).normalized()
+	var along := blade.global_basis.x
+	face.global_basis = Basis(along, side, axis.cross(side))
+	# Recolher a curvatura junto com a extensão, inclusive de frente para a câmera.
+	var projected := Vector2(along.x, along.y).length() * EDGE_END * 27.
+	var exposed := smoothstep(3., 36., projected)
+	var bow := BOW * exposed
+	var width := lerpf(.74, 1., exposed)
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Fio, núcleo, canal de luz e dorso escuro contra o branco do rastro.
+	var bands := [0., .095, .21, .65, .80, .88, 1.]
+	var colors := ["059be7","8affff","f4ffff","66faff","1bc9fb","114585"]
+	for i in 50:
+		var t := i / 50.
+		for j in colors.size():
+			surface.set_color(Color(colors[j]))
+			for v: Vector2i in [Vector2i(0,0),Vector2i(1,0),Vector2i(1,1),
+					Vector2i(0,0),Vector2i(1,1),Vector2i(0,1)]:
+				var u := t + v.x / 50.
+				var half_width := lerpf(2.28, TIP_HALF, u)
+				var spine := half_width - TIP_HALF*u - 4.*bow*u*(1.-u)
+				var bevel := clampf((u-KISSAKI)/(1.-KISSAKI),0.,1.)
+				var edge := spine - 2.*half_width*(1.-bevel)
+				var y := lerpf(edge, spine, bands[j+v.y])
+				surface.add_vertex(Vector3(u*EDGE_END, y*width/27., 0.))
+	face.mesh = surface.commit()
+	assert(face.global_position.distance_to(blade.global_position) < .001)
+	assert(face.to_global(Vector3.RIGHT*EDGE_END).distance_to(blade.to_global(Vector3.RIGHT*EDGE_END)) < .001)
+	return bow * width
 
 # A projeção da ponta e a borda do rastro usam a mesma curva ortográfica.
 const CENTER := Vector2(.414, 1.48)
@@ -208,7 +268,7 @@ func _arc(stage: int, f: float, support: float):
 	var mesh: ImmediateMesh=g._trail.mesh
 	mesh.clear_surfaces()
 	if m.combo.reach<.995: return
-	var tip: Vector3=g.blade.to_global(Vector3(1.59,0,0))
+	var tip: Vector3=g.blade.to_global(Vector3(EDGE_END,0,0))
 	assert(Vector2(tip.x,tip.y).distance_to(_rim(angle))<.001, "Arco %d, quadro %d, erro %f" % [stage,f,Vector2(tip.x,tip.y).distance_to(_rim(angle))])
 	var old := _phase(stage,f-6.5)
 	var speed := absf(_phase(stage,f+.5)-_phase(stage,f-.5))
@@ -369,7 +429,10 @@ func _carry(anim: String, frame: int):
 	var back := Vector3(-up.y,up.x,0.)
 	var socket := spine+back*.435+up*.343
 	socket.z=.12
-	var angle := atan2(back.y,back.x)-.72
+	# +X é o emissor. Ele encaixa para baixo, deixando o pomo acima do ombro.
+	var angle := atan2(back.y,back.x)-.72+PI
+	var dock_basis := Basis(Vector3.BACK,angle)
+	assert(dock_basis.x.dot(up) < -.5 and dock_basis.x.dot(back) < -.5)
 	var carried := not anim.begins_with("slash")
 	var draw := (anim=="slash_1" or anim=="slash_air") and frame<4
 	var dock := 1.
@@ -388,7 +451,7 @@ func _carry(anim: String, frame: int):
 		g.hilt.get_child(index).visible=grasp>.65
 	if carried:
 		g.hilt.visible=true
-		g.hilt.transform=Transform3D(Basis(Vector3.BACK,angle),socket)
+		g.hilt.transform=Transform3D(dock_basis,socket)
 		return
 	var palm: Vector3=g.hilt.position.lerp(socket,dock)
 	palm.z+=.18*sin(dock*PI)
@@ -404,7 +467,7 @@ func _carry(anim: String, frame: int):
 		pole = Vector3(arm.y,-arm.x,1.78).lerp(pole,dock)
 	_grip_arm(a,"R",start.lerp(palm,grasp),pole)
 	var old: Transform3D=g.hilt.transform
-	var rot := old.basis.slerp(Basis(Vector3.BACK,angle),dock)
+	var rot := old.basis.slerp(dock_basis,dock)
 	g.hilt.visible=true
 	g.hilt.transform=Transform3D(rot,palm)
 	g.blade.transform=g.hilt.transform*old.affine_inverse()*g.blade.transform

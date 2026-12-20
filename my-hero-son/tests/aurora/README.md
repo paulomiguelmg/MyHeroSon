@@ -4,9 +4,11 @@ Abra `my-hero-son/project.godot` no Godot 4.8 e pressione F5. Pule a abertura e 
 
 A Forma Base usa os sprites do Aurora em toda a campanha. A chuva e os reflexos pertencem à primeira sala. O ciclo de 16 poses dura 0,48 s e compartilha a fase entre corrida e tiro. O combo terrestre usa os recursos `data/attacks/aurora_slash_*.tres`. A versão jogável anterior está na branch `backup/miguel-pre-aurora` (1252d6c).
 
-## Sabre
+## Katana tecnológica
 
-Dê três toques em **K**. O cabo vai nas costas. Miguel o alcança antes de acender a lâmina e o guarda na recuperação. O primeiro corte baixa pela frente e termina atrás da perna. O segundo volta por baixo até a guarda alta. A mão de apoio entra no fim da subida e solta durante a extensão do terceiro corte. A animação usa 24, 22 e 24 poses, respectivamente. O teste com alvos a 31 px à frente e 18 px atrás verifica o dano acumulado de 2, 4 e 8 só à frente, nas duas orientações. O giro aéreo mantém a própria área de dano.
+Dê três toques em **K**. Nas costas, o pomo vermelho fica acima do ombro e o emissor azul fica encaixado para baixo. Miguel o alcança antes de acender a lâmina e o guarda na recuperação. O primeiro corte baixa pela frente e termina atrás da perna. O segundo volta por baixo até a guarda alta. A mão de apoio entra no fim da subida e solta durante a extensão do terceiro corte. A animação usa 24, 22 e 24 poses, respectivamente. O teste com alvos a 31 px à frente e 18 px atrás verifica o dano acumulado de 2, 4 e 8 só à frente, nas duas orientações. O giro aéreo mantém a própria área de dano.
+
+A lâmina aberta mede 4,56 unidades na base e 4,10 no meio. O chanfro da ponta começa a 84% do comprimento. O gerador preserva as posições do emissor e da ponta, reduz a curvatura no recolhimento e registra o arco para o brilho acompanhar o fio. Confira a saída do cabo nas poses 0 a 5 do primeiro golpe e o encaixe nas poses 18 a 23 do terceiro, contando a partir de zero.
 
 Para avaliar o movimento, compare os quadros 2, 5, 8 e 12 do terceiro golpe com o chão fixo. O quadril avança, o peito inclina e o ombro conduz a mão até a extensão. A luva passa por fora da perna na saída. O gerador verifica se o ombro percorre mais de 20 px na horizontal nos primeiros 13 quadros de cada corte. No giro, a lâmina deve ficar totalmente aberta do quadro 5 ao 16. O crescente é visual e ultrapassa a área de dano.
 

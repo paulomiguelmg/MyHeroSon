@@ -57,11 +57,13 @@ def crescent(i, tip):
     return ([12, 179, 255] + mix[..., None] * [217, 76, 0]) / 255, alpha[..., None]
 
 
-def spill(start, end):
+def spill(start, end, bow):
     dx, dy = end - start
     x, y = X - start[0], Y - start[1]
     u = np.clip((dx*x + dy*y) / max(dx*dx + dy*dy, .01), 0, 1)
-    dist = (x - u*dx)**2 + (y - u*dy)**2
+    # Mesmo lado da curvatura da malha, já com o eixo vertical da imagem invertido.
+    bend = 4 * bow * u * (1 - u) / max(np.hypot(dx, dy), .01)
+    dist = (x - u*dx + dy*bend)**2 + (y - u*dy - dx*bend)**2
     glow = .36 * np.exp(-dist / 45) + .16 * np.exp(-dist / 165)
     return (smooth(2, 18, np.hypot(dx, dy)) * glow)[..., None]
 
@@ -81,6 +83,9 @@ def finish(folder, pose):
     mask = a[..., 0] * ~((blue > .84) & (green > .6) & (blue > red + .1))
     if name.startswith("slash"):
         mask *= a[..., 0] > .94
+        # O dorso azul já delimita o fio. Evitar pontos pretos na borda antisserrilhada.
+        if "blade" in pose:
+            mask *= ~((blue > .42) & (blue > red + .32) & (green > red + .11))
     lum = rgb @ [.25, .65, .10]
     edge = smooth(.19, .55, maximum_filter(lum, 3) - lum) * (mask > .8)
     rgb = rgb * (1 - .45 * edge[..., None])
@@ -95,7 +100,7 @@ def finish(folder, pose):
             a += (1 - a) * opacity
     if "blade" in pose:
         start, end = np.array(pose["blade"])
-        light = spill(start, end)
+        light = spill(start, end, pose["bow"])
         color += (1 - a) * light * [.06, .68, 1] + a * light * [0, .52, .87]
         a += (1 - a) * light
         if name == "slash_air" and 4 < i < 17:
