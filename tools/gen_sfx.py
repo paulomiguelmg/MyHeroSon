@@ -644,6 +644,32 @@ def r_charge_level2(rng):
     return reverb(mix((ding, 1.0), (sweep_up, 0.15)), 0.12, tail=0.3)
 
 
+def aurora_cut(rng, duration, start, end, weight):
+    """Ar varrido, ressonância de plasma e um núcleo grave curto."""
+    t = np.arange(n_of(duration)) / SR
+    u = t / duration
+    arc = np.exp(-((u - .31) / np.where(u < .31, .17, .28)) ** 2)
+    sweep_hz = start * (end / start) ** (.5 + .5 * np.tanh((u - .35) * 5))
+    air = svf(noise(duration, rng), sweep_hz, q=2.3, mode='bp')
+    edge = svf(noise(duration, rng), 2400 + 3900 * arc, q=1.1, mode='bp')
+    plasma = svf(noise(duration, rng), sweep_hz * .52, q=8., mode='bp')
+    phase = np.cumsum(sweep_hz * .14 + 62.) * (2 * np.pi / SR)
+    core = np.sin(phase + 1.24 * np.sin(2.01 * phase))
+    body = osc(82 + weight * 86 * arc, kind='sine')
+    return np.tanh(arc * (1.5 * air + .74 * edge + 2.3 * plasma +
+                          .43 * core + .24 * weight * body))
+
+
+def aurora_hit(rng):
+    """Descarga curta ao tocar o alvo, sem o apito do projétil."""
+    d = .16
+    t = np.arange(n_of(d)) / SR
+    spark = bandpass(noise(d, rng), 3900, .74) * np.exp(-t * 66)
+    snap = bandpass(noise(d, rng), 920, .9) * np.exp(-t * 39)
+    shock = osc(106 + 197 * np.exp(-t * 103), kind='sine') * np.exp(-t * 34)
+    return np.tanh(2.6 * spark + 3.8 * snap + .83 * shock)
+
+
 def r_slash(rng):
     # Lâmina laser cortando o ar: zumbido grave que sobe e desce de altura
     # com o movimento (efeito Doppler), chiado elétrico e um "fiiu" agudo.
@@ -984,8 +1010,21 @@ RECIPES = {
     'pause':         (r_pause, 67, dict(volume_db=-9.0, max_voices=1, pitch_jitter=0.0, ignore_pause=True)),
 }
 
+# Mantém os ids da biblioteca original, inclusive a receita usada pela garra.
+AURORA = {
+    'aurora_cut': (lambda rng: aurora_cut(rng, .260, 2850, 530, 1.), 71, dict(volume_db=-6., max_voices=2)),
+    'aurora_rise': (lambda rng: aurora_cut(rng, .221, 820, 2950, .75), 72, dict(volume_db=-6., max_voices=2)),
+    'aurora_finish': (lambda rng: aurora_cut(rng, .318, 2300, 345, 1.6), 73, dict(volume_db=-5., max_voices=2)),
+    'aurora_hit': (aurora_hit, 74, dict(volume_db=-6., max_voices=3)),
+}
+RECIPES.update(AURORA)
+
 ## O que cada som é (vai para a lista da prévia).
 DESCRIPTIONS = {
+    'aurora_cut': 'sabre do Miguel: corte frontal',
+    'aurora_rise': 'sabre do Miguel: retorno ascendente',
+    'aurora_finish': 'sabre do Miguel: finalização',
+    'aurora_hit': 'sabre do Miguel: descarga no alvo',
     'jump': 'pulo: jato hidráulico, servo e tilintar de armadura',
     'land': 'pouso leve: baque grave + poeira',
     'land_heavy': 'pouso pesado: baque fundo, clangor e cascalho',
@@ -1067,6 +1106,8 @@ def library_entries():
             entries[sound_id] = (settings, DESCRIPTIONS.get(sound_id, ''))
     for sound_id, (_, settings, desc) in rec.items():
         entries.setdefault(sound_id, (settings, desc))
+    for sound_id in AURORA:
+        entries[sound_id] = entries.pop(sound_id)
     return entries
 
 

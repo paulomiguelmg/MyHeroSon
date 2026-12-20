@@ -14,3 +14,5 @@ active_time = 0.1
 duration = 0.36666666666666664
 combo_window = 0.22
 step_speed = 100.0
+swing_sound = &"aurora_rise"
+hit_sound = &"aurora_hit"

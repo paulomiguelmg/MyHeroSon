@@ -25,6 +25,8 @@ func check_room() -> void:
 	assert(frames.get_frame_count("run")==16 and frames.get_frame_count("shoot_run")==16)
 	for i in 3:
 		var hit: MeleeAttackData = hero.form.melee_combo[i]
+		assert(hit.swing_sound == [&"aurora_cut",&"aurora_rise",&"aurora_finish"][i])
+		assert(hit.hit_sound == &"aurora_hit")
 		var old: MeleeAttackData = hero.get_node("Melee").ground_combo[i]
 		assert(hit.damage == old.damage and hit.hitbox_size.y == old.hitbox_size.y)
 		assert(hit.hitbox_offset.x - hit.hitbox_size.x*.5 >= 8.)
@@ -38,8 +40,9 @@ func check_room() -> void:
 	hero.hit_stop_enabled = false
 	for side in [1,-1]:
 		await _check_hits(hero,side)
-	Audio.stop(&"slash")
-	Audio.stop(&"slash_hit")
+	for attack in hero.form.melee_combo:
+		Audio.stop(attack.swing_sound)
+		Audio.stop(attack.hit_sound)
 	await get_tree().create_timer(.12).timeout
 	print("OK Aurora: sala, piso, colisões, animações, combo e retorno à Base")
 	get_tree().quit()
