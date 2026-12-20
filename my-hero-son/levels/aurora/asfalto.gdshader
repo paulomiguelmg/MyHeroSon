@@ -8,7 +8,8 @@ float noise(vec2 p) {
 void fragment(){
 	vec2 p = floor(UV*vec2(3200.,94.));
 	if (p.x >= 672. && p.x < 768. && p.y < 62.) { discard; }
-	vec2 px = SCREEN_PIXEL_SIZE;
+	// Deslocamento do reflexo em unidades do cenário, mesmo em tela cheia.
+	vec2 px = SCREEN_PIXEL_SIZE / fwidth(UV * vec2(3200., 94.));
 	float ripple = noise(vec2(floor(p.x/23.),p.y + floor(TIME*5.)));
 	float wet = noise(floor(p/vec2(19.,1.)));
 	vec2 shift = vec2(floor((ripple-.5)*(1.+p.y*.19)), -p.y*2.-5.);

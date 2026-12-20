@@ -17,11 +17,18 @@ func check_room() -> void:
 	assert(hero.form.run_speed == 135. and hero.form.jump_velocity == 480.)
 	assert(hero.get_node("CollisionShape2D").shape.size == base.body_size)
 	assert(hero.get_node("Hurtbox/CollisionShape2D").shape.size == base.hurtbox_size)
+	var sprite: AnimatedSprite2D = hero.get_node("Sprite")
+	assert(base.sprite_density == 4 and sprite.scale == Vector2.ONE / 4)
+	assert(sprite.offset * sprite.scale == Vector2(0, -32))
+	assert(sprite.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR)
 	assert(frames.get_animation_names().size()==16)
 	for anim in frames.get_animation_names():
 		assert(frames.has_animation(anim))
 		for i in frames.get_frame_count(anim):
-			assert(frames.get_frame_texture(anim,i).get_size() == Vector2(192,192))
+			var frame := frames.get_frame_texture(anim, i) as AtlasTexture
+			assert(frame.get_size() * sprite.scale == Vector2(192, 192))
+			assert(Rect2(Vector2.ZERO, frame.atlas.get_size()).encloses(frame.region))
+			assert(Rect2(Vector2.ZERO, frame.get_size()).encloses(Rect2(frame.margin.position, frame.region.size)))
 	assert(frames.get_frame_count("run")==16 and frames.get_frame_count("shoot_run")==16)
 	assert(frames.get_frame_count("dash") == 27)
 	assert(frames.get_frame_count("slash_air") == 22)
@@ -39,8 +46,16 @@ func check_room() -> void:
 		assert(is_equal_approx(hit.duration,frames.get_frame_count(hit.animation)/frames.get_animation_speed(hit.animation)))
 	assert(forms.switch_to(forms.forms[1]))
 	assert(hero.form.id != &"base")
+	assert(sprite.scale == Vector2.ONE and sprite.offset == Vector2(0, -32))
+	assert(sprite.texture_filter == CanvasItem.TEXTURE_FILTER_PARENT_NODE)
 	assert(forms.switch_to(forms.forms[0]))
-	assert(hero.get_node("Sprite").sprite_frames == frames)
+	assert(sprite.sprite_frames == frames)
+	assert(sprite.scale == Vector2.ONE / 4 and sprite.offset * sprite.scale == Vector2(0, -32))
+	var trail := Afterimage.new()
+	trail.setup(sprite, base.trail_color)
+	assert(trail.offset == sprite.offset and trail.scale == sprite.scale)
+	assert(trail.texture_filter == sprite.texture_filter)
+	trail.free()
 	hero.hit_stop_enabled = false
 	for side in [1,-1]:
 		await _check_hits(hero,side)

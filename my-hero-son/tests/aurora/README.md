@@ -12,7 +12,22 @@ Para avaliar o movimento, compare os quadros 2, 5, 8 e 12 do terceiro golpe com 
 
 ## Origem da arte
 
-O céu e o modelo articulado vieram do Mirante no commit 4cc5333. O gerador calcula a posição das duas mãos no cabo e a saída da lâmina em profundidade antes de renderizar os três cortes. Renderização ortográfica em transparência a 2×, redução, quantização de cores e contorno. Cada célula tem 192 × 192 e os pés ficam em (96,128). Para produzir uma nova amostra, rode o script externo `tools/aurora_render.gd` com o projeto do Mirante já importado, passando depois de `--` o caminho absoluto de uma pasta vazia. O laboratório 2D já inclui as imagens e dispensa o Mirante para jogar.
+A opção 04 usa cel shading pré-renderizado. O jogo carrega 203 quadros 2D em 16 atlas. Abra `res://tests/aurora/galeria.tscn` com F6 para inspecionar os dois grupos de animações. A página muda a cada três segundos e a direção inverte a cada seis.
+
+O céu e o modelo articulado vieram do Mirante no commit `4cc5333`. O gerador calcula a posição das mãos, da lâmina e dos bocais das botas. A renderização ortográfica usa seis amostras por eixo para cada unidade lógica. O acabamento reduz para quatro, adiciona contorno e luz e remove as áreas transparentes externas. As margens de cada `AtlasTexture` restauram a célula virtual de 768 × 768. Com `sprite_density = 4`, ela ocupa 192 × 192 unidades e mantém os pés em (96, 128). A janela usa `canvas_items` para preservar detalhe acima de 640 × 360. As demais Formas mantêm densidade 1.
+
+### Regenerar os sprites
+
+Só a geração requer o Mirante importado, Godot 4.8 com saída gráfica e Python com Pillow, NumPy e SciPy. Na raiz do repositório, defina `MIRANTE` com o caminho absoluto de ZaneLab. Use uma pasta de trabalho nova.
+
+```sh
+OUT=$(mktemp -d)
+mkdir "$OUT/poses"
+godot --path "$MIRANTE" --fixed-fps 60 --script "$PWD/tools/aurora_render.gd" -- "$OUT/poses"
+python3 tools/aurora_atlas.py "$OUT/poses" "$OUT/pronto"
+```
+
+Confira as imagens antes de copiar os 16 PNGs para `my-hero-son/assets/sprites/aurora/` e o arquivo `base_frames.tres` para `my-hero-son/data/forms/`. Atualize os dois juntos, pois as regiões dos atlas dependem de cada recorte. Reimporte e rode as verificações abaixo.
 
 ## Verificações a partir da raiz do repositório
 

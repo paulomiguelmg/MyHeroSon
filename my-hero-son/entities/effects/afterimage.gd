@@ -23,6 +23,8 @@ func setup(source: AnimatedSprite2D, color: Color) -> void:
 	texture = source.sprite_frames.get_frame_texture(source.animation, source.frame)
 	flip_h = source.flip_h
 	offset = source.offset
+	scale = source.scale
+	texture_filter = source.texture_filter
 	centered = source.centered
 	var shader_material: ShaderMaterial = ShaderMaterial.new()
 	shader_material.shader = SHADER

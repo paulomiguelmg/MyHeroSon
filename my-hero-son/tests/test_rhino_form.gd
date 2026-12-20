@@ -240,8 +240,10 @@ func _jump_height(form: FormData) -> float:
 func _check_art_size() -> void:
 	var rhino: Rect2i = _opaque_rect(RHINO_FORM.sprite_frames.get_frame_texture(&"idle", 0))
 	var base: Rect2i = _opaque_rect(BASE_FORM.sprite_frames.get_frame_texture(&"idle", 0))
-	var height_ratio: float = float(rhino.size.y) / base.size.y
-	var width_ratio: float = float(rhino.size.x) / base.size.x
+	var rhino_size := Vector2(rhino.size) / RHINO_FORM.sprite_density
+	var base_size := Vector2(base.size) / BASE_FORM.sprite_density
+	var height_ratio: float = rhino_size.y / base_size.y
+	var width_ratio: float = rhino_size.x / base_size.x
 	_check(height_ratio >= MIN_SIZE_RATIO and height_ratio <= MAX_HEIGHT_RATIO,
 		"o Rinoceronte é mais alto que o Miguel base (%.2fx)" % height_ratio)
 	_check(width_ratio >= MIN_SIZE_RATIO, "e bem mais largo, um brutamontes (%.2fx)" % width_ratio)

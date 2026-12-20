@@ -15,6 +15,7 @@ melee_combo = Array[ExtResource("3_attack")]([ExtResource("4_first"), ExtResourc
 id = &"base"
 display_name = "Base"
 sprite_frames = ExtResource("2_frames")
+sprite_density = 4
 placeholder_color = Color(0.25, 0.55, 0.95, 1)
 muzzle_offsets = Dictionary[StringName, Vector2]({
 &"shoot": Vector2(21, -33),

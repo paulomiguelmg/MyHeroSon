@@ -75,11 +75,12 @@ tile_set = ExtResource("5_tiles")
 
 [node name="Miguel" type="AnimatedSprite2D" parent="."]
 position = Vector2(536, 272)
-scale = Vector2(2, 2)
+texture_filter = 2
+scale = Vector2(0.5, 0.5)
 sprite_frames = ExtResource("6_max")
 animation = &"idle"
 autoplay = "idle"
-offset = Vector2(0, -32)
+offset = Vector2(0, -128)
 flip_h = true
 
 [node name="UI" type="CanvasLayer" parent="."]

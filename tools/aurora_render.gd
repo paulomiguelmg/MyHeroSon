@@ -11,14 +11,11 @@ func run():
 		quit(1)
 		return
 	var output=args[0].trim_suffix("/") + "/"
-	var sky=load("res://horizonte.png").get_image()
-	sky.resize(848,477,Image.INTERPOLATE_LANCZOS)
-	for y in sky.get_height():
-		for x in sky.get_width():
-			var c=sky.get_pixel(x,y)
-			sky.set_pixel(x,y,Color(snappedf(c.r,.048),snappedf(c.g,.048),snappedf(c.b,.048)))
-	sky.save_png(output+"cidade.png")
-	v.size=Vector2i(384,384)
+	# Seis amostras por unidade da campanha. O acabamento gera quatro texels por unidade.
+	var shader := Shader.new()
+	shader.code = FileAccess.get_file_as_string(get_script().resource_path.get_base_dir().path_join("aurora_cel.gdshader"))
+	var metadata := FileAccess.open(output+"poses.jsonl",FileAccess.WRITE)
+	v.size=Vector2i(1152,1152)
 	v.transparent_bg=true
 	v.render_target_update_mode=SubViewport.UPDATE_ALWAYS
 	root.add_child(v)
@@ -26,6 +23,12 @@ func run():
 		m=load("res://mirante.tscn").instantiate()
 		v.add_child(m)
 		m.set_physics_process(false)
+		var body = m.rig.get_node("Skeleton3D/Corpo")
+		var cel := ShaderMaterial.new()
+		cel.shader = shader
+		for uniform in ["pigment", "orm"]:
+			cel.set_shader_parameter(uniform, body.material_override.get_shader_parameter(uniform))
+		body.material_override = cel
 		for child in m.get_children():
 			if child!=m.player and child!=m.cam and child is Node3D: child.hide()
 		m.hud.hide()
@@ -52,7 +55,6 @@ func run():
 			light.cull_mode = BaseMaterial3D.CULL_DISABLED
 			m.gear._trail.material_override = light
 		var n=poses[anim]
-		var sheet=Image.create(192*n,192,false,Image.FORMAT_RGBA8)
 		var jog=anim.contains("run")
 		var shoot=anim.begins_with("shoot")
 		if shoot: m.armed=1.
@@ -125,38 +127,30 @@ func run():
 				for pad in support_glove:
 					pad.visible = support>.74
 			await RenderingServer.frame_post_draw
-			var im=v.get_texture().get_image()
-			if anim.begins_with("slash_"):
-				_detail_grip(im)
-			im.resize(192,192,Image.INTERPOLATE_LANCZOS)
+			var im = v.get_texture().get_image()
 			im.convert(Image.FORMAT_RGBA8)
-			var box=im.get_used_rect().grow(1).intersection(Rect2i(1,1,190,190))
-			for y in range(box.position.y,box.end.y):
-				for x in range(box.position.x,box.end.x):
-					var p=im.get_pixel(x,y)
-					# Um rastro translúcido não recebe a borda escura da armadura.
-					if anim.begins_with("slash_") and p.a>.04 and p.a<.99 and p.b>=p.a*.91 and p.g>=p.a*.60:
-						# A captura tem RGB pré-multiplicado. PNG usa alfa direto.
-						p=Color(p.r/p.a,p.g/p.a,p.b/p.a,p.a)
-					elif p.a>.45:
-						p.a=1.
-						p.r=snappedf(p.r*1.09,.065)
-						p.g=snappedf(p.g*1.08,.065)
-						p.b=snappedf(p.b*1.08,.065)
-					elif im.get_pixel(x+1,y).a>.62 or im.get_pixel(x-1,y).a>.62 or im.get_pixel(x,y+1).a>.62 or im.get_pixel(x,y-1).a>.62:
-						p=Color("101026")
-					elif p.a<.09: continue
-					sheet.set_pixel(192*i+x,y,p)
-			if anim.begins_with("slash_") and m.gear.blade.visible:
-				_spill(sheet,i)
+			var frame = anim+"_%02d"%i
+			var box = im.get_used_rect().grow(8).intersection(Rect2i(Vector2i.ZERO, v.size))
+			var info = {"name":frame, "x":box.position.x, "y":box.position.y}
 			if anim=="dash":
-				_exhaust(sheet,i)
-			elif anim=="slash_air":
-				_spin_trail(sheet,i)
-		print(anim," ",sheet.get_used_rect())
-		sheet.save_png(output+anim+".png")
+				info.jets = []
+				for side in ["L","R"]:
+					var foot: Transform3D = m.animator.poses[side+"Foot"]
+					var pos: Vector3 = foot*m.jets.SOLE
+					info.jets.append([96.+27.*pos.x,128.-27.*pos.y,m.animator.rush])
+			if anim.begins_with("slash") and m.gear.blade.visible:
+				info.blade = []
+				for pos in [m.gear.blade.global_position,m.gear.blade.to_global(Vector3(1.59,0,0))]:
+					info.blade.append([96.+27.*pos.x,128.-27.*pos.y])
+			if im.get_region(box).save_png(output+frame+".png") != OK:
+				push_error("Falha ao gravar "+frame)
+				quit(1)
+				return
+			metadata.store_line(JSON.stringify(info))
+		print(anim, " ", n)
 		m.queue_free()
 		await process_frame
+	metadata.close()
 	quit()
 
 # A projeção da ponta e a borda do rastro usam a mesma curva ortográfica.
@@ -415,42 +409,6 @@ func _carry(anim: String, frame: int):
 	g.hilt.transform=Transform3D(rot,palm)
 	g.blade.transform=g.hilt.transform*old.affine_inverse()*g.blade.transform
 
-# Detalhe de pixel art no espaço do cabo, antes da redução de 2:1.
-# A silhueta dos dedos precisa sobreviver ao brilho aditivo do emissor.
-const GRASP := [
-	"  ###      ## ",
-	" #mss#    #yG#",
-	"#shhm# ###gyG#",
-	"#mm#sh#yy#GGg#",
-	"#dd#ms#gG#ggb#",
-	"#sms#d#bb#bg##",
-	" #mdm# ###bb# ",
-	"  ###     ##  ",
-]
-const INK := {
-	"#":"101222","d":"23273c","m":"596884","s":"b0bed4","h":"e4f1ff",
-	"b":"713415","g":"d68121","G":"ffb32f","y":"fff493"
-}
-
-func _detail_grip(im: Image):
-	var hilt: Node3D = m.gear.hilt
-	if not hilt.visible or not hilt.get_child(6).visible: return
-	var palm: Vector2 = m.cam.unproject_position(hilt.global_position)
-	var emitter: Vector2 = m.cam.unproject_position(hilt.to_global(Vector3.RIGHT*m.gear.EMITTER))
-	var axis := palm.direction_to(emitter)
-	var normal := Vector2(-axis.y,axis.x)
-	var scale_x := clampf(palm.distance_to(emitter)/16.,.78,1.)
-	var start := Vector2i(palm.floor())-Vector2i(24,24)
-	for y in 48:
-		for x in 48:
-			var at := start+Vector2i(x,y)
-			var offset := Vector2(at)+Vector2(.5,.5)-palm
-			var u := floori(offset.dot(axis)/(2.*scale_x)+3.5)
-			var v_row := floori(offset.dot(normal)*.5+4.)
-			if v_row<0 or v_row>=GRASP.size() or u<0 or u>=GRASP[v_row].length(): continue
-			var ink: String = GRASP[v_row][u]
-			if ink!=" ": im.set_pixelv(at,Color(INK[ink]))
-
 # Cinemática de dois ossos. Mantém os comprimentos do GLB durante a flexão.
 func _knee(side: String, ankle: Vector3, pitch: float, mix: float):
 	var a = m.animator
@@ -479,42 +437,6 @@ func _flight():
 	_knee("L",Vector3(-.612,.11+.05*a.banking,-.04),-1.56,power)
 	_knee("R",Vector3(.27,-.432-.03*a.banking,.14),-1.09,power)
 
-# A luz se mistura atrás do contorno, já na resolução da arte.
-func _energy(sheet: Image, frame: int, at: Vector2i, color: Color):
-	if at.x<0 or at.x>=192 or at.y<0 or at.y>=192 or color.a<.018: return
-	var x := frame*192+at.x
-	var old := sheet.get_pixel(x,at.y)
-	sheet.set_pixel(x,at.y,color.blend(old))
-
-func _exhaust(sheet: Image, frame: int):
-	var power: float = smoothstep(2.,5.,frame)*(1.-smoothstep(19.,24.,frame))
-	if power<=.01: return
-	for side in ["L","R"]:
-		var foot: Transform3D=m.animator.poses[side+"Foot"]
-		var nozzle: Vector3=foot*m.jets.SOLE
-		var start := Vector2i(round(96.+27.*nozzle.x),round(128.-27.*nozzle.y))
-		var phase := frame*1.36+(PI if side=="L" else 0.)
-		var span := (52. if side=="L" else 39.)*power*(1.+.075*sin(phase))
-		for x in range(-6,64):
-			var u := maxf(0.,x/span)
-			var mid := foot.basis.y.y*minf(5.,x*.58)
-			var wave := .55*sin(12.*u-phase)*u
-			var width := (3.4+3.7*exp(-68.*pow(u-.19,2.))+.6*sin(20.*u-phase))*(1.-smoothstep(.14,1.,u))
-			for y in range(-15,16):
-				var v := absf(y-mid-wave)
-				var halo := exp(-.023*v*v-.003*x*x)
-				var hot := (1.-smoothstep(.12,.94,u))*(1.-smoothstep(width*.18,width*.75+.4,v))
-				var shell := (1.-smoothstep(width*.72,width+1.,v))*(1.-smoothstep(.67,1.,u))
-				var spark := maxf(0.,1.-absf(v-7.*(1.-u)))*smoothstep(.19,.35,u)*(1.-smoothstep(.47,.83,u))
-				# Anel de compressão e clarão na saída da sola.
-				var rim := 1.-smoothstep(.045,.27,absf(Vector2((x-6.)/3.5,v/8.2).length()-1.))
-				var flash := maxf(0.,1.-absf(x-5.-.34*v)/1.7)*(1.-smoothstep(3.,12.,v))
-				var crown := (rim*.76+flash)*power
-				var c := Color("156dff").lerp(Color("27eaff"),shell).lerp(Color("f1ffff"),hot)
-				c = c.lerp(Color("9effff"),minf(crown,1.))
-				c.a = clampf((.75*halo+shell+spark*.84+crown)*power,0.,1.)*smoothstep(-6.,0.,x)
-				_energy(sheet,frame,start+Vector2i(-x,y),c)
-
 func _spin(c, i: int):
 	var coil := smoothstep(0.,6.,i)*(1.-smoothstep(13.,21.,i))
 	c.reach=smoothstep(3.,5.,i)*(1.-smoothstep(16.,19.,i))
@@ -535,48 +457,3 @@ func _tuck(i: int):
 	if w<=0.: return
 	_knee("R",Vector3(.086,-.25,.09),-.75,w)
 	_knee("L",Vector3(-.30,-.31,-.09),-1.04,w)
-
-func _spin_trail(sheet: Image, frame: int):
-	var strength := smoothstep(4.,7.,frame)*(1.-smoothstep(14.,17.,frame))
-	if strength<=0.: return
-	var tip: Vector3=m.gear.blade.to_global(Vector3(1.59,0,0))
-	var center := Vector2(96,99)
-	var edge := Vector2(96.+27.*tip.x,128.-27.*tip.y)-center
-	# O crescente se abre durante a aceleração e afina nas duas pontas.
-	var arc := 3.8*smoothstep(2.,9.,frame)
-	var radius := edge.length()
-	var limit := ceili(radius+4.5)
-	assert(limit < 93, "Giro excede a célula")
-	for x in range(-limit,limit+1):
-		for y in range(-limit,limit+1):
-			var p := Vector2(x,y)
-			var t := fposmod(edge.angle_to(p)*-1.+.62,TAU)/arc
-			if t>=1.: continue
-			var radial := p.length()-radius-1.5*sin(t*PI)
-			var width := 31.*sin(PI*pow(t,.70))
-			var a := smoothstep(0.,.026,t)*(1.-smoothstep(.48,1.,t))
-			var tint := Color("0cb3ff").lerp(Color("e5ffff"),1.-smoothstep(.2,.8,absf(radial+.43*width)/(width+.1)))
-			tint.a = strength*a*smoothstep(-width-3.,-width,radial)*(1.-smoothstep(.0,3.,radial))
-			_energy(sheet,frame,Vector2i(center+p),tint)
-
-# Luz refletida na luva e nas placas próximas. Sem luzes dinâmicas no jogo.
-func _spill(sheet: Image, frame: int):
-	var blade: Node3D = m.gear.blade
-	var a: Vector2 = m.cam.unproject_position(blade.global_position)*.5
-	var b: Vector2 = m.cam.unproject_position(blade.to_global(Vector3(1.59,0,0)))*.5
-	var power := smoothstep(2.,18.,a.distance_to(b))
-	for y in range(maxi(0,int(minf(a.y,b.y))-20),mini(192,int(maxf(a.y,b.y))+21)):
-		for x in range(maxi(0,int(minf(a.x,b.x))-20),mini(192,int(maxf(a.x,b.x))+21)):
-			var point := Vector2(x,y)
-			var near := Geometry2D.get_closest_point_to_segment(point,a,b)
-			var d := point.distance_squared_to(near)
-			var intensity := power*(.36*exp(-d/45.)+.16*exp(-d/165.))
-			if intensity<.015: continue
-			var px := x+frame*192
-			var c := sheet.get_pixel(px,y)
-			if c.a>.85:
-				c.g+=intensity*.55
-				c.b+=intensity*.84
-				sheet.set_pixel(px,y,c)
-			else:
-				_energy(sheet,frame,Vector2i(x,y),Color(.03,.65,1.,intensity))

@@ -11,6 +11,8 @@ extends Resource
 @export_group("Aparência")
 ## Animações da Forma (usado quando houver arte; no greybox fica vazio).
 @export var sprite_frames: SpriteFrames
+## Resolução da arte por unidade lógica. Não muda as medidas de combate.
+@export_range(1, 8) var sprite_density: int = 1
 ## Cor do retângulo provisório (greybox).
 @export var placeholder_color: Color = Color(0.25, 0.55, 0.95)
 ## Boca do canhão em cada pose de tiro (animação → posição em relação aos

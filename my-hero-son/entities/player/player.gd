@@ -180,6 +180,7 @@ var _periscope_down_timer: float = 0.0
 @onready var _body: ColorRect = $Body
 @onready var _eye: ColorRect = $Body/Eye
 @onready var _sprite: AnimatedSprite2D = $Sprite
+@onready var _sprite_offset: Vector2 = _sprite.offset
 @onready var _state_label: Label = $StateLabel
 @onready var _state_machine: StateMachine = $StateMachine
 @onready var _form_component: FormComponent = $FormComponent
@@ -284,6 +285,11 @@ func apply_form(new_form: FormData) -> void:
 	_hurtbox_shape.position = Vector2(0.0, -form.hurtbox_size.y / 2.0)
 	# Com arte: mostra o sprite. Sem arte: mostra o retângulo greybox.
 	var has_art: bool = form.sprite_frames != null
+	# A origem permanece nos pés, mesmo quando a arte tem resolução maior.
+	_sprite.scale = Vector2.ONE / form.sprite_density
+	_sprite.offset = _sprite_offset * form.sprite_density
+	_sprite.texture_filter = (CanvasItem.TEXTURE_FILTER_LINEAR if form.sprite_density > 1
+			else CanvasItem.TEXTURE_FILTER_PARENT_NODE)
 	_sprite.visible = has_art
 	_body.visible = not has_art
 	if has_art:

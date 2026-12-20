@@ -77,7 +77,8 @@ autoplay = "idle"
 
 [node name="New" type="AnimatedSprite2D" parent="."]
 position = Vector2(465, 201)
-scale = Vector2(3, 3)
+texture_filter = 2
+scale = Vector2(0.75, 0.75)
 sprite_frames = ExtResource("2_new")
 animation = &"idle"
 autoplay = "idle"
