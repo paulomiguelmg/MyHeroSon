@@ -11,9 +11,28 @@ Leia as regras do [projeto](../../../AGENTS.md). Use o menor ciclo que consiga d
 
 1. Resuma em uma frase o efeito percebido, o que preservar e a prova de melhora. Registre a revisão, a cena, os comandos e o comportamento original uma vez. Separe decisões aprovadas de problemas abertos.
 2. Abra só o roteiro pertinente. Para animação, postura, simetria e equipamento, siga [movimento](references/movimento.md). Para salas, áudio, combate e Formas, escolha a linha do [playtest](references/playtest.md). Consulte o [índice](../README.md) quando precisar de uma especialidade.
-3. Reproduza o defeito. Isole uma causa por rodada em um trecho curto. Siga a seção 2 de `CLAUDE.md`. Proteja a versão jogável. Teste também os consumidores de código compartilhado.
-4. Compare com o original sob as mesmas condições no Godot. Veja ou ouça o resultado. Registre em uma linha por rodada o sintoma, a hipótese, a evidência e a decisão. Se duas tentativas repetirem o defeito, mude o método de diagnóstico antes de gastar em outra variante. Mantenha a última versão boa se a candidata piorar.
-5. Informe em português o que mudou, evidência, limites, como testar, gastos externos e commit publicado quando houver. Diferencie teste técnico, avaliação visual e aprovação de Paulo.
+3. Quando Paulo fornecer vídeo, registre os tempos e a intenção de cada ação antes de animar. Confira a leitura na escala do jogo. Escolha uma medida que revele o defeito na versão anterior e repita na candidata. Se a versão rejeitada passar, reveja o critério. Para combos, confira também o plano de corte e as trocas de guarda.
+4. Reproduza o defeito. Isole uma causa por rodada em um trecho curto. Siga a seção 2 de `CLAUDE.md`. Proteja a versão jogável. Teste também os consumidores de código compartilhado.
+5. Compare com o original sob as mesmas condições no Godot. Veja ou ouça o resultado. Registre em uma linha por rodada o sintoma, a hipótese, a evidência e a decisão. Se duas tentativas repetirem o defeito, mude o método de diagnóstico antes de gastar em outra variante. Mantenha a última versão boa se a candidata piorar.
+6. Informe em português o que mudou, evidência, limites, como testar, gastos externos e commit publicado quando houver. Diferencie teste técnico, avaliação visual e aprovação de Paulo.
+
+## Comunicação durante a revisão
+
+Antes de mostrar uma imagem, identifique a etapa na mensagem e na própria prancha. Numere os testes e as prévias na tarefa. Para vídeos, identifique a etapa na abertura ou na legenda. Na primeira prévia, indique a origem do material e se houve consumo de créditos externos.
+
+| Etapa | O que Paulo deve fazer | O que o agente faz |
+| --- | --- | --- |
+| **Teste N · em andamento** | Pode aguardar. | Diga o que está sendo isolado e qual defeito ainda está em correção. Evite exibir repetições. |
+| **Prévia N · para avaliação** | Pode opinar já ou interromper a direção. | Assim que o trecho for legível, mostre o recorte ou clipe com os quadros relevantes, diga o que mudou e faça uma pergunta concreta sobre a percepção. Indique o que falta conferir. |
+| **Versão validada no Godot** | Pode jogar e avaliar a direção artística. | Informe a cena, o que foi inspecionado, testes, limitações e se está local ou publicada. Só use este rótulo após conferir o resultado no jogo. |
+
+Na prévia, faça a pergunta por um canal assíncrono quando disponível. Continue os testes independentes enquanto aguarda. Não gaste gerações em variações da mesma decisão. Incorpore a resposta antes de avançar no que depende dela. Silêncio não é aprovação artística. Respeite o escopo já autorizado e diferencie aprovação de publicação.
+
+## Bloqueios de animação
+
+- Se Paulo apontar uma desconexão, uma torção ou um movimento repetido, registre o defeito e os quadros citados como teste de regressão. Volte a eles e aos vizinhos antes de variar o estilo ou os efeitos. Não peça outra referência quando o material existente permitir testar a hipótese.
+- **Bloqueie a publicação** se mão e equipamento se separarem, se a articulação inverter ou se houver salto de pose na passagem entre ações. Mesmo que a física, o dano e a trajetória estejam corretos, confira o contato na imagem renderizada. Use o protocolo de [articulações e empunhadura](references/movimento.md#articulações-e-empunhadura).
+- Ao repetir uma falha, identifique a verificação que faltou e acrescente a prova ao roteiro. Registre o trabalho de correção como tal. Separe pedidos novos de defeitos já relatados.
 
 ## Orçamento
 

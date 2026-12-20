@@ -6,19 +6,39 @@
 - Veja o movimento inteiro a 1× na câmera do jogo em ambos os sentidos. Localize a quebra a 0,25×. Examine a última pose antes da troca e a primeira depois dela. Compare a silhueta sem efeitos antes de refinar o rastro.
 - Confira poses de preparação, contato, extensão e recuperação. Sobreponha as poses espelhadas pelo pé de apoio ou quadril. Preserve assimetrias intencionais, mão dominante, altura anatômica, comprimentos dos membros, rosto, queixo e contato com a gola. Diferencie flexão de mudança de escala.
 
+## Articulações e empunhadura
+
+1. Inspecione sem rastro o preparo, o contato, a extensão, a troca de mão e a recuperação. Acompanhe separadamente a rotação do ombro, a flexão do cotovelo, a rotação do antebraço e o alinhamento do punho. O cotovelo deve dobrar e estender sem esticar o osso. Confira o caminho de volta à guarda.
+2. Inspecione o ciclo de pega. A mão abre antes de tocar a arma, os dedos rodeiam o cabo, o polegar faz oposição e a mão reabre para soltar. A guarda e o pomo devem ficar em lados opostos da luva. Reprove a leitura de lâmina saindo do punho fechado. Meça o encaixe **depois** de resolver os dois braços e aplicar a pose final. Enquanto a mão estiver fechada, a posição e a orientação do cabo no espaço da palma devem permanecer constantes. Verifique a distância da mão de apoio ao pomo durante a pega. Observe quando ela realmente solta. Dedos desenhados sobre o cabo podem esconder uma falha de alcance.
+3. Gere ampliações com escala fixa do ombro à guarda nos quadros críticos e adjacentes. Para o Aurora, examine o corte lateral inteiro e os quadros 0 a 9 de `slash_3`, sobretudo 1, 2, 3, 4, 6, 7 e 8. Observe se a luva sai da manopla, se uma placa se deforma ou se há sobreposição com o rosto. Repita sem o brilho e no tamanho do jogo com efeitos.
+4. Isole a mão dominante, a mão de apoio e as peças da arma na mesma pose. Desligue uma camada por vez. Em `slash_3`, procure dedos sobre a placa do antebraço nos quadros 3 e 4, contato com a boca no 6 e pontos cinzentos sobre o cabo em 7 e 8. Confira se a luva real envolve o cabo mesmo sem adornos. Não use dedos postiços presos à arma para simular a pega. Identifique a origem de cada ponto solto antes de publicar. Se houver cintilação, compare a renderização isolada com a integral. Pixels que alternam entre as cores de duas superfícies coincidentes indicam possível disputa de profundidade.
+5. Compare antes e depois em ambos os sentidos a 1× e 0,25×. Veja o último quadro realmente exibido antes da troca. Procure pausas, reversões e mudanças súbitas de velocidade em quadros consecutivos. Registre uma medida de contato, uma de movimento e uma evidência visual. Se a medição e a imagem discordarem, investigue a malha, a oclusão e a câmera antes de integrar.
+
 ## Combo Aurora
 
 Execute na raiz após importar a campanha.
 
 ```sh
 python .agents/skills/myheroson-dev/scripts/check.py transicoes
+python .agents/skills/myheroson-dev/scripts/empunhadura.py punho.png
 ```
+
+O segundo comando requer Pillow. Salve a prancha fora dos arquivos versionados e inspecione os 20 recortes na escala original do atlas. Os nomes usam o golpe e o índice do quadro a partir de zero.
 
 O teste pressiona ataque nos ticks 10, 23 e 34 na primeira rua sem pausa de impacto. Exibe o último índice observado, o último disponível e a próxima pose. Índices começam em zero. A amostragem por física pode pular quadros. O sucesso confirma a sequência dos três golpes e sua saída. Recuperações encurtadas podem ser intencionais.
 
 1. Compare cortes isolados, combo rápido e comandos tardios em execução. Se a quebra só aparece na troca, investigue a ligação das poses e o momento da entrada antes de redesenhar. Preserve resposta ao comando e dano frontal.
 2. Siga pés, quadril, tronco, ombro, cotovelo, luva e ponta. Procure inversão do cotovelo, salto de posição ou velocidade e punho quebrado. Verifique saque das costas, cabo proporcional à palma, dedos visíveis, guarda e troca de pega. A lâmina nasce no emissor.
-3. No combo terrestre, acompanhe a ponta e o rastro separadamente. O primeiro e o terceiro cortes terminam em diagonal baixa à frente do pé. O segundo prepara a guarda alta. O rastro pode prolongar o arco. Confira se a energia apaga antes de o cabo girar de volta às costas.
+3. Compare os três gestos com o vídeo do combo de referência. Observe a sequência abaixo primeiro sem rastro, depois com ele. O momento em que o fio atinge o alvo precisa coincidir com a janela de dano.
+
+   | Trecho aproximado | Ação do Miguel | Sinal de erro |
+   |---|---|---|
+   | 3,72–3,82 s | Corte de cima para baixo, peso sobre a perna da frente | Só o antebraço avança |
+   | 3,85–3,97 s | Corte horizontal à altura da cintura. Ombro e quadril giram, o fio cruza o corpo | A ponta sobe, o dorso conduz o golpe ou o braço apenas empurra a arma |
+   | 4,00–4,30 s | Retomada curta junto ao ombro, segunda mão no cabo e corte descendente com avanço | A retomada ganha rastro de ataque ou a espada termina virada para trás |
+
+   No gerador da campanha, compare os quadros 3 a 9 do segundo golpe. Meça o deslocamento da ponta em altura, largura e profundidade e a orientação do fio. Confira a troca rápida de 2 para 3 e pare depois do segundo comando para isolar o corte. Analise as duas direções. Os limites de `_check_cut` se aplicam a este combo na escala atual. Um teste técnico aprovado ainda exige inspeção do vídeo.
+
 4. Compare a direção do antebraço com a do cabo na imagem sem o rastro. A perspectiva pode encurtar a lâmina ou inverter sua direção mesmo com os ossos intactos. Confira especialmente a passagem entre os golpes e repita com os efeitos e o som. Verifique contato com o alvo, pausa de impacto, alcance e ausência de dano atrás.
 
 ## Corrida e dash
