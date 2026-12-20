@@ -6,7 +6,9 @@ A Forma Base usa os sprites do Aurora em toda a campanha. A chuva e os reflexos 
 
 ## Sabre
 
-Dê três toques em **K**. O cabo vai nas costas. Miguel o alcança antes de acender a lâmina e o guarda na recuperação. O primeiro corte baixa pela frente e termina atrás da perna. O segundo volta por baixo até a guarda alta. A mão de apoio entra no fim da subida e solta depois do impacto do terceiro corte. A animação usa 24, 22 e 24 poses, respectivamente. O teste com alvos a 31 px à frente e 18 px atrás verifica o dano acumulado de 2, 4 e 8 só à frente, nas duas orientações. O giro aéreo mantém a própria área de dano.
+Dê três toques em **K**. O cabo vai nas costas. Miguel o alcança antes de acender a lâmina e o guarda na recuperação. O primeiro corte baixa pela frente e termina atrás da perna. O segundo volta por baixo até a guarda alta. A mão de apoio entra no fim da subida e solta durante a extensão do terceiro corte. A animação usa 24, 22 e 24 poses, respectivamente. O teste com alvos a 31 px à frente e 18 px atrás verifica o dano acumulado de 2, 4 e 8 só à frente, nas duas orientações. O giro aéreo mantém a própria área de dano.
+
+Para avaliar o movimento, compare os quadros 2, 5, 8 e 12 do terceiro golpe com o chão fixo. O quadril avança, o peito inclina e o ombro conduz a mão até a extensão. A luva passa por fora da perna na saída. O gerador verifica se o ombro percorre mais de 20 px na horizontal nos primeiros 13 quadros de cada corte. No giro, a lâmina deve ficar totalmente aberta do quadro 5 ao 16. O crescente é visual e ultrapassa a área de dano.
 
 ## Origem da arte
 

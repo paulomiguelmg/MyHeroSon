@@ -58,6 +58,7 @@ func run():
 		if shoot: m.armed=1.
 		if jog: m.speed_x=4.18
 		for i in 30: m.animator.advance(1./60.,.07 if jog else 0.)
+		var shoulder_path := PackedFloat32Array()
 		for i in n:
 			var t=float(i)/n
 			var dt=1./60.
@@ -97,6 +98,13 @@ func run():
 					_spin(c,i)
 			m.animator.advance(dt,.07 if jog else 0.)
 			if anim in ["slash_1","slash_2","slash_3"]:
+				_stance(m.combo)
+				# Medir antes da recuperação, inclusive no combo rápido.
+				if i <= 12:
+					shoulder_path.append(m.animator.poses.RArm.origin.x)
+				if i == 12:
+					shoulder_path.sort()
+					assert((shoulder_path[-1]-shoulder_path[0])*27. > 20., "Pouco deslocamento do ombro: "+anim)
 				_arc(m.combo.stage,i,support)
 			_carry(anim,i)
 			if anim in ["slash_1","slash_2","slash_3"] and m.gear.blade.visible:
@@ -107,6 +115,10 @@ func run():
 			if anim=="dash":
 				_flight()
 			elif anim=="slash_air":
+				# Sem a fita do Mirante, o giro usa só o crescente em pixels.
+				m.gear._trail.mesh.clear_surfaces()
+				if i>=5 and i<=16:
+					assert(is_equal_approx(m.gear.blade.basis.x.length()*1.59,m.gear.BLADE_LENGTH), "Lâmina curta no giro")
 				_tuck(i)
 			if not support_glove.is_empty():
 				# Falanges da luva de apoio. O cabo mantém as medidas originais.
@@ -114,7 +126,7 @@ func run():
 					pad.visible = support>.74
 			await RenderingServer.frame_post_draw
 			var im=v.get_texture().get_image()
-			if anim in ["slash_1","slash_2","slash_3"]:
+			if anim.begins_with("slash_"):
 				_detail_grip(im)
 			im.resize(192,192,Image.INTERPOLATE_LANCZOS)
 			im.convert(Image.FORMAT_RGBA8)
@@ -148,8 +160,8 @@ func run():
 	quit()
 
 # A projeção da ponta e a borda do rastro usam a mesma curva ortográfica.
-const CENTER := Vector2(.26, 1.56)
-const RADII := Vector2(2.06, 1.45)
+const CENTER := Vector2(.414, 1.48)
+const RADII := Vector2(2.35, 1.36)
 
 func _phase(stage: int, f: float) -> float:
 	match stage:
@@ -158,7 +170,7 @@ func _phase(stage: int, f: float) -> float:
 		_: return lerpf(1.36,-2.56,smoothstep(.5,15.,f))
 
 func _rim(angle: float) -> Vector2:
-	return CENTER + RADII * Vector2.from_angle(angle)
+	return CENTER + RADII * Vector2.from_angle(angle) - Vector2(.21*sin(angle),0.)
 
 func _edge_axis(grip: Vector3, angle: float) -> Vector3:
 	var xy := (_rim(angle)-Vector2(grip.x,grip.y))/1.884
@@ -175,9 +187,11 @@ func _arc(stage: int, f: float, support: float):
 		var shoulder: Vector3 = m.animator.poses.RArm.origin
 		var low := smoothstep(.28,2.5,-angle)
 		var line := _rim(angle)-Vector2(shoulder.x,shoulder.y)
-		var direction := lerp_angle(line.angle()-.14,angle+.19,low)
+		var direction := lerp_angle(line.angle()-.046,angle+.19,low)
 		var span := lerpf(.554,.558,low)
-		var reach := Vector3(cos(direction),sin(direction),.10+.30*low).normalized()
+		# Ao passar pela bota, a mão cruza por fora da perna.
+		var cross_step := smoothstep(.62,1.45,-angle)*(1.-smoothstep(1.45,2.48,-angle))
+		var reach := Vector3(cos(direction),sin(direction),.10+.30*low+.82*cross_step).normalized()
 		grip = grip.lerp(shoulder+reach*span,swing)
 		# O polo acompanha o giro e mantém o cotovelo atrás da linha do punho.
 		var pole := Vector3(reach.y,-reach.x,.38+low*1.4)
@@ -244,58 +258,54 @@ func _align_wrist(side: String, blade: Vector3, weight: float):
 	a._pose(side+"Hand",rot)
 	a._pose(side+"Grip",rot*Basis(Vector3.BACK,1.43 if side=="R" else -1.43))
 
+# A perna da frente recebe a massa, a de trás impulsiona o golpe.
+func _stance(c):
+	var a = m.animator
+	var drive := smoothstep(-.08,.28,c.shift)
+	var step := Vector3(.413+.303*drive,.16+.054*sin(PI*drive),-.149)
+	_knee("L",step-a.poses.LThigh.origin,0.,c.weight)
+	var tilt := Basis(Vector3.BACK,-.137*drive*c.weight)
+	a._pose("Head",tilt*a.poses.Head.basis)
+	a._pose("Hair",tilt*a.poses.Hair.basis)
+
 func _cut(c, frame: int):
 	var f := float(frame)
-	var phase: float
-	var follow: float
+	# Componentes da pose: avanço da bacia, flexão das pernas, inclinação
+	# e rotação do peito. A base começa a mudar antes de o punho acelerar.
+	# As guardas alta e baixa também são as entradas do próximo golpe.
+	var high := Vector4(-.087,.096,-.165,-.34)
+	var low := Vector4(.168,.185,.575,.34)
+	var pose: Vector4
 	var back: float
 	match c.stage:
 		1:
-			phase = smoothstep(4., 9., f)
-			follow = smoothstep(7., 14., f)
-			back = smoothstep(17., 24., f)
-			c.elapsed = .038 + .193*phase + .039*follow + .20*back
+			var drive := smoothstep(3.,8.,f)
+			pose = high.lerp(Vector4(.25,.217,.785,.73),drive)
+			pose = pose.lerp(low,smoothstep(8.,13.,f))
+			c.trailing = lerpf(.16,-1.71,drive)
+			back = smoothstep(16.,23.,f)
 		2:
-			phase = smoothstep(2., 9., f)
-			follow = 1.-smoothstep(-.5, 5., f)
-			back = smoothstep(15., 22., f)
-			c.elapsed = .078*(1.-follow) + .21*phase + .202*back
-		3:
-			phase = smoothstep(2., 8., f)
-			follow = smoothstep(6., 17., f)
-			back = smoothstep(17., 24., f)
-			c.elapsed = .10*smoothstep(0., 2., f) + .146*phase + .056*follow + .258*back
-	c._sample()
-	if c.stage==2:
-		c.twist += .35*sin(phase*PI)
-		c.shift += .093*sin(phase*PI)
-	# Cotovelo suavemente flexionado ao cruzar a frente, livre na guarda.
+			pose = low.lerp(Vector4(.215,.14,.49,.66),smoothstep(0.,4.,f))
+			pose = pose.lerp(high,smoothstep(5.,10.,f))
+			c.trailing = lerpf(-1.71,.85,smoothstep(4.,10.,f))
+			back = smoothstep(16.,21.,f)
+		_:
+			var drive := smoothstep(2.,7.,f)
+			pose = high.lerp(Vector4(.282,.255,.895,.79),drive)
+			pose = pose.lerp(Vector4(.223,.224,.71,.39),smoothstep(9.,16.,f))
+			c.trailing = lerpf(.85,-1.84,smoothstep(5.,10.,f))
+			back = smoothstep(16.,23.,f)
+	c.shift = pose.x
+	c.depth = pose.y
+	c.lean = pose.z
+	c.twist = pose.w
 	var theta := _phase(c.stage,f)
 	var guard := smoothstep(.36,1.32,theta)
-	var low := smoothstep(1.5,2.56,-theta)
-	c.upper = 1.46 + .66*theta - .69*guard - .52*low
-	c.bend = .21 + 1.07*guard + .74*low
+	var finish := smoothstep(1.5,2.56,-theta)
+	c.upper = 1.46 + .66*theta - 1.00*guard - .52*finish
+	c.bend = .21 + .47*guard + .74*finish
 	c.angle = theta
 	c.bank = 0.
-	c.trailing = lerpf(c.trailing, .24, follow*(1.-back))
-	c.twist = lerpf(c.twist, -.12, follow*(1.-back))
-	c.lean = lerpf(c.lean, .32, follow*(1.-back))
-	if c.stage==1:
-		var load_leg := smoothstep(9.,16.,f)*(1.-back)
-		c.lean -= .095*load_leg
-		c.depth -= .055*load_leg
-		c.shift -= .065*load_leg
-	if c.stage==2:
-		c.lean -= .095*follow
-		c.depth -= .055*follow
-		c.shift -= .065*follow
-	if c.stage==3:
-		c.lean += .065*phase*(1.-back)
-		c.depth += .045*phase*(1.-back)
-	if c.stage==2:
-		c.trailing = lerpf(c.trailing,.85,smoothstep(3.,9.,f))
-	if c.stage==3:
-		c.trailing = lerpf(.85,c.trailing,smoothstep(6.,11.,f))
 	c.reach = 1.-smoothstep(poses["slash_"+str(c.stage)]-6.,poses["slash_"+str(c.stage)]-3.,f)
 	if c.stage==1:
 		c.reach *= smoothstep(3.8,5.5,f)
@@ -304,7 +314,7 @@ func _cut(c, frame: int):
 		c.weight = 1.-back
 	# Substituímos o rastro do Mirante no renderizador 2D.
 	c.elapsed = 0.
-	return (smoothstep(6.,10.,f)*(1.-smoothstep(15.,17.,f)) if c.stage==2 else (1.-smoothstep(7.,10.,f) if c.stage==3 else 0.))
+	return (smoothstep(6.,10.,f)*(1.-smoothstep(15.,17.,f)) if c.stage==2 else (1.-smoothstep(5.,8.,f) if c.stage==3 else 0.))
 
 # Solução de dois segmentos. O polo fixa o lado para onde o cotovelo dobra.
 func _grip_arm(a, side: String, palm: Vector3, pole: Vector3):
@@ -507,11 +517,12 @@ func _exhaust(sheet: Image, frame: int):
 
 func _spin(c, i: int):
 	var coil := smoothstep(0.,6.,i)*(1.-smoothstep(13.,21.,i))
-	c.reach=.365*smoothstep(3.,5.,i)*(1.-smoothstep(16.,19.,i))
-	c.upper=.21+.09*coil
-	c.bend=1.57-.19*coil
-	c.angle=lerpf(.94,-.17,smoothstep(1.,9.,i))+.42*smoothstep(14.,19.,i)
-	c.shift=-.06*coil
+	c.reach=smoothstep(3.,5.,i)*(1.-smoothstep(16.,19.,i))
+	c.upper=.52+.76*coil
+	c.bend=1.19-.82*coil
+	c.angle=lerpf(.94,.12,smoothstep(1.,6.,i))+.42*smoothstep(14.,19.,i)
+	c.twist=.07*coil
+	c.shift=-.088*coil
 	c.lean=.09+.31*coil
 	c.trailing=-.76
 	var t := clampf((i-1.)/19.,0.,1.)
@@ -526,19 +537,24 @@ func _tuck(i: int):
 	_knee("L",Vector3(-.30,-.31,-.09),-1.04,w)
 
 func _spin_trail(sheet: Image, frame: int):
-	var strength := smoothstep(3.,7.,frame)*(1.-smoothstep(15.,18.,frame))
+	var strength := smoothstep(4.,7.,frame)*(1.-smoothstep(14.,17.,frame))
 	if strength<=0.: return
 	var tip: Vector3=m.gear.blade.to_global(Vector3(1.59,0,0))
 	var center := Vector2(96,99)
 	var edge := Vector2(96.+27.*tip.x,128.-27.*tip.y)-center
-	for x in range(-55,56):
-		for y in range(-55,56):
+	# O crescente se abre durante a aceleração e afina nas duas pontas.
+	var arc := 3.8*smoothstep(2.,9.,frame)
+	var radius := edge.length()
+	var limit := ceili(radius+4.5)
+	assert(limit < 93, "Giro excede a célula")
+	for x in range(-limit,limit+1):
+		for y in range(-limit,limit+1):
 			var p := Vector2(x,y)
-			var t := fposmod(edge.angle_to(p)*-1.+.13,TAU)/2.65
+			var t := fposmod(edge.angle_to(p)*-1.+.62,TAU)/arc
 			if t>=1.: continue
-			var radial := p.length()-edge.length()
-			var width := 9.*sin(PI*pow(t,.7))
-			var a := 1.-smoothstep(.45,1.,t)
+			var radial := p.length()-radius-1.5*sin(t*PI)
+			var width := 31.*sin(PI*pow(t,.70))
+			var a := smoothstep(0.,.026,t)*(1.-smoothstep(.48,1.,t))
 			var tint := Color("0cb3ff").lerp(Color("e5ffff"),1.-smoothstep(.2,.8,absf(radial+.43*width)/(width+.1)))
 			tint.a = strength*a*smoothstep(-width-3.,-width,radial)*(1.-smoothstep(.0,3.,radial))
 			_energy(sheet,frame,Vector2i(center+p),tint)
