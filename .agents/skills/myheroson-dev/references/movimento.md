@@ -14,6 +14,20 @@
 4. Isole a mão dominante, a mão de apoio e as peças da arma na mesma pose. Desligue uma camada por vez. Em `slash_3`, procure dedos sobre a placa do antebraço nos quadros 3 e 4, contato com a boca no 6 e pontos cinzentos sobre o cabo em 7 e 8. Confira se a luva real envolve o cabo mesmo sem adornos. Não use dedos postiços presos à arma para simular a pega. Identifique a origem de cada ponto solto antes de publicar. Se houver cintilação, compare a renderização isolada com a integral. Pixels que alternam entre as cores de duas superfícies coincidentes indicam possível disputa de profundidade.
 5. Compare antes e depois em ambos os sentidos a 1× e 0,25×. Veja o último quadro realmente exibido antes da troca. Procure pausas, reversões e mudanças súbitas de velocidade em quadros consecutivos. Registre uma medida de contato, uma de movimento e uma evidência visual. Se a medição e a imagem discordarem, investigue a malha, a oclusão e a câmera antes de integrar.
 
+## Identidade dos golpes
+
+Avalie primeiro a sequência completa. Na revisão `162e620`, a ponta do segundo ataque se afastava 24 px da reta entre entrada e saída. Ainda assim, os três golpes pareciam cortes curtos para a frente. O teste de trajetória não detectou a repetição do tronco, do apoio e da direção do ataque.
+
+1. Antes de animar, anote para cada golpe a função, a guarda inicial, o apoio dos pés, o movimento do quadril e dos ombros, o plano de corte e a saída. Identifique o que muda em relação ao golpe anterior. Golpes podem compartilhar uma direção se a preparação, o peso e a finalização os distinguirem.
+2. Faça primeiro as poses de preparação, contato e saída. Compare-as em três linhas, com o chão alinhado e escala fixa. O comando abaixo gera uma prancha inicial do Aurora. Confirme os índices na gravação real e ajuste a seleção se o tempo de contato mudar.
+3. Reproduza os ataques a 1×, isolados e encadeados, sem rastro. Oculte também a arma e observe o corpo. Se a diferença desaparecer, revise a base, o eixo da rotação e a transferência de peso. Alterar só o ângulo da lâmina, a cor, o rastro, a velocidade ou o dano não resolve três gestos iguais.
+4. Reveja o combo com efeitos nos dois sentidos. Verifique se o segundo ataque atravessa o alvo com o fio e prepara o terceiro. Reprove estocada, repetição do primeiro gesto e ataque com o dorso. Estude a câmera lenta depois da leitura em velocidade normal.
+5. Mostre a prévia curta antes de gastar tempo em acabamento ou gerações. Registre separadamente a leitura artística, as medições de articulação e os testes de dano. Se o jogador continuar vendo repetição, reveja a proposta de movimento inteira.
+
+```sh
+python .agents/skills/myheroson-dev/scripts/empunhadura.py combo.png --combo --label "Teste 1 - em andamento"
+```
+
 ## Combo Aurora
 
 Execute na raiz após importar a campanha.

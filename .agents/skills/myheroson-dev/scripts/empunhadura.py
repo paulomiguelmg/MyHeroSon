@@ -1,4 +1,4 @@
-"""Amplia a transição do combo na escala dos atlas da campanha. Requer Pillow."""
+"""Compara os três golpes ou amplia a transição do combo da campanha. Requer Pillow."""
 
 import argparse
 from pathlib import Path
@@ -9,30 +9,44 @@ from PIL import Image, ImageDraw
 GAME = Path(__file__).resolve().parents[4] / "my-hero-son"
 
 
-def inspect_grip(game, output, label):
+def inspect_grip(game, output, label, combo=False):
     text = (game / "data/forms/base_frames.tres").read_text(encoding="utf-8")
     resources = dict(re.findall(
         r'\[sub_resource type="AtlasTexture" id="([^"]+)"\]\s*([^\[]+)', text
     ))
-    sheet = Image.new("RGB", (4 * 315, 5 * 264 + 32), "#1b283c")
+    if combo:
+        samples = {1: (5, 8, 12), 2: (3, 7, 11), 3: (3, 8, 12)}
+        cols, rows, width, height = 3, 3, 384, 244
+    else:
+        samples = {2: range(10), 3: range(10)}
+        cols, rows, width, height = 4, 5, 315, 264
+    sheet = Image.new("RGB", (cols * width, rows * height + 32), "#1b283c")
     pen = ImageDraw.Draw(sheet)
     pen.text((8, 8), label, "#ffd483")
-    for stage in (2, 3):
+    cell = 0
+    for stage, indices in samples.items():
         name = f"slash_{stage}"
         block = text.split(f'"name": &"{name}"')[0].rsplit('"frames": [', 1)[1]
         frames = re.findall(r'SubResource\("([^"]+)"\)', block)
         with Image.open(game / f"assets/sprites/aurora/{name}.png") as atlas:
-            for index in range(10):
+            for index in indices:
                 data = resources[frames[index]]
                 region, margin = re.findall(r"Rect2\(([^)]+)\)", data)
                 x, y, w, h = map(int, region.split(","))
                 left, top, _, _ = map(int, margin.split(","))
                 # Mesma origem e escala para toda a sequência. Não recentralizar a mão.
-                cut = Image.new("RGBA", (310, 236))
-                cut.paste(atlas.crop((x, y, x + w, y + h)), (left - 278, top - 278))
-                row, col = divmod((stage - 2) * 10 + index, 4)
-                pos = col * 315, row * 264 + 32
-                pen.text((pos[0] + 8, pos[1] + 5), f"{name}  /  {index:02}", "#8eeaff")
+                if combo:
+                    cut = Image.new("RGBA", (768, 440))
+                    cut.paste(atlas.crop((x, y, x + w, y + h)), (left, top - 110))
+                    cut = cut.resize((384, 220), Image.Resampling.LANCZOS)
+                else:
+                    cut = Image.new("RGBA", (310, 236))
+                    cut.paste(atlas.crop((x, y, x + w, y + h)), (left - 278, top - 278))
+                row, col = divmod(cell, cols)
+                cell += 1
+                pos = col * width, row * height + 32
+                phase = ("Preparo", "Contato", "Saída")[col] if combo else ""
+                pen.text((pos[0] + 8, pos[1] + 5), f"{name}  /  {index:02}   {phase}", "#8eeaff")
                 sheet.paste(cut, (pos[0], pos[1] + 24), cut)
     sheet.save(output)
 
@@ -42,5 +56,6 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path, help="Prancha PNG de saída")
     parser.add_argument("--game", type=Path, default=GAME, help="Pasta do project.godot")
     parser.add_argument("--label", default="Teste 1 - em andamento | Empunhadura", help="Etapa da revisão")
+    parser.add_argument("--combo", action="store_true", help="Comparar preparo, contato e saída dos três golpes")
     args = parser.parse_args()
-    inspect_grip(args.game, args.output, args.label)
+    inspect_grip(args.game, args.output, args.label, args.combo)
