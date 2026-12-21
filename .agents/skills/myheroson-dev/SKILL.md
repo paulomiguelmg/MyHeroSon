@@ -28,6 +28,12 @@ Antes de mostrar uma imagem, identifique a etapa na mensagem e na própria pranc
 
 Na prévia, faça a pergunta por um canal assíncrono quando disponível. Continue os testes independentes enquanto aguarda. Não gaste gerações em variações da mesma decisão. Incorpore a resposta antes de avançar no que depende dela. Silêncio não é aprovação artística. Respeite o escopo já autorizado e diferencie aprovação de publicação.
 
+## Desafio em todas as telas jogáveis
+
+Cada tela precisa de uma intenção de jogo. Ao criar ou revisar uma sala, descreva qual decisão o jogador toma, o sinal que permite antecipá-la e o que acontece se errar. Aplique o [teste de desafio da sala](references/playtest.md#desafio-da-sala) antes do acabamento. Para travessias, meça o alcance com a Forma disponível naquela visita. Para combate, demonstre uma resposta possível. Dê espaço para recuperar o controle entre ameaças. Registre a função dos trechos de descanso, salvamento e orientação.
+
+Reveja o desenho se uma ação repetida anular todos os desafios previstos, se a rota exigir um poder ainda indisponível ou se a falha depender de uma ameaça invisível. Antes de publicar, valide a ida, o retorno previsto, um erro intencional e uma tentativa bem-sucedida no Godot. Separe as medições do teste com jogadores.
+
 ## Bloqueios de animação
 
 - **Um combo precisa de golpes distintos.** Antes de polir a espada, descreva o que cada ataque faz com o corpo e como deixa Miguel preparado para o seguinte. Compare os golpes lado a lado em velocidade normal. Se os três parecerem o mesmo corte curto para a frente, interrompa o polimento e refaça a coreografia. Aplique o [teste de leitura do combo](references/movimento.md#identidade-dos-golpes).
