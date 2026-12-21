@@ -47,14 +47,19 @@ O percurso reproduz os comandos durante 400 passos. As poses de parede e de dano
 
 ## Rua em chamas
 
-Os cinco grupos de tambores com faixa amarela tiram um ponto de vida por contato, respeitando a invencibilidade do herói. Os três carros explodem uma vez por visita quando Miguel se aproxima. As explosões e as faíscas são cenográficas. As superfícies de pouso têm luz azul e a cratera ganhou um contêiner de apoio. A rua pode ser atravessada na Forma Base sem dash.
+Na primeira visita, salte sobre o tambor e depois sobre a barricada. As três barricadas têm colisão. A primeira e a última ficam sobre concreto, com 64 px de altura total. A luz azul contínua marca a superfície de pouso. A faixa diagonal nos tambores indica fogo que causa 1 ponto de dano por contato, respeitando a invencibilidade. Os carros ao fundo continuam cenográficos. A cratera conserva o apoio. A etapa 1 não exige dash nem uma Forma desbloqueável.
 
-O teste de saltos isola os obstáculos dos inimigos. O percurso mantém os inimigos, usa as ações de movimento, salto e tiro e termina no checkpoint. Com o argumento adicional, verifica a entrada na segunda sala.
+Depois da primeira torre há duas opções. Pela rua, passe pelo farol, salte sobre a carga e atravesse dois focos de incêndio em alturas diferentes. Por cima, salte da barricada para a viga acima do farol e use a sequência de vigas para passar sobre as chamas. Há soldados no caminho alto. Quem quiser registrar o farol deve tocar a base dele. As rotas se reencontram depois da segunda torre.
+
+O teste de fogo isola os obstáculos dos inimigos. O de percurso mantém os inimigos e usa comandos reais. Sem argumentos, valida o farol. Com `--completa` ou `--vigas`, exige chegar à Cidade 02 pela altura selecionada. Com `--volta`, começa na posição da entrada da Cidade 02 e percorre a rua para a esquerda. Os quatro percursos exigem vida cheia, usam arquivo de teste temporário e retornam código diferente de zero em caso de falha.
 
 ```sh
 godot --headless --path my-hero-son res://tests/test_aurora_fire.tscn
+godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/incendio.gd
 godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/incendio.gd -- --completa
-godot --path my-hero-son --fixed-fps 60 --write-movie rua.avi --script res://tests/aurora/incendio.gd
+godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/incendio.gd -- --vigas
+godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/incendio.gd -- --volta
+godot --path my-hero-son --fixed-fps 60 --write-movie rua.avi --script res://tests/aurora/incendio.gd -- --completa
 ```
 
 ## Áudio do sabre

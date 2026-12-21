@@ -1,6 +1,10 @@
 # Aurora · Plano de desafio da primeira rua
 
-**Proposta para a campanha 2D.** A sala jogável permanece igual. A primeira visita deve ser possível com Miguel na Forma Base. A meta é ensinar a escolher o momento de pular, usar o dash e subir pela parede antes de cobrar essas habilidades numa queda fatal.
+**Etapa 1 implementada na campanha 2D.** A primeira rua ganhou três barricadas sólidas, apoios em alturas diferentes e uma rota pelas vigas. O farol ficou protegido entre os obstáculos. Veja os [percursos de teste](../my-hero-son/tests/aurora/README.md#rua-em-chamas). As etapas 2 a 7 continuam propostas. A primeira visita deve ser possível com Miguel na Forma Base. A meta é ensinar a escolher o momento de pular, usar o dash e subir pela parede antes de cobrar essas habilidades numa queda fatal.
+
+## Resultado da etapa 1
+
+A sequência de controles anterior parou no contêiner em x 1592 com 14 de 16 pontos de vida. Com os saltos ajustados, a Base completou a rota de baixo, a de cima e o retorno sem dano no Godot 4.8. O teste inclui uma falha proposital no fogo. A cratera mantém a saída original. Os carros ainda não causam dano. A dificuldade percebida depende de uma sessão com jogadores.
 
 ## Diagnóstico da Dev em 47a4cf5
 

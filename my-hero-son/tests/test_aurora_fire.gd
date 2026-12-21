@@ -14,20 +14,36 @@ func _ready() -> void:
 	hero.hit_stop_enabled = false
 	_check(not room.get_node("Wreck438").fired, "carro aguarda aproximação")
 	health = hero.get_node("HealthComponent")
-	for x in [264,892,1412,1944,2592]:
+	_check(room.FIRES.size() == 5, "cinco obstáculos de fogo")
+	for foot in room.FIRES:
+		var fire = room.get_node("Fire%d" % foot.x)
+		_check(fire.has_node("Heat") and absf(foot.x-1488)>120, "fogo ativo fora do farol %d" % foot.x)
 		for direction in [1,-1]:
-			await _jump(x,direction)
+			await _jump(foot,direction)
 	_check(room.get_node("Wreck438").fired and not room.has_node("Wreck438/Heat"), "explosão visual ao passar")
 	await _stand(720,372)
 	_check(absf(hero.position.y-382.)<1., "apoio na cratera")
 	await _stand(1488,350)
 	_check(health.current_health==health.max_health, "checkpoint seguro")
-	await _stand(264,350)
+	for x in [376,1392,2776]:
+		var top := 320 if x == 1392 else 288
+		await _stand(x,top-8)
+		_check(absf(hero.position.y-top)<1., "topo da barricada %d" % x)
+	# O degrau de 2 px entre a caixa e o concreto bloqueava a volta.
+	await _stand(1700,316)
+	Input.action_press("move_left")
+	for i in 36: await get_tree().physics_frame
+	Input.action_release("move_left")
+	_check(hero.position.x < 1630 and hero.is_on_floor(), "volta sem prender o pé na caixa")
+	await _stand(240,350)
 	_check(health.current_health==health.max_health-1, "contato com fogo tira um ponto")
 	for id in Audio.get_sound_ids():
 		Audio.stop(id)
 	room.queue_free()
 	await get_tree().create_timer(.25).timeout
+	# Liberar as vozes também em execução com --fixed-fps.
+	OS.delay_msec(200)
+	await get_tree().process_frame
 	print("RESULTADO: ", "TUDO PASSOU" if failures==0 else "FALHOU")
 	get_tree().quit(int(failures>0))
 
@@ -36,8 +52,9 @@ func _stand(x: float,y: float) -> void:
 	hero.velocity = Vector2.ZERO
 	for i in 12: await get_tree().physics_frame
 
-func _jump(x: int, direction: int) -> void:
-	await _stand(x-direction*46,350)
+func _jump(foot: Vector2, direction: int) -> void:
+	var x := int(foot.x)
+	await _stand(x-direction*46,foot.y-2)
 	var action := &"move_right" if direction==1 else &"move_left"
 	Input.action_press(action)
 	Input.action_press(&"jump")
