@@ -1,7 +1,7 @@
 extends SceneTree
 var v=SubViewport.new()
 var m
-var poses={"idle":18,"run":16,"jump":7,"fall":7,"dash":27,"shoot":3,"shoot_run":16,"shoot_air":3,"slash_1":24,"slash_2":22,"slash_3":24,"slash_air":22,"hurt":4,"wall_slide":2,"wall_jump":5,"shoot_wall":3}
+var poses={"idle":18,"run":32,"jump":7,"fall":7,"dash":27,"shoot":3,"shoot_run":32,"shoot_air":3,"slash_1":24,"slash_2":22,"slash_3":24,"slash_air":22,"hurt":4,"wall_slide":2,"wall_jump":5,"shoot_wall":3}
 func _initialize(): call_deferred("run")
 func run():
 	# Executar no Mirante 4cc5333 com uma pasta de saída absoluta e vazia.
@@ -70,7 +70,7 @@ func run():
 		var jog=anim.contains("run")
 		var shoot=anim.begins_with("shoot")
 		if shoot: m.armed=1.
-		if jog: m.speed_x=4.18
+		if jog: m.speed_x=m.RUN_SPEED
 		for i in 30: m.animator.advance(1./60.,.07 if jog else 0.)
 		var shoulder_path := PackedFloat32Array()
 		var cut_path := PackedVector3Array()
@@ -81,7 +81,11 @@ func run():
 			var dt=1./60.
 			var support := 0.
 			if anim=="idle": dt=TAU/3.5/n
-			if jog: m.animator.step=t-.07/2.4
+			if jog:
+				# Cada pose é amostrada com o personagem na origem. Recalcular
+				# o apoio nesta fase, sem herdar a âncora mundial da pose anterior.
+				m.animator.anchors.clear()
+				m.animator.step=t-.07/m.animator.stride_length
 			if anim=="dash":
 				m.dash=.3
 				# Acelera a entrada e reserva seis poses para frear.

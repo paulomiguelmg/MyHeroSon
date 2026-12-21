@@ -30,6 +30,8 @@ extends Resource
 @export_group("Corrida")
 ## Velocidade de corrida em pixels por segundo.
 @export var run_speed: float = 90.0
+## Distância de um ciclo completo das duas pernas. Zero mantém o FPS da arte.
+@export var run_cycle_distance: float = 0.0
 ## Sons dos passos, alternados (vazio = passo leve padrão do herói).
 @export var footstep_sounds: Array[StringName] = []
 

@@ -2,7 +2,13 @@
 
 Abra `my-hero-son/project.godot` no Godot 4.8 e pressione F5. Pule a abertura e escolha Jogar. Para abrir direto a primeira rua use F6 em `res://levels/rooms/room_city_01.tscn`. A antiga cena de teste herda essa sala.
 
-A Forma Base usa os sprites do Aurora em toda a campanha. A chuva e os reflexos pertencem à primeira sala. O ciclo de 16 poses dura 0,48 s e compartilha a fase entre corrida e tiro. O combo terrestre usa os recursos `data/attacks/aurora_slash_*.tres`. A versão jogável anterior está na branch `backup/miguel-pre-aurora` (1252d6c).
+A Forma Base usa os sprites do Aurora em toda a campanha. A chuva e os reflexos pertencem à primeira sala. O combo terrestre usa os recursos `data/attacks/aurora_slash_*.tres`. A versão jogável anterior está na branch `backup/miguel-pre-aurora` (1252d6c).
+
+## Corrida
+
+O ciclo de 32 poses cobre 64,8 px (2,4 unidades do modelo × 27 px). A 135 px/s, dura 0,48 s. A fase segue a distância horizontal percorrida após a colisão e continua ao alternar entre corrida e tiro. Ao encostar em uma parede, as pernas e o som dos passos param.
+
+Execute `godot --headless --path my-hero-son res://tests/test_hero_attacks.tscn`. O teste lê a sola de cada bota nos dois atlas durante o apoio, confere a fase nas duas direções com troca de tiro e verifica a parada na parede. A tolerância de 0,6 px vale para as poses amostradas na distância ideal. No jogo a 60 Hz, o corpo avança 2,25 px por atualização e cada pose representa 2,025 px. Confira também a oscilação residual em vídeo com a câmera fixa.
 
 ## Katana tecnológica
 
@@ -18,7 +24,7 @@ Para conferir o cotovelo, compare o fim de cada golpe com a entrada do seguinte 
 
 ## Origem da arte
 
-A opção 04 usa cel shading pré-renderizado. O jogo carrega 203 quadros 2D em 16 atlas. Abra `res://tests/aurora/galeria.tscn` com F6 para inspecionar os dois grupos de animações. A página muda a cada três segundos e a direção inverte a cada seis.
+A opção 04 usa cel shading pré-renderizado. O jogo carrega 235 quadros 2D em 16 atlas. Abra `res://tests/aurora/galeria.tscn` com F6 para inspecionar os dois grupos de animações. A página muda a cada três segundos e a direção inverte a cada seis.
 
 O céu e o modelo articulado vieram do Mirante no commit `4cc5333`. O gerador calcula a posição das mãos, da lâmina e dos bocais das botas. A renderização ortográfica usa seis amostras por eixo para cada unidade lógica. O acabamento reduz para quatro, adiciona contorno e luz e remove as áreas transparentes externas. As margens de cada `AtlasTexture` restauram a célula virtual de 768 × 768. Com `sprite_density = 4`, ela ocupa 192 × 192 unidades e mantém os pés em (96, 128). A janela usa `canvas_items` para preservar detalhe acima de 640 × 360. As demais Formas mantêm densidade 1.
 

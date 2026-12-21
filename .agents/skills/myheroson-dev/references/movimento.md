@@ -63,4 +63,6 @@ O teste pressiona ataque nos ticks 10, 23 e 34 na primeira rua sem pausa de impa
 
 Na corrida, acompanhe a sola no mundo durante o apoio, a recuperação do pé e o movimento da perna distante. Confira contrarrotação entre tronco e quadril e transições de entrada, virada e parada. No dash, verifique impulso, inclinação, estabilidade da cabeça, jatos nas solas quando presentes e retorno em solo e ar.
 
+Para detectar patinação, fixe a câmera e meça a posição da sola no mundo durante cada apoio. Compare as duas botas, nos dois sentidos, com e sem tiro e contra uma parede. Mantenha os mesmos comandos e confira a trajetória do corpo. Rode `test_hero_attacks.tscn` e registre separadamente o desvio nas poses e a amplitude no jogo. No Aurora, a cadência correta ainda permitia 18 px de deslizamento em `ae870ba` porque o gerador mantinha a bota presa ao corpo. Com o apoio recalculado e a fase por distância, a referência passou a 2 px em 17 apoios a 60 Hz.
+
 Entregue um trecho curto comparável a 1× e os quadros que explicam a mudança. Testes sem imagem não aprovam fluidez.

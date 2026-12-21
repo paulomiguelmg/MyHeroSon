@@ -26,6 +26,7 @@ muzzle_offsets = Dictionary[StringName, Vector2]({
 body_size = Vector2(16, 48)
 hurtbox_size = Vector2(14, 44)
 run_speed = 135.0
+run_cycle_distance = 64.8
 jump_velocity = 480.0
 gravity = 1350.0
 max_fall_speed = 510.0

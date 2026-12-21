@@ -255,7 +255,7 @@ func _physics_process(delta: float) -> void:
 	_slash_pose_timer = maxf(_slash_pose_timer - delta, 0.0)
 	_update_periscope_pose(delta)
 	_update_animation()
-	_update_climb_animation()
+	_update_locomotion_animation()
 	# Na pose de mira o rifle se materializa na mão; fora dela, some.
 	_sniper.show_rifle(_sprite.visible and _sprite.animation == RIFLE_AIM)
 	_movement_fx.physics_update(delta)
@@ -709,8 +709,17 @@ func _update_animation(restart: bool = false) -> void:
 		_sprite.set_frame_and_progress(frame, progress)
 
 
-## Escalando: a animação só anda enquanto o herói se move na parede.
-func _update_climb_animation() -> void:
+## A fase compartilhada de run e shoot_run segue o deslocamento real após
+## colisões. A mira pode mudar no meio do passo sem reiniciar a passada.
+func _update_locomotion_animation() -> void:
+	if form.run_cycle_distance > 0.0 and _sprite.visible and _sprite.animation in [&"run", &"shoot_run"]:
+		_sprite.speed_scale = 0.0
+		var count := _sprite.sprite_frames.get_frame_count(_sprite.animation)
+		var advance := absf(get_position_delta().x) * count / form.run_cycle_distance
+		var phase := fposmod(_sprite.frame + _sprite.frame_progress + advance, count)
+		_sprite.set_frame_and_progress(floori(phase), phase - floorf(phase))
+		return
+	# A escalada só avança em movimento. Outras poses usam a cadência original.
 	var still: bool = _current_state_name == PlayerState.WALL_CLIMB and velocity.is_zero_approx()
 	_sprite.speed_scale = 0.0 if still else 1.0
 

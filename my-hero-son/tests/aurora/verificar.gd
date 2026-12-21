@@ -29,7 +29,7 @@ func check_room() -> void:
 			assert(frame.get_size() * sprite.scale == Vector2(192, 192))
 			assert(Rect2(Vector2.ZERO, frame.atlas.get_size()).encloses(frame.region))
 			assert(Rect2(Vector2.ZERO, frame.get_size()).encloses(Rect2(frame.margin.position, frame.region.size)))
-	assert(frames.get_frame_count("run")==16 and frames.get_frame_count("shoot_run")==16)
+	assert(frames.get_frame_count("run")==32 and frames.get_frame_count("shoot_run")==32)
 	assert(frames.get_frame_count("dash") == 27)
 	assert(frames.get_frame_count("slash_air") == 22)
 	assert(is_equal_approx(27.0 / frames.get_animation_speed("dash"), base.dash_duration))

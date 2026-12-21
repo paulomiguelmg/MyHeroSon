@@ -101,7 +101,13 @@ func _update_footsteps(state: StringName) -> void:
 	if frame == _last_frame:
 		return
 	var half: int = maxi(sprite.sprite_frames.get_frame_count(sprite.animation) / 2, 1)
-	if frame % half == 0:
+	var contact := frame % half == 0
+	if player.form.run_cycle_distance > 0.0:
+		# Em uma passada por distância, o próximo tick pode saltar o quadro
+		# exato de contato. Tocar ao mudar o pé de apoio, inclusive na volta.
+		contact = (_last_frame < 0 or (frame < half) != (_last_frame < half)) \
+				and not is_zero_approx(player.get_position_delta().x)
+	if contact:
 		var steps: Array[StringName] = get_footstep_sounds()
 		_footstep_index = _footstep_index % steps.size()
 		Audio.play(steps[_footstep_index])

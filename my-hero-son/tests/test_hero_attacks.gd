@@ -33,9 +33,78 @@ func _ready() -> void:
 	add_child(_player)
 	_sprite = _player.get_node("Sprite") as AnimatedSprite2D
 	await _frames(10)
+	await _check_stride()
 	await _run()
 	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
 	get_tree().quit(1 if _failures > 0 else 0)
+
+
+## Mede a pose e a sola da arte importada. Uma animação no FPS correto
+## também patina se o desenho do pé não recuar durante o contato.
+func _check_stride() -> void:
+	var form := _player.form
+	var count := form.sprite_frames.get_frame_count(&"run")
+	var valid := form.run_cycle_distance > 0.0 and count == 32 \
+			and form.sprite_frames.get_frame_count(&"shoot_run") == count
+	_check(valid, "a Base usa passada por distância em 32 poses com e sem tiro")
+	if not valid:
+		return
+	for anim in [&"run", &"shoot_run"]:
+		var first := form.sprite_frames.get_frame_texture(anim, 0) as AtlasTexture
+		var sheet := first.atlas.get_image()
+		var drift := 0.0
+		for foot in [0, count >> 1]:
+			var anchor := 0.0
+			# O pé fica apoiado nos primeiros 27,5% do ciclo.
+			for i in range(ceili(count * 0.275)):
+				var tex := form.sprite_frames.get_frame_texture(anim, foot + i) as AtlasTexture
+				var sole := _sole_center(sheet, tex) / form.sprite_density
+				var world := sole + i * form.run_cycle_distance / count
+				if i == 0:
+					anchor = world
+				drift = maxf(drift, absf(world - anchor))
+		_check(drift < 0.6, "%s: desvio da sola nas poses %.2f px" % [anim, drift])
+
+	for direction in [1, -1]:
+		await _place(Vector2(440, FLOOR_Y))
+		var start := _player.position.x
+		Input.action_press(&"move_right" if direction == 1 else &"move_left")
+		var error := 0.0
+		for tick in 86:
+			if tick == 16: Input.action_press(&"shoot")
+			if tick == 18: Input.action_release(&"shoot")
+			await _frames(1)
+			var travel := absf(_player.position.x - start)
+			var phase := (_sprite.frame + _sprite.frame_progress) / count
+			var cycles := travel / form.run_cycle_distance - phase
+			error = maxf(error, absf(cycles - roundf(cycles)))
+		_check(error < 0.001, "passada segue o deslocamento ao atirar e voltar, sentido %d" % direction)
+
+	await _place(Vector2(870, FLOOR_Y))
+	Input.action_press(&"move_right")
+	await _frames(18)
+	var stopped := _sprite.frame + _sprite.frame_progress
+	await _frames(12)
+	_check(_player.is_on_wall() and _sprite.animation == &"run" \
+			and is_equal_approx(stopped, _sprite.frame + _sprite.frame_progress),
+			"sem deslocamento as pernas não continuam correndo")
+	Input.action_release(&"move_right")
+
+
+func _sole_center(sheet: Image, tex: AtlasTexture) -> float:
+	var area := Rect2i(tex.region)
+	# Linha opaca próxima ao chão, sem o contorno suavizado do atlas.
+	var y := 128 * _player.form.sprite_density - 2 - int(tex.margin.position.y) + area.position.y
+	var left := area.end.x
+	var right := area.position.x - 1
+	if y >= area.position.y and y < area.end.y:
+		for x in range(area.position.x, area.end.x):
+			if sheet.get_pixel(x,y).a > 0.7:
+				left = mini(left,x)
+				right = x
+	if right < left:
+		_check(false, "sola em contato com o piso")
+	return (left + right) * 0.5 - area.position.x + tex.margin.position.x
 
 
 func _run() -> void:
@@ -79,7 +148,7 @@ func _run() -> void:
 	var cadence := _sprite.sprite_frames.get_animation_speed(&"run")
 	await _tap(&"shoot")
 	_check(_sprite.animation == &"shoot_run", "correndo atirando usa shoot_run (%s)" % _sprite.animation)
-	# _tap dura três passos de física. A 33,33 fps a passada pode avançar dois quadros.
+	# _tap dura três passos de física. O avanço depende da distância coberta nesse intervalo.
 	var advance := posmod(_sprite.frame - run_frame, cycle)
 	_check(advance <= ceili(3.0 * cadence / Engine.physics_ticks_per_second)
 		and _sprite.sprite_frames.get_frame_count(&"shoot_run") == cycle
