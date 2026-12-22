@@ -2,6 +2,7 @@ extends StaticBody2D
 ## O apoio não oscila durante o aviso. Só os pedaços desenhados caem.
 enum Phase { INTACT, CRACKING, FALLING, ABSENT, REBUILDING }
 const ROAD := preload("pista.gd")
+const DUST := preload("res://entities/effects/dust_puff_frames.tres")
 const HERO_PLATFORM := 256
 const FALL_TIME := 0.85
 const RESET_DELAY := 3.5
@@ -130,8 +131,23 @@ func _fragments(origin: Vector2, x: int, length: int, split: int) -> void:
 
 
 func _dust(split: int, growth: float) -> void:
+	var falling := phase == Phase.FALLING
+	# A primeira nuvem atravessa a troca de fase sem recomeçar.
+	var since_break := _time if falling else _time - _delay
+	_puff(Vector2(split, DEPTH), since_break + _delay * .55, Vector2(_tilt * 7., 5.), 14., .38)
+	if falling:
+		for side: int in [-1, 1]:
+			# O fragmento que cai mais rápido levanta pó primeiro.
+			var faster := side == _tilt
+			var delay := 0. if faster else .045
+			var drift := side * (17. if faster else 12.)
+			_puff(Vector2(split, 8), _time - delay, Vector2(drift, -8.), 25., .70)
+			_puff(Vector2(split, 16), _time - .08 + delay, Vector2(drift * .54, 15.), 30., .53)
+			var edge := Vector2(_width * (.5 + side * .46), 12)
+			_puff(edge, _time - .02 - delay, Vector2(-side * 6., -5.), 15., .46)
+
+	# Os detritos pesados continuam a cair enquanto o pó se dissipa.
 	for i in 12:
-		var falling := phase == Phase.FALLING
 		if not falling and i > 2 + growth * 9.:
 			break
 		var t := _time if falling else fposmod(_time + i*.061,.36)
@@ -139,3 +155,17 @@ func _dust(split: int, growth: float) -> void:
 		var point := Vector2(split + sin(19.*i)*spread, 24.+(330.+i*52.)*t*t)
 		var size := 2 + i%3 if falling else 1 + i%2
 		draw_rect(Rect2(point.floor(),Vector2(size,size+1)),Color("a6b5c9") if i%3==0 else Color("4c6382"))
+
+
+func _puff(source: Vector2, age: float, drift: Vector2, size: float, opacity: float) -> void:
+	const LIFETIME := .46
+	if age < 0. or age >= LIFETIME:
+		return
+	var t := age / LIFETIME
+	var frame := int(t * DUST.get_frame_count(&"default"))
+	var texture := DUST.get_frame_texture(&"default", frame)
+	# O jato perde velocidade no ar. Manter o desenho alinhado à grade de pixels.
+	var center := source + drift * (1. - (1. - t) * (1. - t))
+	var rect := Rect2((center - Vector2.ONE * size * .5).round(), Vector2.ONE * size)
+	var alpha := opacity * smoothstep(0., .12, t) * (1. - smoothstep(.35, 1., t))
+	draw_texture_rect(texture, rect, false, Color(Color.WHITE, alpha))
