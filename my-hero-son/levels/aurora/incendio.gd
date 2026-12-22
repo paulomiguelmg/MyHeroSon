@@ -1,8 +1,9 @@
 extends Node2D
-## A zona de dano fica na base das chamas. Faíscas e explosões são visuais.
+## A cratera reúne os dois motores em uma zona de dano. Os tambores têm zonas próprias.
+enum Source { BARREL, SCENERY, ENGINE }
 const FIRE := preload("fogo.gdshader")
 var hero: Player
-var charge := false
+var source := Source.BARREL
 var fired := false
 var age := 0.0
 var burst := 0.0
@@ -19,12 +20,12 @@ func _ready() -> void:
 	flame.size = Vector2(112,144)
 	flame.position = Vector2(-56,-124)
 	flame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if charge:
+	if source == Source.SCENERY:
 		flame.scale = Vector2(.78,.72)
 		flame.position *= flame.scale
 		flame.modulate = Color(.88,.68,.58,.86)
 	add_child(flame)
-	if not charge:
+	if source == Source.BARREL:
 		var damage := HitboxComponent.new()
 		damage.name = "Heat"
 		damage.collision_layer = 0
@@ -38,21 +39,26 @@ func _ready() -> void:
 		damage.add_child(shape)
 		add_child(damage)
 
+func explode() -> void:
+	fired = true
+	burst = 1.
+	Audio.play(&"enemy_explode",global_position)
+
+
 func _process(delta: float) -> void:
 	age += delta
-	if charge and not fired and is_instance_valid(hero) and absf(hero.global_position.x-global_position.x)<166.:
-		fired = true
-		burst = 1.
-		Audio.play(&"enemy_explode",global_position)
+	if source == Source.SCENERY and not fired and is_instance_valid(hero) and absf(hero.global_position.x-global_position.x)<166.:
+		explode()
 	if burst>0.:
 		burst = maxf(0.,burst-delta*1.52)
 		fire.set_shader_parameter("burst",burst)
-	glow.modulate.a = .75+.12*sin(17.*age)+.09*sin(29.*age)
-	glow.scale = Vector2.ONE*(156.+220.*burst)/glow.texture.get_width()
+	if glow:
+		glow.modulate.a = .75+.12*sin(17.*age)+.09*sin(29.*age)
+		glow.scale = Vector2.ONE*(156.+220.*burst)/glow.texture.get_width()
 	queue_redraw()
 
 func _draw() -> void:
-	if not charge:
+	if source == Source.BARREL:
 		# Faixa de risco na chapa dos tambores.
 		draw_rect(Rect2(-15,8,30,7),Color("2b1622"))
 		for stripe in 5:

@@ -61,6 +61,10 @@ func _run() -> void:
 
 	# Conferir o mundo físico. A via precisa de rampas e duas rupturas de verdade.
 	var space := room.get_world_2d().direct_space_state
+	for sample in [Vector2(602,352), Vector2(634,389), Vector2(704,406), Vector2(765,383), Vector2(806,352)]:
+		var ray := PhysicsRayQueryParameters2D.create(Vector2(sample.x,320), Vector2(sample.x,448), WORLD_LAYER)
+		var hit := space.intersect_ray(ray)
+		_check(not hit.is_empty() and hit.position.distance_to(sample)<1., "asfalto e fundo da cratera em %s" % sample)
 	for sample: Vector2 in [Vector2(1248,272), Vector2(1600,192), Vector2(3380,96),
 			Vector2(2072,192), Vector2(2420,96), Vector2(5024,224)]:
 		var ray := PhysicsRayQueryParameters2D.create(Vector2(sample.x,-128), Vector2(sample.x,360), WORLD_LAYER)

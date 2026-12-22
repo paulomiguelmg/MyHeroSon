@@ -10,6 +10,7 @@ Escolha a linha afetada. Compare a mesma entrada, luz, escala e câmera antes e 
 | Tiro e combo | Conferir antebraço visível, canhão no punho e projétil no emissor. Conferir a pega no cabo, o arco dos cortes, um impacto por golpe, alcance, cancelamento e recuperação. |
 | Formas da campanha | Trocar em espaço livre e sob teto baixo. Conferir apoio, bloqueio da troca sem espaço, colisão, dano, HUD e restauração da Forma Base. |
 | Sala | Aplicar o [teste de desafio](#desafio-da-sala). Testar entrada, rota principal, fronteiras, leitura da ameaça, fuga, dano, derrota e reinício. Preservar acesso a caminhos de retorno e pontos de salvamento quando existirem. |
+| Perigo no cenário | Confronte o contorno visível com o piso e a área de dano. Teste as bordas, o espaço entre focos e a saída nos dois sentidos. Confira o dano por entrada, a reentrada e a queda com os últimos PV. Fumaça, reflexos e efeitos de fundo devem preservar a leitura dos apoios seguros. |
 | Áudio | Ouvir isolado e com a mixagem real. Conferir sincronização, repetição, sobreposição e volume. Testar ataques seguidos e cancelamento. |
 
 Na campanha, consulte o [roteiro Aurora](../../../../my-hero-son/tests/aurora/README.md) e confira a cena real. Na branch `codex/mirante-25d`, consulte `labs/mirante/README.md` e `labs/mirante/sources/REFERENCIA.md`. Tab alterna as cenas do laboratório.

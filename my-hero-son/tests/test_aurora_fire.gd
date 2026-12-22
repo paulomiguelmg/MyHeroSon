@@ -22,8 +22,7 @@ func _ready() -> void:
 		for direction in [1,-1]:
 			await _jump(foot,direction)
 	_check(room.get_node("Wreck438").fired and not room.has_node("Wreck438/Heat"), "explosão visual ao passar")
-	await _stand(720,372)
-	_check(absf(hero.position.y-382.)<1., "apoio na cratera")
+	await _crater()
 	for direction in [1, -1]:
 		await _viaduct(direction)
 	await _walk_only()
@@ -54,6 +53,69 @@ func _ready() -> void:
 		DirAccess.remove_absolute(GameState.save_path)
 	print("RESULTADO: ", "TUDO PASSOU" if failures==0 else "FALHOU")
 	get_tree().quit(int(failures>0))
+
+func _crater() -> void:
+	var crater = room.get_node("Crater")
+	for shelf in [Vector2(634,389), Vector2(765,383)]:
+		await _stand(shelf.x,shelf.y-4)
+		_check(hero.is_on_floor() and absf(hero.position.y-shelf.y)<1. and
+				health.current_health == health.max_health, "lateral seca %s" % shelf)
+	for direction in [1,-1]:
+		for ground_dash in [false,true]:
+			await _cross(direction,ground_dash)
+	_check(not crater.engines[0].fired and not crater.engines[1].fired, "sem explosão por proximidade")
+	for direction in [1,-1]:
+		await _miss(direction)
+		_check(crater.engines[0 if direction == 1 else 1].fired, "explodiu o motor atingido")
+		if direction == 1:
+			_check(not crater.engines[1].fired, "segundo motor intacto")
+
+
+func _cross(direction: int, ground_dash: bool) -> void:
+	var action := &"move_right" if direction == 1 else &"move_left"
+	await _stand(582 if direction == 1 else 826,350)
+	Input.action_press(action)
+	Input.action_press(&"dash" if ground_dash else &"jump")
+	for tick in 85:
+		if tick == (2 if ground_dash else 17):
+			Input.action_press(&"jump" if ground_dash else &"dash")
+		if tick == 19:
+			Input.action_release(&"dash")
+			Input.action_release(&"jump")
+		await get_tree().physics_frame
+		if tick > 20 and hero.is_on_floor():
+			break
+	Input.action_release(action)
+	_check(health.current_health == health.max_health and hero.is_on_floor() and
+			absf(hero.position.y-352.)<1. and (hero.position.x-704)*direction>96,
+			"cratera sentido %d com dash no chão %s até %s" % [direction,ground_dash,hero.position])
+
+
+func _miss(direction: int) -> void:
+	var action := &"move_right" if direction == 1 else &"move_left"
+	var back := &"move_left" if direction == 1 else &"move_right"
+	await _stand(582 if direction == 1 else 826,350)
+	Input.action_press(action)
+	Input.action_press(&"jump")
+	for tick in 75:
+		await get_tree().physics_frame
+		if health.current_health < health.max_health:
+			break
+	Input.action_release(&"jump")
+	Input.action_release(action)
+	for tick in 75: await get_tree().physics_frame
+	_check(health.current_health == health.max_health-2 and hero.is_on_floor() and
+			(hero.position.x-704)*direction < -43, "um impacto e recuo sobre apoio %s" % hero.position)
+	Input.action_press(back)
+	Input.action_press(&"jump")
+	for tick in 32: await get_tree().physics_frame
+	Input.action_release(&"jump")
+	Input.action_release(back)
+	for tick in 22: await get_tree().physics_frame
+	_check(hero.is_on_floor() and absf(hero.position.y-352.)<1. and health.current_health == health.max_health-2,
+			"salto de volta à rua %s" % hero.position)
+	health.set_current(health.max_health)
+
 
 # As rampas são superfícies contínuas, sem quicar ou exigir saltos.
 func _viaduct(direction: int) -> void:

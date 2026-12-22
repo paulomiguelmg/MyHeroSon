@@ -53,7 +53,9 @@ O percurso reproduz os comandos durante 400 passos. As poses de parede e de dano
 
 ## Rua em chamas
 
-Na primeira visita, salte sobre o tambor e depois sobre a barricada. As três barricadas têm colisão. A primeira e a última ficam sobre concreto, com 64 px de altura total. A luz azul contínua marca a superfície de pouso. A faixa diagonal nos tambores indica fogo que causa 1 ponto de dano por contato, respeitando a invencibilidade. Os carros ao fundo continuam cenográficos. A cratera conserva o apoio. A Forma Base tem todos os movimentos necessários.
+Na primeira visita, salte sobre o tambor e depois sobre a barricada. As três barricadas têm colisão. A primeira e a última ficam sobre concreto, com 64 px de altura total. A luz azul contínua marca a superfície de pouso. A faixa diagonal nos tambores indica fogo que causa 1 ponto de dano por contato, respeitando a invencibilidade. Os carros ao fundo continuam cenográficos. A Forma Base tem todos os movimentos necessários.
+
+Antes da rampa, salte da borda quebrada e use o dash no ar ou pule durante um dash terrestre. Na volta, faça o mesmo. Na cratera, o fogo entre os carros tira 2 PV por entrada. A fumaça e as faíscas são visuais. Teste um salto curto, solte a direção e use a lateral seca para voltar à rua. Confira se só o motor atingido explode e se o HUD desconta o dano uma vez. O roteiro `cratera.gd` remove o primeiro soldado para isolar o impacto, volta à margem e repete a queda com 2 PV. Espera uma única morte e retorno ao início com a vida cheia.
 
 Depois do segundo tambor, suba a Via Norte e toque o farol. Salte duas vezes sobre as três primeiras lajes. Só manter a direção faz Miguel cair. Observe as rachaduras na viga. Ao pisar, a fissura se abre e caem pedrinhas antes de a pista ceder. Espere em piso firme se precisar recuar até elas se recomporem. Nos vãos abertos, salte perto da borda e use o dash no ar. Para subir o primeiro pilar, aperte o pulo novamente ao encostar nele, mantendo a direção contra a parede. Depois da patrulha, combine um salto com dash e um salto normal para passar as cinco lajes e ativar o segundo farol. Cruze o segundo vão, passe pelos soldados e encadeie dois saltos com dash aéreo, pousando uma vez nas seis lajes finais para recarregar o dash. O olho âmbar do drone avisa que ele já escolheu o alvo. Saia daquela posição.
 
@@ -66,6 +68,7 @@ O teste de fogo isola os obstáculos dos inimigos e mede as 14 peças individual
 ```sh
 godot --headless --path my-hero-son res://tests/test_aurora_fire.tscn
 godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/desabamento.gd
+godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/cratera.gd
 godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/incendio.gd
 godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/incendio.gd -- --repetir
 godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/incendio.gd -- --completa
@@ -96,7 +99,7 @@ O dash da Base tem 27 poses em 450 ms e o giro tem 22 em 367 ms. O gerador calcu
 
 Use o tablet na horizontal. Em **Projeto > Ferramentas > Atualizar do GitHub (Dev)**, atualize e reabra o projeto. Execute com **Play** ou **Game > Start Game in New Window**. Se o iPadOS abrir uma janela pequena, maximize-a. O jogo só controla o conteúdo da janela.
 
-No iOS a área da campanha mantém 640 unidades de largura. Em 4:3 a tela mostra 480 de altura. Na rua inicial, a câmera deixa 64 unidades abaixo dos pés para mostrar o apoio da cratera. Nas salas baixas, o espaço extra completa até 68 unidades sob o piso de entrada e o restante vai para cima. Os botões de ação ficam em arco à direita, com a troca de Forma junto ao direcional à esquerda. A abertura ocupa a janela com recorte lateral centralizado. Em proporções fora do intervalo de 5:4 a 16:9, podem aparecer margens para manter o enquadramento. No PC a configuração padrão continua em 640 × 360 com escala inteira.
+No iOS a área da campanha mantém 640 unidades de largura. Em 4:3 a tela mostra 480 de altura. Na rua inicial, a câmera deixa 64 unidades abaixo dos pés para mostrar os apoios da cratera. Nas salas baixas, o espaço extra completa até 68 unidades sob o piso de entrada e o restante vai para cima. Os botões de ação ficam em arco à direita, com a troca de Forma junto ao direcional à esquerda. A abertura ocupa a janela com recorte lateral centralizado. Em proporções fora do intervalo de 5:4 a 16:9, podem aparecer margens para manter o enquadramento. No PC a configuração padrão continua em 640 × 360 com escala inteira.
 
 Para reproduzir o modo tablet no Godot de desktop, com saída gráfica, use os comandos abaixo na raiz do repositório.
 

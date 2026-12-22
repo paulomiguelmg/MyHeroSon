@@ -1,6 +1,14 @@
 # Aurora · Plano de desafio da primeira rua
 
-**Campanha 2D · Rua 01.** A primeira visita é possível com a Forma Base. A Via Norte já inclui as patrulhas aéreas e as quedas fatais das etapas 4 e 5. A cratera com carro em chamas e o trânsito continuam propostas. Veja os [percursos de teste](../my-hero-son/tests/aurora/README.md#rua-em-chamas).
+**Campanha 2D · Rua 01.** A primeira visita é possível com a Forma Base. A Via Norte já inclui as patrulhas aéreas e as quedas fatais das etapas 4 e 5. A cratera da etapa 3 fica antes da rampa. O trânsito continua em planejamento. Veja os [percursos de teste](../my-hero-son/tests/aurora/README.md#rua-em-chamas).
+
+## Etapa 3 · Cratera na entrada
+
+![Antes e depois da cratera no Godot 4.8](aurora-cratera.jpg)
+
+Na revisão `56b591c`, um contêiner preenchia o buraco de 96 px. Agora a pista se rompe entre x 608 e 800. Um sedã inclinado e uma viatura capotada deixam dois apoios secos, 37 e 31 px abaixo da rua. No centro, o piso chega a 54 px de profundidade. O asfalto molhado termina nas bordas.
+
+O percurso anterior caiu no fogo e perdeu 2 PV no primeiro impacto. A Forma Base passa com salto e dash aéreo ou pulando durante o dash no chão. Se cair, solte a direção e salte para a margem depois do recuo. A altura permite sair mesmo sem escalar. Os dois motores compartilham uma zona de dano. Ao sair e entrar de novo, Miguel pode sofrer um novo impacto após o período de invencibilidade. Com 2 PV, a queda provoca uma morte e retorno ao ponto de salvamento.
 
 ## Etapa 2 revista · Via Norte
 
@@ -22,7 +30,7 @@ Os quatro soldados patrulham pistas firmes. Três drones miram o jogador e avisa
 
 ## Resultado da etapa 1
 
-A sequência de controles anterior parou no contêiner em x 1592 com 14 de 16 pontos de vida. Com os saltos ajustados, a Base completou a rota de baixo, a de cima e o retorno sem dano no Godot 4.8. O teste inclui uma falha proposital no fogo. A cratera mantém a saída original. Os carros ainda não causam dano. A dificuldade percebida depende de uma sessão com jogadores.
+A sequência de controles anterior parou no contêiner em x 1592 com 14 de 16 pontos de vida. Com os saltos ajustados, a Base completou a rota de baixo, a de cima e o retorno sem dano no Godot 4.8. O teste inclui uma falha proposital no fogo. Nessa etapa a cratera ainda tinha o apoio original e os carros eram cenográficos. A dificuldade percebida depende de uma sessão com jogadores.
 
 ## Diagnóstico da Dev em 47a4cf5
 
@@ -48,7 +56,7 @@ No salto com dash aéreo iniciado a 32 px da borda, Miguel pousou cerca de 64 px
 | --- | --- | --- |
 | 1. Leitura e espaço | Manter a entrada livre. Usar o primeiro tambor para ensinar o salto. Retirar ameaças dos pontos de pouso e distinguir sucata fria, motor prestes a explodir e queda sem fundo. | Com áudio desligado, cada ameaça aparece antes da decisão. O jogador vê o primeiro destino. |
 | 2. Via Norte | Combinar saltos entre lajes, dash e salto na parede. | A Base atravessa nos dois sentidos, interrompe a corrida brevemente e consegue saltar a tempo. |
-| 3. Cratera recuperável | Abrir 160 px. Colocar um carro inclinado no fundo com fogo, faíscas e uma faixa seca na lateral. Ao cair no motor, disparar uma explosão e testar 2 pontos de dano. Afastar Miguel para a faixa segura e permitir que saia pela parede. | Dash aéreo e salto durante o dash funcionam. Cair com vida suficiente custa um único impacto. Com pouca vida, testar derrota e retorno. Reativar o motor só após sair da zona e repetir o aviso. |
+| 3. Cratera recuperável | 192 px de asfalto rompido, dois carros em chamas, dois apoios laterais e 2 PV de dano por entrada. | Testar os dois tipos de salto com dash nos dois sentidos, recuo, saída, reentrada, derrota e retorno. |
 | 4. Inimigo voador | Três drones da base aérea patrulham sobre pista firme. Ele fixa a posição, acende o olho por 0,45 s e mergulha. | Miguel consegue atrair o mergulho e esquivar ou atacar. O drone não mira durante o renascimento nem cobre a borda fatal. |
 | 5. Queda fatal | Duas rupturas de 176 e 192 px e três séries de lajes após pontos de retorno. Mostrar destroços caindo e profundidade sem apoio. Deixar a borda agarrável para a última chance. Abaixo do limite de resgate, disparar a morte normal uma vez. | A tentativa correta pousa sem dano nos dois sentidos. A queda confirmada mata mesmo com vida cheia, não prende a câmera nem deixa o herói caindo indefinidamente. Reiniciar em piso livre. |
 | 6. Carro em movimento | Fazer um carro desgovernado atravessar uma pista curta e parar contra uma barricada. Faróis no asfalto, buzina e detritos anunciam a trajetória. Começar com 1 s de aviso visível antes do impacto possível. Oferecer pulo por cima ou refúgio em uma plataforma. | Testar aproximação correndo e com dash, espera, recuo, reentrada e retorno. Colisão única por passagem, sem empurrar para um abismo. Conferir colisão em alta velocidade. |
@@ -58,7 +66,7 @@ No salto com dash aéreo iniciado a 32 px da borda, Miguel pousou cerca de 64 px
 
 | Faixa horizontal em px | Experiência do jogador |
 | --- | --- |
-| 0–992 | Entrada em x 72, obstáculos com fogo e cratera com apoio. |
+| 0–992 | Entrada em x 72, obstáculos com fogo e cratera com carros em chamas. |
 | 992–1504 | Rampa de acesso, com subida de 160 px. |
 | 1504–2192 | Farol `north_1` em x 1600, três lajes e um drone. |
 | 2192–2768 | Vão de 176 px, dash e impulso na parede para chegar à patrulha. |

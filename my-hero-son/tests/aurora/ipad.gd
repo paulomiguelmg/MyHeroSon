@@ -39,9 +39,11 @@ func _run() -> void:
 		_check(pad.size.is_equal_approx(area.size), "HUD acompanha a janela")
 		var feet: Vector2 = street.get_node("Player").get_global_transform_with_canvas().origin
 		_check(absf(area.end.y - feet.y - 64.) <= 1., "piso da rua a 64 px da base")
-		var support: Node2D = street.get_node("Cargo720")
-		_check(support.get_global_transform_with_canvas().origin.y + 17. <= area.end.y + 1.,
-				"apoio da cratera inteiro no enquadramento")
+		var crater = street.get_node("Crater")
+		var bottom := 0.
+		for vertex: Vector2 in crater.PROFILE:
+			bottom = maxf(bottom, (crater.get_global_transform_with_canvas() * vertex).y)
+		_check(bottom <= area.end.y + 1., "apoios da cratera inteiros no enquadramento")
 		for button: TouchButton in pad.get_buttons():
 			_check(area.grow(-button.hit_radius + 1).has_point(button.global_position), str(button.name))
 			_check(button.global_position.y - button.hit_radius >= feet.y, "ações abaixo da rua")
@@ -53,6 +55,18 @@ func _run() -> void:
 	root.size = Vector2i(1024, 768)
 	await _frames(5)
 	_check(root.get_visible_rect().size == Vector2(640, 480), "retorno a 4:3")
+	var special: TouchButton = pad.get_node("Right/Special")
+	var radius := special.hit_radius
+	var initial: Vector2 = street.player.position
+	street.player.position = Vector2(572,350)
+	street.player.get_node("Camera2D").snap_to_player()
+	await _frames(6)
+	_check(special.background_alpha < .5 and special.hit_radius == radius, "fogo visível sob o botão")
+	await _shot("cratera")
+	street.player.position = initial
+	street.player.get_node("Camera2D").snap_to_player()
+	await _frames(6)
+	_check(is_equal_approx(special.background_alpha,1.), "fundo do botão restaurado")
 	var dpad: TouchDpad = pad.get_node("Left/Dpad")
 	var form: Vector2 = pad.get_node("Right/FormNext").global_position
 	_touch(4, form, true)

@@ -25,6 +25,12 @@ const PRESS_SINK: int = 1
 
 ## Verdadeiro enquanto algum dedo segura o botão.
 var is_pressed: bool = false
+## Atenua somente o fundo sobre perigos da fase. Preserva o ícone e a resposta ao toque.
+var background_alpha := 1.0:
+	set(value):
+		if not is_equal_approx(background_alpha, value):
+			background_alpha = value
+			queue_redraw()
 
 
 func contains(point: Vector2) -> bool:
@@ -42,7 +48,8 @@ func set_pressed(value: bool) -> void:
 func _draw() -> void:
 	var base: Texture2D = lit_texture if is_pressed else normal_texture
 	if base:
-		draw_texture(base, -(base.get_size() / 2.0).floor())
+		var tint := Color(1.,1.,1.,1. if is_pressed else background_alpha)
+		draw_texture(base, -(base.get_size() / 2.0).floor(), tint)
 	if icons:
 		var half: int = ICON_SIZE / 2
 		var sink: int = PRESS_SINK if is_pressed else 0

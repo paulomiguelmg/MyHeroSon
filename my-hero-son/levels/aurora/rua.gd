@@ -1,15 +1,20 @@
 extends Room
 
+var _touch_buttons: Array[TouchButton] = []
+
 func get_start_camera_limits() -> Rect2i:
 	var limits := super.get_start_camera_limits()
 	if TABLET.enabled():
-		# O apoio mais baixo da cratera termina em y = 416, 64 px abaixo da rua.
+		# A faixa de 64 px abaixo da rua deixa a base das chamas visível.
 		limits.end.y = 416
 	return limits
 
 
 func _ready() -> void:
 	super()
+	set_process(TABLET.enabled())
+	if TABLET.enabled():
+		_touch_buttons = $Hud/TouchControls.get_buttons()
 	$FarCity.repeat_size.x = 848
 	$FarCity/Sprite2D.texture = preload("res://assets/backgrounds/aurora.png")
 	$FarCity/Sprite2D.position = Vector2(-84, -15)
@@ -35,9 +40,18 @@ func _ready() -> void:
 	_surface()
 	var rain := Node2D.new()
 	rain.set_script(preload("chuva.gd"))
+	rain.crater = $Crater.bounds()
 	rain.elevated = Vector2($Viaduct.ACCESS.x, $Viaduct.EXIT.x)
 	rain.z_index = 6
 	add_child(rain)
+
+# No tablet, os botões ficam na mesma faixa vertical dos motores.
+func _process(_delta: float) -> void:
+	var center: Vector2 = $Crater/Heat.get_global_transform_with_canvas().origin
+	for button in _touch_buttons:
+		var dx := absf(button.global_position.x - center.x)
+		button.background_alpha = lerpf(.22, 1., smoothstep(48., 92., dx))
+
 
 func _light(parent_node: Node, at: Vector2, tint: Color, diameter: float) -> Sprite2D:
 	var grad := Gradient.new()
@@ -68,6 +82,7 @@ func _surface() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("asfalto.gdshader")
 	mat.set_shader_parameter("road_size", road.size)
+	mat.set_shader_parameter("crater", $Crater.bounds())
 	mat.set_shader_parameter("elevated", Vector2($Viaduct.ACCESS.x, $Viaduct.EXIT.x))
 	road.material = mat
 	add_child(road)
@@ -88,14 +103,15 @@ func _build_route() -> void:
 		drums.z_index = -1
 		drums.modulate = Color(1.8,.58,.42)
 		add_child(drums)
-		_burn(foot - Vector2(0,21),false)
+		_burn(foot - Vector2(0,21), BURN.Source.BARREL)
 	for car in [$Decor/Car1,$Decor/Car3]:
 		car.z_index = -3
 		car.modulate = Color(.64,.72,.87)
-		_burn(car.position+Vector2(-32,-24),true)
-	# Um apoio no fundo da cratera e degraus para alcançar as vigas.
-	for foot in [Vector2(616,352), Vector2(720,416),
-			Vector2(5728,352), Vector2(6320,352), Vector2(6592,352)]:
+		_burn(car.position+Vector2(-32,-24), BURN.Source.SCENERY)
+	for engine in $Crater.engines:
+		engine.glow = _light(engine,Vector2(0,-14),Color("ff6818"),156.)
+	# Degraus para alcançar as vigas depois do elevado.
+	for foot in [Vector2(5728,352), Vector2(6320,352), Vector2(6592,352)]:
 		_cargo(foot)
 	for barrier in [$Decor/Barricade1,$Decor/Barricade2,$Decor/Barricade3]:
 		var size: Vector2 = barrier.texture.get_size()
@@ -133,11 +149,12 @@ func _beacon(at: Vector2) -> void:
 	pulse.tween_property(lamp, "modulate:a", 1., .40)
 
 
-func _burn(at: Vector2, background: bool) -> void:
+func _burn(at: Vector2, source: BURN.Source) -> void:
 	var fire := BURN.new()
 	fire.position = at
 	fire.hero = player
-	fire.charge = background
+	fire.source = source
+	var background := source == BURN.Source.SCENERY
 	fire.name = ("Wreck" if background else "Fire")+str(int(at.x))
 	fire.z_index = -2 if background else -1
 	fire.glow = _light(fire,Vector2(0,-14),Color("ff6818"),156.)
@@ -159,7 +176,7 @@ func _solid(id: StringName, foot: Vector2, size: Vector2) -> StaticBody2D:
 
 
 func _cargo(foot: Vector2) -> void:
-	var size := Vector2(96 if foot.x == 720 else 64,32 if foot.x == 5728 else 34)
+	var size := Vector2(64,32 if foot.x == 5728 else 34)
 	var body := _solid("Cargo"+str(int(foot.x)),foot,size)
 	var box := Sprite2D.new()
 	box.texture = CARGO
@@ -181,7 +198,7 @@ func _mark_landing(surface: Node2D, edge: Vector2, width: float) -> void:
 		_light(surface, edge+Vector2(dx,2), Color.WHITE, 7.)
 
 func _cables(layer: Node2D) -> void:
-	for span in [Vector3(-50,323,158),Vector3(806,1048,154),Vector3(5804,6152,163),Vector3(6546,6986,136)]:
+	for span in [Vector3(-50,323,158),Vector3(824,1048,154),Vector3(5804,6152,163),Vector3(6546,6986,136)]:
 		for end in [Vector2(span.x,span.z),Vector2(span.y,span.z+59)]:
 			layer.draw_rect(Rect2(end-Vector2(3,9),Vector2(7,361-end.y)),Color("101530"))
 			layer.draw_rect(Rect2(end-Vector2(1,9),Vector2(2,361-end.y)),Color("283157"))
