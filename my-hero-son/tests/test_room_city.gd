@@ -42,7 +42,7 @@ func _run() -> void:
 			var x: float = child.position.x
 			if x >= 992 and x <= 5392:
 				guards += 1
-				_check((2352 < x and x < 2816) or (3712 < x and x < 4048), "soldado em vão estável")
+				_check((2368 < x and x < 2768) or (3736 < x and x < 4000), "soldado em vão estável")
 			else:
 				_check(absf(x - 5584.) > 80., "patrulha fora do farol")
 			soldiers += 1
@@ -82,7 +82,7 @@ func _run() -> void:
 	var camera: Camera2D = player.get_node("Camera2D") as Camera2D
 	_check(camera.limit_right == room.camera_limits.end.x, "câmera presa na sala")
 	var guard := room.get_node("NorthGuard1") as SoldierWalker
-	guard.position = Vector2(2788,96)
+	guard.position = Vector2(2740,96)
 	guard.apply_knockback(Vector2(380.,-60.))
 	var drone := room.get_node("NorthDrone1") as PatrolDrone
 	player.position = Vector2(2072,190)

@@ -8,14 +8,14 @@ const FALL_LIMIT := 436
 const ROAD := preload("pista.gd")
 const SLAB := preload("laje.gd")
 # Início, fim e altura das pistas que permanecem de pé.
-const SPANS := [Vector3i(1504, 1760, 192), Vector3i(1936, 2208, 192),
-		Vector3i(2352, 2816, 96), Vector3i(3136, 3568, 96),
-		Vector3i(3712, 4048, 96), Vector3i(4432, 4656, 96)]
+const SPANS := [Vector3i(1504, 1728, 192), Vector3i(1968, 2192, 192),
+		Vector3i(2368, 2768, 96), Vector3i(3168, 3544, 96),
+		Vector3i(3736, 4000, 96), Vector3i(4480, 4656, 96)]
 # Índice da pista à esquerda, quantidade de lajes e aviso em centésimos de segundo.
-const BREAKS := [Vector3i(0,3,72), Vector3i(2,5,62), Vector3i(4,6,55)]
+const BREAKS := [Vector3i(0,3,40), Vector3i(2,5,35), Vector3i(4,6,30)]
 const MASTS := [Vector2(1256,270), Vector2(1544,192), Vector2(2048,192),
-		Vector2(2456,96), Vector2(2712,96), Vector2(3312,96), Vector2(3512,96),
-		Vector2(3840,96), Vector2(3992,96), Vector2(4592,96),
+		Vector2(2456,96), Vector2(2712,96), Vector2(3312,96), Vector2(3480,96),
+		Vector2(3840,96), Vector2(3944,96), Vector2(4592,96),
 		Vector2(4824,154), Vector2(5032,227), Vector2(5240,299)]
 
 @onready var _hero: Player = $"../Player"

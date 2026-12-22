@@ -1,5 +1,5 @@
 extends SceneTree
-## Atravessa o sensor do farol e deixa o herói parado sobre uma laje.
+## Atravessa o sensor do farol e testa avançar sem saltar e esperar parado.
 ## Testa a troca de cena real, inclusive a morte com vida cheia.
 var deaths := 0
 
@@ -25,13 +25,18 @@ func go() -> void:
 		for tick in 30:
 			await physics_frame
 		var saved: bool = marker.is_lit() and hero.is_on_floor()
-		var target = current_scene.get_node("Viaduct/Slab0_1" if i == 1 else "Viaduct/Slab4_2")
-		hero.position = target.position - Vector2(0,2)
-		hero.get_node("Camera2D").snap_to_player()
-		for tick in 310:
+		if i == 1:
+			Input.action_press("move_right")
+		else:
+			hero.position = current_scene.get_node("Viaduct/Slab4_2").position - Vector2(0,2)
+			hero.get_node("Camera2D").snap_to_player()
+		for tick in 370:
 			await physics_frame
+			if i == 1 and deaths > 0 and Input.is_action_pressed("move_right"):
+				Input.action_release("move_right")
 			if DisplayServer.get_name() == "headless" and tick % 10 == 0:
 				OS.delay_msec(18)
+		Input.action_release("move_right")
 		if not current_scene or current_scene.scene_file_path != "res://levels/rooms/room_city_01.tscn":
 			success = false
 			break

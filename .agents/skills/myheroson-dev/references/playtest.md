@@ -48,6 +48,8 @@ Defina o que o jogador precisa saber a cada momento. Um vão aberto exige que el
 4. **Recuperação.** Atravesse nos dois sentidos, espere a recomposição e provoque uma queda fatal. Confirme o retorno seguro com controle e vida restaurados. Inclua esse momento no vídeo. Mostre a primeira leitura sem sobrepor explicações às pistas.
 5. **Progressão.** Apresente a mecânica em trecho curto e aumente a pressão gradualmente. Coloque patrulhas e pontos de retorno em apoios firmes. Confirme que há uma resposta possível ao ataque antes do próximo salto.
 
+Se o objetivo é exigir uma manobra, inclua um teste que tente dispensá-la. Para cada grupo de lajes, parta de piso firme nos dois sentidos e mantenha apenas a direção até atravessar ou cair. Compare com uma tentativa bem-sucedida usando comandos reais. Meça o tempo do contato à perda de apoio e o avanço durante esse intervalo. Confira a largura da colisão e a possibilidade de alcançar a próxima peça. Na revisão `28352aa`, a Base cruzava os três grupos nos dois sentidos sem saltar, embora os testes de queda com o personagem parado passassem.
+
 Na Via Norte, a revisão `8c570e8` passava nos testes de percurso, mas as setas âmbar, a ausência de guarda-corpo e as balizas revelavam as lajes. O [roteiro da Rua 01](../../../../my-hero-son/tests/aurora/README.md#rua-em-chamas) combina comparação visual, tempo até a quebra, tentativa com pausa, morte e retorno.
 
 ### Medir vãos e paredes

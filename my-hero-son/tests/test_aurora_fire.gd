@@ -26,6 +26,7 @@ func _ready() -> void:
 	_check(absf(hero.position.y-382.)<1., "apoio na cratera")
 	for direction in [1, -1]:
 		await _viaduct(direction)
+	await _walk_only()
 	await _collapse()
 	await _high_gap()
 	await _stand(5584,350)
@@ -76,39 +77,71 @@ func _viaduct(direction: int) -> void:
 				absf(hero.position.y-(top if rising else 352))<1., "rampa contínua até %d" % destination)
 
 
+# A Forma Base precisa sair do chão ou acelerar para vencer cada sequência.
+func _walk_only() -> void:
+	var bridge = room.get_node("Viaduct")
+	for direction in [1,-1]:
+		var action := &"move_right" if direction > 0 else &"move_left"
+		for group in bridge.BREAKS.size():
+			var section: Vector3i = bridge.BREAKS[group]
+			var left: Vector3i = bridge.SPANS[section.x]
+			var right: Vector3i = bridge.SPANS[section.x+1]
+			var edge := left.y if direction > 0 else right.x
+			await _stand(edge - 32 * direction, left.z - 2)
+			Input.action_press(action)
+			for tick in 260:
+				await get_tree().physics_frame
+				var reached := hero.position.x > right.x + 8 if direction > 0 else hero.position.x < left.y - 8
+				if hero.position.y > left.z + 44 or reached:
+					break
+			Input.action_release(action)
+			_check(hero.position.y > left.z + 44 and not hero.is_on_floor(),
+					"só direção causa queda no trecho %d sentido %d em %s" % [group+1,direction,hero.position])
+		# Repetir pelo outro lado só depois que todas as peças voltarem.
+		await _stand(1600,190)
+		for tick in 340: await get_tree().physics_frame
+
+
 func _collapse() -> void:
 	var bridge = room.get_node("Viaduct")
-	var slab = bridge.get_node("Slab0_1")
+	var pieces := [3,5,6]
+	var expected_frames := [24,21,18]
 	_check(bridge.find_children("Slab*", "", false, false).size() == 14, "14 lajes no elevado")
-	# Medir do contato até a perda da colisão. Não depender da cor do aviso.
-	for sample in [["Slab4_2", 33], ["Slab2_2", 38], ["Slab0_1", 44]]:
-		var piece = bridge.get_node(sample[0])
-		_check(piece.phase == piece.Phase.INTACT, "%s aguarda o contato" % piece.name)
-		hero.position = piece.position - Vector2(0,2)
-		hero.velocity = Vector2.ZERO
-		for tick in 12:
-			await get_tree().physics_frame
-			if piece.phase == piece.Phase.CRACKING:
-				break
-		var frames := 0
-		var supported := true
-		while piece.phase == piece.Phase.CRACKING and frames < 50:
-			supported = supported and hero.is_on_floor()
-			frames += 1
-			await get_tree().physics_frame
-		_check(supported and absi(frames - int(sample[1])) <= 1 and piece.phase == piece.Phase.FALLING,
-				"%s mantém apoio por %d quadros após a fissura" % [piece.name,frames])
+	# Terminar na primeira peça para observar a queda e esperar a recomposição.
+	for group in [2,1,0]:
+		for index in range(pieces[group]-1,-1,-1):
+			var piece = bridge.get_node("Slab%d_%d" % [group*2,index])
+			await _measure_slab(piece,expected_frames[group])
+	var slab = bridge.get_node("Slab0_0")
 	for tick in 24: await get_tree().physics_frame
 	_check(not hero.is_on_floor() and hero.position.y > 240 and slab.phase == slab.Phase.FALLING,
 			"perde o apoio e cai entre os pilares")
 	await _stand(1600,190)
 	for tick in 300: await get_tree().physics_frame
-	await _stand(1848,190)
+	await _stand(slab.position.x,190)
 	_check(hero.is_on_floor() and slab.phase == slab.Phase.CRACKING, "laje recomposta na volta")
 
 
+func _measure_slab(piece, expected: int) -> void:
+	_check(piece.phase == piece.Phase.INTACT, "%s aguarda o contato" % piece.name)
+	hero.position = piece.position - Vector2(0,2)
+	hero.velocity = Vector2.ZERO
+	for tick in 12:
+		await get_tree().physics_frame
+		if piece.phase == piece.Phase.CRACKING:
+			break
+	var frames := 0
+	var supported := true
+	while piece.phase == piece.Phase.CRACKING and frames < 50:
+		supported = supported and hero.is_on_floor()
+		frames += 1
+		await get_tree().physics_frame
+	_check(supported and frames == expected and piece.phase == piece.Phase.FALLING,
+			"%s mantém apoio por %d quadros após a fissura" % [piece.name,frames])
+
+
 func _high_gap() -> void:
-	await _stand(2180, 190)
+	await _stand(2164, 190)
 	Input.action_press(&"move_right")
 	Input.action_press(&"jump")
 	var spent := false
@@ -133,7 +166,7 @@ func _high_gap() -> void:
 	Input.action_release(&"jump")
 	Input.action_release(&"move_right")
 	_check(restored, "o contato com o pilar alto recarrega o dash aéreo")
-	_check(slide >= 5 and hero.is_on_floor() and absf(hero.position.y-96.)<1. and hero.position.x>2352
+	_check(slide >= 5 and hero.is_on_floor() and absf(hero.position.y-96.)<1. and hero.position.x>2368
 			and not hero.can_wall_climb(), "dash e impulso na parede sem Tigre")
 
 

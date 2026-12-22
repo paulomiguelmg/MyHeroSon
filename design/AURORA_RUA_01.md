@@ -6,7 +6,17 @@
 
 Na revisão `b06d217`, a rua continuava visível sob o viaduto de 2.352 px e duas passarelas com fogo amparavam as quedas. O novo trecho vai de x 992 a 5392. São 4.400 px, quase sete larguras de câmera de 640 px, incluindo 3.152 px entre as rampas. A sala mede 7.296 px. Os pilares continuam abaixo da câmera. A névoa cobre a base do cenário distante. O asfalto, a colisão da rua e os reflexos terminam na entrada e voltam depois da saída.
 
-O guarda-corpo, as juntas e as vigas continuam pelas 14 lajes. Fissuras finas sugerem desgaste. Ao pisar, a trinca se ramifica e solta detritos antes da queda. O guarda-corpo cai junto com o piso. As balizas e setas de salto permanecem apenas nos dois vãos abertos. Os três grupos têm 3, 5 e 6 peças, com 0,72 s, 0,62 s e 0,55 s de aviso respectivamente. A Base a 135 px/s cruza uma peça de 64 px em 0,47 s. A 60 Hz, o teste registrou 44, 38 e 33 quadros de apoio a partir do contato em cada grupo. Cerca de 4,75 s após a quebra, a laje volta a sustentar o jogador se estiver desocupada. O contorno azul avisa da recomposição.
+O guarda-corpo, as juntas e as vigas continuam pelas 14 lajes. Fissuras finas sugerem desgaste. Ao pisar, a trinca se ramifica e solta detritos antes da queda. O guarda-corpo cai junto com o piso. As balizas e setas de salto permanecem apenas nos dois vãos abertos.
+
+Na revisão `28352aa`, a Base passava apenas mantendo a direção nas seis tentativas, uma por grupo em cada sentido. As peças de 59–64 px duravam entre 33 e 44 quadros. A nova peça de 80 px exige cerca de 36 quadros para cruzar a 135 px/s. O apoio acaba antes disso. A tabela mostra o tempo desde o primeiro contato e o deslocamento teórico com velocidade constante, sem contar a largura do corpo.
+
+| Lajes | Faixa em px | Aviso a 60 Hz | Avanço durante o aviso | Uma travessia testada na ida |
+| --- | --- | --- | --- | --- |
+| 3 | 1728–1968 | 24 quadros (0,40 s) | 54 px | Dois saltos normais |
+| 5 | 2768–3168 | 21 quadros (0,35 s) | 47,25 px | Salto com dash aéreo e outro salto |
+| 6 | 4000–4480 | 18 quadros (0,30 s) | 40,5 px | Dois saltos com dash aéreo e um pouso intermediário |
+
+Nos seis testes de direção contínua, Miguel caiu. Com salto e dash, a Base atravessou nos dois sentidos sem dano. Cerca de 4,75 s após a quebra, a laje volta a sustentar o jogador se estiver desocupada. O contorno azul avisa da recomposição.
 
 Os quatro soldados patrulham pistas firmes. Três drones miram o jogador e avisam por 0,45 s antes de mergulhar. Entre as sequências há espaço para retomar o controle. A primeira fratura aberta exige superar um desnível de 96 px. A segunda tem as bordas na mesma altura. Abaixo de y 436, a queda aciona a derrota da campanha e o retorno ao último farol. O limite vale só na Via Norte. Os focos de fogo continuam no resto da rua.
 
@@ -37,10 +47,10 @@ No salto com dash aéreo iniciado a 32 px da borda, Miguel pousou cerca de 64 px
 | Etapa | Construir e testar | Critério para avançar |
 | --- | --- | --- |
 | 1. Leitura e espaço | Manter a entrada livre. Usar o primeiro tambor para ensinar o salto. Retirar ameaças dos pontos de pouso e distinguir sucata fria, motor prestes a explodir e queda sem fundo. | Com áudio desligado, cada ameaça aparece antes da decisão. O jogador vê o primeiro destino. |
-| 2. Via Norte | Combinar corrida sobre lajes, dash e salto na parede. | A Base atravessa nos dois sentidos, interrompe a corrida brevemente e consegue saltar a tempo. |
+| 2. Via Norte | Combinar saltos entre lajes, dash e salto na parede. | A Base atravessa nos dois sentidos, interrompe a corrida brevemente e consegue saltar a tempo. |
 | 3. Cratera recuperável | Abrir 160 px. Colocar um carro inclinado no fundo com fogo, faíscas e uma faixa seca na lateral. Ao cair no motor, disparar uma explosão e testar 2 pontos de dano. Afastar Miguel para a faixa segura e permitir que saia pela parede. | Dash aéreo e salto durante o dash funcionam. Cair com vida suficiente custa um único impacto. Com pouca vida, testar derrota e retorno. Reativar o motor só após sair da zona e repetir o aviso. |
 | 4. Inimigo voador | Três drones da base aérea patrulham sobre pista firme. Ele fixa a posição, acende o olho por 0,45 s e mergulha. | Miguel consegue atrair o mergulho e esquivar ou atacar. O drone não mira durante o renascimento nem cobre a borda fatal. |
-| 5. Queda fatal | Duas rupturas de 144 px e três séries de lajes após pontos de retorno. Mostrar destroços caindo e profundidade sem apoio. Deixar a borda agarrável para a última chance. Abaixo do limite de resgate, disparar a morte normal uma vez. | A tentativa correta pousa sem dano nos dois sentidos. A queda confirmada mata mesmo com vida cheia, não prende a câmera nem deixa o herói caindo indefinidamente. Reiniciar em piso livre. |
+| 5. Queda fatal | Duas rupturas de 176 e 192 px e três séries de lajes após pontos de retorno. Mostrar destroços caindo e profundidade sem apoio. Deixar a borda agarrável para a última chance. Abaixo do limite de resgate, disparar a morte normal uma vez. | A tentativa correta pousa sem dano nos dois sentidos. A queda confirmada mata mesmo com vida cheia, não prende a câmera nem deixa o herói caindo indefinidamente. Reiniciar em piso livre. |
 | 6. Carro em movimento | Fazer um carro desgovernado atravessar uma pista curta e parar contra uma barricada. Faróis no asfalto, buzina e detritos anunciam a trajetória. Começar com 1 s de aviso visível antes do impacto possível. Oferecer pulo por cima ou refúgio em uma plataforma. | Testar aproximação correndo e com dash, espera, recuo, reentrada e retorno. Colisão única por passagem, sem empurrar para um abismo. Conferir colisão em alta velocidade. |
 | 7. Percurso completo | Reunir os trechos. Reposicionar os soldados existentes e testar com câmera, chuva, som e controles de toque. Só finalizar arte e som após o protótipo funcionar. | A rota antiga deixa de resolver tudo. Demonstrar ida e volta, travessia limpa e recuperação. Só combinar carro e drone se houver uma resposta segura e visível. |
 
@@ -50,11 +60,11 @@ No salto com dash aéreo iniciado a 32 px da borda, Miguel pousou cerca de 64 px
 | --- | --- |
 | 0–992 | Entrada em x 72, obstáculos com fogo e cratera com apoio. |
 | 992–1504 | Rampa de acesso, com subida de 160 px. |
-| 1504–2208 | Farol `north_1` em x 1600, três lajes e um drone. |
-| 2208–2816 | Vão de 144 px, dash e impulso na parede para chegar à patrulha. |
-| 2816–3568 | Cinco lajes, farol `north_2` em x 3220 e outro drone. |
-| 3568–4048 | Segundo vão de 144 px e dois soldados. |
-| 4048–4656 | Seis lajes seguidas e drone na saída. |
+| 1504–2192 | Farol `north_1` em x 1600, três lajes e um drone. |
+| 2192–2768 | Vão de 176 px, dash e impulso na parede para chegar à patrulha. |
+| 2768–3544 | Cinco lajes, farol `north_2` em x 3220 e outro drone. |
+| 3544–4000 | Segundo vão de 192 px e dois soldados. |
+| 4000–4656 | Seis lajes seguidas e drone na saída. |
 | 4656–5392 | Rampa de descida. |
 | 5392–7296 | Barricada de x 5488, farol `middle` em x 5584, rua ou vigas. Entrada em x 7232 e porta da Cidade 02 em x 7272. |
 

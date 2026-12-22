@@ -1,13 +1,14 @@
 extends SceneTree
 ## Percursos da primeira rua com inimigos e controles reais. Passo fixo de 60 Hz.
 const NEXT := "res://levels/rooms/room_city_02.tscn"
-const START := [194,306,545,608,720,845,2180,3540,5440]
+const START := [194,306,545,608,720,845,1750,1884,2164,2788,3040,3516,4018,4270,5440]
 const DASH_DELAY := 17
-const DASH_LAUNCHES := [2180, 3540, 3740, 2378]
+const HESITATION := 10
+const DASH_LAUNCHES := [2164, 2788, 3516, 4018, 4270, 4462, 4210, 3764, 3148, 2396]
 const STREET := [5661,5794,6018,6246]
 const BEAMS := [5516,5640,5772,5906,6040,6186]
 const EXIT := [6458,6536,6688,6804,6936]
-const RETURN := [7030,6944,6782,6648,6388,6110,5980,5886,5546,3740,2378,940,812,699,453,286]
+const RETURN := [7030,6944,6782,6648,6388,6110,5980,5886,5546,4462,4210,3764,3148,2896,2396,1946,1812,940,812,699,453,286]
 
 func _initialize() -> void:
 	call_deferred("go")
@@ -78,27 +79,24 @@ func go() -> void:
 			break
 		if machine.current_state.name == &"Fall":
 			Input.action_release("jump")
-		# Parar no meio da primeira laje e saltar antes de perder o apoio.
-		if retry and hero.position.x >= 1790 and paused == 0:
+		# Hesitar na primeira laje e retomar a corrida a tempo do primeiro salto.
+		if retry and hero.position.x >= 1740 and paused < HESITATION:
 			Input.action_release(action)
-			paused = 1
-		elif paused > 0 and paused < 23:
 			paused += 1
-			if paused == 23:
-				Input.action_press(action)
-				Input.action_press("jump")
-		if machine.current_state.name == &"WallSlide" and hero.position.x > 1750 and hero.position.x < 2360:
+		elif paused == HESITATION and not Input.is_action_pressed(action):
+			Input.action_press(action)
+		if machine.current_state.name == &"WallSlide" and hero.position.x > 1750 and hero.position.x < 2376:
 			sliding += 1
 			if sliding == 5:
 				Input.action_press("jump")
 		else:
 			sliding = 0
-		if machine.current_state.name == &"WallJump" and absf(hero.position.x-2352.) < 48.:
+		if machine.current_state.name == &"WallJump" and absf(hero.position.x-2368.) < 48.:
 			used_wall = true
 		if hero.is_on_floor():
-			if hero.position.x > 1936 and hero.position.x < 2208 and absf(hero.position.y-192.) < 1.:
+			if hero.position.x > 1968 and hero.position.x < 2192 and absf(hero.position.y-192.) < 1.:
 				landed_middle = true
-			if landed_middle and (hero.position.x < 1760 if back else hero.position.x > 2352):
+			if landed_middle and (hero.position.x < 1728 if back else hero.position.x > 2368):
 				crossed = true
 		if tick == dash_tick:
 			Input.action_press("dash")
@@ -112,15 +110,18 @@ func go() -> void:
 				dash_tick = tick + DASH_DELAY
 			Input.action_press("jump")
 		# Interromper os disparos antes da porta e deixar o áudio terminar.
-		var in_combat: bool = hero.position.x <= 800 or (2260 < hero.position.x and hero.position.x < 4170) or (hero.position.x >= 5546 and hero.position.x < 7108)
+		var in_combat: bool = hero.position.x <= 800 or (2260 < hero.position.x and hero.position.x < 4170) \
+				or (hero.position.x >= 5546 and hero.position.x < 7108)
 		if tick % 20 == 0 and tick > (48 if back else 95) and in_combat:
 			Input.action_press("shoot")
 		if tick % 20 == 4:
 			Input.action_release("shoot")
 	for key in [action,"jump","shoot","dash"]:
 		Input.action_release(key)
-	success = success and crossed and (back or used_wall) and (not retry or paused == 23)
-	success = success and broken.size() >= (12 if retry else 14)
+	success = success and crossed and (back or used_wall) and (not retry or paused == HESITATION)
+	# Os saltos poupam as peças sobrevoadas. Exigir ruptura nos três grupos.
+	for prefix in ["Slab0_", "Slab2_", "Slab4_"]:
+		success = success and broken.keys().any(func(id): return String(id).begins_with(prefix))
 	print("Viaduto ", crossed, " | pausa ", paused, " | lajes ", broken.size())
 	print("Concluído ",success," | dano ",damage," | vigas ",on_beams," | rua ",on_street)
 	if current_scene:

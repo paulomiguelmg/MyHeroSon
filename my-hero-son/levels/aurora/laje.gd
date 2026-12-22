@@ -42,7 +42,7 @@ func _physics_process(delta: float) -> void:
 				_start(Phase.CRACKING)
 			return
 		Phase.CRACKING:
-			if _time >= _delay:
+			if _time >= _delay or is_equal_approx(_time, _delay):
 				_shape.disabled = true
 				Audio.play(&"block_break", global_position)
 				_start(Phase.FALLING)

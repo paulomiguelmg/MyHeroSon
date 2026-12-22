@@ -380,7 +380,7 @@ start_direction = -1
 walk_speed = 36.0
 
 [node name="NorthGuard4" parent="." instance=ExtResource("4_walker")]
-position = Vector2(3976, 96)
+position = Vector2(3940, 96)
 start_direction = 1
 walk_speed = 39.0
 
