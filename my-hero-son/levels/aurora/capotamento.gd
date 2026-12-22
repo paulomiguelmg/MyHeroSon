@@ -1,24 +1,25 @@
 extends Node2D
-## O eixo da frente perde apoio. A colisão gira com a carroceria até o
-## impacto e depois cobre a faixa de combustível, nos dois sentidos da rua.
+## A traseira escapa em direção à câmera. O pneu prende na borda e
+## a carroceria rola sobre o lado, projetando a área de dano a cada passo.
 enum Phase { WAITING, SKID, FLIP, BURNING }
 const TRAFFIC := preload("transito.gd")
 const FIRE := preload("incendio.gd")
 const MODEL := TRAFFIC.Model.COUPE
 const WARNING_RANGE := 265.
 const SKID_TIME := .62
-# Contatos em coordenadas locais do cupê orientado para a esquerda.
+const BODY := preload("coupe_giro.gd")
 const LIP := Vector2(42,0)
-const BUMPER := Vector2(-76,16)
-const DIP := -.08
-const RELEASE := -.69
-const ROOF := -PI + .17
+const CONTACT := Vector3(-47,25,34)
+const SKID_YAW := 1.15
+const LIFT_YAW := 1.37
+const RELEASE := .72
+const ROOF := PI - .16
 const PIVOT_TIME := 10./60.
 const FLIGHT := 28./60.
 const SETTLE := 14./60.
-const TOUCHDOWN := Vector2(18,-23)
+const TOUCHDOWN := Vector2(14,-28)
 const REST := Vector2(0,-23)
-const GRAVITY := 1480.
+const GRAVITY := 880.
 const HALF_SIZE := Vector2(77,25)
 const HEAT := Vector2(176,56)
 const DAMAGE := 2
@@ -29,7 +30,8 @@ var _hull: CollisionPolygon2D
 var _side := 1
 var _clock := 0.
 var _hit := false
-var _angle := 0.
+var body := BODY.new()
+var _launch := Vector2.ZERO
 var _spin := 0.
 @onready var _room: Room = get_parent() as Room
 @onready var _bridge := $"../Viaduct"
@@ -56,10 +58,8 @@ func _on_hit(_target: HurtboxComponent) -> void:
 
 func _face(side: int) -> void:
 	_side = side
-	var points := PackedVector2Array(TRAFFIC.HULLS[MODEL])
-	for i in points.size():
-		points[i] = (points[i] + Vector2(0,HALF_SIZE.y)) * Vector2(_side,1)
-	_hull.polygon = points
+	body.orient(0.,0.,side)
+	_hull.polygon = body.silhouette()
 	hazard.position = Vector2(226.*side,-HALF_SIZE.y)
 	queue_redraw()
 
@@ -80,16 +80,18 @@ func _physics_process(delta: float) -> void:
 			Audio.play(&"aurora_horn", global_position)
 		Phase.SKID:
 			var t := minf(_clock/SKID_TIME,1.)
-			var contact := LIP - BUMPER.rotated(DIP)
-			var x := lerpf(226.,contact.x,t*(1.25-.25*t))
+			var drift := clampf((t-.27)/.73,0.,1.)
+			var yaw := SKID_YAW * drift*drift*(2.25-1.25*drift)
+			body.orient(yaw,0.,_side)
+			var contact := LIP.x - body.project(CONTACT).x * _side
+			var x := lerpf(226.,contact,t*(1.25-.25*t))
 			if _clock - delta < .32 and _clock >= .32:
 				_bridge.break_panel(position.x + _side*76.)
-			# Assim que a placa abre sob o pneu, o para-choque engata na borda.
-			var dip := smoothstep(.50,SKID_TIME,_clock)
-			_pose(Vector2(x,lerpf(-HALF_SIZE.y,contact.y,dip)), DIP*dip)
+			hazard.position = Vector2(_side*x,-HALF_SIZE.y)
 			_spin = (x-226.)/12.
 			if t >= 1.:
 				phase = Phase.FLIP
+				_hull.polygon = body.silhouette()
 				_clock = 0.
 				hazard.active = true
 		Phase.FLIP:
@@ -107,36 +109,34 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
-func _pose(center: Vector2, angle: float) -> void:
-	_angle = angle
-	hazard.position = center * Vector2(_side,1)
-	hazard.rotation = angle * _side
-
-
 func _rollover(delta: float) -> void:
+	var mirror := Vector2(_side,1)
 	var air := _clock - PIVOT_TIME
 	var impact := air - FLIGHT
 	_spin -= delta * 9. * (1. - smoothstep(0.,SETTLE,impact))
 	if air < 0.:
-		# O nariz fica preso enquanto a inércia levanta o eixo traseiro.
+		# A roda externa trava. A traseira ainda desliza em profundidade.
 		var u := _clock / PIVOT_TIME
-		var angle := lerpf(DIP,RELEASE,u*u*(1.7-.7*u))
-		_pose(LIP - BUMPER.rotated(angle),angle)
+		body.orient(lerpf(SKID_YAW,LIFT_YAW,u),RELEASE*u*u*(1.85-.85*u),_side)
+		hazard.position = LIP*mirror - body.project(CONTACT)
 	elif impact < 0.:
-		# Corpo livre. A rotação continua e só a gravidade curva a trajetória.
-		var launch := LIP - BUMPER.rotated(RELEASE)
-		var center := launch.lerp(TOUCHDOWN,air/FLIGHT)
-		center.y -= .5 * GRAVITY * air * (FLIGHT-air)
-		_pose(center,lerpf(RELEASE,ROOF,air/FLIGHT))
+		if air < delta:
+			body.orient(LIFT_YAW,RELEASE,_side)
+			_launch = LIP*mirror - body.project(CONTACT)
+		var t := air / FLIGHT
+		var yaw := lerpf(LIFT_YAW,PI,.18*t*(2.-t)+.82*smoothstep(0.,1.,t*t))
+		body.orient(yaw,lerpf(RELEASE,ROOF,t),_side)
+		hazard.position = _launch.lerp(TOUCHDOWN*mirror,t)
+		hazard.position.y -= .5 * GRAVITY * air * (FLIGHT-air)
 	elif impact < SETTLE:
 		var t := impact / SETTLE
-		var center := TOUCHDOWN.lerp(REST,1.-(1.-t)*(1.-t))
-		center.y -= 4.*7.*t*(1.-t)
-		var rocking := lerpf(ROOF,-PI,t) - .14*sin(PI*t)
-		_pose(center,rocking)
+		body.orient(PI,lerpf(ROOF,PI,t)+.14*sin(PI*t),_side)
+		hazard.position = TOUCHDOWN.lerp(REST,1.-(1.-t)*(1.-t))*mirror
+		hazard.position.y -= 4.*8.*t*(1.-t)
 	else:
-		_pose(REST,-PI)
 		_ignite()
+		return
+	_hull.polygon = body.silhouette()
 
 
 func _ignite() -> void:
@@ -174,25 +174,26 @@ func _draw() -> void:
 			_sparks(Vector2(13,0),_clock-PIVOT_TIME-FLIGHT,.8)
 		if burning:
 			_debris()
-	var paint := Color("664252") if burning else Color.WHITE
-	draw_set_transform(center,_angle*_side,mirror)
-	draw_texture_rect(TRAFFIC.BODIES[MODEL],Rect2(-HALF_SIZE,HALF_SIZE*2.),false,paint)
-	if phase in [Phase.SKID,Phase.FLIP]:
-		var lamp := Vector2(-67,2)
-		var power := 1. if phase == Phase.SKID else 1.-smoothstep(.02,.25,_clock)
-		draw_colored_polygon(PackedVector2Array([lamp, Vector2(-213,18), Vector2(-150,23)]),
-				Color(1.,.90,.59,.42*power))
-		for i in 5:
-			draw_circle(lamp,5.+i*5.,Color(1.,.87,.52,.13*power))
-		if phase == Phase.SKID:
-			for i in 12:
-				var t := fposmod(_clock*3.+i*.13,1.)
-				var spark := Vector2(51+t*67,23.-t*(1.-t)*(25.+i*3.))
-				draw_line(spark,spark+Vector2(5,1),Color(1.,.65,.22,1.-t),1.5)
-	for x in [-47,49]:
-		var hub := Vector2(x,13).rotated(_angle)
-		draw_set_transform(center+hub*mirror,(_angle+_spin)*_side,mirror)
-		draw_texture_rect(TRAFFIC.WHEEL,Rect2(-12,-12,24,24),false,paint)
+	if burning:
+		var paint := Color("664252")
+		draw_set_transform(center,PI,mirror)
+		draw_texture_rect(TRAFFIC.BODIES[MODEL],Rect2(-HALF_SIZE,HALF_SIZE*2.),false,paint)
+		for x in [-47,49]:
+			draw_set_transform(center+Vector2(-x,-13)*mirror,PI+_spin*_side,mirror)
+			draw_texture_rect(TRAFFIC.WHEEL,Rect2(-12,-12,24,24),false,paint)
+		return
+	if phase == Phase.SKID:
+		draw_set_transform(center,0.,mirror)
+		var lamp := body.project(Vector3(-67,2,32))*mirror
+		var power := maxf(body.basis.x.x,0.)
+		draw_colored_polygon(PackedVector2Array([lamp,lamp+Vector2(-146.*power,16),
+				lamp+Vector2(-83.*power,21)]),Color(1.,.90,.59,.42*power))
+		var rear := body.project(Vector3(49,25,30))*mirror
+		for i in 15:
+			var t := fposmod(_clock*3.+i*.13,1.)
+			var spray := rear + Vector2(t*75,-t*(1.-t)*(30.+i*4.))
+			draw_circle(spray,2.+t*6.,Color(.65,.78,.9,.28*(1.-t)))
+	body.draw(self,center,_spin)
 
 
 func _sparks(contact: Vector2, age: float, strength: float) -> void:

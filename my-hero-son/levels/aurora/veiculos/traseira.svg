@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="136" height="56" viewBox="0 0 68 28">
+ <defs>
+  <linearGradient id="paint" x2="0" y2="1">
+   <stop stop-color="#ff9b89"/><stop offset=".18" stop-color="#ea3745"/><stop offset=".42" stop-color="#811837"/><stop offset=".50" stop-color="#f75254"/><stop offset=".83" stop-color="#650e2b"/><stop offset="1" stop-color="#220e27"/>
+  </linearGradient>
+  <g id="lamp">
+   <path d="M2 5L29 6L25 12L3 11Z" fill="#101023"/>
+   <path d="M4 6L26 7L24 10H5Z" fill="#ff2936"/>
+   <path d="M5 7L24 8" stroke="#ffdbc2" stroke-width="1.7"/>
+   <path d="M7 7V10M11 7V10" stroke="#fffcdb" stroke-width="2"/>
+   <path d="M6 16L19 17L8 18Z" fill="#ff8e7a"/>
+   <path d="M6 21H18L20 25H7Z" fill="#8292ad"/>
+   <path d="M8 22H17L18 24H8Z" fill="#15142e"/>
+  </g>
+ </defs>
+ <path d="M1 1H67V21L63 27H5L1 21Z" fill="url(#paint)" stroke="#090e22" stroke-width="2"/>
+ <path d="M1 2H67M22 3H46" stroke="#5e1033" stroke-width="2"/>
+ <path d="M3 13L21 14H47L65 13" stroke="#ff9c8a"/>
+ <path d="M3 21L20 19L27 22H41L48 19L65 21L63 27H5Z" fill="#0a1024"/>
+ <use href="#lamp"/><use href="#lamp" transform="translate(68 0) scale(-1 1)"/>
+ <path d="M30 7L34 5L38 7L34 10Z" fill="#c8e0f5"/>
+ <path d="M23 12H45L42 20H26Z" fill="#3a122b"/>
+ <rect x="28" y="13" width="12" height="6" rx="1" fill="#cee3eb"/>
+ <path d="M30 16H32M33 16H38" stroke="#47526a" stroke-width="2"/>
+</svg>

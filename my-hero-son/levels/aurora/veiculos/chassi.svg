@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="136" height="288" viewBox="0 0 68 144">
+ <defs>
+  <linearGradient id="frame"><stop stop-color="#1c2540"/><stop offset=".4" stop-color="#48526a"/><stop offset=".55" stop-color="#2f374e"/><stop offset="1" stop-color="#161b33"/></linearGradient>
+  <linearGradient id="metal"><stop stop-color="#555875"/><stop offset=".35" stop-color="#8e96ae"/><stop offset=".65" stop-color="#4a506a"/><stop offset="1" stop-color="#1c233c"/></linearGradient>
+  <g id="half">
+    <path d="M0 2H4V141H0Z" fill="#52112a"/><path d="M0 40H2V105H0Z" fill="#b73043"/>
+    <path d="M6 8H14L9 39V104L15 134H8L4 109V31Z" fill="url(#frame)"/>
+    <path d="M8 44L11 36H21L28 42V94L18 105H9Z" fill="#202942" stroke="#0e1226" stroke-width="2"/>
+    <path d="M12 46V95M16 42V98M21 48V92" stroke="#11192c" stroke-width="2"/>
+    <path d="M10 42V97M14 42V96M19 48V90" stroke="#38405b"/>
+    <path d="M11 113L24 101H31L26 116L20 120L12 118Z" fill="#27304b" stroke="#465573"/>
+    <path d="M12 43L23 48L30 64M10 97L20 91L30 76" stroke="#454d68" fill="none" stroke-width="3"/>
+    <path d="M10 2V14L24 21L28 35V91L22 110L23 131" fill="none" stroke="#070e20" stroke-width="6"/>
+    <path d="M10 2V14L24 21L28 35V91L22 110L23 131" fill="none" stroke="#65647c" stroke-width="3"/>
+    <path d="M6 4H17V15H6Z" fill="url(#metal)" stroke="#0c0e21"/>
+    <path d="M6 30L25 21M7 21L23 30M7 119L24 132M8 132L24 118" stroke="#47506a" stroke-width="3"/>
+    <rect x="1" y="13" width="10" height="26" rx="3" fill="#080b18"/>
+    <rect x="1" y="110" width="10" height="26" rx="3" fill="#080b18"/>
+    <path d="M2 17H10M2 21H10M2 25H10M2 29H10M2 33H10M2 114H10M2 118H10M2 122H10M2 126H10M2 130H10" stroke="#212841" stroke-width="2"/>
+  </g>
+ </defs>
+ <path d="M0 0H68V144H0Z" fill="#0b1227"/>
+ <path d="M6 25H62M5 122H63" stroke="#444963" stroke-width="5"/>
+ <rect x="23" y="15" width="22" height="24" rx="6" fill="url(#frame)" stroke="#0c1328" stroke-width="2"/>
+ <use href="#half"/><use href="#half" transform="translate(68 0) scale(-1 1)"/>
+ <path d="M32 32H36V112H32Z" fill="url(#metal)"/>
+ <path d="M24 106H44L50 116V136L42 141H24L18 135V116Z" fill="url(#frame)" stroke="#080d21" stroke-width="2"/>
+ <path d="M23 117H45M22 121H46M22 125H46M23 129H45" stroke="#14192f" stroke-width="2"/>
+ <path d="M16 46H52M14 90H54" stroke="#10162a" stroke-width="4"/>
+</svg>

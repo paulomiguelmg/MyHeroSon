@@ -33,6 +33,8 @@ func _cross(direction: int, route: Route) -> void:
 	var flipped := false
 	var seen_gap := false
 	var pinned := 0
+	var skid := false
+	var rear_view := false
 	var landed := false
 	var bounced := false
 	var passed := false
@@ -53,17 +55,25 @@ func _cross(direction: int, route: Route) -> void:
 			if tick == launch + (17 if route == Route.AIR_DASH else 42):
 				Input.action_press("dash")
 		jumped_from_dash = jumped_from_dash or hero.is_dash_jumping
+		var axes := crash.body.basis
+		if crash.phase == CRASH.Phase.SKID and axes.x.z > .8 and axes.y.y > .99:
+			skid = true
 		if crash.phase == CRASH.Phase.FLIP:
 			var car := crash.hazard
-			var pitch := -car.rotation * direction
-			var front := car.transform * (CRASH.BUMPER * Vector2(direction,1))
-			if pitch > .1 and front.distance_to(CRASH.LIP * Vector2(direction,1)) < .5:
+			var front := car.position + crash.body.project(CRASH.CONTACT)
+			if axes.z.y > .02 and front.distance_to(CRASH.LIP * Vector2(direction,1)) < .5:
 				pinned += 1
-			if pitch > 1.4 and car.position.y < -76.:
+			if axes.x.z > .97 and axes.z.y > .7:
+				var shape: CollisionPolygon2D = car.get_child(0)
+				var bounds := Rect2(shape.polygon[0],Vector2.ZERO)
+				for point in shape.polygon:
+					bounds = bounds.expand(point)
+				rear_view = bounds.size.x < 100. and bounds.size.y > 50.
+			if axes.z.y > .98 and car.position.y < -50.:
 				flipped = true
-			if pitch > 2.9 and car.position.y >= -24.:
+			if axes.y.y < -.98 and car.position.y >= -29.:
 				landed = true
-			if landed and car.position.y < -28. and car.position.x * direction < 15.:
+			if landed and car.position.y < -31. and car.position.x * direction < 13.:
 				bounced = true
 		if panel.phase == panel.Phase.ABSENT:
 			seen_gap = true
@@ -76,7 +86,9 @@ func _cross(direction: int, route: Route) -> void:
 		Input.action_release(action)
 	var loss := initial - hp.current_health
 	var expected := 0 if route in [Route.WAIT,Route.AIR_DASH] else CRASH.DAMAGE
-	var motion := pinned >= 6 and flipped and landed and bounced
+	var motion := skid and rear_view and pinned >= 6 and flipped and landed and bounced
+	if not motion:
+		print("Derrapagem ",skid," traseira ",rear_view," apoio ",pinned," giro ",flipped," impacto ",landed," quique ",bounced)
 	var success := motion and seen_gap and crash.phase == CRASH.Phase.BURNING and loss == expected
 	if route == Route.AIR_DASH:
 		success = success and passed
