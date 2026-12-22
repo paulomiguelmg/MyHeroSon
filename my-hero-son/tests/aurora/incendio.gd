@@ -1,11 +1,12 @@
 extends SceneTree
 ## Percursos da primeira rua com inimigos e controles reais. Passo fixo de 60 Hz.
 const NEXT := "res://levels/rooms/room_city_02.tscn"
-const START := [194,306,545,608,720,845,930,1032,1152,1348]
+const START := [194,306,545,608,720,845,1076]
+const WALL_CONTACT_TICKS := 6
 const STREET := [1565,1698,1922,2150]
 const BEAMS := [1420,1544,1676,1810,1944,2090]
 const EXIT := [2440,2592,2708,2840]
-const RETURN := [2934,2848,2686,2552,2292,2014,1884,1790,1450,1250,1154,1036,955,812,699,453,286]
+const RETURN := [2934,2848,2686,2552,2292,2014,1884,1790,1450,1342,940,812,699,453,286]
 
 func _initialize() -> void:
 	call_deferred("go")
@@ -28,9 +29,16 @@ func go() -> void:
 	root.add_child(room)
 	current_scene = room
 	var hero = room.get_node("Player")
+	var machine = hero.get_node("StateMachine")
 	if back:
 		hero.position = room.get_node("EntryFromCity02").position
 		hero.set_facing(-1)
+	var retry := args.has("--repetir")
+	var missed := false
+	var waiting_for_floor := false
+	var sliding := 0
+	var kicked := false
+	var crossed := false
 	var clean := true
 	var on_beams := false
 	var on_street := false
@@ -62,19 +70,37 @@ func go() -> void:
 		if not full and not back and room.get_node("Checkpoint").is_lit():
 			success = true
 			break
+		if machine.current_state.name == &"Fall":
+			Input.action_release("jump")
+		# A mesma técnica precisa funcionar nos dois lados do viaduto.
+		if hero.position.x > 1100 and hero.position.x < 1330:
+			if hero.is_on_floor() and absf(hero.position.y-224.) < 1.:
+				crossed = kicked
+			elif waiting_for_floor and hero.is_on_floor():
+				missed = true
+				waiting_for_floor = false
+				sliding = 0
+				Input.action_press("jump")
+			elif not kicked and machine.current_state.name == &"WallSlide":
+				sliding += 1
+				if retry and not missed:
+					waiting_for_floor = true
+				elif sliding == WALL_CONTACT_TICKS:
+					Input.action_press("jump")
+					kicked = true
 		if tick == 22:
 			Input.action_press(action)
 		if hero.is_on_floor() and not jumps.is_empty() and (hero.position.x-jumps[0])*direction >= 0:
 			jumps.pop_front()
 			Input.action_press("jump")
-		if hero.velocity.y > 0 and not hero.is_on_floor():
-			Input.action_release("jump")
-		if tick % 20 == 0 and tick > (48 if back else 95):
+		if tick % 20 == 0 and tick > (48 if back else 95) and not (800 < hero.position.x and hero.position.x < 1450):
 			Input.action_press("shoot")
 		if tick % 20 == 4:
 			Input.action_release("shoot")
 	for key in [action,"jump","shoot"]:
 		Input.action_release(key)
+	success = success and crossed and (not retry or missed)
+	print("Viaduto ", crossed, " | repetição ", missed)
 	print("Concluído ",success," | sem dano ",clean," | vigas ",on_beams," | rua ",on_street)
 	if current_scene:
 		current_scene.queue_free()

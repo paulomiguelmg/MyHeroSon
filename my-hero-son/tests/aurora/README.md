@@ -53,15 +53,18 @@ O percurso reproduz os comandos durante 400 passos. As poses de parede e de dano
 
 ## Rua em chamas
 
-Na primeira visita, salte sobre o tambor e depois sobre a barricada. As três barricadas têm colisão. A primeira e a última ficam sobre concreto, com 64 px de altura total. A luz azul contínua marca a superfície de pouso. A faixa diagonal nos tambores indica fogo que causa 1 ponto de dano por contato, respeitando a invencibilidade. Os carros ao fundo continuam cenográficos. A cratera conserva o apoio. A etapa 1 não exige dash nem uma Forma desbloqueável.
+Na primeira visita, salte sobre o tambor e depois sobre a barricada. As três barricadas têm colisão. A primeira e a última ficam sobre concreto, com 64 px de altura total. A luz azul contínua marca a superfície de pouso. A faixa diagonal nos tambores indica fogo que causa 1 ponto de dano por contato, respeitando a invencibilidade. Os carros ao fundo continuam cenográficos. A cratera conserva o apoio. As duas primeiras etapas dispensam dash e Formas desbloqueáveis.
 
-Depois da primeira torre há duas opções. Pela rua, passe pelo farol, salte sobre a carga e atravesse dois focos de incêndio em alturas diferentes. Por cima, salte da barricada para a viga acima do farol e use a sequência de vigas para passar sobre as chamas. Há soldados no caminho alto. Quem quiser registrar o farol deve tocar a base dele. As rotas se reencontram depois da segunda torre.
+Depois do segundo tambor, mantenha a direção contra a parede com setas azuis e dê um pulo alto. Solte o pulo e pressione de novo quando Miguel começar a deslizar. Continue segurando a direção da parede para voltar do impulso e pousar em cima. Se cair, repita do asfalto. A mesma técnica funciona pela direita no retorno.
 
-O teste de fogo isola os obstáculos dos inimigos. O de percurso mantém os inimigos e usa comandos reais. Sem argumentos, valida o farol. Com `--completa` ou `--vigas`, exige chegar à Cidade 02 pela altura selecionada. Com `--volta`, começa na posição da entrada da Cidade 02 e percorre a rua para a esquerda. Os quatro percursos exigem vida cheia, usam arquivo de teste temporário e retornam código diferente de zero em caso de falha.
+Depois do viaduto há duas opções. Pela rua, passe pelo farol, salte sobre a carga e atravesse dois focos de incêndio em alturas diferentes. Por cima, salte da barricada para a viga acima do farol e use a sequência de vigas para passar sobre as chamas. Há soldados no caminho alto. Quem quiser registrar o farol deve tocar a base dele. As rotas se reencontram depois da torre sobre a plataforma alta.
+
+O teste de fogo isola os obstáculos dos inimigos. O de percurso mantém os inimigos e usa comandos reais. Sem argumentos, exige o salto na parede e a chegada ao farol. Com `--repetir`, exige ainda um deslizamento até o chão e uma segunda tentativa. Com `--completa` ou `--vigas`, exige chegar à Cidade 02 pela altura selecionada. Com `--volta`, começa na posição da entrada da Cidade 02 e percorre a rua para a esquerda. Os cinco percursos exigem vida cheia, usam arquivo de teste temporário e retornam código diferente de zero em caso de falha.
 
 ```sh
 godot --headless --path my-hero-son res://tests/test_aurora_fire.tscn
 godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/incendio.gd
+godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/incendio.gd -- --repetir
 godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/incendio.gd -- --completa
 godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/incendio.gd -- --vigas
 godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/incendio.gd -- --volta

@@ -1,6 +1,14 @@
 # Aurora · Plano de desafio da primeira rua
 
-**Etapa 1 implementada na campanha 2D.** A primeira rua ganhou três barricadas sólidas, apoios em alturas diferentes e uma rota pelas vigas. O farol ficou protegido entre os obstáculos. Veja os [percursos de teste](../my-hero-son/tests/aurora/README.md#rua-em-chamas). As etapas 2 a 7 continuam propostas. A primeira visita deve ser possível com Miguel na Forma Base. A meta é ensinar a escolher o momento de pular, usar o dash e subir pela parede antes de cobrar essas habilidades numa queda fatal.
+**Etapas 1 e 2 implementadas na campanha 2D.** A primeira rua ganhou três barricadas sólidas, apoios em alturas diferentes e uma rota pelas vigas. O viaduto ensina o salto na parede antes do farol. Veja os [percursos de teste](../my-hero-son/tests/aurora/README.md#rua-em-chamas). As etapas 3 a 7 continuam propostas. A primeira visita deve ser possível com Miguel na Forma Base. A meta é ensinar a escolher o momento de pular, usar o dash e subir pela parede antes de cobrar essas habilidades numa queda fatal.
+
+## Resultado da etapa 2
+
+Entre x 1120 e 1312, o viaduto interrompe o asfalto. A Base precisa ganhar 128 px de altura para chegar ao topo em y 224. As setas nas duas faces indicam o salto e o filete azul marca a chegada. Saíram a caixa, o degrau e a viga que serviriam de atalho, além da torre, do soldado e da explosão cenográfica nesse trecho. O poste passou para o tabuleiro. O asfalto, o reflexo, a cratera e o farol `middle` permanecem na mesma altura.
+
+No Godot 4.8 a 60 Hz, os comandos de `8dc5e62` pararam em x 1112 na ida e 1320 na volta com a vida cheia. O teste da sala confirma que o dash aéreo gasta a carga, a parede a repõe e a queda permite repetir de ambos os lados. No percurso com inimigos, o impulso após seis quadros de contato alcançou o topo. O teste `--repetir` deixa Miguel escorregar até o asfalto antes de tentar de novo. As duas rotas continuam até a Cidade 02. No retorno, há espaço para o recuo do salto entre o viaduto e a barricada. A leitura das setas por quem joga pela primeira vez ainda precisa de avaliação.
+
+A sonda na sala real variou o segundo comando do 1º ao 24º quadro de deslizamento, saindo a 12, 32 e 46 px das duas faces. Em 144 tentativas com pulo cheio e direção mantida contra a parede, Miguel pousou no topo nos quadros 1 a 22 e precisou de outra tentativa nos dois últimos. A janela medida é específica desses comandos. A simulação de tablet a 960 × 720 mostrou as setas e o piso acima dos controles.
 
 ## Resultado da etapa 1
 
@@ -44,7 +52,7 @@ Coordenadas propostas para o primeiro protótipo, em pixels. Reservar espaço pa
 | --- | --- |
 | 0–480 | Entrada em x 72, corrida e primeiro pulo sobre o fogo. |
 | 480–960 | Primeira cratera entre 640 e 800. Um carro em chamas no fundo. O dash evita o dano. Uma lateral permite voltar a subir. |
-| 960–1440 | Viaduto rompido. Subir pela parede perto de x 1120, cruzar o topo e descer antes do farol. Retirar a torre atual em x 1152 da área de ensino. |
+| 960–1440 | Viaduto rompido. Subir pela parede perto de x 1120, cruzar o topo e descer antes do farol. A torre foi retirada da área de ensino. |
 | 1440–1600 | Farol existente em x 1488. Preservar o identificador `middle` e afastar fogo e patrulhas. |
 | 1600–2016 | Carro em movimento em pista isolada. Trocar os obstáculos que invadirem a pista por um abrigo alto. |
 | 2016–2352 | Drone sobre chão firme no lugar da torre de x 2208. Limitar patrulha e alcance para proteger o próximo farol. |

@@ -23,6 +23,8 @@ func _ready() -> void:
 	_check(room.get_node("Wreck438").fired and not room.has_node("Wreck438/Heat"), "explosão visual ao passar")
 	await _stand(720,372)
 	_check(absf(hero.position.y-382.)<1., "apoio na cratera")
+	for direction in [1, -1]:
+		await _viaduct(direction)
 	await _stand(1488,350)
 	_check(health.current_health==health.max_health, "checkpoint seguro")
 	for x in [376,1392,2776]:
@@ -46,6 +48,50 @@ func _ready() -> void:
 	await get_tree().process_frame
 	print("RESULTADO: ", "TUDO PASSOU" if failures==0 else "FALHOU")
 	get_tree().quit(int(failures>0))
+
+# O primeiro salto com dash deve falhar sem dano. Repetir do chão com
+# a mesma Forma e usar o impulso da parede deve levar ao topo.
+func _viaduct(direction: int) -> void:
+	var edge := 1120 if direction == 1 else 1312
+	var action := &"move_right" if direction == 1 else &"move_left"
+	await _stand(edge - direction * 36, 350)
+	Input.action_press(action)
+	Input.action_press(&"jump")
+	var spent := false
+	var restored := false
+	for tick in 105:
+		if tick == 12:
+			Input.action_press(&"dash")
+		await get_tree().physics_frame
+		spent = spent or hero.air_dashes_left == 0
+		if spent and not hero.is_on_floor() and hero.is_on_wall() and hero.air_dashes_left == 1:
+			restored = true
+	Input.action_release(&"dash")
+	Input.action_release(&"jump")
+	_check(restored, "a parede recarrega o dash aéreo no sentido %d" % direction)
+	_check(hero.is_on_floor() and absf(hero.position.y - 352.) < 1.
+			and absf(hero.position.x - edge) < 9. and health.current_health == health.max_health,
+			"tentativa com dash volta ao chão seguro no sentido %d" % direction)
+	await get_tree().physics_frame
+	Input.action_press(&"jump")
+	var kicked := false
+	var landed := false
+	for tick in 90:
+		await get_tree().physics_frame
+		var state: StringName = hero.get_node("StateMachine").current_state.name
+		if state == PlayerState.FALL:
+			Input.action_release(&"jump")
+		if not kicked and state == PlayerState.WALL_SLIDE:
+			Input.action_press(&"jump")
+			kicked = true
+		if hero.is_on_floor() and absf(hero.position.y - 224.) < 1.:
+			landed = true
+			break
+	Input.action_release(&"jump")
+	Input.action_release(action)
+	_check(kicked and landed and not hero.can_wall_climb() and health.current_health == health.max_health,
+			"salto na parede da Base alcança o topo no sentido %d" % direction)
+
 
 func _stand(x: float,y: float) -> void:
 	hero.position = Vector2(x,y)

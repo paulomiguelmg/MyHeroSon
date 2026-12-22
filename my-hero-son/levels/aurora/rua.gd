@@ -85,12 +85,12 @@ func _build_route() -> void:
 		drums.modulate = Color(1.8,.58,.42)
 		add_child(drums)
 		_burn(foot - Vector2(0,21),false)
-	for car in [$Decor/Car1,$Decor/Car2,$Decor/Car3]:
+	for car in [$Decor/Car1,$Decor/Car3]:
 		car.z_index = -3
 		car.modulate = Color(.64,.72,.87)
 		_burn(car.position+Vector2(-32,-24),true)
 	# Um apoio no fundo da cratera e degraus para alcançar as vigas.
-	for foot in [Vector2(616,352), Vector2(720,416), Vector2(992,320),
+	for foot in [Vector2(616,352), Vector2(720,416),
 			Vector2(1632,352), Vector2(2224,352), Vector2(2496,352)]:
 		_cargo(foot)
 	for barrier in [$Decor/Barricade1,$Decor/Barricade2,$Decor/Barricade3]:
@@ -98,16 +98,37 @@ func _build_route() -> void:
 		_solid(barrier.name,barrier.position,size)
 		_mark_landing(barrier, barrier.offset, size.x)
 
+	_mark_wall($Ground/Viaduct)
 	# Os cabos ficam atrás dos prédios mais próximos.
 	var lines := Node2D.new()
 	lines.z_index = -7
 	lines.draw.connect(_cables.bind(lines))
 	add_child(lines)
 	# A largura marcada acompanha a parte transitável de cada viga.
-	for bridge in [Vector3(1088,304,128), Vector3(1264,256,80), Vector3(1472,272,80),
+	for bridge in [Vector3(1120,224,192), Vector3(1472,272,80),
 			Vector3(1616,208,80), Vector3(1744,176,80), Vector3(1888,176,80),
 			Vector3(2032,256,64), Vector3(2144,208,128), Vector3(2944,272,64)]:
 		_mark_landing($Ground, Vector2(bridge.x,bridge.y), bridge.z)
+
+# Setas sobem em sequência nas duas faces. A borda contínua indica o pouso.
+func _mark_wall(deck: Sprite2D) -> void:
+	const RAIL_WIDTH := 17
+	for x: int in [RAIL_WIDTH, deck.texture.get_width() - RAIL_WIDTH]:
+		_light(deck, Vector2(x, 92), Color("147fba"), 74.)
+		for i in 3:
+			var arrow := Line2D.new()
+			arrow.position = Vector2(x, 107 - 15*i)
+			arrow.points = PackedVector2Array([Vector2(-8,4), Vector2(0,-3), Vector2(8,4)])
+			arrow.width = 4.
+			arrow.default_color = Color("80faff")
+			arrow.modulate.a = .5
+			deck.add_child(arrow)
+			var pulse := arrow.create_tween().set_loops()
+			pulse.tween_property(arrow, "modulate:a", 1., .14).set_delay(i*.14)
+			pulse.tween_property(arrow, "modulate:a", .5, .4)
+			pulse.tween_interval(.72 - i*.14)
+	_light(deck, Vector2(96, 56), Color("ff8645"), 65.)
+
 
 func _burn(at: Vector2, background: bool) -> void:
 	var fire := BURN.new()

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="192" height="152" viewBox="0 0 192 152">
+  <defs>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#697fa1"/><stop offset=".14" stop-color="#374965"/>
+      <stop offset="1" stop-color="#141a32"/>
+    </linearGradient>
+    <linearGradient id="recess" x2="0" y2="1">
+      <stop stop-color="#050a19"/><stop offset=".54" stop-color="#29374f"/>
+      <stop offset="1" stop-color="#101322"/>
+    </linearGradient>
+    <g id="rail">
+      <path fill="#0e1529" d="M0 0h4v24H0zM28 0h4v24h-4zM0 1h32v4H0zM0 12h32v2H0z"/>
+      <path stroke="#8098b0" d="M0 1h32M1 2v20M29 2v20M0 12h32"/>
+      <path fill="#ffaa51" d="M0 1h4v2H0z"/>
+    </g>
+    <g id="bolt">
+      <path fill="#080f1d" d="M0 0h4v4H0z"/><path fill="#92a6bd" d="M1 0h2v2H1z"/>
+    </g>
+    <g id="girder">
+      <path fill="#090e20" d="M0 0h32v12H0z"/>
+      <path stroke="#405371" stroke-width="3" fill="none" d="M0 0l16 11L32 0M1 0v12"/>
+      <path stroke="#7690ac" fill="none" d="M0 0l16 10L32 0"/>
+    </g>
+    <g id="shutter">
+      <path fill="url(#steel)" d="M0 0h96v6H0z"/>
+      <path fill="#141d30" d="M0 0h96v2H0zM7 2h2v4H7zM82 2h1v4h-1z"/>
+    </g>
+    <g id="pier">
+      <path fill="#0a1124" d="M0 48h62L39 78v74H0z"/>
+      <path fill="url(#steel)" d="M2 51h52L34 76v72H2z"/>
+      <path fill="#111932" d="M5 55h28l-3 11v71H5z"/>
+      <path fill="#17233b" d="M6 57h22v74H6z"/>
+      <path stroke="#869db2" fill="none" d="M2 56v88M51 53L34 75v65"/>
+      <path fill="#354764" d="M0 139h37v9H0zM0 52h38v4H0z"/>
+      <path fill="#090f23" d="M0 148h38v4H0zM34 81h3v30h-3zM6 61h21v65H6z"/>
+      <path fill="#587692" d="M9 59h15v1H9zM9 129h15v1H9zM0 140h36v1H0z"/>
+      <use xlink:href="#bolt" x="4" y="142"/><use xlink:href="#bolt" x="28" y="142"/>
+      <use xlink:href="#bolt" x="4" y="50"/><use xlink:href="#bolt" x="33" y="50"/>
+    </g>
+  </defs>
+  <!-- Guarda-corpo interrompido e vergalhões expostos. -->
+  <use xlink:href="#rail" x="8"/><use xlink:href="#rail" x="36"/>
+  <use xlink:href="#rail" x="124"/><use xlink:href="#rail" x="152"/>
+  <path fill="none" stroke="#15182a" stroke-width="3" d="M65 3l9 1 9 9 12 3M67 13l9 2 6 7M102 17l11-2 7-11 6-1"/>
+  <path fill="none" stroke="#8098b0" d="M65 2l9 1 9 9 12 3M102 16l11-2 7-11 6-1"/>
+  <!-- Vigas de aço sob a pista. -->
+  <path fill="#0b1021" d="M0 24h192v128H0z"/>
+  <path fill="url(#steel)" d="M0 24h192v10H0zM0 46h192v6H0z"/>
+  <path fill="#758fa6" d="M0 46h192v1H0zM0 31h192v1H0z"/>
+  <g transform="translate(0 34)">
+    <use xlink:href="#girder"/><use xlink:href="#girder" x="32"/><use xlink:href="#girder" x="64"/>
+    <use xlink:href="#girder" x="96"/><use xlink:href="#girder" x="128"/><use xlink:href="#girder" x="160"/>
+  </g>
+  <!-- A passagem inferior está lacrada. -->
+  <path fill="url(#recess)" d="M30 53h132v98H30z"/>
+  <g transform="translate(48 64)">
+    <use xlink:href="#shutter"/><use xlink:href="#shutter" y="6"/><use xlink:href="#shutter" y="12"/>
+    <use xlink:href="#shutter" y="18"/><use xlink:href="#shutter" y="24"/><use xlink:href="#shutter" y="30"/>
+    <use xlink:href="#shutter" y="36"/><use xlink:href="#shutter" y="42"/><use xlink:href="#shutter" y="48"/>
+    <use xlink:href="#shutter" y="54"/><use xlink:href="#shutter" y="60"/><use xlink:href="#shutter" y="66"/>
+    <use xlink:href="#shutter" y="72"/><use xlink:href="#shutter" y="78"/>
+  </g>
+  <path fill="url(#recess)" opacity=".53" d="M42 52h108v100H42z"/>
+  <path stroke="#0e1523" stroke-width="4" d="M46 60v92M146 60v92"/>
+  <path fill="#b0c7da" fill-rule="evenodd" opacity=".65" d="M79 88h14l3 3v21l-3 3H79l-3-3V91zm3 5v17h8V93zM101 92l6-4h5v27h-6V95l-5 3z"/>
+  <path fill="#151d31" d="M62 49h68v10H62z"/>
+  <path fill="#ff9659" d="M70 54h23v2H70zM99 54h23v2H99z"/>
+  <use xlink:href="#pier"/><use xlink:href="#pier" transform="translate(192 0) scale(-1 1)"/>
+  <path stroke="#080e20" fill="none" stroke-width="2" d="M39 60q24 35 60-9M39 61q29 24 52-10M146 52q0 24 12 33"/>
+  <path fill="#090e1e" d="M39 136h112v12H39zM38 149h118v3H38z"/>
+  <path stroke="#b67a42" stroke-width="6" d="M47 137l-8 9m24-9-8 9m24-9-8 9m24-9-8 9m24-9-8 9m24-9-8 9m24-9-8 9"/>
+</svg>

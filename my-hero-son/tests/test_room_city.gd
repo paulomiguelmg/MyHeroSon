@@ -37,14 +37,22 @@ func _run() -> void:
 	var turrets: int = 0
 	for child: Node in room.get_children():
 		if child is SoldierWalker:
+			_check(child.position.x < 960 or child.position.x > 1552, "patrulha fora do viaduto e farol")
 			soldiers += 1
 			var walker: SoldierWalker = child as SoldierWalker
 			_check(walker.is_on_floor(), "%s em pé no chão" % walker.name)
 		elif child is Turret:
+			_check(absf(child.position.x - 1216) > child.sight_range + 96, "viaduto fora da mira da torre")
 			turrets += 1
 			var below: Vector2i = ground.local_to_map(ground.to_local(child.global_position + Vector2(0, 8)))
 			_check(ground.get_cell_source_id(below) != -1, "%s apoiada num tile" % child.name)
 	_check(soldiers >= 4 and turrets >= 2, "a fase tem soldados (%d) e torres (%d)" % [soldiers, turrets])
+
+	# Bordas em 1120 e 1312, topo em 224 e asfalto em 352.
+	for x in range(70, 82):
+		_check(ground.get_cell_source_id(Vector2i(x, 14)) != -1
+				and ground.get_cell_source_id(Vector2i(x, 13)) == -1, "pouso livre na coluna %d" % x)
+	_check(room.get_node("Checkpoint").entry_id == &"middle", "farol preserva o retorno middle")
 
 	var door: SceneDoor = room.get_node("ExitDoor") as SceneDoor
 	_check(ResourceLoader.exists(door.target_scene), "a porta leva a uma cena que existe")
