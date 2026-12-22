@@ -9,17 +9,25 @@ extends PlayerState
 ## Tempo (s) sem controle.
 @export var stun_time: float = 0.35
 
+## Contato simples: recuo curto, sem lançar Miguel nem cortar o arco do salto.
+@export var contact_speed: float = 80.0
+@export var contact_stun_time: float = 0.12
+
 var _timer: float = 0.0
 
 
 func enter(_previous_state: StringName, data: Dictionary) -> void:
-	_timer = stun_time
+	var contact: bool = data.get("contact", false)
+	_timer = contact_stun_time if contact else stun_time
 	var from_position: Vector2 = data.get("from_position", player.global_position)
 	var push_side: int = int(signf(player.global_position.x - from_position.x))
 	if push_side == 0:
 		push_side = -player.facing
 	player.set_facing(-push_side)
-	player.velocity = Vector2(push_side * knockback.x, -knockback.y)
+	if contact:
+		player.velocity.x = push_side * contact_speed
+	else:
+		player.velocity = Vector2(push_side * knockback.x, -knockback.y)
 	player.is_dash_jumping = false
 
 

@@ -49,6 +49,8 @@ func _run() -> void:
 	_boss.idle_time = 999.0
 	_boss.enraged_idle_time = 999.0
 	_go(&"Hover")
+	_check(_boss.contact_hitbox.body_contact and _boss.contact_hitbox.damage == 1,
+		"deslocamento normal do chefe ativa contato de 1 PV")
 	await _test_hover()
 	await _test_dive_hits()
 	await _test_dive_dodge()

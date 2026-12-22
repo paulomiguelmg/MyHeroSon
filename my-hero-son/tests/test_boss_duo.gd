@@ -438,7 +438,7 @@ func _test_monkey() -> void:
 	_check(_monkey.display_name == "MACACO NINJA", "nome na HUD: MACACO NINJA")
 	_check(_monkey.health.max_health == 20, "o macaco tem 20 de vida")
 	_check(not _monkey.persist_defeat, "o macaco não grava a derrota sozinho")
-	_check(_monkey.contact_damage == 0, "encostar no macaco não machuca")
+	_check(not _monkey.is_body_harmful(), "macaco pendurado não causa dano de contato")
 	var perch_xs: Array[float] = []
 	for perch: Vector2 in _monkey.perches:
 		perch_xs.append(perch.x)

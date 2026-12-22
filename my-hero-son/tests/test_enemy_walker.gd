@@ -2,7 +2,7 @@ extends Node
 
 ## Teste automático do soldado andador:
 ##   godot --headless --path my-hero-son res://tests/test_enemy_walker.tscn
-## Confere: vira na borda e na parede, encostar não machuca, a estocada
+## Confere: vira na borda e na parede, encostar tira 1 PV, a estocada
 ## (com aviso) machuca, os golpes corpo a corpo empurram (o 3º mais que o
 ## 1º, sem atravessar parede), morre com tiros e solta a explosão.
 
@@ -44,7 +44,7 @@ func _run() -> void:
 	_check(max_x < 400.0 and max_x > 360.0, "vira ao encostar na parede (x máximo %.0f)" % max_x)
 	_check(turns >= 2, "patrulha de um lado para o outro (%d viradas)" % turns)
 
-	# 2. Encostar no soldado (por trás, fora da estocada) não machuca.
+	# 2. Encostar no soldado (por trás, fora da estocada) dá um recuo curto.
 	var player: Player = PLAYER_SCENE.instantiate() as Player
 	walker.global_position = Vector2(200, FLOOR_Y)
 	walker.direction = 1
@@ -53,10 +53,31 @@ func _run() -> void:
 	add_child(player)
 	var player_before: int = player.get_health().current_health
 	walker.walk_speed = 0.0
+	var start := player.position
 	await _frames(30)
-	_check(player.get_health().current_health == player_before, "encostar no soldado não machuca")
+	_check(player.get_health().current_health == player_before - 1, "contato com o soldado tira 1 PV")
+	_check(absf(player.position.y - start.y) < 1.0 and absf(start.x - player.position.x - 10.0) < 2.0,
+		"recuo curto sem lançar para cima (%s)" % (player.position - start))
 	_check(walker.get_phase() == SoldierWalker.Phase.WALK, "com o herói atrás, o soldado não ataca")
 
+	player.global_position.x = 120.0
+	await _frames(50)
+	player_before = player.get_health().current_health
+	# Sobrepõe um golpe à área de contato no mesmo passo. A área do corpo
+	# aparece primeiro na cena, mas a estocada deve ganhar sem somar danos.
+	var attack_start := walker.attack_hitbox.position
+	walker.attack_hitbox.position = Vector2(0, -20)
+	walker.attack_hitbox.active = true
+	player.global_position = walker.global_position - Vector2(2, 0)
+	await _frames(4)
+	_check(player.get_health().current_health == player_before - walker.attack_damage
+		and not player.get_health().last_hit_was_contact and player.velocity.y < 0.0,
+		"golpe simultâneo ao contato mantém dano e lançamento, sem acumular")
+	walker.attack_hitbox.active = false
+	walker.attack_hitbox.position = attack_start
+	player.global_position.x = 120.0
+	await _frames(80)
+	player_before = player.get_health().current_health
 	# 3. Herói perto e à frente: para, avisa e só depois a estocada machuca.
 	player.global_position = Vector2(walker.global_position.x + 30.0, FLOOR_Y)
 	player.velocity = Vector2.ZERO

@@ -4,6 +4,12 @@ Abra `my-hero-son/project.godot` no Godot 4.8 e pressione F5. Pule a abertura e 
 
 A Forma Base usa os sprites do Aurora em toda a campanha. A Rua 01 e a Avenida das Torres compartilham o céu, a chuva e os reflexos. O combo terrestre usa os recursos `data/attacks/aurora_slash_*.tres`. A versão jogável anterior está na branch `backup/miguel-pre-aurora` (1252d6c).
 
+## Contato com inimigos
+
+Use F6 em `res://levels/rooms/room_city_02.tscn`. Encoste no primeiro Vigia antes da investida. A barra deve passar de 16 para 15 PV com recuo de cerca de 9 px. Em uma nova tentativa, pare a 62 px dele e espere o soco. O golpe tira 2 PV e lança Miguel. Aproxime-se na recuperação para contra-atacar sem dano de contato. A torre só machuca com o tiro. Na Sala 03, atravesse a patrulha de um Falcão e compare com o mergulho.
+
+O teste `res://tests/test_enemy_walker.tscn` confere o toque pelas costas, a prioridade do golpe simultâneo e a estocada. Os testes da Mina e da Central verificam contato de 2 PV na escavadeira e 1 PV no porquinho, além das janelas de recuperação. Com 1 s de invencibilidade compartilhada, um toque anterior ao ataque protege o herói até esse prazo acabar.
+
 ## Corrida
 
 O ciclo de 32 poses cobre 64,8 px (2,4 unidades do modelo × 27 px). A 135 px/s, dura 0,48 s. A fase segue a distância horizontal percorrida após a colisão e continua ao alternar entre corrida e tiro. Ao encostar em uma parede, as pernas e o som dos passos param.

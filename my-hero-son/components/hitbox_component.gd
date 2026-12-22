@@ -6,8 +6,7 @@ extends Area2D
 ## - Golpes e tiros: acertam cada alvo uma vez por ativação (`reset_hits`).
 ## - Contato contínuo (corpo do inimigo): `continuous = true`; quem evita
 ##   dano repetido é a invencibilidade do alvo.
-## - `damage` 0 = não machuca (ex.: corpo do inimigo fora dos ataques:
-##   encostar não dá dano, só os ataques).
+## - `damage` 0 = não machuca (ex.: corpo do chefe na recuperação).
 
 ## Acertou um alvo (o projétil usa para sumir, por exemplo).
 signal hit_landed(hurtbox: HurtboxComponent)
@@ -20,7 +19,16 @@ signal hit_landed(hurtbox: HurtboxComponent)
 ## dele (HurtboxComponent.hit_sound).
 @export var hit_sound: StringName = &""
 
+## Um esbarrão e um projétil podem ter o mesmo dano, mas reações diferentes.
+var body_contact: bool = false
 var _hit_targets: Array[HurtboxComponent] = []
+
+
+## Resolve o contato depois das armas e dos golpes do mesmo passo de física.
+func setup_contact(amount: int) -> void:
+	body_contact = true
+	damage = amount
+	process_physics_priority = 1
 
 
 func _ready() -> void:
@@ -29,7 +37,7 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if not active or damage <= 0:
+	if not active or damage <= 0 or (body_contact and get_parent().is_queued_for_deletion()):
 		return
 	for area: Area2D in get_overlapping_areas():
 		var hurtbox: HurtboxComponent = area as HurtboxComponent

@@ -6,7 +6,7 @@ extends CharacterBody2D
 ## direção dele. Com o herói perto e à frente, dá uma "mordida": abre a
 ## caçamba-boca com o farol-olho piscando e tremendo (aviso), dá um tranco
 ## para a frente com a boca machucando e depois fica parada um pouco (a
-## janela para contra-atacar). Encostar não machuca (só a mordida). Não é
+## janela para contra-atacar). O contato entre ataques tira 2 PV. Não é
 ## chefe: sem barra na HUD. Origem nos pés (meio da borda de baixo das
 ## esteiras). Dá para pular por cima da mordida ou atirar de uma
 ## plataforma acima. Golpes corpo a corpo empurram pouco (ela é pesada).
@@ -40,9 +40,8 @@ const WARN_SHAKE: float = 1.0
 ## 1 = começa indo para a direita, -1 = esquerda.
 @export var start_direction: int = -1
 @export var explosion_scene: PackedScene
-## Dano de encostar no corpo. 0 = encostar não machuca (decisão do dono):
-## só os ataques machucam.
-@export var contact_damage: int = 0
+## Dano por contato durante a patrulha e a preparação.
+@export var contact_damage: int = 2
 ## Pesada: o empurrão dos golpes chega multiplicado por isto (1 = normal).
 @export var knockback_scale: float = 0.5
 ## Distância (px) em que ela percebe o herói.
@@ -88,7 +87,7 @@ func _ready() -> void:
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 	bite_hitbox.active = false
-	_contact.damage = contact_damage
+	_contact.setup_contact(contact_damage)
 	_glow.visible = false
 
 
@@ -129,6 +128,7 @@ func _physics_process(delta: float) -> void:
 				_sprite.frame = FRAME_CLOSED_A
 				_cooldown = bite_cooldown
 				_phase = Phase.ROAM
+	_contact.active = _phase != Phase.LUNGE and _phase != Phase.RECOVER and not _knockback.is_active()
 	_knockback.apply(self, delta)
 	move_and_slide()
 
@@ -146,6 +146,7 @@ func is_biting() -> bool:
 ## Empurra o inimigo (golpes corpo a corpo e investida da Forma
 ## Rinoceronte), mais fraco porque ela é pesada (`knockback_scale`).
 func apply_knockback(push_velocity: Vector2) -> void:
+	_contact.active = false
 	_knockback.push(push_velocity * knockback_scale, self)
 
 

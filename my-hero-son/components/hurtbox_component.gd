@@ -33,7 +33,7 @@ func receive_hit(hitbox: HitboxComponent) -> bool:
 		if blocked_sound != &"":
 			Audio.play(blocked_sound, global_position)
 		return true
-	var hit: bool = health.take_damage(hitbox.damage, hitbox.global_position)
+	var hit: bool = health.take_damage(hitbox.damage, hitbox.global_position, hitbox.body_contact)
 	if hit:
 		var sound: StringName = hitbox.hit_sound if hitbox.hit_sound != &"" else hit_sound
 		if sound != &"":

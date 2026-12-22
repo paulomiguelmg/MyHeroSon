@@ -1,14 +1,14 @@
 extends SceneTree
 ## Percursos da primeira rua com inimigos e controles reais. Passo fixo de 60 Hz.
 const NEXT := "res://levels/rooms/room_city_02.tscn"
-const START := [194,306,462,582,845,1166,1750,1884,2040,2164,2424,2680,2788,3040,3320,3516,3770,3890,4018,4270,5440]
+const START := [194,306,462,582,845,1166,1750,1884,2040,2164,2406,2650,2788,3040,3320,3516,3770,3890,4018,4270,5440]
 const DASH_DELAY := 17
 const HESITATION := 10
-const DASH_LAUNCHES := [582, 826, 2164, 2424, 2746, 2788, 3516, 4018, 4270, 6170, 8726, 8970, 4462, 4210, 3764, 3148, 2396]
+const DASH_LAUNCHES := [582, 826, 2164, 2406, 2772, 2788, 3516, 4018, 4270, 5850, 6126, 6246, 8726, 8970, 4462, 4210, 3764, 3148, 2396]
 const STREET := [5661,5794,6018,6246]
-const BEAMS := [5516,5640,5772,5906,6016,6170]
+const BEAMS := [5516,5640,5748,5850,6126]
 const EXIT := [6458,6536,6688,6804,6936,7460,7994,8726,9068]
-const RETURN := [9160,8970,8166,7612,7030,6944,6782,6648,6502,6388,6110,5980,5886,5546,4462,4210,3960,3764,3490,3148,2896,2746,2396,2110,1946,1812,1316,940,826,578,453,286]
+const RETURN := [9160,8970,8166,7612,7030,6944,6782,6648,6464,6388,6110,5980,5886,5546,4462,4210,3986,3850,3764,3490,3148,2896,2772,2528,2396,2110,1946,1812,1316,940,826,578,453,286]
 
 func _initialize() -> void:
 	call_deferred("go")
@@ -38,7 +38,7 @@ func go() -> void:
 	var retry := args.has("--repetir") and not back
 	var boosts: Array[int] = []
 	if back:
-		boosts.assign([4620,3850])
+		boosts.assign([4620])
 	var boost_end := -1
 	var paused := 0
 	var dash_tick := -3
@@ -117,7 +117,8 @@ func go() -> void:
 		if hero.is_on_floor() and not jumps.is_empty() and (hero.position.x-jumps[0])*direction >= 0:
 			var launch: int = jumps.pop_front()
 			if launch in DASH_LAUNCHES:
-				dash_tick = tick + DASH_DELAY
+				# Na viga do Vigia, esperar o topo do salto para alcançar o apoio inferior.
+				dash_tick = tick + (26 if launch == 5850 else DASH_DELAY)
 			Input.action_press("jump")
 		# Interromper os disparos antes da porta e deixar o áudio terminar.
 		var in_combat: bool = hero.position.x <= 800 or (2260 < hero.position.x and hero.position.x < 4170) \

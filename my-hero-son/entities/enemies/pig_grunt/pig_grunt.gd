@@ -6,7 +6,7 @@ extends CharacterBody2D
 ## que vêm de FRENTE (como o Porco samurai); pelas costas, de cima ou logo
 ## depois do cassetete (a guarda abre) o golpe entra. Com o herói perto e à
 ## frente, para, fica avermelhado com um brilho (aviso, `windup_time`) e dá
-## uma cassetada curta. Encostar nele não machuca: só a cassetada.
+## uma cassetada curta. O corpo é seguro quando a guarda abre.
 ## Origem nos pés. Placeholder desenhado por código (`_draw`).
 
 enum Phase { WALK, WINDUP, STRIKE, RECOVER }
@@ -34,8 +34,8 @@ const STICK_COLOR: Color = Color(0.85, 0.85, 0.9)
 ## 1 = começa indo para a direita, -1 = esquerda.
 @export var start_direction: int = -1
 @export var explosion_scene: PackedScene
-## Dano de encostar no corpo. 0 = encostar não machuca: só o cassetete.
-@export var contact_damage: int = 0
+## Dano por contato durante a patrulha e a preparação.
+@export var contact_damage: int = 1
 @export_group("Escudo")
 ## O escudo cobre do chão até esta altura (px); golpes acima (cabeça) entram.
 @export var shield_cover_height: float = 40.0
@@ -73,7 +73,7 @@ func _ready() -> void:
 	direction = start_direction
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
-	_contact.damage = contact_damage
+	_contact.setup_contact(contact_damage)
 	attack_hitbox.damage = attack_damage
 	attack_hitbox.active = false
 	_hurtbox.guard_check = blocks_hit
@@ -95,6 +95,7 @@ func _physics_process(delta: float) -> void:
 		Phase.RECOVER:
 			velocity.x = 0.0
 			_tick_phase(delta, _back_to_walk)
+	_contact.active = _phase != Phase.STRIKE and _phase != Phase.RECOVER and not _knockback.is_active()
 	_knockback.apply(self, delta)
 	move_and_slide()
 
@@ -184,6 +185,7 @@ func _attacker_side(hitbox: HitboxComponent) -> int:
 
 ## Empurra o inimigo. Uma cassetada que ainda não saiu é cancelada.
 func apply_knockback(push_velocity: Vector2) -> void:
+	_contact.active = false
 	_knockback.push(push_velocity, self)
 	if _phase == Phase.WINDUP or _phase == Phase.STRIKE:
 		_start_recover()

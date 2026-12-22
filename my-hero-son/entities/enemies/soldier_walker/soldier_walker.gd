@@ -2,8 +2,8 @@ class_name SoldierWalker
 extends CharacterBody2D
 
 ## Soldado robô andador: patrulha para um lado, vira ao encontrar parede
-## ou borda e explode ao morrer. Encostar nele não machuca (decisão do
-## dono): quem machuca é a estocada. Com o herói perto e à frente, ele
+## ou borda e explode ao morrer. O corpo machuca levemente na patrulha
+## e na preparação da estocada. Com o herói perto e à frente, ele
 ## para, fica avermelhado com um brilho na mão (aviso, `windup_time`), dá
 ## uma estocada curta para a frente (`AttackHitbox`) e fica parado um
 ## instante (a janela para contra-atacar). Golpes corpo a corpo empurram o
@@ -30,8 +30,8 @@ const LEDGE_CHECK_DEPTH: float = 12.0
 ## 1 = começa indo para a direita, -1 = esquerda.
 @export var start_direction: int = -1
 @export var explosion_scene: PackedScene
-## Dano de encostar no corpo. 0 = encostar não machuca: só a estocada.
-@export var contact_damage: int = 0
+## Dano por contato durante a patrulha e a preparação.
+@export var contact_damage: int = 1
 @export_group("Estocada")
 ## O herói precisa estar à frente, até esta distância (px) na horizontal...
 @export var attack_range: float = 44.0
@@ -69,7 +69,7 @@ func _ready() -> void:
 	direction = start_direction
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
-	_contact.damage = contact_damage
+	_contact.setup_contact(contact_damage)
 	attack_hitbox.damage = attack_damage
 	attack_hitbox.active = false
 	_update_facing()
@@ -94,6 +94,7 @@ func _physics_process(delta: float) -> void:
 		Phase.RECOVER:
 			velocity.x = 0.0
 			_tick_phase(delta, _back_to_walk)
+	_contact.active = _phase != Phase.LUNGE and _phase != Phase.RECOVER and not _knockback.is_active()
 	_knockback.apply(self, delta)
 	move_and_slide()
 
@@ -106,6 +107,7 @@ func get_phase() -> Phase:
 ## Empurra o inimigo (golpes corpo a corpo e investida da Forma
 ## Rinoceronte). Uma estocada que ainda não saiu é cancelada.
 func apply_knockback(push_velocity: Vector2) -> void:
+	_contact.active = false
 	_knockback.push(push_velocity, self)
 	if _phase == Phase.WINDUP or _phase == Phase.LUNGE:
 		_start_recover()

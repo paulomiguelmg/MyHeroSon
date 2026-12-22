@@ -14,7 +14,12 @@ var _timer: float = 0.0
 
 
 func enter(_previous_state: StringName, _data: Dictionary) -> void:
+	boss.set_moving_contact(true)
 	_timer = boss.enraged_idle_time if boss.is_enraged() else boss.idle_time
+
+
+func exit() -> void:
+	boss.set_moving_contact(false)
 
 
 func physics_update(delta: float) -> void:

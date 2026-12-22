@@ -17,6 +17,8 @@ signal died
 @export var invulnerable: bool = false
 
 var current_health: int = 0
+## Origem do último dano aceito, disponível durante o sinal damaged.
+var last_hit_was_contact: bool = false
 
 var _invincibility_timer: float = 0.0
 
@@ -38,9 +40,10 @@ func is_invincible() -> bool:
 
 
 ## Aplica dano. Retorna false se o golpe foi ignorado (morto ou invencível).
-func take_damage(amount: int, from_position: Vector2) -> bool:
+func take_damage(amount: int, from_position: Vector2, body_contact: bool = false) -> bool:
 	if invulnerable or is_dead() or is_invincible() or amount <= 0:
 		return false
+	last_hit_was_contact = body_contact
 	current_health = maxi(current_health - amount, 0)
 	_invincibility_timer = invincibility_time
 	health_changed.emit(current_health, max_health)

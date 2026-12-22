@@ -3,7 +3,7 @@ extends Node
 ## Teste automático dos capangas da Central da Polícia (roda sem tela):
 ##   godot --headless --path my-hero-son res://tests/test_police_enemies.tscn
 ## Porquinho: anda; o escudo bloqueia de frente e não de costas nem por
-## cima; cassetete só depois do aviso; encostar não machuca; vira na
+## cima; cassetete só depois do aviso; contato leve em guarda; vira na
 ## parede; 5 de vida.
 ## Macaquinho: pendurado e parado; com parede no meio não joga; com o herói
 ## perto avisa (lente acesa) e joga a porca em arco, que cai nos pés dele;
@@ -73,6 +73,15 @@ func _test_pig() -> void:
 	_check(absf(pig.global_position.x - x0) > 10.0 and pig.get_phase() == PigGrunt.Phase.WALK,
 		"porquinho: com o herói longe, anda devagar")
 
+	# Isola a área do corpo durante a patrulha, sem iniciar o ataque.
+	pig.set_physics_process(false)
+	_player.global_position = pig.global_position
+	await _frames(10)
+	_check(_player.get_health().current_health == _player.get_health().max_health - 1
+		and _player.get_health().last_hit_was_contact, "contato na patrulha tira 1 PV")
+	await _place_player(Vector2(FAR_X, FLOOR_Y))
+	pig.set_physics_process(true)
+
 	# Escudo: de frente bloqueia; de costas e de cima entram.
 	pig.set_physics_process(false)
 	var hurtbox: HurtboxComponent = pig.get_node("Hurtbox") as HurtboxComponent
@@ -123,12 +132,13 @@ func _test_pig() -> void:
 	_check(not pig.is_guarding() or pig.get_phase() == PigGrunt.Phase.WALK,
 		"porquinho: depois da cassetada a guarda abre")
 
-	# Encostar nele não machuca.
+	# A recuperação do cassetete é segura.
 	pig.set_physics_process(false)
-	await _place_player(pig.global_position)
+	await _place_player(Vector2(FAR_X, FLOOR_Y))
 	health_before = _player.get_health().current_health
+	_player.global_position = pig.global_position
 	await _frames(20)
-	_check(_player.get_health().current_health == health_before, "porquinho: encostar nele não machuca")
+	_check(_player.get_health().current_health == health_before, "porquinho: encostar na recuperação não machuca")
 	pig.set_physics_process(true)
 
 	# 5 de dano pelas costas derrubam.

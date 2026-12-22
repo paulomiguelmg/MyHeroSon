@@ -18,7 +18,7 @@ func enter(_previous_state: StringName, data: Dictionary) -> void:
 	boss.perch_index = _to_index
 	boss.flying = true
 	boss.velocity = Vector2.ZERO
-	boss.set_body_attack(0)
+	boss.set_moving_contact(true)
 	_from_hanging = boss.hanging
 	_from = boss.global_position
 	_to = boss.get_perch_point(_to_index)
@@ -43,4 +43,5 @@ func physics_update(delta: float) -> void:
 
 
 func exit() -> void:
+	boss.set_moving_contact(false)
 	boss.flying = false

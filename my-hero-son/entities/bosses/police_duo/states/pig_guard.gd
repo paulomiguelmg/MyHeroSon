@@ -39,6 +39,7 @@ func physics_update(delta: float) -> void:
 	_timer -= delta
 	_elapsed += delta
 	boss.set_guard_time(_elapsed)
+	boss.set_moving_contact(not is_zero_approx(boss.velocity.x))
 	if not boss.is_on_floor():
 		# no ar (pulinho, salto por cima): segue o embalo
 		boss.update_ground_pose()
@@ -57,6 +58,7 @@ func physics_update(delta: float) -> void:
 
 
 func exit() -> void:
+	boss.set_moving_contact(false)
 	boss.set_guard_stance(false)
 
 

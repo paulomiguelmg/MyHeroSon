@@ -112,6 +112,8 @@ func _run() -> void:
 	_place_player(Vector2(180, FLOOR_Y))
 	var x_start: float = _boss.global_position.x
 	_boss.get_node("StateMachine").transition_to(&"Trot")
+	_check(_boss.contact_hitbox.body_contact and _boss.contact_hitbox.damage == 1,
+		"deslocamento normal do chefe ativa contato de 1 PV")
 	await _frames(2)
 	_check(_boss.velocity.x > 0.0 and _boss.velocity.x < _boss.get_trot_speed(), "sai trotando acelerando, não na velocidade máxima de uma vez (%.0f)" % _boss.velocity.x)
 	await _frames(18)

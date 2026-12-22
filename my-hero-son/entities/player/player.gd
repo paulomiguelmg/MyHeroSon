@@ -802,11 +802,13 @@ func _on_form_change_denied(_form: FormData) -> void:
 
 
 func _on_damaged(_amount: int, from_position: Vector2) -> void:
-	EventBus.screen_shake_requested.emit(hurt_shake.x, hurt_shake.y)
-	request_hit_stop(hit_stop_hurt_time)
+	var contact := _health.last_hit_was_contact
+	if not contact:
+		EventBus.screen_shake_requested.emit(hurt_shake.x, hurt_shake.y)
+		request_hit_stop(hit_stop_hurt_time)
 	if not _health.is_dead():
 		Audio.play(HURT_SOUND)
-		_state_machine.transition_to(PlayerState.HURT, {"from_position": from_position})
+		_state_machine.transition_to(PlayerState.HURT, {"from_position": from_position, "contact": contact})
 
 
 ## Golpe acertou: congela um instante para o impacto "pesar" (mais longo

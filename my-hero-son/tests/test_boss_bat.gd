@@ -68,6 +68,8 @@ func _run() -> void:
 	# O Pairar já começou com a espera antiga: recomeça com a nova (senão
 	# ele pode sortear um ataque no meio do teste).
 	_go(&"Hover")
+	_check(_boss.contact_hitbox.body_contact and _boss.contact_hitbox.damage == 1,
+		"deslocamento normal do chefe ativa contato de 1 PV")
 	_boss.contact_hitbox.active = false
 
 	# 2. Pairando: fica ao lado do herói (nunca bem em cima) e na altura de voo.

@@ -7,9 +7,8 @@ extends CharacterBody2D
 ## A BossArena só conversa com esta parte comum.
 ## Também cuida do "suco" comum: piscar branco e tremer ao levar dano,
 ## brilho de aviso de ataque, tremor de tela e a derrota com explosões.
-## Encostar no corpo do chefe não machuca (`contact_damage` 0, decisão do
-## dono): o corpo só dá dano durante ataques que usam o corpo (investida,
-## bote, rasante...), ligados com `set_body_attack`.
+## Contato leve apenas nos deslocamentos que chamam set_moving_contact.
+## Investidas, botes e rasantes usam set_body_attack e o impacto normal.
 
 ## Derrotado (depois da animação de morte).
 signal defeated
@@ -50,9 +49,8 @@ const FINAL_EXPLOSION_SOUND: StringName = &"boss_explode"
 @export var enraged_speed_multiplier: float = 1.25
 
 @export_group("Contato")
-## Dano de encostar no corpo fora dos ataques. 0 = encostar não machuca:
-## só os ataques machucam (inclusive os que usam o corpo).
-@export var contact_damage: int = 0
+## Dano durante deslocamentos normais, fora dos ataques.
+@export var contact_damage: int = 1
 
 @export_group("Impacto")
 ## Tremida (px) do desenho ao levar dano e quanto tempo (s) dura.
@@ -178,18 +176,27 @@ func pick_attack(options: Array[StringName], max_repeats: int) -> StringName:
 	return choice
 
 
-## Guarda a área de dano do corpo e deixa só o dano de contato (0 = encostar
-## não machuca). Chamar no `_ready` do chefe filho.
+## O corpo começa inofensivo. A apresentação e a derrota também desligam a área.
 func setup_body_hitbox(hitbox: HitboxComponent) -> void:
 	body_hitbox = hitbox
 	set_body_attack(0)
 
 
-## Liga o dano do corpo num ataque que usa o corpo (`damage` > 0) ou volta
-## ao dano de contato (`damage` 0).
+## Cada estado de locomoção desliga o contato ao sair, inclusive ao ser interrompido.
+func set_moving_contact(moving: bool) -> void:
+	if body_hitbox == null or body_hitbox.body_contact == moving:
+		return
+	if moving:
+		body_hitbox.setup_contact(contact_damage)
+	else:
+		set_body_attack(0)
+
+
 func set_body_attack(damage: int) -> void:
 	if body_hitbox:
-		body_hitbox.damage = damage if damage > 0 else contact_damage
+		body_hitbox.body_contact = false
+		body_hitbox.process_physics_priority = 0
+		body_hitbox.damage = damage
 
 
 ## O corpo está machucando agora?

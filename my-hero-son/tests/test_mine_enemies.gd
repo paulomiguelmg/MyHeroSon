@@ -8,7 +8,7 @@ extends Node
 ## vira na borda da plataforma; 3 tiros o derrubam.
 ## Escavadeira monstro: anda devagar; com o herói perto e à frente, abre a
 ## boca e avisa antes de dar o tranco; a mordida machuca (3) e anda para a
-## frente; encostar nela não machuca; não é chefe; 9 de dano não a
+## frente; contato pesado tira 2 PV; não é chefe; 9 de dano não a
 ## derrubam, 10 sim.
 
 const PLAYER_SCENE: PackedScene = preload("res://entities/player/player.tscn")
@@ -160,6 +160,15 @@ func _test_digger() -> void:
 	_check(absf(digger.global_position.x - x0) > 5.0 and not digger.is_warning(),
 		"escavadeira: com o herói longe, anda devagar")
 
+	# Isola a área do corpo durante a patrulha, sem iniciar o ataque.
+	digger.set_physics_process(false)
+	_player.global_position = digger.global_position
+	await _frames(10)
+	_check(_player.get_health().current_health == _player.get_health().max_health - 2
+		and _player.get_health().last_hit_was_contact, "contato na patrulha tira 2 PV")
+	await _place_player(Vector2(FAR_X, FLOOR_Y))
+	digger.set_physics_process(true)
+
 	# Herói perto e à frente: abre a boca e avisa antes do tranco.
 	await _place_player(Vector2(digger.global_position.x - 100.0, FLOOR_Y))
 	var health_before: int = _player.get_health().current_health
@@ -191,10 +200,11 @@ func _test_digger() -> void:
 
 	# Encostar na escavadeira parada (fora da mordida) não machuca.
 	digger.set_physics_process(false)
-	await _place_player(digger.global_position)
+	await _place_player(Vector2(FAR_X, FLOOR_Y))
 	health_before = _player.get_health().current_health
+	_player.global_position = digger.global_position
 	await _frames(20)
-	_check(_player.get_health().current_health == health_before, "escavadeira: encostar nela não machuca")
+	_check(_player.get_health().current_health == health_before, "escavadeira: segura para contra-atacar na recuperação")
 	digger.set_physics_process(true)
 
 	# 9 de dano não a derrubam; 10 sim.

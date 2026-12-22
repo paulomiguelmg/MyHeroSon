@@ -27,6 +27,7 @@ func enter(_previous_state: StringName, _data: Dictionary) -> void:
 		_timer = boss.leap_anticipation_time
 		boss.set_pose(BossGiraffe.POSE_CROUCH)
 	else:
+		boss.set_moving_contact(true)
 		_phase = Phase.RUN
 		_timer = boss.trot_max_time
 		boss.set_pose(BossGiraffe.POSE_TROT)
@@ -71,6 +72,7 @@ func physics_update(delta: float) -> void:
 
 
 func exit() -> void:
+	boss.set_moving_contact(false)
 	boss.velocity.x = 0.0
 	boss.set_pose(BossGiraffe.POSE_IDLE)
 
