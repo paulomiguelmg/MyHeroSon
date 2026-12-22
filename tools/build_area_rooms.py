@@ -263,6 +263,9 @@ def tile_data(cells: dict) -> str:
 EXT = [
     ('Script', 'res://levels/room.gd', 'room'),
     ('Script', 'res://levels/aurora/chegada.gd', 'landing'),
+    ('PackedScene', 'res://levels/aurora/avenida/avenida.tscn', 'avenue'),
+    ('PackedScene', 'res://entities/enemies/via_norte/bateria.tscn', 'battery'),
+    ('PackedScene', 'res://entities/enemies/via_norte/vigia.tscn', 'guard'),
     ('PackedScene', 'res://entities/player/player.tscn', 'player'),
     ('PackedScene', 'res://ui/hud/hud.tscn', 'hud'),
     ('TileSet', 'res://assets/tilesets/city_tileset.tres', 'tileset'),
@@ -376,8 +379,10 @@ def write_room(room: RoomDef) -> None:
             out += ['texture_repeat = 2', 'region_enabled = true',
                     f'region_rect = Rect2(0, 0, {opts["width"]}, 32)']
         out.append('')
-    out += ['[node name="Ground" type="TileMapLayer" parent="."]',
-            f'tile_map_data = PackedByteArray("{tile_data(ground)}")',
+    out += ['[node name="Ground" type="TileMapLayer" parent="."]']
+    if 'avenue' in used:
+        out.append('z_index = -2')
+    out += [f'tile_map_data = PackedByteArray("{tile_data(ground)}")',
             'tile_set = ExtResource("tileset")', '']
     if room.shade_y is not None:
         out += ['[node name="GroundShade" type="Sprite2D" parent="."]',
@@ -413,8 +418,7 @@ def room_02() -> RoomDef:
     """Avenida das torres: rua longa com três torres e lugares para se
     proteger; uma passarela de vigas por cima. Sai correndo pela direita."""
     r = RoomDef('room_city_02', 96, 23, 'Avenida das torres')
-    r.street_y = 17 * TS
-    r.shade_y = r.street_y + 24
+    r.outdoor = False  # Avenida contém o céu, a rua molhada e as fachadas.
     r.fill(0, 17, 95, 22)
     r.fill(10, 15, 12, 16)            # mureta 1
     r.fill(18, 14, 20, 16)            # pedestal da torre 1
@@ -430,42 +434,26 @@ def room_02() -> RoomDef:
     # Sacada da Central da Polícia por cima da passarela (fora do caminho
     # da rua): sobe-se da passarela ao lado dela; a porta fica no fim.
     r.girder(28, 32, 7)
-    r.backwall(26, 1, 36, 10)         # fachada da central atrás da sacada
+    r.add('[node name="Avenida" parent="." instance=ExtResource("avenue")]')
     r.start = (56, 272)
     r.add('[node name="ViaductLanding" type="Node2D" parent="."]\n'
-          'position = Vector2(0, 272)\nscript = ExtResource("landing")')
+          'z_index = -1\nposition = Vector2(0, 272)\nscript = ExtResource("landing")')
     r.entry('EntryFromCity01', 'from_city_01', (56, 272), air=True)
     r.entry('EntryFromCity03', 'from_city_03', foot(91, 17), facing=-1, air=True)
     r.entry('EntryFromPolice', 'from_police', foot(29, 7), facing=-1)
     r.edge_door('DoorToCity01', 'left', 0, 16, 'room_city_01', 'from_city_02')
     r.door('DoorToPolice', foot(32, 7), 'room_police_01', 'from_city')
     r.edge_door('ExitRight', 'right', 6, 16, 'room_city_03', 'from_city_02')
-    r.turret('Turret1', foot(19, 14))
-    r.turret('Turret2', foot(47, 9))
-    r.turret('Turret3', foot(70, 15))
-    r.soldier('SoldierWalker1', foot(28, 17))
-    r.soldier('SoldierWalker2', foot(58, 17))
-    r.soldier('SoldierWalker3', foot(82, 17))
-    for x in (120, 520, 900, 1240, 1430):
-        r.lamp(x, 272)
-    r.sprite('sign_arrow', 104, 272)
-    r.sprite('car', 260, 272)
-    r.sprite('rubble', 380, 272, True)
-    r.sprite('fence', 470, 272, width=96)
-    r.sprite('barricade', 640, 272)
-    r.sprite('sign_danger', 680, 272)
-    r.sprite('rubble', 740, 144)
-    r.sprite('car', 960, 272, True)
-    r.sprite('fence', 1060, 272, width=64)
-    r.sprite('rubble', 1180, 272)
-    r.sprite('barricade', 1340, 272, True)
-    r.sprite('sign_arrow', 1490, 272)
-    r.sprite('puddle_lit', 130, 272)
-    r.sprite('puddle', 560, 272)
-    r.sprite('puddle_lit', 1250, 272)
-    r.shop(300, 272, flip=True)
-    r.shop(820, 272, dark=True)
-    r.shop(1350, 272)
+    # Setores separados. A sacada e as três entradas ficam fora do fogo.
+    for i, (x, y, left, right, shots, tilt) in enumerate([
+            (19, 14, 108, 388, 1, 42), (47, 9, 552, 906, 2, 57), (70, 15, 1000, 1238, 2, 42)], 1):
+        r.add(f'[node name="Turret{i}" parent="." instance=ExtResource("battery")]\n'
+              f'position = Vector2({foot(x, y)[0]}, {y * TS})\n'
+              f'sector = Vector2({left}, {right})\nrounds = {shots}\nmax_below_horizon = {tilt}.0')
+    for i, x in enumerate([28, 58, 82], 1):
+        cx, cy = foot(x, 17)
+        r.add(f'[node name="SoldierWalker{i}" parent="." instance=ExtResource("guard")]\n'
+              f'position = Vector2({cx}, {cy})\nsector = Vector2({cx-86}, {cx+86})')
     return r
 
 

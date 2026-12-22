@@ -2,7 +2,7 @@
 
 Abra `my-hero-son/project.godot` no Godot 4.8 e pressione F5. Pule a abertura e escolha Jogar. Para abrir direto a primeira rua use F6 em `res://levels/rooms/room_city_01.tscn`. A antiga cena de teste herda essa sala.
 
-A Forma Base usa os sprites do Aurora em toda a campanha. A chuva e os reflexos pertencem à primeira sala. O combo terrestre usa os recursos `data/attacks/aurora_slash_*.tres`. A versão jogável anterior está na branch `backup/miguel-pre-aurora` (1252d6c).
+A Forma Base usa os sprites do Aurora em toda a campanha. A Rua 01 e a Avenida das Torres compartilham o céu, a chuva e os reflexos. O combo terrestre usa os recursos `data/attacks/aurora_slash_*.tres`. A versão jogável anterior está na branch `backup/miguel-pre-aurora` (1252d6c).
 
 ## Corrida
 
@@ -91,6 +91,23 @@ godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/i
 godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/incendio.gd -- --volta
 godot --path my-hero-son --fixed-fps 60 --write-movie rua.avi --script res://tests/aurora/incendio.gd -- --completa
 ```
+
+## Sala 02 · Avenida das Torres
+
+Abra `res://levels/rooms/room_city_02.tscn` com F6 no Godot 4.8. O tabuleiro da ponte termina na primeira mureta. A fachada com o brasão identifica a Central da Polícia. Suba à sacada iluminada para entrar ou continue pela passarela inferior rumo ao Setor 03.
+
+- As três baterias travam a mira antes de disparar. A primeira dá um tiro. As seguintes disparam dois. Na saída da passarela da Polícia, experimente saltar e usar o dash aéreo para cruzar a linha de tiro da bateria central. Confira também se o pedestal bloqueia a mira ao ficar no degrau à esquerda.
+- Na rua, aproxime-se dos três vigias. Confira o preparo do punho, a arrancada e a oportunidade de contra-atacar. A sacada da Central e as duas entradas laterais devem continuar seguras.
+- Os testes de percurso usam os comandos da Forma Base com os inimigos ativos e verificam o destino e a vida na chegada. Execute da raiz do repositório.
+
+```sh
+godot --headless --path my-hero-son --fixed-fps 60 res://tests/test_avenida.tscn
+godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/avenida.gd
+godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/avenida.gd -- --volta
+godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/avenida.gd -- --policia
+```
+
+A malha de colisão e os setores ficam em `room_02()` de `tools/build_area_rooms.py`. A arte fica em `levels/aurora/avenida/`. Ao mudar obstáculos, confira o alinhamento de `SUPPORTS` e `WALKS` com o piso e as vigas.
 
 ## Áudio do sabre
 
