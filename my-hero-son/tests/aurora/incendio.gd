@@ -1,14 +1,14 @@
 extends SceneTree
 ## Percursos da primeira rua com inimigos e controles reais. Passo fixo de 60 Hz.
 const NEXT := "res://levels/rooms/room_city_02.tscn"
-const START := [194,306,582,845,1750,1884,2164,2788,3040,3516,4018,4270,5440]
+const START := [194,306,582,845,1750,1884,2040,2164,2424,2680,2788,3040,3320,3516,3770,3890,4018,4270,5440]
 const DASH_DELAY := 17
 const HESITATION := 10
-const DASH_LAUNCHES := [582, 826, 2164, 2788, 3516, 4018, 4270, 4462, 4210, 3764, 3148, 2396]
+const DASH_LAUNCHES := [582, 826, 2424, 2746, 2164, 2788, 3516, 4018, 4270, 4462, 4210, 3764, 3148, 2396]
 const STREET := [5661,5794,6018,6246]
 const BEAMS := [5516,5640,5772,5906,6040,6186]
 const EXIT := [6458,6536,6688,6804,6936]
-const RETURN := [7030,6944,6782,6648,6388,6110,5980,5886,5546,4462,4210,3764,3148,2896,2396,1946,1812,940,826,453,286]
+const RETURN := [7030,6944,6782,6648,6388,6110,5980,5886,5546,4462,4210,3960,3764,3490,3148,2896,2746,2396,2110,1946,1812,940,826,453,286]
 
 func _initialize() -> void:
 	call_deferred("go")
@@ -36,6 +36,10 @@ func go() -> void:
 		hero.position = room.get_node("EntryFromCity02").position
 		hero.set_facing(-1)
 	var retry := args.has("--repetir") and not back
+	var boosts: Array[int] = []
+	if back:
+		boosts.assign([4620,3850])
+	var boost_end := -1
 	var paused := 0
 	var dash_tick := -3
 	var sliding := 0
@@ -98,6 +102,12 @@ func go() -> void:
 				landed_middle = true
 			if landed_middle and (hero.position.x < 1728 if back else hero.position.x > 2368):
 				crossed = true
+		if not boosts.is_empty() and hero.is_on_floor() and (hero.position.x-boosts[0])*direction>=0:
+			boosts.pop_front()
+			Input.action_press("dash")
+			boost_end = tick + 18
+		if tick == boost_end:
+			Input.action_release("dash")
 		if tick == dash_tick:
 			Input.action_press("dash")
 		if tick == dash_tick + 2:
@@ -135,4 +145,4 @@ func go() -> void:
 	await process_frame
 	if FileAccess.file_exists(state.save_path):
 		DirAccess.remove_absolute(state.save_path)
-	quit(int(not (success and damage == 0 and jumps.is_empty())))
+	quit(int(not (success and damage == 0 and jumps.is_empty() and boosts.is_empty())))

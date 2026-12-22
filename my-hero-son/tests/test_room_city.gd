@@ -35,6 +35,7 @@ func _run() -> void:
 
 	var soldiers: int = 0
 	var turrets: int = 0
+	var batteries := 0
 	var guards := 0
 	var drones := 0
 	for child: Node in room.get_children():
@@ -52,11 +53,21 @@ func _run() -> void:
 			drones += 1
 			_check(child.warn_time >= .45, "drone avisa antes de mergulhar")
 		elif child is Turret:
-			_check(child.position.x - child.sight_range > 5392, "viaduto fora da mira da torre")
+			if child.name.begins_with("NorthBattery"):
+				batteries += 1
+				var support := false
+				for span: Vector3i in room.get_node("Viaduct").SPANS:
+					if child.position.x > span.x and child.position.x < span.y:
+						support = child.position.y == span.z and child.sector.x >= span.x \
+								and child.sector.y <= span.y and child.sector.x < child.position.x \
+								and child.sector.y > child.position.x
+				_check(support and child.warn_time >= .45, "%s sobre pista firme e com aviso" % child.name)
+				continue
+			_check(child.position.x - child.sight_range > 5392, "torre da rua não alcança o elevado")
 			turrets += 1
 			var below: Vector2i = ground.local_to_map(ground.to_local(child.global_position + Vector2(0, 8)))
 			_check(ground.get_cell_source_id(below) != -1, "%s apoiada num tile" % child.name)
-	_check(guards == 4 and drones == 3, "quatro guardas e três drones no elevado")
+	_check(guards == 4 and drones == 3 and batteries == 3, "quatro vigias, três falcões e três baterias no elevado")
 	_check(soldiers >= 4 and turrets >= 2, "a fase tem soldados (%d) e torres (%d)" % [soldiers, turrets])
 
 	# Conferir o mundo físico. A via precisa de rampas e duas rupturas de verdade.

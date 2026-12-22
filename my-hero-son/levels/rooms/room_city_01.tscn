@@ -3,7 +3,9 @@
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="2_player"]
 [ext_resource type="Script" path="res://levels/aurora/rua.gd" id="3_room"]
 [ext_resource type="PackedScene" path="res://entities/enemies/soldier_walker/soldier_walker.tscn" id="4_walker"]
-[ext_resource type="PackedScene" path="res://entities/enemies/patrol_drone/patrol_drone.tscn" id="5_drone"]
+[ext_resource type="PackedScene" path="res://entities/enemies/via_norte/falcao.tscn" id="5_drone"]
+[ext_resource type="PackedScene" path="res://entities/enemies/via_norte/vigia.tscn" id="6_guard"]
+[ext_resource type="PackedScene" path="res://entities/enemies/via_norte/bateria.tscn" id="7_battery"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="5_hud"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_far.png" id="6_bg_far"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_mid.png" id="7_bg_mid"]
@@ -369,44 +371,62 @@ entry_id = &"north_1"
 position = Vector2(3220, 96)
 entry_id = &"north_2"
 
-[node name="NorthGuard1" parent="." instance=ExtResource("4_walker")]
-position = Vector2(2500, 96)
+[node name="NorthBattery1" parent="." instance=ExtResource("7_battery")]
+position = Vector2(2120, 192)
+sector = Vector2(1974, 2188)
+rounds = 1
+
+[node name="NorthBattery2" parent="." instance=ExtResource("7_battery")]
+position = Vector2(2608, 96)
+sector = Vector2(2392, 2760)
+rounds = 2
+
+[node name="NorthBattery3" parent="." instance=ExtResource("7_battery")]
+position = Vector2(3472, 96)
+sector = Vector2(3288, 3536)
+rounds = 2
+
+[node name="NorthGuard1" parent="." instance=ExtResource("6_guard")]
+sector = Vector2(2376, 2760)
+position = Vector2(2484, 96)
 start_direction = -1
-walk_speed = 30.0
 
-[node name="NorthGuard2" parent="." instance=ExtResource("4_walker")]
-position = Vector2(2700, 96)
+[node name="NorthGuard2" parent="." instance=ExtResource("6_guard")]
+sector = Vector2(2376, 2760)
+position = Vector2(2688, 96)
 start_direction = 1
-walk_speed = 33.0
 
-[node name="NorthGuard3" parent="." instance=ExtResource("4_walker")]
+[node name="NorthGuard3" parent="." instance=ExtResource("6_guard")]
+sector = Vector2(3744, 3992)
 position = Vector2(3816, 96)
 start_direction = -1
-walk_speed = 36.0
 
-[node name="NorthGuard4" parent="." instance=ExtResource("4_walker")]
-position = Vector2(3940, 96)
+[node name="NorthGuard4" parent="." instance=ExtResource("6_guard")]
+sector = Vector2(3744, 3992)
+position = Vector2(3936, 96)
 start_direction = 1
-walk_speed = 39.0
 
 [node name="NorthDrone1" parent="." instance=ExtResource("5_drone")]
-position = Vector2(2072, 84)
+position = Vector2(2038, 84)
+sector = Vector2(1972, 2180)
 patrol_distance = 26.0
-sight_range = 80.0
+sight_range = 98.0
 max_dive_depth = 132.0
 start_direction = -1
 
 [node name="NorthDrone2" parent="." instance=ExtResource("5_drone")]
-position = Vector2(3432, -14)
+position = Vector2(3380, -14)
+sector = Vector2(3288, 3524)
 patrol_distance = 26.0
-sight_range = 80.0
+sight_range = 98.0
 max_dive_depth = 132.0
 start_direction = -1
 
 [node name="NorthDrone3" parent="." instance=ExtResource("5_drone")]
 position = Vector2(4544, -14)
+sector = Vector2(4486, 4640)
 patrol_distance = 26.0
-sight_range = 80.0
+sight_range = 98.0
 max_dive_depth = 132.0
 start_direction = -1
 

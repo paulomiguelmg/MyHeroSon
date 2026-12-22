@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/enemies/turret/turret.tscn" id="1"]
+[ext_resource type="Script" path="res://entities/enemies/via_norte/bateria.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/via_norte/base.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/via_norte/canhao.png" id="4"]
+
+[node name="Battery" instance=ExtResource("1")]
+script = ExtResource("2")
+turn_speed = 360.0
+aim_step = 1.0
+warn_time = 0.48
+fire_interval = 1.1
+muzzle_distance = 37.0
+
+[node name="Barrel" parent="Visual" index="0"]
+z_index = 1
+position = Vector2(5, -41)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4")
+offset = Vector2(-13, -14)
+hframes = 1
+
+[node name="Base" parent="Visual" index="1"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3")
+offset = Vector2(-44, -112)
+
+[node name="Sight" parent="." index="2"]
+position = Vector2(0, -41)

@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/enemies/soldier_walker/soldier_walker.tscn" id="1"]
+[ext_resource type="Script" path="res://entities/enemies/via_norte/vigia.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/via_norte/vigia.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/via_norte/preparo.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/via_norte/golpe.png" id="5"]
+
+[sub_resource type="SpriteFrames" id="Frames"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("3")}],
+"loop": true,
+"name": &"walk",
+"speed": 1.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("4")}],
+"loop": false,
+"name": &"brace",
+"speed": 1.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("5")}],
+"loop": false,
+"name": &"punch",
+"speed": 1.0
+}]
+
+[node name="Guard" instance=ExtResource("1")]
+script = ExtResource("2")
+attack_range = 86.0
+windup_time = 0.34
+lunge_time = 0.20
+lunge_speed = 184.0
+recover_time = 0.42
+attack_cooldown = 0.54
+
+[node name="Sprite" parent="Visual" index="1"]
+position = Vector2(0, 0)
+scale = Vector2(0.5, 0.5)
+sprite_frames = SubResource("Frames")
+centered = false
+offset = Vector2(-36, -116)
+
+[node name="HealthComponent" parent="." index="3"]
+max_health = 4
+
+[node name="AttackHitbox" parent="." index="6"]
+position = Vector2(26, -34)

@@ -2,6 +2,22 @@
 
 **Campanha 2D · Rua 01.** A primeira visita é possível com a Forma Base. A Via Norte já inclui as patrulhas aéreas e as quedas fatais das etapas 4 e 5. A cratera da etapa 3 fica antes da rampa. O trânsito continua em planejamento. Veja os [percursos de teste](../my-hero-son/tests/aurora/README.md#rua-em-chamas).
 
+## Defesa da Via Norte
+
+![Encontros com o falcão e o vigia em câmera lenta](aurora-via-norte.webp)
+
+[Comparar a patrulha anterior com os novos inimigos no Godot](aurora-via-norte.jpg)
+
+A ponte tem três baterias, quatro vigias e três falcões. Os dois faróis ficam fora dos setores de tiro. As variantes estão em `entities/enemies/via_norte/`. As unidades da rua após a ponte e das outras fases preservam os comportamentos de origem.
+
+| Ameaça | Aviso | Resposta |
+| --- | --- | --- |
+| Bateria | Linha de mira fixa por 0,48 s. A primeira atira uma vez. As demais disparam duas vezes com intervalo de 0,17 s. | Saltar ou sair do setor. O segundo tiro segue a mesma linha. |
+| Vigia | Vira, flexiona os joelhos e prepara o punho por 0,34 s quando Miguel pisa no trecho firme a até 86 px. | Interromper com um golpe que empurre, saltar ou atacar durante os 0,42 s de recuperação. |
+| Falcão | O círculo indica onde ele espera interceptar Miguel. O mergulho começa após 0,45 s. | Frear, inverter a direção ou acelerar depois que a mira travar. |
+
+Com os comandos de `0d1c73d`, a Forma Base chegou ao farol da rua com 6 de 16 PV. Com os saltos e dashes ajustados, os cinco percursos passaram sem dano. Isso mede a possibilidade de desviar. A dificuldade percebida ainda depende de jogar.
+
 ## Etapa 3 · Cratera na entrada
 
 ![Antes e depois da cratera no Godot 4.8](aurora-cratera.jpg)
@@ -26,7 +42,7 @@ Na revisão `28352aa`, a Base passava apenas mantendo a direção nas seis tenta
 
 Nos seis testes de direção contínua, Miguel caiu. Com salto e dash, a Base atravessou nos dois sentidos sem dano. Cerca de 4,75 s após a quebra, a laje volta a sustentar o jogador se estiver desocupada. O contorno azul avisa da recomposição.
 
-Os quatro soldados patrulham pistas firmes. Três drones miram o jogador e avisam por 0,45 s antes de mergulhar. Entre as sequências há espaço para retomar o controle. A primeira fratura aberta exige superar um desnível de 96 px. A segunda tem as bordas na mesma altura. Abaixo de y 436, a queda aciona a derrota da campanha e o retorno ao último farol. O limite vale só na Via Norte. Os focos de fogo continuam no resto da rua.
+Entre as sequências há espaço para retomar o controle. A primeira fratura aberta exige superar um desnível de 96 px. A segunda tem as bordas na mesma altura. Abaixo de y 436, a queda aciona a derrota da campanha e o retorno ao último farol. O limite vale só na Via Norte. Os focos de fogo continuam no resto da rua.
 
 ## Resultado da etapa 1
 
@@ -57,7 +73,7 @@ No salto com dash aéreo iniciado a 32 px da borda, Miguel pousou cerca de 64 px
 | 1. Leitura e espaço | Manter a entrada livre. Usar o primeiro tambor para ensinar o salto. Retirar ameaças dos pontos de pouso e distinguir sucata fria, motor prestes a explodir e queda sem fundo. | Com áudio desligado, cada ameaça aparece antes da decisão. O jogador vê o primeiro destino. |
 | 2. Via Norte | Combinar saltos entre lajes, dash e salto na parede. | A Base atravessa nos dois sentidos, interrompe a corrida brevemente e consegue saltar a tempo. |
 | 3. Cratera recuperável | 192 px de asfalto rompido, dois carros em chamas, dois apoios laterais e 2 PV de dano por entrada. | Testar os dois tipos de salto com dash nos dois sentidos, recuo, saída, reentrada, derrota e retorno. |
-| 4. Inimigo voador | Três drones da base aérea patrulham sobre pista firme. Ele fixa a posição, acende o olho por 0,45 s e mergulha. | Miguel consegue atrair o mergulho e esquivar ou atacar. O drone não mira durante o renascimento nem cobre a borda fatal. |
+| 4. Inimigo voador | Três falcões antecipam a corrida sobre pista firme e marcam o mergulho por 0,45 s. | Miguel consegue atrair o mergulho e esquivar ou atacar. O drone não mira durante o renascimento nem cobre a borda fatal. |
 | 5. Queda fatal | Duas rupturas de 176 e 192 px e três séries de lajes após pontos de retorno. Mostrar destroços caindo e profundidade sem apoio. Deixar a borda agarrável para a última chance. Abaixo do limite de resgate, disparar a morte normal uma vez. | A tentativa correta pousa sem dano nos dois sentidos. A queda confirmada mata mesmo com vida cheia, não prende a câmera nem deixa o herói caindo indefinidamente. Reiniciar em piso livre. |
 | 6. Carro em movimento | Fazer um carro desgovernado atravessar uma pista curta e parar contra uma barricada. Faróis no asfalto, buzina e detritos anunciam a trajetória. Começar com 1 s de aviso visível antes do impacto possível. Oferecer pulo por cima ou refúgio em uma plataforma. | Testar aproximação correndo e com dash, espera, recuo, reentrada e retorno. Colisão única por passagem, sem empurrar para um abismo. Conferir colisão em alta velocidade. |
 | 7. Percurso completo | Reunir os trechos. Reposicionar os soldados existentes e testar com câmera, chuva, som e controles de toque. Só finalizar arte e som após o protótipo funcionar. | A rota antiga deixa de resolver tudo. Demonstrar ida e volta, travessia limpa e recuperação. Só combinar carro e drone se houver uma resposta segura e visível. |
@@ -68,11 +84,11 @@ No salto com dash aéreo iniciado a 32 px da borda, Miguel pousou cerca de 64 px
 | --- | --- |
 | 0–992 | Entrada em x 72, obstáculos com fogo e cratera com carros em chamas. |
 | 992–1504 | Rampa de acesso, com subida de 160 px. |
-| 1504–2192 | Farol `north_1` em x 1600, três lajes e um drone. |
-| 2192–2768 | Vão de 176 px, dash e impulso na parede para chegar à patrulha. |
-| 2768–3544 | Cinco lajes, farol `north_2` em x 3220 e outro drone. |
-| 3544–4000 | Segundo vão de 192 px e dois soldados. |
-| 4000–4656 | Seis lajes seguidas e drone na saída. |
+| 1504–2192 | Farol `north_1` em x 1600, três lajes, um falcão e uma bateria de tiro único. |
+| 2192–2768 | Vão de 176 px, dash e impulso na parede para chegar aos dois vigias e à bateria dupla. |
+| 2768–3544 | Cinco lajes, farol `north_2` em x 3220 e uma dupla de falcão e bateria. |
+| 3544–4000 | Segundo vão de 192 px e dois vigias. |
+| 4000–4656 | Seis lajes seguidas e falcão na saída. |
 | 4656–5392 | Rampa de descida. |
 | 5392–7296 | Barricada de x 5488, farol `middle` em x 5584, rua ou vigas. Entrada em x 7232 e porta da Cidade 02 em x 7272. |
 
