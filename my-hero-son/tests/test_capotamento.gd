@@ -32,6 +32,9 @@ func _cross(direction: int, route: Route) -> void:
 	var launch := -1
 	var flipped := false
 	var seen_gap := false
+	var pinned := 0
+	var landed := false
+	var bounced := false
 	var passed := false
 	var jumped_from_dash := false
 	var panel = room.get_node("Viaduct").panels[4 if direction == 1 else 3]
@@ -50,8 +53,18 @@ func _cross(direction: int, route: Route) -> void:
 			if tick == launch + (17 if route == Route.AIR_DASH else 42):
 				Input.action_press("dash")
 		jumped_from_dash = jumped_from_dash or hero.is_dash_jumping
-		if crash.phase == CRASH.Phase.FLIP and absf(crash.hazard.rotation) > 1.4:
-			flipped = true
+		if crash.phase == CRASH.Phase.FLIP:
+			var car := crash.hazard
+			var pitch := -car.rotation * direction
+			var front := car.transform * (CRASH.BUMPER * Vector2(direction,1))
+			if pitch > .1 and front.distance_to(CRASH.LIP * Vector2(direction,1)) < .5:
+				pinned += 1
+			if pitch > 1.4 and car.position.y < -76.:
+				flipped = true
+			if pitch > 2.9 and car.position.y >= -24.:
+				landed = true
+			if landed and car.position.y < -28. and car.position.x * direction < 15.:
+				bounced = true
 		if panel.phase == panel.Phase.ABSENT:
 			seen_gap = true
 		if x >= 151:
@@ -63,7 +76,8 @@ func _cross(direction: int, route: Route) -> void:
 		Input.action_release(action)
 	var loss := initial - hp.current_health
 	var expected := 0 if route in [Route.WAIT,Route.AIR_DASH] else CRASH.DAMAGE
-	var success := flipped and seen_gap and crash.phase == CRASH.Phase.BURNING and loss == expected
+	var motion := pinned >= 6 and flipped and landed and bounced
+	var success := motion and seen_gap and crash.phase == CRASH.Phase.BURNING and loss == expected
 	if route == Route.AIR_DASH:
 		success = success and passed
 	if route == Route.GROUND_DASH:
@@ -71,6 +85,6 @@ func _cross(direction: int, route: Route) -> void:
 	if not success:
 		failures += 1
 	print("PASSOU: " if success else "FALHOU: ", Route.keys()[route], " sentido ", direction,
-			" dano ",loss," pouso ",passed, " posição ", hero.position)
+			" movimento ",motion," dano ",loss," pouso ",passed, " posição ", hero.position)
 	room.queue_free()
 	await get_tree().process_frame

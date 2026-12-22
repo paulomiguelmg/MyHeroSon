@@ -18,13 +18,20 @@ const HULLS := [
 	[Vector2(-78,-9),Vector2(-74,-31),Vector2(-45,-57),Vector2(-34,-61),
 		Vector2(70,-61),Vector2(76,-53),Vector2(76,-11),Vector2(50,-2),Vector2(-53,-2)]
 ]
+const SLAB := preload("laje.gd")
 const WALK := preload("res://assets/sprites/props/police_catwalk.png")
 const BARRIER := preload("res://assets/sprites/props/police_barricade.png")
 const TRIGGER := 240.
 const START := 170.
 const RAMP_BARRIER := 252.
 const PANEL_CENTER := 272.
-const FRONT_AXLE := 50.
+const HALF_GAP := 64.
+const SAFE_TRAVEL := PANEL_CENTER - HALF_GAP + 8.
+const REAR_SUPPORT := .18
+const SLIDE := .16
+const EDGE_ANGLE := .31
+const PITCH_SPEED := 2. * EDGE_ANGLE / REAR_SUPPORT
+const DROP_GRAVITY := 1140.
 const WARNING_TIME := 1.
 const SHELTER := Vector2(-132, -80)
 
@@ -33,7 +40,8 @@ const SHELTER := Vector2(-132, -80)
 var phase := Phase.PARKED
 var vehicle: HitboxComponent
 var _side := 1
-var _broken := false
+var _panel: SLAB
+var _start_axle := 0.
 var _time := 0.
 var _shelter: StaticBody2D
 var _body: CollisionPolygon2D
@@ -109,16 +117,19 @@ func _physics_process(delta: float) -> void:
 					_time = 0.
 					Audio.play(&"block_break", vehicle.global_position)
 			else:
-				if not _broken and travel + FRONT_AXLE >= PANEL_CENTER - 64.:
-					_bridge.break_panel(position.x - _side * PANEL_CENTER)
-					_broken = true
-				if travel >= PANEL_CENTER - 56.:
+				var axle: Vector2 = AXLES[model]
+				if not _panel and travel - axle.x >= PANEL_CENTER - HALF_GAP:
+					_panel = _bridge.break_panel(position.x - _side * PANEL_CENTER)
+				# As duas travessias podem dividir um vão. Se a outra já o
+				# abriu, espere o centro entrar antes de iniciar a queda.
+				if travel >= SAFE_TRAVEL:
 					vehicle.active = false
-					phase = Phase.FALLING
-					_time = 0.
+					if _panel and _panel.phase in [SLAB.Phase.FALLING,SLAB.Phase.ABSENT]:
+						_start_axle = travel - axle.y
+						phase = Phase.FALLING
+						_time = 0.
 		Phase.FALLING:
-			vehicle.position.x -= _side * SPEEDS[model] * delta * maxf(0.,1.-_time*3.)
-			vehicle.position.y = 520.*_time*_time
+			_fall(_time)
 			if vehicle.position.y > 230.:
 				phase = Phase.GONE
 				set_physics_process(false)
@@ -126,6 +137,38 @@ func _physics_process(delta: float) -> void:
 			if _time > .65:
 				set_physics_process(false)
 	queue_redraw()
+
+
+# No desenho o veículo aponta para a esquerda. A roda traseira ainda rola
+# sobre a pista, depois a borda desliza pelo assoalho até soltar o para-choque.
+func _fall(age: float) -> void:
+	var axle: Vector2 = AXLES[model]
+	var half: Vector2 = BODIES[model].get_size() * .25
+	var edge := PANEL_CENTER - HALF_GAP
+	var elapsed := age - REAR_SUPPORT
+	var angle := -EDGE_ANGLE - PITCH_SPEED * elapsed
+	var tail := Vector2(half.x - 3., -7.)
+	var origin: Vector2
+	if elapsed < 0.:
+		var t := age / REAR_SUPPORT
+		angle = -EDGE_ANGLE * t * t
+		var distance := edge - _start_axle
+		var roll: float = distance * t + (SPEEDS[model] * REAR_SUPPORT - distance) * t * (1.-t)
+		origin = Vector2(-_start_axle-roll,-12) - Vector2(axle.y,-12).rotated(angle)
+	elif elapsed < SLIDE:
+		var t := elapsed / SLIDE
+		var support := Vector2(axle.y,-12).lerp(tail,t)
+		origin = Vector2(-edge,lerpf(-12.,0.,t)) - support.rotated(angle)
+	else:
+		# Sem apoio, a gravidade age no centro de massa e o giro continua.
+		var air := elapsed - SLIDE
+		var center := Vector2(0,-half.y)
+		var release := -EDGE_ANGLE - PITCH_SPEED * SLIDE
+		var start := Vector2(-edge,0) + (center-tail).rotated(release)
+		var drift := Vector2(-54.,355. + .5 * DROP_GRAVITY * air)
+		origin = start + drift * air - center.rotated(angle)
+	vehicle.position = origin * Vector2(_side,1)
+	vehicle.rotation = angle * _side
 
 
 func _draw() -> void:
@@ -184,10 +227,11 @@ func _draw_vehicle() -> void:
 	var mirror := Vector2(_side,1)
 	var offset := vehicle.position.round()
 	var angle := 0.
-	draw_rect(Rect2(origin.x,-4,size.x,5), Color("090e21c0"))
 	if phase == Phase.FALLING:
-		angle = -minf(_time*4.,1.55)
-	elif crashed:
+		angle = vehicle.rotation * _side
+	else:
+		draw_rect(Rect2(origin.x,-4,size.x,5), Color("090e21c0"))
+	if crashed:
 		# O impacto levanta a traseira sem afundar a roda da frente.
 		angle = -.095 * sin(minf(_time*15., PI))
 		var pivot := Vector2(axle.x, -12)
@@ -196,14 +240,22 @@ func _draw_vehicle() -> void:
 	draw_texture_rect(texture, Rect2(origin,size), false, paint)
 	if phase == Phase.WARNING or phase == Phase.MOVING:
 		_headlights(lamp, size.x, axle.y)
+	elif phase == Phase.FALLING:
+		var power := 1. - smoothstep(.04,.46,_time)
+		_glow(lamp,Color(1.,.88,.52,power),30.)
+		draw_colored_polygon(PackedVector2Array([lamp,lamp+Vector2(-91,22),lamp+Vector2(-55,26)]),
+				Color(1.,.90,.55,.25 * power))
 	elif crashed and _time < .6:
 		for i in 18:
 			var chip := Vector2(origin.x+(i%5-2)*54*_time,-13-(48+i*8)*_time+380*_time*_time)
 			if chip.y < -2:
 				draw_rect(Rect2(chip,Vector2(3,2)), Color("ffc04a") if i%2 else Color("a2c1d4"))
+	var wheel := vehicle.position.x / 12.
+	if phase == Phase.FALLING:
+		wheel = vehicle.rotation - _side * (_start_axle + axle.y + SPEEDS[model] * _time) / 12.
 	for x: float in [axle.x, axle.y]:
 		var hub := Vector2(x,-12).rotated(angle)
-		draw_set_transform(offset + hub*mirror, vehicle.position.x/12., mirror)
+		draw_set_transform(offset + hub*mirror, wheel, mirror)
 		draw_texture_rect(WHEEL, Rect2(-12,-12,24,24), false, paint)
 
 
@@ -224,4 +276,4 @@ func _headlights(lamp: Vector2, length: float, rear_axle: float) -> void:
 
 func _glow(center: Vector2, color: Color, radius: float) -> void:
 	for i in range(1, 7):
-		draw_circle(center, radius*i/6., Color(color, .32/i))
+		draw_circle(center, radius*i/6., Color(color, color.a * .32/i))

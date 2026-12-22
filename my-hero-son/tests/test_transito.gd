@@ -42,10 +42,25 @@ func _cross(route: Route, direction: int, lane_id: String) -> void:
 	var speed := 0.
 	var impact_speed := 0.
 	var went_back := false
+	var rear_contact := 0
+	var last_center := Vector2.ZERO
+	var drifting := false
 	var nameplate := "%s %s %d" % [lane.name, Route.keys()[route], direction]
 	for tick in 290:
 		await get_tree().physics_frame
 		var x := lane.to_local(hero.position).x * direction
+		if lane.phase == CROSSING.Phase.FALLING and route == Route.REFUGE:
+			var car := lane.vehicle
+			var pitch := -car.rotation * direction
+			var axle: Vector2 = CROSSING.AXLES[lane.model]
+			var rear := car.transform * Vector2(axle.y*direction,-12)
+			var texture: Texture2D = CROSSING.BODIES[lane.model]
+			var center := car.transform * Vector2(0,-texture.get_height()*.25)
+			if pitch > .02 and pitch < .3 and absf(rear.y + 12.) < .5:
+				rear_contact += 1
+			if center.y > 75. and (last_center.x-center.x)*direction > .5 and pitch > 1.1:
+				drifting = true
+			last_center = center
 		if tick == 10:
 			Input.action_press(forward)
 		if lane.phase == CROSSING.Phase.WARNING:
@@ -93,7 +108,9 @@ func _cross(route: Route, direction: int, lane_id: String) -> void:
 			lane.phase == (CROSSING.Phase.CRASHED if lane.ramp else CROSSING.Phase.GONE), "%s aviso %d, dano %d" % [nameplate,warning,hits])
 	match route:
 		Route.DASH: _check(impact_speed >= hero.form.dash_speed - 1., "%s impacto a %.1f px/s" % [nameplate,impact_speed])
-		Route.REFUGE: _check(on_deck, nameplate + " carro sob a passarela")
+		Route.REFUGE:
+			_check(on_deck, nameplate + " carro sob a passarela")
+			_check(rear_contact >= 6 and drifting, nameplate + " apoio traseiro e avanço em queda")
 		Route.RETREAT: _check(went_back and absf(hero.position.x-lane.position.x) < 180, nameplate + " reentrada")
 		Route.JUMP: _check(passed, nameplate + " salto completo")
 	room.queue_free()

@@ -69,11 +69,12 @@ func _ready() -> void:
 			add_child(piece)
 
 
-func break_panel(x: float) -> void:
+func break_panel(x: float) -> SLAB:
 	for i in PANELS.size():
 		if x >= PANELS[i].x and x <= PANELS[i].y:
 			panels[i].buckle()
-			return
+			return panels[i]
+	return null
 
 
 func _on_fall(body: Node2D) -> void:

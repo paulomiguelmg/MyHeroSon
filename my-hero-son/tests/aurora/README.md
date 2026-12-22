@@ -69,6 +69,8 @@ Para testar só os veículos no editor, abra uma das cenas abaixo e pressione F6
 - `res://tests/aurora/transito.tscn` começa antes do carro familiar e do furgão. Salte para o topo do painel com a faixa azul ou passe por baixo e salte sobre o veículo. Confira se o veículo continua até romper o piso e cair. Na volta da Cidade 02 os carros vêm da esquerda.
 - `res://tests/aurora/capotamento.tscn` começa depois do furgão. Corra para a direita, salte com Z antes da laje que cede sob o cupê e use X perto do alto do salto. Salte novamente na última laje. Cruze a divisa no ar e teste a volta. Repita deixando a laje cair para verificar o retorno ao farol.
 
+Na câmera do jogo, confira se a roda traseira continua apoiada enquanto a frente desce, se a carroceria passa pela borda e se mantém o avanço no ar. No cupê, observe a sequência de contato do para-choque, giro livre, impacto do teto, quique curto e explosão. Compare a ida e a volta. Os testes de trânsito e capotamento medem esses apoios e o deslocamento a 60 Hz.
+
 O teste de capotamento compara cinco ações em cada sentido. Esperar fora do alcance e atravessar com dash aéreo no tempo certo preservam a vida. Nas trajetórias de salto simples, salto com dash terrestre e dash aéreo tardio, o dano esperado é de 2 PV.
 
 Compare a aproximação nas duas revisões com os mesmos comandos, antes de qualquer contato. Confira a continuidade da pista, dos refletores e do guarda-corpo entre os pilares. Nos dois vãos permanentes, verifique se ainda há balizas para o salto. Inspecione a abertura da trinca, o desprendimento da proteção lateral e o pouso seguinte em velocidade normal e quadro a quadro.
