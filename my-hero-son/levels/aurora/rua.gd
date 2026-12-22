@@ -29,7 +29,6 @@ func _ready() -> void:
 	$Decor.modulate = Color(.87,.95,1.)
 	$Ground.modulate = Color(.69,.81,1.)
 	$GroundShade.modulate.a = .55
-	$GroundShadeExit.modulate.a = .55
 	for obj in $Decor.get_children():
 		if obj.name.begins_with("StreetLamp"):
 			_light(obj,Vector2(10,-68),Color("88edff"),89.)
@@ -41,7 +40,7 @@ func _ready() -> void:
 	var rain := Node2D.new()
 	rain.set_script(preload("chuva.gd"))
 	rain.crater = $Crater.bounds()
-	rain.elevated = Vector2($Viaduct.ACCESS.x, $Viaduct.EXIT.x)
+	rain.elevated = Vector2($Viaduct.ACCESS.x, camera_limits.end.x)
 	rain.z_index = 6
 	add_child(rain)
 
@@ -83,7 +82,7 @@ func _surface() -> void:
 	mat.shader = preload("asfalto.gdshader")
 	mat.set_shader_parameter("road_size", road.size)
 	mat.set_shader_parameter("crater", $Crater.bounds())
-	mat.set_shader_parameter("elevated", Vector2($Viaduct.ACCESS.x, $Viaduct.EXIT.x))
+	mat.set_shader_parameter("elevated", Vector2($Viaduct.ACCESS.x, camera_limits.end.x))
 	road.material = mat
 	add_child(road)
 

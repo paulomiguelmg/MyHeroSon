@@ -9,6 +9,7 @@ const RESET_DELAY := 3.5
 const BUILD_TIME := 0.4
 const DEPTH := 26.0
 
+var vehicle_only := false
 var phase := Phase.INTACT
 var _width: float
 var _delay: float
@@ -39,7 +40,7 @@ func _physics_process(delta: float) -> void:
 	_time += delta
 	match phase:
 		Phase.INTACT:
-			if _hero.is_on_floor() and absf(foot.y) < 1. and foot.x >= -_width * .5 and foot.x < _width * .5:
+			if not vehicle_only and _hero.is_on_floor() and absf(foot.y) < 1. and foot.x >= -_width * .5 and foot.x < _width * .5:
 				_start(Phase.CRACKING)
 			return
 		Phase.CRACKING:
@@ -61,6 +62,11 @@ func _physics_process(delta: float) -> void:
 				_shape.disabled = false
 				_start(Phase.INTACT)
 	queue_redraw()
+
+
+func buckle() -> void:
+	if phase == Phase.INTACT:
+		_start(Phase.CRACKING)
 
 
 func _start(next: Phase) -> void:

@@ -3,6 +3,12 @@ extends Node2D
 const STREET := 352
 const ACCESS := Vector2(992, STREET)
 const EXIT := Vector2(5392, STREET)
+# O declive termina no tabuleiro baixo. Os intervalos (x inicial, x final)
+# são cobertos exclusivamente pelas lajes, sem chão ou colisão por baixo.
+const LOWER_END := 9344
+const PANELS := [Vector2i(7200,7328), Vector2i(7744,7872), Vector2i(8288,8416),
+		Vector2i(8738,8806), Vector2i(8890,8958), Vector2i(9056,9168)]
+const FOOT_PANEL := 5
 const ABYSS := 640
 const FALL_LIMIT := 436
 const ROAD := preload("pista.gd")
@@ -18,6 +24,7 @@ const MASTS := [Vector2(1256,270), Vector2(1544,192), Vector2(2048,192),
 		Vector2(3840,96), Vector2(3944,96), Vector2(4592,96),
 		Vector2(4824,154), Vector2(5032,227), Vector2(5240,299)]
 
+var panels: Array[SLAB] = []
 @onready var _hero: Player = $"../Player"
 
 
@@ -26,16 +33,29 @@ func _ready() -> void:
 	var fall_zone := Area2D.new()
 	fall_zone.collision_layer = 0
 	fall_zone.collision_mask = 4 # Corpos inimigos.
-	fall_zone.position = Vector2((ACCESS.x + EXIT.x) * .5, FALL_LIMIT)
+	fall_zone.position = Vector2((ACCESS.x + LOWER_END) * .5, FALL_LIMIT)
 	var border := CollisionShape2D.new()
 	var bounds := RectangleShape2D.new()
-	bounds.size = Vector2(EXIT.x - ACCESS.x, 32.)
+	bounds.size = Vector2(LOWER_END - ACCESS.x, 32.)
 	border.shape = bounds
 	fall_zone.add_child(border)
 	fall_zone.body_entered.connect(_on_fall)
 	add_child(fall_zone)
 	_slab(ACCESS, Vector2(SPANS[0].x, SPANS[0].z))
 	_slab(Vector2(SPANS[-1].y, SPANS[-1].z), EXIT)
+	var left_end := int(EXIT.x)
+	for index in PANELS.size():
+		var gap: Vector2i = PANELS[index]
+		_slab(Vector2(left_end,STREET),Vector2(gap.x,STREET))
+		var panel := SLAB.new()
+		panel.name = "Panel%d" % index
+		panel.position = Vector2((gap.x+gap.y)*.5,STREET)
+		panel.vehicle_only = index != FOOT_PANEL
+		panel.setup(_hero, gap.y-gap.x, .38 if index == FOOT_PANEL else .18, index)
+		panels.append(panel)
+		add_child(panel)
+		left_end = gap.y
+	_slab(Vector2(left_end,STREET),Vector2(LOWER_END,STREET))
 	for span: Vector3i in SPANS:
 		_slab(Vector2(span.x, span.z), Vector2(span.y, span.z))
 	for section: Vector3i in BREAKS:
@@ -49,6 +69,13 @@ func _ready() -> void:
 			add_child(piece)
 
 
+func break_panel(x: float) -> void:
+	for i in PANELS.size():
+		if x >= PANELS[i].x and x <= PANELS[i].y:
+			panels[i].buckle()
+			return
+
+
 func _on_fall(body: Node2D) -> void:
 	if body is SoldierWalker:
 		body.queue_free()
@@ -57,7 +84,7 @@ func _on_fall(body: Node2D) -> void:
 func _physics_process(_delta: float) -> void:
 	if not is_instance_valid(_hero):
 		return
-	if _hero.position.y <= FALL_LIMIT or _hero.position.x < ACCESS.x or _hero.position.x > EXIT.x:
+	if _hero.position.y <= FALL_LIMIT or _hero.position.x < ACCESS.x or _hero.position.x > LOWER_END:
 		return
 	var health := _hero.get_health()
 	if not health.is_dead():
@@ -80,8 +107,8 @@ func _draw() -> void:
 	# A névoa cobre a base horizontal dos cenários de fundo, atrás dos pilares.
 	var mist := Color("101935")
 	var clear := Color(mist, 0.)
-	draw_polygon(PackedVector2Array([Vector2(ACCESS.x,260),Vector2(EXIT.x,260),
-			Vector2(EXIT.x,383),Vector2(ACCESS.x,383)]), PackedColorArray([clear,clear,mist,mist]))
+	draw_polygon(PackedVector2Array([Vector2(ACCESS.x,260),Vector2(LOWER_END,260),
+			Vector2(LOWER_END,383),Vector2(ACCESS.x,383)]), PackedColorArray([clear,clear,mist,mist]))
 	draw_rect(Rect2(ACCESS.x,383,EXIT.x-ACCESS.x,ABYSS-383),mist)
 	var first := Vector2(SPANS[0].x, SPANS[0].z)
 	var last := Vector2(SPANS[-1].y, SPANS[-1].z)
@@ -108,7 +135,17 @@ func _draw() -> void:
 	for mast in MASTS:
 		_lamp(mast)
 	_sign(Vector2(1440,212), "CENTRO", "VIA NORTE")
-	_sign(Vector2(4888,177), "SAÍDA", "DISTRITO 02")
+	_sign(Vector2(4888,177), "VIA NORTE", "DESVIO")
+	_sign(Vector2(9272,352), "SAÍDA", "DISTRITO 02")
+	var edge := EXIT
+	for gap: Vector2i in PANELS:
+		_deck(edge,Vector2(gap.x,STREET),false,false)
+		edge = Vector2(gap.y,STREET)
+	_deck(edge,Vector2(LOWER_END,STREET),false,false)
+	for x in [5496,5712,5920,6152,6352,6592,6848,7056,7408,7576,7976,8152,8520,8664,8848,9256]:
+		_pier(x,STREET)
+	for x in [7472,7680,7944,8192,8656,9024]:
+		_lamp(Vector2(x,STREET))
 
 
 func _pier(x: int, top: int) -> void:

@@ -81,8 +81,11 @@ func _run() -> void:
 					child.sector.y > child.position.x and child.sector.y < 7232,
 					"setor de tiro fora do farol e da entrada da Cidade 02")
 			street_batteries += 1
-			var below: Vector2i = ground.local_to_map(ground.to_local(child.global_position + Vector2(0, 8)))
-			_check(ground.get_cell_source_id(below) != -1, "%s apoiada num tile" % child.name)
+			var below := PhysicsRayQueryParameters2D.create(child.global_position + Vector2.UP*2,
+					child.global_position + Vector2.DOWN*8, WORLD_LAYER)
+			var support := room.get_world_2d().direct_space_state.intersect_ray(below)
+			_check(not support.is_empty() and absf(support.position.y-child.global_position.y)<1.,
+					"%s apoiada em piso firme" % child.name)
 	_check(guards == 4 and drones == 3 and batteries == 3, "quatro vigias, três falcões e três baterias no elevado")
 	_check(soldiers - guards == 5 and street_batteries == 2, "cinco vigias e duas baterias fora do elevado")
 
@@ -106,6 +109,13 @@ func _run() -> void:
 		_check(room.get_node("NorthCheckpoint%d" % i).entry_id == StringName("north_%d" % i),
 				"retorno no elevado %d" % i)
 	_check(room.get_node("Checkpoint").entry_id == &"middle", "farol preserva o retorno middle")
+
+	var wall := PhysicsRayQueryParameters2D.create(Vector2(6480,180), Vector2(6550,180), WORLD_LAYER)
+	_check(space.intersect_ray(wall).is_empty(), "sem parede suspensa na passagem")
+	for panel in room.get_node("Viaduct").panels:
+		var ray := PhysicsRayQueryParameters2D.create(panel.position+Vector2.UP*4,
+				panel.position+Vector2.DOWN*160, WORLD_LAYER)
+		_check(space.intersect_ray(ray).is_empty(), "sem piso sob %s" % panel.name)
 
 	var door: SceneDoor = room.get_node("ExitDoor") as SceneDoor
 	_check(ResourceLoader.exists(door.target_scene), "a porta leva a uma cena que existe")

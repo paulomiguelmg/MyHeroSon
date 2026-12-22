@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://levels/room.gd" id="room"]
+[ext_resource type="Script" path="res://levels/aurora/chegada.gd" id="landing"]
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
 [ext_resource type="TileSet" path="res://assets/tilesets/city_tileset.tres" id="tileset"]
@@ -250,10 +251,15 @@ centered = false
 [node name="Player" parent="." instance=ExtResource("player")]
 position = Vector2(56, 272)
 
+[node name="ViaductLanding" type="Node2D" parent="."]
+position = Vector2(0, 272)
+script = ExtResource("landing")
+
 [node name="EntryFromCity01" type="Marker2D" parent="."]
 position = Vector2(56, 272)
 script = ExtResource("entry")
 entry_id = &"from_city_01"
+keep_air_motion = true
 
 [node name="EntryFromCity03" type="Marker2D" parent="."]
 position = Vector2(1464, 272)
@@ -269,9 +275,11 @@ entry_id = &"from_police"
 facing = -1
 
 [node name="DoorToCity01" parent="." instance=ExtResource("door")]
-position = Vector2(16, 272)
+position = Vector2(8, 272)
 target_scene = "res://levels/rooms/room_city_01.tscn"
 target_entry = &"from_city_02"
+size = Vector2(16, 272)
+show_frame = false
 
 [node name="DoorToPolice" parent="." instance=ExtResource("door")]
 position = Vector2(520, 112)

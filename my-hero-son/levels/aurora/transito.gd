@@ -1,6 +1,6 @@
 extends Node2D
 ## Travessia de mão única por visita. A primeira aproximação define o sentido.
-enum Phase { PARKED, WARNING, MOVING, CRASHED }
+enum Phase { PARKED, WARNING, MOVING, FALLING, GONE, CRASHED }
 
 enum Model { COUPE, FAMILY, DELIVERY }
 const BODIES := [preload("veiculos/coupe.svg"), preload("veiculos/familiar.svg"),
@@ -19,10 +19,12 @@ const HULLS := [
 		Vector2(70,-61),Vector2(76,-53),Vector2(76,-11),Vector2(50,-2),Vector2(-53,-2)]
 ]
 const WALK := preload("res://assets/sprites/props/police_catwalk.png")
-const BARRIER := preload("res://assets/sprites/props/police_sawhorse.png")
+const BARRIER := preload("res://assets/sprites/props/police_barricade.png")
 const TRIGGER := 240.
 const START := 170.
-const STOP := -160.
+const RAMP_BARRIER := 252.
+const PANEL_CENTER := 272.
+const FRONT_AXLE := 50.
 const WARNING_TIME := 1.
 const SHELTER := Vector2(-132, -80)
 
@@ -31,15 +33,16 @@ const SHELTER := Vector2(-132, -80)
 var phase := Phase.PARKED
 var vehicle: HitboxComponent
 var _side := 1
+var _broken := false
 var _time := 0.
 var _shelter: StaticBody2D
 var _body: CollisionPolygon2D
 @onready var _room: Room = get_parent() as Room
+@onready var _bridge := $"../Viaduct"
 
 
 func _ready() -> void:
 	if not ramp:
-		z_index = -1
 		_shelter = StaticBody2D.new()
 		_shelter.name = "Refuge"
 		_shelter.collision_layer = 256
@@ -97,12 +100,28 @@ func _physics_process(delta: float) -> void:
 				vehicle.active = true
 		Phase.MOVING:
 			var speed: float = SPEEDS[model]
-			vehicle.position.x = move_toward(vehicle.position.x, STOP * _side, speed * delta)
-			if vehicle.position.x == STOP * _side:
-				vehicle.active = false
-				phase = Phase.CRASHED
-				_time = 0.
-				Audio.play(&"block_break", vehicle.global_position)
+			vehicle.position.x -= _side * speed * delta
+			var travel := -vehicle.position.x * _side
+			if ramp:
+				if travel + BODIES[model].get_width()*.25 >= RAMP_BARRIER - 24.:
+					vehicle.active = false
+					phase = Phase.CRASHED
+					_time = 0.
+					Audio.play(&"block_break", vehicle.global_position)
+			else:
+				if not _broken and travel + FRONT_AXLE >= PANEL_CENTER - 64.:
+					_bridge.break_panel(position.x - _side * PANEL_CENTER)
+					_broken = true
+				if travel >= PANEL_CENTER - 56.:
+					vehicle.active = false
+					phase = Phase.FALLING
+					_time = 0.
+		Phase.FALLING:
+			vehicle.position.x -= _side * SPEEDS[model] * delta * maxf(0.,1.-_time*3.)
+			vehicle.position.y = 520.*_time*_time
+			if vehicle.position.y > 230.:
+				phase = Phase.GONE
+				set_physics_process(false)
 		Phase.CRASHED:
 			if _time > .65:
 				set_physics_process(false)
@@ -115,12 +134,13 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0, mirror)
 	_draw_crossing()
 	draw_set_transform(vehicle.position.round(), 0, mirror)
-	_draw_vehicle()
+	if phase != Phase.GONE:
+		_draw_vehicle()
 
 
 func _draw_crossing() -> void:
-	for x in [-248, 248]:
-		draw_texture(BARRIER, Vector2(x-16, -16))
+	if ramp:
+		draw_texture(BARRIER, Vector2(-RAMP_BARRIER-24, -32))
 	var alert := phase == Phase.WARNING or phase == Phase.MOVING
 	if alert:
 		for i in 5:
@@ -165,7 +185,9 @@ func _draw_vehicle() -> void:
 	var offset := vehicle.position.round()
 	var angle := 0.
 	draw_rect(Rect2(origin.x,-4,size.x,5), Color("090e21c0"))
-	if crashed:
+	if phase == Phase.FALLING:
+		angle = -minf(_time*4.,1.55)
+	elif crashed:
 		# O impacto levanta a traseira sem afundar a roda da frente.
 		angle = -.095 * sin(minf(_time*15., PI))
 		var pivot := Vector2(axle.x, -12)

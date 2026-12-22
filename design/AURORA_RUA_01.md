@@ -2,7 +2,17 @@
 
 **Campanha 2D · Rua 01.** A primeira visita é possível com a Forma Base. A Via Norte já inclui as patrulhas aéreas e as quedas fatais das etapas 4 e 5. A cratera da etapa 3 fica antes da rampa. A etapa 6 introduz o trânsito na subida do viaduto e traz duas travessias depois da última bateria. Veja os [percursos de teste](../my-hero-son/tests/aurora/README.md#rua-em-chamas).
 
-## Etapa 6 · Veículos civis
+## Etapa 7 · Ponte até a Cidade 02
+
+Depois da descida, a Via Norte continua suspensa até a sala seguinte. A parede sobre a pista foi removida. Miguel pode cruzar a divisa no ar nos dois sentidos.
+
+- O cupê da subida bate na barricada de concreto. Na reta final, o carro familiar e o furgão seguem após a esquiva e derrubam as lajes sob as rodas. Na volta, fique atento aos vãos de 128 px que os carros abriram.
+- O último cupê derrapa, perde o apoio do eixo dianteiro, capota e explode. A carcaça em chamas continua perigosa. O contato tira 2 PV, sem repetir o dano enquanto Miguel permanece na mesma faixa.
+- Salte e use o dash perto do alto do salto. Depois do pouso ainda há uma laje de 112 px que cede em 0,38 s. Salte outra vez antes da entrada da Cidade 02.
+
+## Etapa 6 · Veículos civis na revisão anterior
+
+As capturas e as medições desta seção registram a pista de `6fee5cb`, antes das quedas provocadas pelos veículos.
 
 ![Antes e depois com o mesmo enquadramento e os mesmos comandos](aurora-carros.jpg)
 

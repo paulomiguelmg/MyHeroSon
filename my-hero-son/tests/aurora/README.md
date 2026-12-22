@@ -61,12 +61,15 @@ Depois do segundo tambor, suba a Via Norte e toque o farol. Salte duas vezes sob
 
 Confira [todos os postos novos da rua](../../../design/aurora-rua-inimigos.jpg). O teste `test_via_norte` confere os três faróis, o retorno da Cidade 02, o vigia derrubado de uma viga, o cancelamento da mira, a direção dos dois pulsos, a invencibilidade, a reação do vigia pelas costas, o cancelamento por recuo e a freada diante do falcão. Veja a [comparação no Godot](../../../design/aurora-via-norte.jpg) e o [trecho animado em câmera lenta](../../../design/aurora-via-norte.webp).
 
-Depois do viaduto há duas opções. Pela rua, passe pelo farol, salte sobre a carga e atravesse dois focos de incêndio em alturas diferentes. Por cima, salte da barricada para a viga acima do farol e use a sequência de vigas para passar sobre as chamas. Na rota alta, o vigia usa um soco curto. Salte da viga anterior antes da linha de mira. Na viga estreita seguinte, pule e use o dash aéreo sobre a bateria. Ao voltar pelo asfalto, pule o vigia antes do contêiner e o da entrada logo após a cratera. Quem quiser registrar o farol deve tocar a base dele. As rotas se reencontram depois da torre sobre a plataforma alta.
+Depois da descida do viaduto há duas opções. Pela rua, passe pelo farol, salte sobre a carga e atravesse dois focos de incêndio em alturas diferentes. Por cima, salte da barricada para a viga acima do farol e use a sequência de vigas para passar sobre as chamas. Na rota alta, o vigia usa um soco curto. Salte da viga anterior antes da linha de mira. Na viga estreita seguinte, pule e use o dash aéreo sobre a bateria. Ao voltar pelo asfalto, pule o vigia antes do contêiner e o da entrada logo após a cratera. Quem quiser registrar o farol deve tocar a base dele. As rotas se reencontram depois da torre sobre a plataforma alta.
 
-Para testar só os veículos no editor, abra uma das cenas abaixo e pressione F6. As duas herdam a sala da campanha e mudam apenas a posição inicial. Repita com os efeitos sonoros desligados para avaliar o aviso visual.
+Para testar só os veículos no editor, abra uma das cenas abaixo e pressione F6. As três herdam a sala da campanha e mudam apenas a posição inicial. Repita com os efeitos sonoros desligados para avaliar o aviso visual.
 
 - `res://tests/aurora/transito_rampa.tscn` começa antes da subida. Corra para a direita e salte sobre o cupê vermelho. Repita recuando até a barricada.
-- `res://tests/aurora/transito.tscn` começa antes do carro familiar e do furgão. Salte para o topo do painel com a faixa azul ou passe por baixo e salte sobre o veículo. Na volta da Cidade 02 os carros vêm da esquerda.
+- `res://tests/aurora/transito.tscn` começa antes do carro familiar e do furgão. Salte para o topo do painel com a faixa azul ou passe por baixo e salte sobre o veículo. Confira se o veículo continua até romper o piso e cair. Na volta da Cidade 02 os carros vêm da esquerda.
+- `res://tests/aurora/capotamento.tscn` começa depois do furgão. Corra para a direita, salte com Z antes da laje que cede sob o cupê e use X perto do alto do salto. Salte novamente na última laje. Cruze a divisa no ar e teste a volta. Repita deixando a laje cair para verificar o retorno ao farol.
+
+O teste de capotamento compara cinco ações em cada sentido. Esperar fora do alcance e atravessar com dash aéreo no tempo certo preservam a vida. Nas trajetórias de salto simples, salto com dash terrestre e dash aéreo tardio, o dano esperado é de 2 PV.
 
 Compare a aproximação nas duas revisões com os mesmos comandos, antes de qualquer contato. Confira a continuidade da pista, dos refletores e do guarda-corpo entre os pilares. Nos dois vãos permanentes, verifique se ainda há balizas para o salto. Inspecione a abertura da trinca, o desprendimento da proteção lateral e o pouso seguinte em velocidade normal e quadro a quadro.
 
@@ -77,6 +80,7 @@ godot --headless --path my-hero-son res://tests/test_aurora_fire.tscn
 godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/desabamento.gd
 godot --headless --path my-hero-son --fixed-fps 60 res://tests/test_via_norte.tscn
 godot --headless --path my-hero-son --fixed-fps 60 res://tests/test_transito.tscn
+godot --headless --path my-hero-son --fixed-fps 60 res://tests/test_capotamento.tscn
 godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/cratera.gd
 godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/incendio.gd
 godot --headless --path my-hero-son --fixed-fps 60 --script res://tests/aurora/incendio.gd -- --repetir

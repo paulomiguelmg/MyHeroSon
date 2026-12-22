@@ -50,6 +50,8 @@ Reveja o desenho se uma ação repetida anular todos os desafios previstos, se a
 
 ## Orçamento
 
+- Guarde gravações e comparações de QA fora do Git por padrão. Prefira um link para o arquivo temporário e uma cena reproduzível com F6. Substituir ou apagar uma prévia já versionada mantém a versão antiga no histórico. Antes de incluir mídia de revisão, confirme que Paulo pediu a publicação no repositório e informe o tamanho.
+
 - Reuse leituras, capturas e testes ainda válidos na mesma revisão. Traga só os erros relevantes. Exporte o pacote completo na entrega quando solicitado.
 - Trabalhe individualmente por padrão. Se houver delegação autorizada, divida tarefas independentes com arquivos e limites definidos. Centralize a integração.
 - Antes de gerar fora do projeto, verifique autorização de envio, custo e teto. Teste uma amostra antes do lote. Separe estimativas de cobranças confirmadas.

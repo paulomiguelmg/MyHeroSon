@@ -43,7 +43,7 @@ func _cross(route: Route, direction: int, lane_id: String) -> void:
 	var impact_speed := 0.
 	var went_back := false
 	var nameplate := "%s %s %d" % [lane.name, Route.keys()[route], direction]
-	for tick in 255:
+	for tick in 290:
 		await get_tree().physics_frame
 		var x := lane.to_local(hero.position).x * direction
 		if tick == 10:
@@ -55,17 +55,21 @@ func _cross(route: Route, direction: int, lane_id: String) -> void:
 				break
 		if route == Route.DASH and tick == 93:
 			Input.action_press("dash")
-		if route == Route.WAIT and x >= -180:
+		if route == Route.WAIT and x >= -120:
 			Input.action_release(forward)
 		if route == Route.RETREAT:
 			if tick == 32:
 				Input.action_release(forward)
 				Input.action_press(back)
-			if x < -261:
+			if x < (-261 if lane.ramp else -355):
 				went_back = true
 				Input.action_release(back)
-			if tick == 180:
+			if tick == 165:
+				if not lane.ramp:
+					Input.action_press("jump")
 				Input.action_press(forward)
+		if route == Route.RETREAT and not lane.ramp and tick == 182:
+			Input.action_press("dash")
 		if route == Route.REFUGE:
 			if x >= -210:
 				Input.action_press("jump")
@@ -86,7 +90,7 @@ func _cross(route: Route, direction: int, lane_id: String) -> void:
 		Input.action_release(action)
 	var expected := 2 if route in [Route.RUN, Route.DASH, Route.WAIT] else 0
 	_check(warning >= 60 and hits == expected and not lane.vehicle.active and
-			lane.phase == CROSSING.Phase.CRASHED, "%s aviso %d, dano %d" % [nameplate,warning,hits])
+			lane.phase == (CROSSING.Phase.CRASHED if lane.ramp else CROSSING.Phase.GONE), "%s aviso %d, dano %d" % [nameplate,warning,hits])
 	match route:
 		Route.DASH: _check(impact_speed >= hero.form.dash_speed - 1., "%s impacto a %.1f px/s" % [nameplate,impact_speed])
 		Route.REFUGE: _check(on_deck, nameplate + " carro sob a passarela")

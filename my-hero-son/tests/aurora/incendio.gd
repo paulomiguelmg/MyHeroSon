@@ -4,11 +4,11 @@ const NEXT := "res://levels/rooms/room_city_02.tscn"
 const START := [194,306,462,582,845,1166,1750,1884,2040,2164,2424,2680,2788,3040,3320,3516,3770,3890,4018,4270,5440]
 const DASH_DELAY := 17
 const HESITATION := 10
-const DASH_LAUNCHES := [582, 826, 2164, 2424, 2746, 2788, 3516, 4018, 4270, 6170, 4462, 4210, 3764, 3148, 2396]
+const DASH_LAUNCHES := [582, 826, 2164, 2424, 2746, 2788, 3516, 4018, 4270, 6170, 8726, 8970, 4462, 4210, 3764, 3148, 2396]
 const STREET := [5661,5794,6018,6246]
 const BEAMS := [5516,5640,5772,5906,6016,6170]
-const EXIT := [6458,6536,6688,6804,6936,7460,7994]
-const RETURN := [8166,7612,7030,6944,6782,6648,6502,6388,6110,5980,5886,5546,4462,4210,3960,3764,3490,3148,2896,2746,2396,2110,1946,1812,1316,940,826,578,453,286]
+const EXIT := [6458,6536,6688,6804,6936,7460,7994,8726,9068]
+const RETURN := [9160,8970,8166,7612,7030,6944,6782,6648,6502,6388,6110,5980,5886,5546,4462,4210,3960,3764,3490,3148,2896,2746,2396,2110,1946,1812,1316,940,826,578,453,286]
 
 func _initialize() -> void:
 	call_deferred("go")
@@ -112,7 +112,7 @@ func go() -> void:
 			Input.action_press("dash")
 		if tick == dash_tick + 2:
 			Input.action_release("dash")
-		if tick == 22:
+		if tick == (63 if back else 22):
 			Input.action_press(action)
 		if hero.is_on_floor() and not jumps.is_empty() and (hero.position.x-jumps[0])*direction >= 0:
 			var launch: int = jumps.pop_front()
@@ -134,6 +134,12 @@ func go() -> void:
 		success = success and broken.keys().any(func(id): return String(id).begins_with(prefix))
 	print("Viaduto ", crossed, " | pausa ", paused, " | lajes ", broken.size())
 	print("Concluído ",success," | dano ",damage," | vigas ",on_beams," | rua ",on_street)
+	# Deixar o fade devolver o controle antes de parar o som da última laje.
+	# Enquanto o jogo está pausado, o mixer também mantém a voz suspensa.
+	for frame in 60:
+		if not self.paused:
+			break
+		await process_frame
 	if current_scene:
 		current_scene.queue_free()
 	var audio := root.get_node("Audio")

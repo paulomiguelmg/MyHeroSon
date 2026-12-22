@@ -262,6 +262,7 @@ def tile_data(cells: dict) -> str:
 # ---------------------------------------------------------------------------
 EXT = [
     ('Script', 'res://levels/room.gd', 'room'),
+    ('Script', 'res://levels/aurora/chegada.gd', 'landing'),
     ('PackedScene', 'res://entities/player/player.tscn', 'player'),
     ('PackedScene', 'res://ui/hud/hud.tscn', 'hud'),
     ('TileSet', 'res://assets/tilesets/city_tileset.tres', 'tileset'),
@@ -431,10 +432,12 @@ def room_02() -> RoomDef:
     r.girder(28, 32, 7)
     r.backwall(26, 1, 36, 10)         # fachada da central atrás da sacada
     r.start = (56, 272)
-    r.entry('EntryFromCity01', 'from_city_01', (56, 272))
+    r.add('[node name="ViaductLanding" type="Node2D" parent="."]\n'
+          'position = Vector2(0, 272)\nscript = ExtResource("landing")')
+    r.entry('EntryFromCity01', 'from_city_01', (56, 272), air=True)
     r.entry('EntryFromCity03', 'from_city_03', foot(91, 17), facing=-1, air=True)
     r.entry('EntryFromPolice', 'from_police', foot(29, 7), facing=-1)
-    r.door('DoorToCity01', (16, 272), 'room_city_01', 'from_city_02')
+    r.edge_door('DoorToCity01', 'left', 0, 16, 'room_city_01', 'from_city_02')
     r.door('DoorToPolice', foot(32, 7), 'room_police_01', 'from_city')
     r.edge_door('ExitRight', 'right', 6, 16, 'room_city_03', 'from_city_02')
     r.turret('Turret1', foot(19, 14))
