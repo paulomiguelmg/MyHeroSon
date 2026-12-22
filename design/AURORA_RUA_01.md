@@ -1,22 +1,26 @@
 # Aurora · Plano de desafio da primeira rua
 
-**Campanha 2D · Rua 01.** A primeira visita é possível com a Forma Base. A Via Norte já inclui as patrulhas aéreas e as quedas fatais das etapas 4 e 5. A cratera da etapa 3 fica antes da rampa. A etapa 6 fecha a rua com duas travessias depois da última bateria. Veja os [percursos de teste](../my-hero-son/tests/aurora/README.md#rua-em-chamas).
+**Campanha 2D · Rua 01.** A primeira visita é possível com a Forma Base. A Via Norte já inclui as patrulhas aéreas e as quedas fatais das etapas 4 e 5. A cratera da etapa 3 fica antes da rampa. A etapa 6 introduz o trânsito na subida do viaduto e traz duas travessias depois da última bateria. Veja os [percursos de teste](../my-hero-son/tests/aurora/README.md#rua-em-chamas).
 
-## Etapa 6 · Trânsito na saída
+## Etapa 6 · Veículos civis
 
-![Godot 4.8 · salto sobre a viatura e refúgio na volta](aurora-transito.webp)
+![Antes e depois com o mesmo enquadramento e os mesmos comandos](aurora-carros.jpg)
 
-**Gravação do Godot 4.8, sem som.** O primeiro trecho mostra o salto em corrida. O segundo mostra a volta da Cidade 02, com Miguel esperando o furgão passar. Para jogar direto, abra `res://tests/aurora/transito.tscn` e pressione F6.
+Na revisão `bd52a35`, a viatura e o furgão ocupavam 80 px cada, 12,5% da tela de 640 px. A viatura tinha 32 px de altura e suas rodas mediam cerca de 12 px. Com os desenhos civis, as rodas têm 24 px e o teto do carro familiar chega perto da altura de Miguel. O cupê mantém um perfil baixo. As rodas acompanham a distância percorrida e a colisão segue cada carroceria, com folga no capô e no teto.
 
-A rua ganhou 1.152 px após o último setor de tiro. Na ida, a viatura cruza a 288 px/s e o furgão a 360 px/s. Na volta, a ordem e o sentido se invertem. Cada veículo sai uma vez por visita. O aviso dura 60 quadros de física a 60 Hz. A buzina dupla, o desenho de carro junto às setas, os faróis e as faixas no asfalto indicam de onde vem o risco.
+![Godot 4.8 · cupê na subida, carro familiar e furgão na volta](aurora-transito.webp)
 
-A passarela fica 68 px acima da pista e recebe Miguel por baixo. Para seguir em corrida, deixe o painel passar e salte quando o carro vier na sua direção. O contato custa 2 PV por veículo. Ao atingir a barricada o carro para e perde o dano. Quem recua pode esperar a batida e voltar sem reativar o aviso.
+**Gravação sem som no Godot 4.8.** Na subida, salte sobre o cupê ou recue e espere a batida. Na saída, é possível também subir na passarela de 80 px. Cada veículo avisa por 1 s com buzina dupla, faróis e luzes na pista. Nos trechos planos, o painel indica o sentido. O contato durante o movimento tira 2 PV uma vez por veículo. Depois da batida, a pista fica livre até a próxima visita.
 
-| Revisão | Observação no Godot | Decisão |
-| --- | --- | --- |
-| 1 | A sequência da revisão `e0919e2` perdeu 4 PV na ida. As setas sozinhas poderiam sugerir que Miguel deveria voltar. | Incluir o ícone do veículo e testar duas esquivas. |
-| 2 | O erro de indentação no painel impediu a carga do obstáculo. | Descartar a captura e corrigir antes de medir de novo. |
-| 3 | As duas rotas até a Cidade 02 e o retorno passaram sem dano. A passarela protegeu Miguel e o dash rente ao chão sofreu o impacto. | Manter os dois tempos de chegada e testar a leitura com jogadores. |
+| Encontro | Tamanho na pista | Velocidade | Saltos sem dano na ida | Na volta |
+| --- | ---: | ---: | ---: | ---: |
+| Cupê na rampa | 154 × 50 px | 300 px/s | 68–96 px | 40–96 px |
+| Carro familiar na saída | 150 × 58 px | 288 px/s | 52–88 px | 52–88 px |
+| Furgão de entregas | 166 × 66 px | 360 px/s | 68–92 px | 68–92 px |
+
+A sonda local variou o comando de salto cheio em passos de 4 px entre 36 e 128 px antes do centro de cada travessia, no eixo da pista. Foram 144 tentativas com a Forma Base a 60 Hz, correndo desde 260 px antes do centro. Os intervalos descrevem os pontos amostrados, sem estimar o desempenho de jogadores. O teste `test_transito.tscn` mantém um ponto de salto em comum e também testa colisão durante dash, corrida, espera, recuo, reentrada e os dois refúgios, nos dois sentidos.
+
+O primeiro teste com os carros maiores mostrou que o cupê interrompia a medição do piso da rampa. O teste de piso agora isola o cupê. O teste de trânsito registra a velocidade antes do dano porque o impacto passou a acontecer mais longe do centro da carroceria. Os dois caminhos completos até a Cidade 02 e a volta passaram sem dano com os novos saltos.
 
 ## Defesa da Rua 01
 

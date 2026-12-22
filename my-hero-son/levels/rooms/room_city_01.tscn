@@ -303,6 +303,13 @@ script = ExtResource("31_crater")
 [node name="Viaduct" type="Node2D" parent="."]
 script = ExtResource("30_viaduct")
 
+[node name="RampCrossing" type="Node2D" parent="."]
+position = Vector2(1248, 272)
+rotation = -0.30288488
+script = ExtResource("32_traffic")
+model = 0
+ramp = true
+
 [node name="GroundShade" type="Sprite2D" parent="."]
 position = Vector2(-32, 376)
 scale = Vector2(128, 1.25)
@@ -466,14 +473,14 @@ sector = Vector2(6816, 7144)
 position = Vector2(6976, 352)
 sight_range = 192.0
 
-[node name="PatrolCrossing" type="Node2D" parent="."]
+[node name="FamilyCrossing" type="Node2D" parent="."]
 position = Vector2(7536, 352)
 script = ExtResource("32_traffic")
 
 [node name="VanCrossing" type="Node2D" parent="."]
 position = Vector2(8080, 352)
 script = ExtResource("32_traffic")
-van = true
+model = 2
 
 [node name="ExitDoor" parent="." instance=ExtResource("12_door")]
 position = Vector2(8424, 352)

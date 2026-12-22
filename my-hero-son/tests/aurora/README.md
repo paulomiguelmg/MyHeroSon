@@ -63,7 +63,10 @@ Confira [todos os postos novos da rua](../../../design/aurora-rua-inimigos.jpg).
 
 Depois do viaduto há duas opções. Pela rua, passe pelo farol, salte sobre a carga e atravesse dois focos de incêndio em alturas diferentes. Por cima, salte da barricada para a viga acima do farol e use a sequência de vigas para passar sobre as chamas. Na rota alta, o vigia usa um soco curto. Salte da viga anterior antes da linha de mira. Na viga estreita seguinte, pule e use o dash aéreo sobre a bateria. Ao voltar pelo asfalto, pule o vigia antes do contêiner e o da entrada logo após a cratera. Quem quiser registrar o farol deve tocar a base dele. As rotas se reencontram depois da torre sobre a plataforma alta.
 
-Para começar 32 px antes do primeiro aviso, abra `res://tests/aurora/transito.tscn` com F6. A cena herda a rua da campanha e só muda a posição inicial do jogador. Corra para a direita. Suba no painel com a faixa azul para esperar a viatura ou pule sobre ela depois de passar por baixo do painel. O furgão é mais alto e mais rápido. A cada nova execução, teste um caminho. Desligue os efeitos sonoros para avaliar o aviso visual. Na volta da Cidade 02, confira se os veículos vêm da esquerda.
+Para testar só os veículos no editor, abra uma das cenas abaixo e pressione F6. As duas herdam a sala da campanha e mudam apenas a posição inicial. Repita com os efeitos sonoros desligados para avaliar o aviso visual.
+
+- `res://tests/aurora/transito_rampa.tscn` começa antes da subida. Corra para a direita e salte sobre o cupê vermelho. Repita recuando até a barricada.
+- `res://tests/aurora/transito.tscn` começa antes do carro familiar e do furgão. Salte para o topo do painel com a faixa azul ou passe por baixo e salte sobre o veículo. Na volta da Cidade 02 os carros vêm da esquerda.
 
 Compare a aproximação nas duas revisões com os mesmos comandos, antes de qualquer contato. Confira a continuidade da pista, dos refletores e do guarda-corpo entre os pilares. Nos dois vãos permanentes, verifique se ainda há balizas para o salto. Inspecione a abertura da trinca, o desprendimento da proteção lateral e o pouso seguinte em velocidade normal e quadro a quadro.
 

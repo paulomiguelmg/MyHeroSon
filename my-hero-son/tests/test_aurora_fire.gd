@@ -7,6 +7,8 @@ var health: HealthComponent
 
 func _ready() -> void:
 	GameState.save_path = "user://rua_fogo_%s_%s.save" % [OS.get_process_id(), Time.get_ticks_usec()]
+	# Isole o contato com o piso. O teste de trânsito percorre a rampa com o cupê.
+	room.get_node("RampCrossing").free()
 	for child in room.get_children():
 		if child is SoldierWalker or child is Turret or child is PatrolDrone:
 			child.free()
