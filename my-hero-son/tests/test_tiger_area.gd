@@ -28,8 +28,8 @@ const TIGER_FORM: FormData = preload("res://data/forms/tiger_form.tres")
 const GIRAFFE_FORM: FormData = preload("res://data/forms/giraffe_form.tres")
 ## Chaminé lisa da 03: chão do corredor, chão do túnel do segredo e x da
 ## parede lisa da direita (a que se escala).
-const SECRET_FLOOR_Y: float = 880.0
-const SECRET_TUNNEL_Y: float = 736.0
+const SECRET_FLOOR_Y: float = 2160.0
+const SECRET_TUNNEL_Y: float = 2016.0
 const SECRET_WALL_X: float = 576.0
 ## Quadros tentando subir sem escalada (pulos e wall-jumps).
 const NO_CLIMB_TRY_FRAMES: int = 240
@@ -66,6 +66,10 @@ func _ready() -> void:
 	GameState.delete_save()
 	GameState.reset()
 	GameState.save_path = GameState.DEFAULT_SAVE_PATH
+	for id in Audio.get_sound_ids():
+		Audio.stop(id)
+	OS.delay_msec(240)
+	await get_tree().process_frame
 	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
 	get_tree().quit(1 if _failures > 0 else 0)
 
@@ -76,6 +80,7 @@ func _run() -> void:
 	await _test_checkpoints()
 	await _test_secret_climb()
 	await _test_capsule()
+	await _test_clock_falls()
 	await _test_routes()
 
 
@@ -265,6 +270,37 @@ func _test_capsule() -> void:
 # ---------------------------------------------------------------------------
 # Rotas (robô com a Forma base)
 # ---------------------------------------------------------------------------
+func _test_clock_falls() -> void:
+	await _open(ROOM_03, true)
+	# Pulo cheio, sem impulso, da ponta da viga diante do relógio.
+	await _place(Vector2(365,1280))
+	Input.action_press(&"move_right")
+	Input.action_press(&"jump")
+	await _physics_frames(JUMP_HOLD_FRAMES)
+	Input.action_release(&"jump")
+	await _wait_floor()
+	_release_all()
+	_check_floor(1936., "03: sem dash perde o vão de 128 px e cai no primeiro poço")
+	await _wall_climb(1, 1580.)
+	await _hold_until_floor(-1)
+	_check_floor(1600., "03: consegue escalar de novo após a queda")
+	await _run_to(456., false)
+	await _hop(390.)
+	_check_floor(1536., "03: consegue retomar a subida após errar")
+	for row: int in [92, 73, 29, 17]:
+		var deck := _room.get_node("Relogio/Laje%d" % row) as StaticBody2D
+		var top := deck.global_position
+		await _place(top - Vector2(0,6))
+		await _physics_frames(20)
+		_check_floor(top.y, "03: a laje %d sustenta o pouso durante o aviso" % row)
+		await _physics_frames(50)
+		_check(_player.position.y > top.y + 16., "03: a laje %d desaba se esperar" % row)
+		await _physics_frames(310)
+		await _place(top - Vector2(0,6))
+		_check_floor(top.y, "03: a laje %d volta a sustentar o jogador" % row)
+	await _close()
+
+
 func _test_routes() -> void:
 	GameState.reset()
 	# 02: avenida, ida e volta.
@@ -276,46 +312,60 @@ func _test_routes() -> void:
 	_check_at(60.0, 272.0, "02: volta até a porta da fase")
 	await _close()
 
-	# 03: subida (vigas, escalada do poço, escada e passarela).
+	# 03: uma única subida desde a rua até o telhado, sem reposicionar.
 	await _open(ROOM_03, true)
-	await _place(Vector2(72, 880))
-	await _hop(160.0)
-	_check_floor(816.0, "03: sobe na 1ª viga")
-	await _run_to(212.0)
-	await _hop(300.0)
-	_check_floor(752.0, "03: sobe na laje baixa")
-	await _run_to(374.0)
-	await _hop(430.0)
-	_check_floor(688.0, "03: sobe na 2ª viga")
-	await _run_to(456.0)
-	await _hop(500.0)
-	_check_floor(656.0, "03: entra embaixo do pilar")
-	await _run_to(590.0)
-	await _wall_climb(1, 300.0)
+	await _hop(150.)
+	_check_floor(2096., "03: sobe na viga da entrada")
+	await _run_to(212.)
+	await _hop(282.)
+	_check_floor(2032., "03: laje baixa")
+	await _run_to(374.)
+	await _hop(430.)
+	_check_floor(1968., "03: chega à viga do poço")
+	await _run_to(456.)
+	await _hop(500.)
+	_check_floor(1936., "03: entra embaixo do pilar")
+	await _run_to(590.)
+	await _wall_climb(1, 1580.)
 	await _hold_until_floor(-1)
-	_check_floor(320.0, "03: escala o poço até a laje do farol")
-	await _run_to(300.0)
-	await _hop(240.0)
-	_check_floor(256.0, "03: sobe na viga A")
-	await _run_to(200.0)
-	await _hop(150.0)
-	_check_floor(192.0, "03: sobe na viga B")
-	await _run_to(168.0)
-	await _hop(220.0)
-	_check_floor(128.0, "03: sobe na passarela de cima")
-	await _run_to(600.0)
-	_check_at(600.0, 160.0, "03: chega à saída do alto")
-	# volta: desce tudo até o corredor da chaminé lisa
-	await _run_to(300.0, false)
-	await _run_to(560.0, false)
-	await _run_to(60.0, false)
-	_check_floor(880.0, "03: desce de volta até o chão")
-	await _run_to(540.0)
-	_check_at(540.0, 880.0, "03: chega à chaminé lisa do segredo")
-	# do segredo de volta: o túnel desce pela chaminé até o chão
-	await _place(Vector2(600.0, SECRET_TUNNEL_Y))
-	await _run_to(450.0, false)
-	_check_at(450.0, 880.0, "03: da sala secreta, desce pela chaminé até o chão")
+	_check_floor(1600., "03: sai do primeiro poço")
+	await _step(456, 390, 96)
+	await _step(328, 262, 92)
+	await _step(200, 138, 88)
+	await _step(148, 214, 84)
+	await _step(248, 313, 80)
+	await _step(344, 528, 77, true)
+	await _step(504, 440, 73)
+	await _step(392, 326, 69)
+	await _step(264, 200, 65)
+	await _run_to(50.)
+	_check(GameState.is_checkpoint(ROOM_03, &"climb"), "03: cruza o farol a caminho das máquinas")
+	await _wall_climb(-1, 790.)
+	await _hold_until_floor(1)
+	_check_floor(832., "03: sai do segundo poço")
+	await _step(312, 378, 48)
+	await _step(408, 474, 44)
+	await _step(472, 407, 40)
+	await _step(350, 162, 37, true)
+	await _step(136, 75, 33)
+	await _step(104, 170, 29)
+	await _step(232, 298, 25)
+	await _step(314, 504, 21, true)
+	await _step(472, 406, 17)
+	await _step(336, 270, 13)
+	await _step(240, 428, 10, true)
+	await _run_to(600.)
+	_check_at(600., 160., "03: chega à saída do alto")
+	# As laterais abertas permitem descer sem esperar que as lajes voltem.
+	await _run_to(44., false)
+	await _run_to(386., false)
+	await _run_to(44., false)
+	_check_floor(SECRET_FLOOR_Y, "03: desce de volta até o chão")
+	await _run_to(540.)
+	_check_at(540., SECRET_FLOOR_Y, "03: chega à chaminé lisa do segredo")
+	await _place(Vector2(600., SECRET_TUNNEL_Y))
+	await _run_to(450., false)
+	_check_at(450., SECRET_FLOOR_Y, "03: da sala secreta, desce pela chaminé até o chão")
 	await _close()
 
 	# 04: telhados, ida (até a cratera) e volta (escada de incêndio).
@@ -457,14 +507,23 @@ func _run_to(target_x: float, hop_gaps: bool = true) -> void:
 	await _wait_floor()
 
 
+func _step(launch: int, target: int, row: int, dash: bool = false) -> void:
+	await _run_to(launch, false)
+	await _hop(target, 0, dash)
+	_check_floor(row * 16., "03: pousa na fila %d" % row)
+
+
 ## Pulo cheio na hora, indo para `target_x` (solta a seta ao chegar no x).
 ## `lateral_delay`: quadros subindo reto antes de ir para o lado (para
 ## subir numa viga fina logo acima, sem bater a cabeça embaixo dela).
-func _hop(target_x: float, lateral_delay: int = 0) -> void:
+func _hop(target_x: float, lateral_delay: int = 0, dash: bool = false) -> void:
 	_release_all()
 	Input.action_press(&"jump")
 	for frame: int in RUN_TIMEOUT_FRAMES:
+		if dash and frame == 19:
+			Input.action_press(&"dash")
 		if frame == JUMP_HOLD_FRAMES:
+			Input.action_release(&"dash")
 			Input.action_release(&"jump")
 		var dx: float = target_x - _player.global_position.x
 		if absf(dx) <= ARRIVE_TOLERANCE or frame < lateral_delay:

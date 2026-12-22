@@ -141,3 +141,21 @@ godot --path my-hero-son --fixed-fps 60 --script res://tests/aurora/ipad.gd -- -
 ```
 
 O segundo comando confere abertura, título, redimensionamento, HUD, três toques simultâneos, pausa e a arena da dupla. Para guardar capturas, passe o caminho absoluto de uma pasta existente após `--ipad`. A simulação não reproduz a barra de gestos do iPadOS nem o gerenciamento de janelas do Xogot.
+
+## Sala 03 · Torre do Relógio
+
+Abra `res://levels/rooms/room_city_03.tscn` e use F6 no Godot 4.8.
+A subida da Forma Base vai do piso em y = 2160 à saída em y = 160.
+O farol `climb` em (152, 1040) preserva o identificador dos saves antigos.
+
+| Trecho | Ação e sinal | O que conferir |
+| --- | --- | --- |
+| Entrada | Siga as vigas com pontas âmbar e passe sob o pilar com setas azuis. | Suba entre as paredes da direita. O corredor térreo continua levando ao segredo da Forma Tigre. |
+| Galeria | Inverta a direção nas vigas. Salte e use o dash perto do ápice para cruzar os 128 px diante do relógio. | Sem dash, mantendo a direita, Miguel cai na base do primeiro poço. Dá para subir novamente. |
+| Farol | Cruze o patamar até o poço da esquerda e alterne os saltos de parede. | Ao morrer depois da ativação, reapareça com vida cheia e espaço para andar nos dois sentidos. |
+| Máquinas e telhados | As lajes com guarda-corpo racham, levantam poeira e cedem. A última travessia acaba sob a mira da bateria. | Se perder o tempo de salto, desça até um apoio firme e tente de novo após a recomposição. Para voltar da 04, desça pela esquerda, depois pelo centro e novamente pela esquerda. |
+
+Execute `godot --headless --fixed-fps 60 --path my-hero-son res://tests/test_tiger_area.tscn`.
+O teste de geometria desliga os inimigos e as saídas, confere os pousos nas duas metades, um erro sem dash, a recuperação, as quatro quebras e o acesso à chaminé. Confira também em F6 com o vigia e a bateria ativos. As engrenagens e os ponteiros ficam no fundo, sem dano ou colisão.
+
+Edite a geometria em `room_03()` de `tools/build_area_rooms.py`. Os quatro apoios temporários ficam em `levels/aurora/relogio/relogio.gd` e usam a mesma laje da Via Norte. Os tempos de aviso na ordem da subida são 0,84 s, 0,70 s, 0,72 s e 0,76 s.

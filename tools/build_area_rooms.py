@@ -263,6 +263,7 @@ def tile_data(cells: dict) -> str:
 EXT = [
     ('Script', 'res://levels/room.gd', 'room'),
     ('Script', 'res://levels/aurora/chegada.gd', 'landing'),
+    ('PackedScene', 'res://levels/aurora/relogio/relogio.tscn', 'clock'),
     ('PackedScene', 'res://levels/aurora/avenida/avenida.tscn', 'avenue'),
     ('PackedScene', 'res://entities/enemies/via_norte/bateria.tscn', 'battery'),
     ('PackedScene', 'res://entities/enemies/via_norte/vigia.tscn', 'guard'),
@@ -380,7 +381,7 @@ def write_room(room: RoomDef) -> None:
                     f'region_rect = Rect2(0, 0, {opts["width"]}, 32)']
         out.append('')
     out += ['[node name="Ground" type="TileMapLayer" parent="."]']
-    if 'avenue' in used:
+    if 'avenue' in used or 'clock' in used:
         out.append('z_index = -2')
     out += [f'tile_map_data = PackedByteArray("{tile_data(ground)}")',
             'tile_set = ExtResource("tileset")', '']
@@ -458,62 +459,58 @@ def room_02() -> RoomDef:
 
 
 def room_03() -> RoomDef:
-    """Poço do prédio rachado: subida vertical (vigas, uma escalada de
-    parede obrigatória e degraus) com um farol no meio. Embaixo à direita,
-    um corredor leva a uma chaminé de paredes lisas (SmoothWall): só a
-    escalada da Forma Tigre sobe os 144 px da parede da direita (mais que
-    o pulo de qualquer Forma; na parede lisa não há wall-slide nem
-    wall-jump) e chega ao túnel da sala secreta. Sai pela borda direita lá
-    em cima."""
-    r = RoomDef('room_city_03', 40, 60, 'Poço do prédio rachado')
+    """Poço do prédio rachado. Galeria, relógio, casa das máquinas e cobertura."""
+    r = RoomDef('room_city_03', 40, 140, 'Poço do prédio rachado')
     r.outdoor = False
-    r.backwall(0, 2, 39, 54)
-    # janelas quebradas (vê a noite lá fora)
-    for x0, y0 in ((6, 5), (14, 30), (24, 13), (5, 40), (22, 52)):
-        r.backwall(x0, y0, x0 + 3, y0 + 2, remove=True)
-    r.fill(0, 0, 39, 1)               # teto
-    r.fill(0, 2, 1, 43)               # parede esquerda (abre embaixo: saída)
-    r.fill(0, 55, 39, 59)             # chão
-    r.fill(38, 2, 39, 3)              # parede direita acima da saída
-    r.fill(38, 10, 39, 41)            # parede direita
-    # bloco do canto: corredor embaixo, chaminé lisa e túnel do segredo
-    r.fill(30, 41, 39, 54)
-    r.clear(30, 51, 35, 54)           # corredor (chão da sala)
-    r.clear(33, 42, 35, 50)           # chaminé (48 px de largura)
-    r.clear(36, 42, 39, 45)           # túnel para a sala secreta
-    r.smooth('SmoothWallLeft', 32, 42, 1, 9)
-    r.smooth('SmoothWallRight', 36, 46, 1, 9)   # a escalada: 144 px
-    # subida de baixo
-    # Regra das subidas: degraus de 64 px com 1 célula de vão entre eles,
-    # e nada logo acima de onde se pula (o pulo cheio sobe ~85 px).
-    r.girder(7, 13, 51)
-    r.fill(15, 47, 23, 48)
-    r.girder(25, 28, 43)
-    # poço da escalada (entre o pilar e a parede direita); embaixo do pilar
-    # sobra 96 px para entrar no poço pela esquerda
-    r.fill(30, 20, 32, 34)
-    r.fill(18, 20, 29, 21)            # laje do farol
-    # parte de cima: escada para a esquerda e passarela de volta à direita
-    r.girder(12, 16, 16)
-    r.girder(6, 10, 12)
-    r.girder(12, 24, 8)
-    r.fill(27, 10, 37, 11)            # chão da saída
-    r.start = foot(4, 55)
-    r.entry('EntryFromCity02', 'from_city_02', foot(4, 55), air=True)
+    r.add('[node name="Relogio" parent="." instance=ExtResource("clock")]')
+    r.fill(0, 0, 39, 1)
+    r.fill(0, 2, 1, 123)
+    r.fill(0, 135, 39, 139)
+    r.fill(38, 2, 39, 3)
+    r.fill(38, 10, 39, 121)
+    # Interrompem a escalada infinita nas fachadas. Os poços têm pega.
+    r.smooth('VidroOeste', 1, 2, 1, 45)
+    r.smooth('VidroGaleria', 1, 67, 1, 57)
+    r.smooth('VidroLeste', 38, 10, 1, 89)
+
+    # Acesso original da Forma Tigre: chaminé de 48 x 144 px.
+    r.fill(30, 121, 39, 134)
+    r.clear(30, 131, 35, 134)
+    r.clear(33, 122, 35, 130)
+    r.clear(36, 122, 39, 125)
+    r.smooth('SmoothWallLeft', 32, 122, 1, 9)
+    r.smooth('SmoothWallRight', 36, 126, 1, 9)
+    r.girder(7, 13, 131)
+    r.fill(15, 127, 23, 128)
+    r.girder(25, 28, 123)
+    r.fill(30, 100, 32, 114)
+    r.fill(28, 100, 29, 101)
+
+    # Plataformas quebradiças nas filas 92, 73, 29 e 17 vêm da cena Relogio.
+    # Cada travessia longa começa num apoio firme, com pista para dash-jump.
+    for left, right, row in [(20, 25, 96), (4, 9, 88), (12, 15, 84),
+                             (18, 22, 80), (31, 37, 77), (16, 21, 69)]:
+        r.girder(left, right, row)
+    r.fill(2, 65, 13, 66)
+    r.fill(7, 52, 9, 58)
+    r.fill(10, 52, 19, 53)
+    for left, right, row in [(22, 25, 48), (28, 34, 44), (21, 25, 40),
+                             (8, 12, 37), (3, 6, 33), (18, 22, 25),
+                             (28, 33, 21), (12, 16, 13)]:
+        r.girder(left, right, row)
+    r.fill(25, 10, 37, 11)
+    r.start = foot(4, 135)
+    r.entry('EntryFromCity02', 'from_city_02', r.start, air=True)
     r.entry('EntryFromCity04', 'from_city_04', foot(35, 10), facing=-1, air=True)
-    r.entry('EntryFromSecret', 'from_secret', foot(37, 46), facing=-1)
-    r.edge_door('ExitLeft', 'left', 44, 54, 'room_city_02', 'from_city_03')
+    r.entry('EntryFromSecret', 'from_secret', foot(37, 126), facing=-1)
+    r.edge_door('ExitLeft', 'left', 124, 134, 'room_city_02', 'from_city_03')
     r.edge_door('ExitTop', 'right', 4, 9, 'room_city_04', 'from_city_03')
-    r.edge_door('ExitSecret', 'right', 42, 45, 'room_city_secret', 'from_city_03')
-    r.checkpoint('Checkpoint', foot(24, 20), 'climb')
-    r.soldier('SoldierWalker1', foot(22, 55))
-    r.turret('Turret1', foot(34, 10))
-    r.sprite('sign_danger', 27 * TS, 55 * TS)
-    r.sprite('rubble', 12 * TS, 55 * TS)
-    r.sprite('rubble', 34 * TS, 41 * TS, True)
-    r.sprite('barricade', 20 * TS, 20 * TS)
-    r.sprite('rubble', 30 * TS, 10 * TS)
-    r.sprite('sign_arrow', 33 * TS, 10 * TS)
+    r.edge_door('ExitSecret', 'right', 122, 125, 'room_city_secret', 'from_city_03')
+    r.checkpoint('Checkpoint', foot(9, 65), 'climb', facing=-1)
+    r.add('[node name="SoldierWalker1" parent="." instance=ExtResource("guard")]\n'
+          'position = Vector2(360, 2160)\nsector = Vector2(235, 454)')
+    r.add('[node name="Turret1" parent="." instance=ExtResource("battery")]\n'
+          'position = Vector2(464, 160)\nsector = Vector2(174, 506)\nrounds = 1')
     return r
 
 
