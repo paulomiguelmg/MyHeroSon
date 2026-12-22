@@ -21,6 +21,13 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	await _test_title()
 	await _test_pause()
+	# Com passo fixo, o mixer continua no relógio real. Libere as vozes antes de sair.
+	Audio.stop_music(0.)
+	for id in Audio.get_sound_ids():
+		Audio.stop(id)
+	await _frames(3)
+	OS.delay_msec(250)
+	await _frames(2)
 	get_tree().paused = false
 	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -72,7 +79,7 @@ func _test_pause() -> void:
 	var menu: PauseMenu = room.get_node("Hud/PauseMenu") as PauseMenu
 	var hint: Control = room.get_node("Hud/ControlsHint") as Control
 	var player: Player = get_tree().get_first_node_in_group(Player.GROUP) as Player
-	var walker: SoldierWalker = room.get_node("SoldierWalker1") as SoldierWalker
+	var drone := room.get_node("NorthDrone1") as PatrolDrone
 	_check(not menu.visible and not get_tree().paused, "pausa: começa fechada")
 
 	await _press(&"pause")
@@ -82,9 +89,9 @@ func _test_pause() -> void:
 	var restart_button: Button = menu.get_node("Center/Panel/Content/Menu/Restart") as Button
 	var title_button: Button = menu.get_node("Center/Panel/Content/Menu/Title") as Button
 	_check(continue_button.has_focus(), "pausa: CONTINUAR começa em foco")
-	var frozen_x: float = walker.global_position.x
+	var frozen_x: float = drone.global_position.x
 	await _physics_frames(20)
-	_check(is_equal_approx(walker.global_position.x, frozen_x), "pausa: o soldado para")
+	_check(is_equal_approx(drone.global_position.x, frozen_x), "pausa: o drone para")
 
 	await _press(&"move_down")
 	_check(restart_button.has_focus(), "pausa: baixo vai para RECOMEÇAR")
@@ -97,7 +104,7 @@ func _test_pause() -> void:
 	await _physics_frames(10)
 	_check(not get_tree().paused, "pausa: o jogo volta")
 	await _physics_frames(10)
-	_check(not is_equal_approx(walker.global_position.x, frozen_x), "pausa: o soldado volta a andar")
+	_check(not is_equal_approx(drone.global_position.x, frozen_x), "pausa: o drone retoma a patrulha")
 
 	# Continuar com o botão de pulo: fecha sem o herói pular.
 	await _press(&"pause")

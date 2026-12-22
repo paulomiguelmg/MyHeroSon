@@ -4,19 +4,24 @@ const ALERT_RANGE := 140.
 const RETURN_TIME := .32
 const REAR_JET := Color(.29,.84,1.,.72)
 @export var sector: Vector2
-var _post := 0.
+var _post: Vector2
 var _returning := false
 
 
 func _ready() -> void:
 	super()
-	_post = position.x
+	_post = position
 
 
 func _walk() -> void:
 	if _knockback.is_active() or not is_on_floor():
 		return
 	velocity.x = 0.
+	# Se o empurrão o tirou de uma viga, ele defende o piso onde pousou.
+	# O salto de retorno não alcança a plataforma de origem.
+	if position.y > _post.y + attack_height_tolerance:
+		_post = position
+		sector = Vector2(position.x - attack_range, position.x + attack_range)
 	var hero := get_tree().get_first_node_in_group(Player.GROUP) as Player
 	if hero and not hero.get_health().is_dead():
 		var dx := hero.global_position.x-global_position.x
@@ -27,11 +32,11 @@ func _walk() -> void:
 		if on_deck and _cooldown <= 0. and hero.is_on_floor() and _hero_in_reach():
 			_start_windup()
 			return
-	if absf(_post-position.x) > 6.:
+	if absf(_post.x-position.x) > 6.:
 		# Volta ao posto em um salto curto. O impulso do sabre tem prioridade.
 		_returning = true
 		velocity.y = -gravity*RETURN_TIME*.5
-		velocity.x = (_post-position.x)/RETURN_TIME
+		velocity.x = (_post.x-position.x)/RETURN_TIME
 		_sprite.play(&"brace")
 		_sprite.offset = Vector2(-54,-98)
 

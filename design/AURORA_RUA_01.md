@@ -2,13 +2,17 @@
 
 **Campanha 2D · Rua 01.** A primeira visita é possível com a Forma Base. A Via Norte já inclui as patrulhas aéreas e as quedas fatais das etapas 4 e 5. A cratera da etapa 3 fica antes da rampa. O trânsito continua em planejamento. Veja os [percursos de teste](../my-hero-son/tests/aurora/README.md#rua-em-chamas).
 
-## Defesa da Via Norte
+## Defesa da Rua 01
 
 ![Encontros com o falcão e o vigia em câmera lenta](aurora-via-norte.webp)
 
 [Comparar a patrulha anterior com os novos inimigos no Godot](aurora-via-norte.jpg)
 
-A ponte tem três baterias, quatro vigias e três falcões. Os dois faróis ficam fora dos setores de tiro. As variantes estão em `entities/enemies/via_norte/`. As unidades da rua após a ponte e das outras fases preservam os comportamentos de origem.
+[Comparar a entrada, as vigas e a saída com a revisão `e42653d`](aurora-rua-inimigos.jpg) · [Ver o soco na entrada e o salto sobre a rajada na saída em câmera lenta](aurora-rua-inimigos.webp)
+
+Os 17 inimigos da Rua 01 usam as variantes de `entities/enemies/via_norte/`. A primeira rua apresenta um vigia antes da cratera. A ponte reúne quatro vigias, três baterias e três falcões. Após a descida, outros quatro vigias e duas baterias cobrem o asfalto e as vigas. Os três faróis e o retorno da Cidade 02 ficam fora dos setores de tiro. As outras salas conservam os inimigos de origem.
+
+Nas vigas de 64 px o vigia firma os pés e golpeia sem avançar. Na de 80 px ele dá um passo de até 8 px. O teste de sala reserva espaço para a largura das botas, a inclinação e o avanço nos dois sentidos. Um vigia empurrado para a rua assume um posto no piso de baixo.
 
 | Ameaça | Aviso | Resposta |
 | --- | --- | --- |
@@ -82,7 +86,7 @@ No salto com dash aéreo iniciado a 32 px da borda, Miguel pousou cerca de 64 px
 
 | Faixa horizontal em px | Experiência do jogador |
 | --- | --- |
-| 0–992 | Entrada em x 72, obstáculos com fogo e cratera com carros em chamas. |
+| 0–992 | Entrada em x 72, tambor em chamas, vigia em x 532 e cratera com carros em chamas. |
 | 992–1504 | Rampa de acesso, com subida de 160 px. |
 | 1504–2192 | Farol `north_1` em x 1600, três lajes, um falcão e uma bateria de tiro único. |
 | 2192–2768 | Vão de 176 px, dash e impulso na parede para chegar aos dois vigias e à bateria dupla. |
@@ -90,7 +94,7 @@ No salto com dash aéreo iniciado a 32 px da borda, Miguel pousou cerca de 64 px
 | 3544–4000 | Segundo vão de 192 px e dois vigias. |
 | 4000–4656 | Seis lajes seguidas e falcão na saída. |
 | 4656–5392 | Rampa de descida. |
-| 5392–7296 | Barricada de x 5488, farol `middle` em x 5584, rua ou vigas. Entrada em x 7232 e porta da Cidade 02 em x 7272. |
+| 5392–7296 | Barricada de x 5488, farol `middle` em x 5584, rua ou vigas. Baterias em x 6304 e 6976. Entrada em x 7232 e porta da Cidade 02 em x 7272. |
 
 ## Dependências e validação
 

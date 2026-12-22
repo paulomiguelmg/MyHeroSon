@@ -2,7 +2,6 @@
 
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="2_player"]
 [ext_resource type="Script" path="res://levels/aurora/rua.gd" id="3_room"]
-[ext_resource type="PackedScene" path="res://entities/enemies/soldier_walker/soldier_walker.tscn" id="4_walker"]
 [ext_resource type="PackedScene" path="res://entities/enemies/via_norte/falcao.tscn" id="5_drone"]
 [ext_resource type="PackedScene" path="res://entities/enemies/via_norte/vigia.tscn" id="6_guard"]
 [ext_resource type="PackedScene" path="res://entities/enemies/via_norte/bateria.tscn" id="7_battery"]
@@ -10,7 +9,6 @@
 [ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_far.png" id="6_bg_far"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/city_ruins_mid.png" id="7_bg_mid"]
 [ext_resource type="TileSet" path="res://assets/tilesets/city_tileset.tres" id="8_tileset"]
-[ext_resource type="PackedScene" path="res://entities/enemies/turret/turret.tscn" id="9_turret"]
 [ext_resource type="PackedScene" path="res://levels/props/street_lamp.tscn" id="10_lamp"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/rubble.png" id="11_rubble"]
 [ext_resource type="PackedScene" path="res://levels/props/scene_door.tscn" id="12_door"]
@@ -430,30 +428,40 @@ sight_range = 98.0
 max_dive_depth = 132.0
 start_direction = -1
 
-[node name="SoldierWalker1" parent="." instance=ExtResource("4_walker")]
+[node name="SoldierWalker1" parent="." instance=ExtResource("6_guard")]
+sector = Vector2(424, 600)
 position = Vector2(532, 352)
 start_direction = -1
 
-[node name="SoldierWalker3" parent="." instance=ExtResource("4_walker")]
+[node name="SoldierWalker3" parent="." instance=ExtResource("6_guard")]
+sector = Vector2(5840, 5920)
 position = Vector2(5880, 176)
+lunge_speed = 38.0
 start_direction = -1
 
-[node name="SoldierWalker4" parent="." instance=ExtResource("4_walker")]
-position = Vector2(6432, 352)
+[node name="SoldierWalker4" parent="." instance=ExtResource("6_guard")]
+sector = Vector2(6354, 6556)
+position = Vector2(6412, 352)
 start_direction = -1
 
-[node name="SoldierWalker5" parent="." instance=ExtResource("4_walker")]
+[node name="SoldierWalker5" parent="." instance=ExtResource("6_guard")]
+sector = Vector2(6128, 6192)
 position = Vector2(6160, 256)
+lunge_speed = 0.0
 start_direction = -1
 
-[node name="SoldierWalker6" parent="." instance=ExtResource("4_walker")]
-position = Vector2(7080, 272)
+[node name="SoldierWalker6" parent="." instance=ExtResource("6_guard")]
+sector = Vector2(7040, 7104)
+position = Vector2(7072, 272)
+lunge_speed = 0.0
 start_direction = -1
 
-[node name="Turret2" parent="." instance=ExtResource("9_turret")]
+[node name="Turret2" parent="." instance=ExtResource("7_battery")]
+sector = Vector2(6032, 6544)
 position = Vector2(6304, 208)
 
-[node name="Turret3" parent="." instance=ExtResource("9_turret")]
+[node name="Turret3" parent="." instance=ExtResource("7_battery")]
+sector = Vector2(6816, 7144)
 position = Vector2(6976, 352)
 sight_range = 192.0
 

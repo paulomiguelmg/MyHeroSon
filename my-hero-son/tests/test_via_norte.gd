@@ -1,5 +1,5 @@
 extends Node
-## Exercita a composição real e depois isola cada ataque no próprio viaduto.
+## Exercita a guarnição real da Rua 01 e depois isola cada ataque.
 const STREET := preload("res://levels/rooms/room_city_01.tscn")
 var room: Room
 var hero: Player
@@ -19,6 +19,7 @@ func _ready() -> void:
 		_place(post.position)
 		await _frames(130)
 		_check(_full() and shots.is_empty(), "farol %d seguro em espera" % i)
+	await _street()
 	for enemy in room.get_children():
 		if enemy is Turret or enemy is SoldierWalker or enemy is PatrolDrone:
 			if enemy.name not in [&"NorthGuard3", &"NorthDrone1", &"NorthBattery3"]:
@@ -36,6 +37,31 @@ func _ready() -> void:
 		DirAccess.remove_absolute(GameState.save_path)
 	print("RESULTADO: ", "TUDO PASSOU" if failures == 0 else "FALHOU")
 	get_tree().quit(int(failures > 0))
+
+
+func _street() -> void:
+	for entry in [&"Checkpoint", &"EntryFromCity02"]:
+		var marker := room.get_node(NodePath(entry)) as Node2D
+		_place(marker.position)
+		await _frames(100)
+		_check(_full() and shots.is_empty(), "retorno seguro em %s" % entry)
+	var guard := room.get_node("SoldierWalker1") as SoldierWalker
+	_place(Vector2(466,352))
+	await _frames(10)
+	_check(guard.get_phase() == SoldierWalker.Phase.WINDUP, "vigia avisa antes da cratera")
+	_place(Vector2(6150,256))
+	await _frames(52)
+	_check(shots.size() == 2, "bateria das vigas dispara uma rajada dupla")
+	shots.clear()
+	_place(Vector2(3220,96))
+	var high := room.get_node("SoldierWalker6") as SoldierWalker
+	high.apply_knockback(Vector2(310,-40))
+	await _frames(80)
+	var landed := high.position
+	await _frames(40)
+	_check(high.is_on_floor() and absf(landed.y-352.) < 1. and
+			high.position.distance_to(landed) < 1., "vigia derrubado assume um posto no chão")
+	hero.get_health().set_current(hero.get_health().max_health)
 
 
 func _battery() -> void:

@@ -8,6 +8,8 @@ extends Node
 
 const ROOM_SCENE: PackedScene = preload("res://levels/rooms/room_city_01.tscn")
 const WORLD_LAYER: int = 1
+## Espaço de cada lado até a sola mais afastada na preparação do soco.
+const BRACE_HALF_WIDTH := 26.0
 ## Quadros de física para tudo assentar no chão.
 const SETTLE_FRAMES: int = 30
 
@@ -34,25 +36,36 @@ func _run() -> void:
 	_check(player.is_on_floor(), "o herói nasce em pé no chão (y %.0f)" % player.global_position.y)
 
 	var soldiers: int = 0
-	var turrets: int = 0
+	var street_batteries := 0
 	var batteries := 0
 	var guards := 0
 	var drones := 0
 	for child: Node in room.get_children():
 		if child is SoldierWalker:
+			_check(child.scene_file_path == "res://entities/enemies/via_norte/vigia.tscn" and
+					child.sector.x < child.position.x and child.position.x < child.sector.y,
+					"%s é um vigia dentro do seu setor" % child.name)
 			var x: float = child.position.x
 			if x >= 992 and x <= 5392:
 				guards += 1
 				_check((2368 < x and x < 2768) or (3736 < x and x < 4000), "soldado em vão estável")
 			else:
-				_check(absf(x - 5584.) > 80., "patrulha fora do farol")
+				_check(absf(x - 5584.) > 80., "vigia fora do farol")
+				if child.position.y < 350:
+					var step := ceilf(child.lunge_time * child.lunge_speed)
+					var reach := BRACE_HALF_WIDTH + SoldierWalker.LUNGE_LEAN + step
+					_check(x-reach >= child.sector.x and x+reach <= child.sector.y,
+							"%s mantém as botas na viga durante o soco nos dois sentidos" % child.name)
 			soldiers += 1
 			var walker: SoldierWalker = child as SoldierWalker
 			_check(walker.is_on_floor(), "%s em pé no chão" % walker.name)
 		elif child is PatrolDrone:
 			drones += 1
-			_check(child.warn_time >= .45, "drone avisa antes de mergulhar")
+			_check(child.scene_file_path == "res://entities/enemies/via_norte/falcao.tscn" and
+					child.warn_time >= .45, "falcão avisa antes de mergulhar")
 		elif child is Turret:
+			_check(child.scene_file_path == "res://entities/enemies/via_norte/bateria.tscn" and
+					child.warn_time >= .45, "%s usa a bateria com aviso" % child.name)
 			if child.name.begins_with("NorthBattery"):
 				batteries += 1
 				var support := false
@@ -64,11 +77,14 @@ func _run() -> void:
 				_check(support and child.warn_time >= .45, "%s sobre pista firme e com aviso" % child.name)
 				continue
 			_check(child.position.x - child.sight_range > 5392, "torre da rua não alcança o elevado")
-			turrets += 1
+			_check(child.sector.x > 5584 and child.sector.x < child.position.x and
+					child.sector.y > child.position.x and child.sector.y < 7232,
+					"setor de tiro fora do farol e da entrada da Cidade 02")
+			street_batteries += 1
 			var below: Vector2i = ground.local_to_map(ground.to_local(child.global_position + Vector2(0, 8)))
 			_check(ground.get_cell_source_id(below) != -1, "%s apoiada num tile" % child.name)
 	_check(guards == 4 and drones == 3 and batteries == 3, "quatro vigias, três falcões e três baterias no elevado")
-	_check(soldiers >= 4 and turrets >= 2, "a fase tem soldados (%d) e torres (%d)" % [soldiers, turrets])
+	_check(soldiers - guards == 5 and street_batteries == 2, "cinco vigias e duas baterias fora do elevado")
 
 	# Conferir o mundo físico. A via precisa de rampas e duas rupturas de verdade.
 	var space := room.get_world_2d().direct_space_state
