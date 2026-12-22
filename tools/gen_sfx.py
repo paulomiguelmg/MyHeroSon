@@ -912,6 +912,20 @@ def r_boss_roar(rng):
     return reverb(out, 0.2, size=1.3, tail=0.5)
 
 
+def aurora_horn(rng):
+    # Duas cornetas eletromecânicas. Primeiro toque curto, segundo sustentado.
+    def honk(d):
+        t = time_axis(d)
+        detune = 1 - .047*np.exp(-t/.018) - .018*np.exp((t-d)/.024)
+        sound = .12 * bandpass(noise(d, rng), 1600)
+        for hz in (403, 508):
+            phase = 2*np.pi*hz*np.cumsum(detune)/SR
+            sound += np.sin(phase) + .65*np.sin(2*phase) + .3*np.sin(3*phase)
+        return np.tanh(sound*.68)*adsr(d, .012, .025, .87, .038)
+    pair = np.concatenate([honk(.145), np.zeros(n_of(.075)), honk(.32)])
+    return echo(pair, delay=.089, feedback=.26, mix=.19, repeats=2)
+
+
 def r_checkpoint(rng):
     # Farol do pai acendendo: um acorde quente que abre devagar (Lá maior
     # com 9ª, notas entrando de baixo para cima), vibrato suave e um sino.
@@ -1069,11 +1083,13 @@ AURORA = {
     'aurora_hum': (aurora_hum, 77, dict(volume_db=-17., max_voices=1, loop=True, pitch_jitter=0.)),
     'aurora_hit': (aurora_hit, 74, dict(volume_db=-6., max_voices=3)),
     'aurora_jet': (aurora_jet, 78, dict(volume_db=-5., max_voices=2, pitch_jitter=.02)),
+    'aurora_horn': (aurora_horn, 79, dict(volume_db=-7., max_voices=1, pitch_jitter=.02)),
 }
 RECIPES.update(AURORA)
 
 ## O que cada som é (vai para a lista da prévia).
 DESCRIPTIONS = {
+    'aurora_horn': 'buzina dupla da travessia da Rua 01',
     'aurora_jet': 'turbinas das botas do Miguel na Forma Base',
     'aurora_cut': 'sabre do Miguel: corte frontal',
     'aurora_rise': 'sabre do Miguel: retorno ascendente',

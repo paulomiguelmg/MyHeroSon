@@ -1,6 +1,22 @@
 # Aurora · Plano de desafio da primeira rua
 
-**Campanha 2D · Rua 01.** A primeira visita é possível com a Forma Base. A Via Norte já inclui as patrulhas aéreas e as quedas fatais das etapas 4 e 5. A cratera da etapa 3 fica antes da rampa. O trânsito continua em planejamento. Veja os [percursos de teste](../my-hero-son/tests/aurora/README.md#rua-em-chamas).
+**Campanha 2D · Rua 01.** A primeira visita é possível com a Forma Base. A Via Norte já inclui as patrulhas aéreas e as quedas fatais das etapas 4 e 5. A cratera da etapa 3 fica antes da rampa. A etapa 6 fecha a rua com duas travessias depois da última bateria. Veja os [percursos de teste](../my-hero-son/tests/aurora/README.md#rua-em-chamas).
+
+## Etapa 6 · Trânsito na saída
+
+![Godot 4.8 · salto sobre a viatura e refúgio na volta](aurora-transito.webp)
+
+**Gravação do Godot 4.8, sem som.** O primeiro trecho mostra o salto em corrida. O segundo mostra a volta da Cidade 02, com Miguel esperando o furgão passar. Para jogar direto, abra `res://tests/aurora/transito.tscn` e pressione F6.
+
+A rua ganhou 1.152 px após o último setor de tiro. Na ida, a viatura cruza a 288 px/s e o furgão a 360 px/s. Na volta, a ordem e o sentido se invertem. Cada veículo sai uma vez por visita. O aviso dura 60 quadros de física a 60 Hz. A buzina dupla, o desenho de carro junto às setas, os faróis e as faixas no asfalto indicam de onde vem o risco.
+
+A passarela fica 68 px acima da pista e recebe Miguel por baixo. Para seguir em corrida, deixe o painel passar e salte quando o carro vier na sua direção. O contato custa 2 PV por veículo. Ao atingir a barricada o carro para e perde o dano. Quem recua pode esperar a batida e voltar sem reativar o aviso.
+
+| Revisão | Observação no Godot | Decisão |
+| --- | --- | --- |
+| 1 | A sequência da revisão `e0919e2` perdeu 4 PV na ida. As setas sozinhas poderiam sugerir que Miguel deveria voltar. | Incluir o ícone do veículo e testar duas esquivas. |
+| 2 | O erro de indentação no painel impediu a carga do obstáculo. | Descartar a captura e corrigir antes de medir de novo. |
+| 3 | As duas rotas até a Cidade 02 e o retorno passaram sem dano. A passarela protegeu Miguel e o dash rente ao chão sofreu o impacto. | Manter os dois tempos de chegada e testar a leitura com jogadores. |
 
 ## Defesa da Rua 01
 
