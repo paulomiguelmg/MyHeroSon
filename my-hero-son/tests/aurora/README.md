@@ -156,6 +156,12 @@ O farol `climb` em (152, 1040) preserva o identificador dos saves antigos.
 | Máquinas e telhados | As lajes com guarda-corpo racham, levantam poeira e cedem. A última travessia acaba sob a mira da bateria. | Se perder o tempo de salto, desça até um apoio firme e tente de novo após a recomposição. Para voltar da 04, desça pela esquerda, depois pelo centro e novamente pela esquerda. |
 
 Execute `godot --headless --fixed-fps 60 --path my-hero-son res://tests/test_tiger_area.tscn`.
-O teste de geometria desliga os inimigos e as saídas, confere os pousos nas duas metades, um erro sem dash, a recuperação, as quatro quebras e o acesso à chaminé. Confira também em F6 com o vigia e a bateria ativos. As engrenagens e os ponteiros ficam no fundo, sem dano ou colisão.
+O teste de geometria desliga os inimigos e as saídas, confere os pousos nas duas metades, um erro sem dash, a recuperação, as quatro quebras e o acesso à chaminé. Com os inimigos ativos, o mesmo teste confere os sete avisos, o dano de cada mergulho e a segurança das três entradas e do farol. As engrenagens e os ponteiros ficam no fundo, sem dano ou colisão.
 
 Edite a geometria em `room_03()` de `tools/build_area_rooms.py`. Os quatro apoios temporários ficam em `levels/aurora/relogio/relogio.gd` e usam a mesma laje da Via Norte. Os tempos de aviso na ordem da subida são 0,84 s, 0,70 s, 0,72 s e 0,76 s.
+
+### Patrulhas aéreas da Torre
+
+Os sete Falcões da Via Norte guardam apoios firmes. O primeiro mantém a mira âmbar por 0,60 s. A janela diminui até 0,42 s no alto. O alvo fica fixo após a marcação. Só o mergulho tira vida (2 PV).
+
+Em F6, corra pela viga antes do farol e observe a mira à esquerda. Manter o ritmo pode derrubar Miguel no andar anterior. Tente frear ao pousar, espere o mergulho passar e retome o salto. No patamar das máquinas, experimente interromper o quinto mergulho com a katana. Confira também o regresso da Sala 04 à 02. Os limites de patrulha e de mira ficam em `room_03()` no gerador de salas.

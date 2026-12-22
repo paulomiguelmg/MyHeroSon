@@ -265,6 +265,7 @@ EXT = [
     ('Script', 'res://levels/aurora/chegada.gd', 'landing'),
     ('PackedScene', 'res://levels/aurora/relogio/relogio.tscn', 'clock'),
     ('PackedScene', 'res://levels/aurora/avenida/avenida.tscn', 'avenue'),
+    ('PackedScene', 'res://entities/enemies/via_norte/falcao.tscn', 'falcon'),
     ('PackedScene', 'res://entities/enemies/via_norte/bateria.tscn', 'battery'),
     ('PackedScene', 'res://entities/enemies/via_norte/vigia.tscn', 'guard'),
     ('PackedScene', 'res://entities/player/player.tscn', 'player'),
@@ -511,6 +512,23 @@ def room_03() -> RoomDef:
           'position = Vector2(360, 2160)\nsector = Vector2(235, 454)')
     r.add('[node name="Turret1" parent="." instance=ExtResource("battery")]\n'
           'position = Vector2(464, 160)\nsector = Vector2(174, 506)\nrounds = 1')
+    # Cada Falcão vigia um apoio firme. A faixa limita também a previsão
+    # horizontal do mergulho, mantendo livres o farol e os dois poços.
+    # Centro, altura, raio da patrulha, limites da mira, aviso (s).
+    patrols = [
+        (172, 1998, 35, 116, 219, 0.60),  # primeiro salto, sobre a rua
+        (369, 1441, 34, 314, 421, 0.51),  # saída do primeiro poço
+        (116, 1311, 30,  68, 165, 0.48),  # inversão diante do relógio
+        (302, 1012, 36, 250, 365, 0.48),  # antes do farol
+        (248,  737, 51, 169, 318, 0.44),  # casa das máquinas
+        (379,  552, 29, 330, 425, 0.43),  # dash para a esquerda
+        (322,  319, 32, 276, 377, 0.42),  # última arrancada para a direita
+    ]
+    for i, (x, y, radius, left, right, warning) in enumerate(patrols, 1):
+        r.add(f'[node name="Falcao{i}" parent="." instance=ExtResource("falcon")]\n'
+              f'position = Vector2({x}, {y})\nsector = Vector2({left}, {right})\n'
+              f'patrol_distance = {radius}.0\nmax_dive_depth = 110.0\n'
+              f'warn_time = {warning}\nstart_direction = {1 if i % 2 else -1}')
     return r
 
 

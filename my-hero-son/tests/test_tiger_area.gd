@@ -80,6 +80,7 @@ func _run() -> void:
 	await _test_checkpoints()
 	await _test_secret_climb()
 	await _test_capsule()
+	await _test_falcons()
 	await _test_clock_falls()
 	await _test_routes()
 
@@ -270,6 +271,39 @@ func _test_capsule() -> void:
 # ---------------------------------------------------------------------------
 # Rotas (robô com a Forma base)
 # ---------------------------------------------------------------------------
+## Os voadores atacam sobre sete apoios firmes. Verifica a mira com todos
+## ativos e o dano real do mergulho contra um jogador que não reage.
+func _test_falcons() -> void:
+	await _open(ROOM_03, false)
+	_player.hit_stop_enabled = false
+	var health := _player.get_health()
+	var drones: Array[PatrolDrone] = []
+	for child in _room.get_children():
+		if child is PatrolDrone:
+			drones.append(child)
+	var floors := [2096, 1536, 1408, 1104, 832, 640, 400]
+	_check(drones.size() == floors.size(), "03: sete patrulhas aéreas")
+	for spot in ["EntryFromCity02", "EntryFromSecret", "EntryFromCity04", "Checkpoint"]:
+		await _place((_room.get_node(spot) as Node2D).position)
+		await _physics_frames(80)
+		var clear := true
+		for drone in drones:
+			clear = clear and drone.get_mode() == PatrolDrone.Mode.PATROL
+		_check(clear and health.current_health == health.max_health, "03: zona segura em " + spot)
+	for i in mini(drones.size(), floors.size()):
+		var drone := _room.get_node("Falcao%d" % (i+1)) as PatrolDrone
+		await _place(Vector2(drone.get_home().x, floors[i]))
+		await _physics_frames(16)
+		_check(drone.get_mode() == PatrolDrone.Mode.WARN and health.current_health == health.max_health,
+				"03: %s avisa antes do ataque" % drone.name)
+		await _physics_frames(48)
+		_check(health.current_health == health.max_health - 2,
+				"03: %s acerta o alvo parado" % drone.name)
+		health.heal(2)
+		await _physics_frames(35)
+	await _close()
+
+
 func _test_clock_falls() -> void:
 	await _open(ROOM_03, true)
 	# Pulo cheio, sem impulso, da ponta da viga diante do relógio.
@@ -457,7 +491,7 @@ func _open(path: String, quiet: bool) -> void:
 	_player = _room.player
 	if quiet:
 		for child: Node in _room.get_children():
-			if child is SoldierWalker or child is Turret:
+			if child is SoldierWalker or child is Turret or child is PatrolDrone:
 				child.queue_free()
 			elif child is SceneDoor:
 				(child as SceneDoor).active = false

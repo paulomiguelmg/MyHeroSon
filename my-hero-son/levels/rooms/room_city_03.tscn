@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://levels/room.gd" id="room"]
 [ext_resource type="PackedScene" path="res://levels/aurora/relogio/relogio.tscn" id="clock"]
+[ext_resource type="PackedScene" path="res://entities/enemies/via_norte/falcao.tscn" id="falcon"]
 [ext_resource type="PackedScene" path="res://entities/enemies/via_norte/bateria.tscn" id="battery"]
 [ext_resource type="PackedScene" path="res://entities/enemies/via_norte/vigia.tscn" id="guard"]
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="player"]
@@ -110,5 +111,61 @@ sector = Vector2(235, 454)
 position = Vector2(464, 160)
 sector = Vector2(174, 506)
 rounds = 1
+
+[node name="Falcao1" parent="." instance=ExtResource("falcon")]
+position = Vector2(172, 1998)
+sector = Vector2(116, 219)
+patrol_distance = 35.0
+max_dive_depth = 110.0
+warn_time = 0.6
+start_direction = 1
+
+[node name="Falcao2" parent="." instance=ExtResource("falcon")]
+position = Vector2(369, 1441)
+sector = Vector2(314, 421)
+patrol_distance = 34.0
+max_dive_depth = 110.0
+warn_time = 0.51
+start_direction = -1
+
+[node name="Falcao3" parent="." instance=ExtResource("falcon")]
+position = Vector2(116, 1311)
+sector = Vector2(68, 165)
+patrol_distance = 30.0
+max_dive_depth = 110.0
+warn_time = 0.48
+start_direction = 1
+
+[node name="Falcao4" parent="." instance=ExtResource("falcon")]
+position = Vector2(302, 1012)
+sector = Vector2(250, 365)
+patrol_distance = 36.0
+max_dive_depth = 110.0
+warn_time = 0.48
+start_direction = -1
+
+[node name="Falcao5" parent="." instance=ExtResource("falcon")]
+position = Vector2(248, 737)
+sector = Vector2(169, 318)
+patrol_distance = 51.0
+max_dive_depth = 110.0
+warn_time = 0.44
+start_direction = 1
+
+[node name="Falcao6" parent="." instance=ExtResource("falcon")]
+position = Vector2(379, 552)
+sector = Vector2(330, 425)
+patrol_distance = 29.0
+max_dive_depth = 110.0
+warn_time = 0.43
+start_direction = -1
+
+[node name="Falcao7" parent="." instance=ExtResource("falcon")]
+position = Vector2(322, 319)
+sector = Vector2(276, 377)
+patrol_distance = 32.0
+max_dive_depth = 110.0
+warn_time = 0.42
+start_direction = 1
 
 [node name="Hud" parent="." instance=ExtResource("hud")]
