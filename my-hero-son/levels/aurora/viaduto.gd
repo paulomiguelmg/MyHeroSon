@@ -5,6 +5,7 @@ const ACCESS := Vector2(992, STREET)
 const EXIT := Vector2(5392, STREET)
 const ABYSS := 640
 const FALL_LIMIT := 436
+const ROAD := preload("pista.gd")
 const SLAB := preload("laje.gd")
 # Início, fim e altura das pistas que permanecem de pé.
 const SPANS := [Vector3i(1504, 1760, 192), Vector3i(1936, 2208, 192),
@@ -97,11 +98,13 @@ func _draw() -> void:
 	_deck(last, EXIT, false, false)
 	for i in SPANS.size():
 		var span: Vector3i = SPANS[i]
+		var left_gap := i > 0 and not has_slabs(i-1)
+		var right_gap := i < SPANS.size()-1 and not has_slabs(i)
 		if i > 0:
-			_abutment(span.x, span.z, 1)
+			_abutment(span.x, span.z, 1, left_gap)
 		if i < SPANS.size()-1:
-			_abutment(span.y, span.z, -1)
-		_deck(Vector2(span.x, span.z), Vector2(span.y, span.z), i > 0, i < SPANS.size()-1)
+			_abutment(span.y, span.z, -1, right_gap)
+		_deck(Vector2(span.x, span.z), Vector2(span.y, span.z), left_gap, right_gap)
 	for mast in MASTS:
 		_lamp(mast)
 	_sign(Vector2(1440,212), "CENTRO", "VIA NORTE")
@@ -143,32 +146,7 @@ func _deck(a: Vector2, b: Vector2, broken_left: bool, broken_right: bool) -> voi
 	var length := int(b.x-a.x)
 	# Cisalhamento mantém os montantes verticais e a superfície na colisão.
 	draw_set_transform_matrix(Transform2D(Vector2(1., (b.y-a.y)/length), Vector2.DOWN, a))
-	var inset := 20 if broken_left else 0
-	var end := length - (20 if broken_right else 0)
-	for x in range(inset, end, 24):
-		draw_rect(Rect2(x,-19,4,19), Color("0c142a"))
-		draw_rect(Rect2(x,-18,1,14), Color("7f96a6"))
-	for y in [-20,-12]:
-		draw_rect(Rect2(inset,y,end-inset,5),Color("0c142b"))
-		draw_rect(Rect2(inset,y,end-inset,1),Color("8498ad"))
-		draw_rect(Rect2(inset,y+1,end-inset,2),Color("404d67"))
-	for x in range(inset+6, end-4, 48):
-		draw_rect(Rect2(x,-19,5,2),Color("ffb351"))
-	# Duas vigas longitudinais e juntas de dilatação.
-	draw_rect(Rect2(0,0,length,27),Color("080f22"))
-	draw_rect(Rect2(0,1,length,2),Color("c3eeff"))
-	draw_rect(Rect2(0,4,length,3),Color("495d7d"))
-	draw_rect(Rect2(0,8,length,5),Color("2b374f"))
-	draw_rect(Rect2(0,14,length,1),Color("657c99"))
-	draw_rect(Rect2(0,16,length,6),Color("151e34"))
-	draw_rect(Rect2(0,23,length,2),Color("3a4963"))
-	for x in range(4,length-5,16):
-		draw_rect(Rect2(x,8,2,2),Color("131d32"))
-		draw_rect(Rect2(x,17,2,5),Color("3a4963"))
-		if x%64 == 4:
-			draw_rect(Rect2(x,4,2,21),Color("0c1429"))
-			draw_rect(Rect2(x+2,4,1,11),Color("68809b"))
-			draw_rect(Rect2(x+6,5,9,2),Color("ffb14b"))
+	ROAD.draw_section(self, int(a.x), length, 20 if broken_left else 0, 20 if broken_right else 0)
 	if broken_left:
 		_fracture(a, 1)
 	if broken_right:
@@ -194,7 +172,14 @@ func _fracture(edge: Vector2, side: int) -> void:
 	draw_rect(Rect2(22,-26,4,3),Color("ffde8d"))
 
 
-func _abutment(x: int, y: int, direction: int) -> void:
+func has_slabs(span_index: int) -> bool:
+	for section: Vector3i in BREAKS:
+		if section.x == span_index:
+			return true
+	return false
+
+
+func _abutment(x: int, y: int, direction: int, open_gap: bool) -> void:
 	draw_set_transform(Vector2(x,y),0.,Vector2(direction,1))
 	var height := ABYSS-y
 	draw_rect(Rect2(0,20,29,height-20),Color("0c1427"))
@@ -203,8 +188,9 @@ func _abutment(x: int, y: int, direction: int) -> void:
 	draw_rect(Rect2(8,28,9,height-28),Color("19243a"))
 	for dy in range(32,height,32):
 		draw_rect(Rect2(2,dy,20,2),Color("121c2e"))
-	for dy in [44,57,70]:
-		draw_polyline(PackedVector2Array([Vector2(4,dy+5),Vector2(12,dy),Vector2(20,dy+5)]),
+	if open_gap:
+		for dy in [44,57,70]:
+			draw_polyline(PackedVector2Array([Vector2(4,dy+5),Vector2(12,dy),Vector2(20,dy+5)]),
 				Color("57ddff"),3.)
 	draw_set_transform(Vector2.ZERO)
 

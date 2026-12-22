@@ -38,6 +38,18 @@ Registre a escala do marco em larguras da tela e mostre a aproximação, a trave
 
 Ao revisar uma travessia suspensa, observe também o terço inferior da tela. Confira na subida, em altura máxima e durante a queda se as vigas continuam além da câmera e se tiles, reflexos, chuva ou linhas de fundo sugerem um piso inexistente. Lance raios de colisão nos vãos. Para pisos que cedem, compare o tempo de aviso com o tempo de travessia por peça. Teste correr, hesitar, cair, empurrar um inimigo para fora, voltar após a recomposição e reaparecer no último ponto de controle. Mostre a gravação até que o jogador recupere o controle.
 
+### Leitura do cenário
+
+Defina o que o jogador precisa saber a cada momento. Um vão aberto exige que ele veja a borda e o pouso antes do salto. Um piso gasto pode surpreender ao ceder, desde que o contato revele o perigo a tempo de reagir.
+
+1. **Aproximação.** Compare com o piso vizinho na câmera do jogo, com áudio desligado. Verifique continuidade de silhueta, material, espessura, guarda-corpo, sombras, iluminação e ritmo das juntas. Procure indícios involuntários nas extremidades e nos pilares. Se for possível contar todas as peças frágeis de longe pelas cores, setas ou cortes repetidos, reveja o desenho.
+2. **Contato.** Pare sobre uma peça. Verifique se a fissura cresce a partir da marca inicial e se há uma reação visível fora da silhueta do personagem. Confira se fragmentos ou poeira aparecem antes de perder o apoio. Compare os quadros úteis com o tempo que a Forma disponível leva para atravessar a peça. Repita correndo e hesitando.
+3. **Ruptura.** Acompanhe o mesmo material do piso e da proteção lateral durante a queda. Procure partes flutuando, colisão invisível, quebra de uma peça sem contato e efeitos cobrindo a plataforma seguinte. Teste inimigos empurrados para o vazio e ataques durante a travessia.
+4. **Recuperação.** Atravesse nos dois sentidos, espere a recomposição e provoque uma queda fatal. Confirme o retorno seguro com controle e vida restaurados. Inclua esse momento no vídeo. Mostre a primeira leitura sem sobrepor explicações às pistas.
+5. **Progressão.** Apresente a mecânica em trecho curto e aumente a pressão gradualmente. Coloque patrulhas e pontos de retorno em apoios firmes. Confirme que há uma resposta possível ao ataque antes do próximo salto.
+
+Na Via Norte, a revisão `8c570e8` passava nos testes de percurso, mas as setas âmbar, a ausência de guarda-corpo e as balizas revelavam as lajes. O [roteiro da Rua 01](../../../../my-hero-son/tests/aurora/README.md#rua-em-chamas) combina comparação visual, tempo até a quebra, tentativa com pausa, morte e retorno.
+
 ### Medir vãos e paredes
 
 Na raiz do repositório, após importar a campanha, rode no PowerShell com o Godot 4.8 no PATH.

@@ -1,6 +1,7 @@
 extends StaticBody2D
 ## O apoio não oscila durante o aviso. Só os pedaços desenhados caem.
 enum Phase { INTACT, CRACKING, FALLING, ABSENT, REBUILDING }
+const ROAD := preload("pista.gd")
 const HERO_PLATFORM := 256
 const FALL_TIME := 0.85
 const RESET_DELAY := 3.5
@@ -70,44 +71,71 @@ func _start(next: Phase) -> void:
 func _draw() -> void:
 	if phase == Phase.ABSENT:
 		return
-	var half := _width * .5
+	var x := roundi(position.x - _width * .5)
+	var length := roundi(position.x + _width * .5) - x
+	var origin := Vector2(x-position.x, 0.)
+	draw_set_transform(origin)
 	if phase == Phase.REBUILDING:
 		var progress := minf(_time / BUILD_TIME, 1.)
-		draw_rect(Rect2(-half, 0, _width, DEPTH), Color(.35,.9,1.,.25), false, 1.)
-		draw_rect(Rect2(-half, 0, _width*progress, 3), Color("74dcff"))
+		draw_rect(Rect2(0, 0, length, DEPTH), Color(.35,.9,1.,.25), false, 1.)
+		draw_rect(Rect2(0, 0, length*progress, 3), Color("74dcff"))
 		return
-	var warning := phase == Phase.CRACKING
-	var falling := phase == Phase.FALLING
-	var blink := warning and sin(_time*35.) > 0.
-	var accent := Color("ff6238") if warning else Color("ffbd58")
-	if blink:
-		accent = Color("fff4bb")
-	# Dois cacos com centros de massa separados. A rachadura abre antes do giro.
+	# Uma fissura irregular por peça. A mesma fratura determina a separação.
+	var split := roundi(length * .5) + posmod(x*13,19) - 9
+	var growth := clampf(_time / _delay, 0., 1.) if phase == Phase.CRACKING else 0.
+	if phase == Phase.FALLING:
+		_fragments(origin, x, length, split)
+	else:
+		ROAD.draw_section(self, x, length)
+		_crack(split, growth)
+	if phase == Phase.CRACKING or phase == Phase.FALLING:
+		draw_set_transform(origin)
+		_dust(split, growth)
+
+
+func _crack(split: int, growth: float) -> void:
+	var start := Vector2(split, 0)
+	var skew := _tilt * (3. + posmod(split,4))
+	var crack := PackedVector2Array([start, start + Vector2(skew,5), start + Vector2(-2,10),
+			start + Vector2(skew,13), start + Vector2(-skew,20), start + Vector2(1,27)])
+	var count := 3 + mini(3, int(growth * 5.))
+	var rim := Color("77869d").lerp(Color("b4c4d6"),growth)
+	var dark := Color("070c19")
+	for i in range(1,count):
+		var offset := Vector2(1. + floorf(growth*2.),0)
+		draw_line(crack[i-1]+offset,crack[i]+offset,rim,1.)
+		draw_line(crack[i-1],crack[i],dark,1.+floorf(growth*3.))
+	var branch := crack[2] + Vector2(-8*_tilt,-4)
+	draw_line(crack[2],branch,dark,1.)
+	if growth > 0.:
+		draw_line(branch,branch+Vector2(-9*_tilt,7)*growth,dark,2.)
+		draw_line(crack[1],crack[1]+Vector2(14*_tilt,6)*growth,dark,2.)
+	if growth > .55:
+		draw_line(crack[4],crack[4]+Vector2(14*_tilt,4),dark,2.)
+		draw_line(start-Vector2(5,0),start+Vector2(5,0),dark,3.)
+
+
+func _fragments(origin: Vector2, x: int, length: int, split: int) -> void:
 	for side: int in [-1,1]:
-		var motion := Vector2.ZERO
-		var angle := 0.
-		if warning:
-			motion.y = roundf(sin(_time*54.) * side)
-			angle = side * _time * .09
-		elif falling:
-			motion = Vector2(side*29.*_time, (680.+side*_tilt*95.)*_time*_time)
-			angle = (side*2.8 + _tilt)*_time
-		var center := Vector2(side*half*.5, DEPTH*.5)
-		draw_set_transform(center+motion-center.rotated(angle),angle)
-		var edge := side*(half-1.)
-		var block := PackedVector2Array([Vector2(edge,0),Vector2(-3,0),Vector2(3,8),
-			Vector2(-2,13),Vector2(4,20),Vector2(1,DEPTH),Vector2(edge,DEPTH)])
-		draw_colored_polygon(block, Color("252e44"))
-		draw_polyline(block, Color("0a0e21"), 2.)
-		draw_line(Vector2(edge,2),Vector2(-3,2),accent,3.)
-		draw_line(Vector2(edge,6),Vector2(-2,6),Color("747486"),2.)
-		draw_line(Vector2(edge,21),Vector2(4,21),Color("4a5365"),3.)
-		draw_rect(Rect2(edge*.8-2, 13, 3, 3),Color("8f99aa"))
-		draw_polyline(PackedVector2Array([Vector2(edge*.55,10),Vector2(edge*.36,15),
-			Vector2(edge*.19,10)]),accent,2.)
-	if warning or falling:
-		draw_set_transform(Vector2.ZERO)
-		for i in 8:
-			var t := _time if falling else fposmod(_time + i*.061,.44)
-			var point := Vector2(sin(19.*i)*(half+42.*t), 23.+(350.+i*65.)*t*t)
-			draw_rect(Rect2(point,Vector2(2+i%3,3)),accent if i%3==0 else Color("556b89"))
+		var begin := 0 if side == -1 else split
+		var size := split if side == -1 else length - split
+		var motion := Vector2(side*(2.+29.*_time), (680.+side*_tilt*95.)*_time*_time)
+		var angle := (side*2.8 + _tilt)*_time
+		var center := Vector2(size*.5, DEPTH*.5)
+		draw_set_transform(origin + Vector2(begin,0) + center + motion - center.rotated(angle),angle)
+		ROAD.draw_section(self, x + begin, size)
+		var edge := Vector2(split-begin,0)
+		draw_colored_polygon(PackedVector2Array([edge,edge+Vector2(side*4,7),
+				edge+Vector2(side,13),edge+Vector2(side*4,21),edge+Vector2(0,27)]),Color("334057"))
+
+
+func _dust(split: int, growth: float) -> void:
+	for i in 12:
+		var falling := phase == Phase.FALLING
+		if not falling and i > 2 + growth * 9.:
+			break
+		var t := _time if falling else fposmod(_time + i*.061,.36)
+		var spread := 7. + 36.*t if falling else 3. + 12.*growth
+		var point := Vector2(split + sin(19.*i)*spread, 24.+(330.+i*52.)*t*t)
+		var size := 2 + i%3 if falling else 1 + i%2
+		draw_rect(Rect2(point.floor(),Vector2(size,size+1)),Color("a6b5c9") if i%3==0 else Color("4c6382"))

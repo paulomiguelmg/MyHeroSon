@@ -80,9 +80,25 @@ func _collapse() -> void:
 	var bridge = room.get_node("Viaduct")
 	var slab = bridge.get_node("Slab0_1")
 	_check(bridge.find_children("Slab*", "", false, false).size() == 14, "14 lajes no elevado")
-	await _stand(1848,190)
-	_check(hero.is_on_floor() and slab.phase == slab.Phase.CRACKING, "aviso com apoio firme")
-	for tick in 58: await get_tree().physics_frame
+	# Medir do contato até a perda da colisão. Não depender da cor do aviso.
+	for sample in [["Slab4_2", 33], ["Slab2_2", 38], ["Slab0_1", 44]]:
+		var piece = bridge.get_node(sample[0])
+		_check(piece.phase == piece.Phase.INTACT, "%s aguarda o contato" % piece.name)
+		hero.position = piece.position - Vector2(0,2)
+		hero.velocity = Vector2.ZERO
+		for tick in 12:
+			await get_tree().physics_frame
+			if piece.phase == piece.Phase.CRACKING:
+				break
+		var frames := 0
+		var supported := true
+		while piece.phase == piece.Phase.CRACKING and frames < 50:
+			supported = supported and hero.is_on_floor()
+			frames += 1
+			await get_tree().physics_frame
+		_check(supported and absi(frames - int(sample[1])) <= 1 and piece.phase == piece.Phase.FALLING,
+				"%s mantém apoio por %d quadros após a fissura" % [piece.name,frames])
+	for tick in 24: await get_tree().physics_frame
 	_check(not hero.is_on_floor() and hero.position.y > 240 and slab.phase == slab.Phase.FALLING,
 			"perde o apoio e cai entre os pilares")
 	await _stand(1600,190)

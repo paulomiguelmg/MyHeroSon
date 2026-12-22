@@ -34,6 +34,13 @@ Cada tela precisa de uma intenção de jogo. Ao criar ou revisar uma sala, descr
 
 Reveja o desenho se uma ação repetida anular todos os desafios previstos, se a rota exigir um poder ainda indisponível ou se a falha depender de uma ameaça invisível. Antes de publicar, valide a ida, o retorno previsto, um erro intencional e uma tentativa bem-sucedida no Godot. Separe as medições do teste com jogadores.
 
+### Integrar o desafio ao cenário
+
+- Preserve o que Paulo aprovou. Se o problema é o piso entregar a queda, mantenha a velocidade, os tempos de reação, os encontros e os pontos de retorno como referência. Mude primeiro a leitura visual e repita a mesma travessia.
+- Para uma ameaça que se revela ao toque, use um indício natural antes do contato e uma reação clara enquanto ainda dá para escapar. Reserve a sinalização explícita para decisões que precisam ser tomadas de longe, como um salto sobre um vão aberto.
+- Faça o [teste de leitura do cenário](references/playtest.md#leitura-do-cenário) antes de publicar. Compare a aproximação, a reação ao comando, a consequência e a recuperação. Documente na referência da sala os números e comandos específicos.
+- Quando uma revisão revelar algo que o teste deixou passar, registre a causa e uma verificação capaz de distinguir a versão anterior da nova. Reaproveite a mesma captura para a avaliação de arte e de jogabilidade sempre que possível.
+
 ## Bloqueios de animação
 
 - **Um combo precisa de golpes distintos.** Antes de polir a espada, descreva o que cada ataque faz com o corpo e como deixa Miguel preparado para o seguinte. Compare os golpes lado a lado em velocidade normal. Se os três parecerem o mesmo corte curto para a frente, interrompa o polimento e refaça a coreografia. Aplique o [teste de leitura do combo](references/movimento.md#identidade-dos-golpes).

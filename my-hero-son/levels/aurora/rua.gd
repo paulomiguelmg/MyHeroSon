@@ -107,11 +107,14 @@ func _build_route() -> void:
 			var bulb := mast + Vector2(side*28, -97)
 			_light($Viaduct, bulb, Color("50bfff"), 82.)
 			_light($Viaduct, bulb, Color("cbffff"), 19.)
-	for span: Vector3i in $Viaduct.SPANS:
-		if span.x != $Viaduct.SPANS[0].x:
-			_beacon(Vector2(span.x + 24, span.z - 23))
-		if span.y != $Viaduct.SPANS[-1].y:
-			_beacon(Vector2(span.y - 24, span.z - 23))
+	# Apenas os vãos já abertos têm balizas de salto.
+	for i in $Viaduct.SPANS.size()-1:
+		if $Viaduct.has_slabs(i):
+			continue
+		var left: Vector3i = $Viaduct.SPANS[i]
+		var right: Vector3i = $Viaduct.SPANS[i+1]
+		_beacon(Vector2(left.y - 24, left.z - 23))
+		_beacon(Vector2(right.x + 24, right.z - 23))
 	# Os cabos ficam atrás dos prédios mais próximos.
 	var lines := Node2D.new()
 	lines.z_index = -7
