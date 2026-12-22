@@ -2,31 +2,73 @@ extends Node2D
 ## Geometria em coordenadas da Rua 01. Arte e colisão usam as mesmas bordas.
 const STREET := 352
 const ACCESS := Vector2(992, STREET)
-const EXIT := Vector2(3344, STREET)
-const SPANS := [Vector3i(1504, 1760, 192), Vector3i(1936, 2208, 192), Vector3i(2352, 2608, 96)]
-const SERVICE := 304
+const EXIT := Vector2(5392, STREET)
+const ABYSS := 640
+const FALL_LIMIT := 436
+const SLAB := preload("laje.gd")
+# Início, fim e altura das pistas que permanecem de pé.
+const SPANS := [Vector3i(1504, 1760, 192), Vector3i(1936, 2208, 192),
+		Vector3i(2352, 2816, 96), Vector3i(3136, 3568, 96),
+		Vector3i(3712, 4048, 96), Vector3i(4432, 4656, 96)]
+# Índice da pista à esquerda, quantidade de lajes e aviso em centésimos de segundo.
+const BREAKS := [Vector3i(0,3,72), Vector3i(2,5,62), Vector3i(4,6,55)]
 const MASTS := [Vector2(1256,270), Vector2(1544,192), Vector2(2048,192),
-		Vector2(2560,96), Vector2(2776,154), Vector2(2984,227), Vector2(3192,299)]
+		Vector2(2456,96), Vector2(2712,96), Vector2(3312,96), Vector2(3512,96),
+		Vector2(3840,96), Vector2(3992,96), Vector2(4592,96),
+		Vector2(4824,154), Vector2(5032,227), Vector2(5240,299)]
+
+@onready var _hero: Player = $"../Player"
 
 
 func _ready() -> void:
+	# Uma estocada ou um empurrão pode lançar um guarda além da borda.
+	var fall_zone := Area2D.new()
+	fall_zone.collision_layer = 0
+	fall_zone.collision_mask = 4 # Corpos inimigos.
+	fall_zone.position = Vector2((ACCESS.x + EXIT.x) * .5, FALL_LIMIT)
+	var border := CollisionShape2D.new()
+	var bounds := RectangleShape2D.new()
+	bounds.size = Vector2(EXIT.x - ACCESS.x, 32.)
+	border.shape = bounds
+	fall_zone.add_child(border)
+	fall_zone.body_entered.connect(_on_fall)
+	add_child(fall_zone)
 	_slab(ACCESS, Vector2(SPANS[0].x, SPANS[0].z))
 	_slab(Vector2(SPANS[-1].y, SPANS[-1].z), EXIT)
-	for i in SPANS.size():
-		var span: Vector3i = SPANS[i]
+	for span: Vector3i in SPANS:
 		_slab(Vector2(span.x, span.z), Vector2(span.y, span.z))
-		if i > 0:
-			_slab(Vector2(SPANS[i-1].y, SERVICE), Vector2(span.x, SERVICE))
+	for section: Vector3i in BREAKS:
+		var left: Vector3i = SPANS[section.x]
+		var width: float = float(SPANS[section.x + 1].x - left.y) / section.y
+		for i in section.y:
+			var piece := SLAB.new()
+			piece.name = "Slab%d_%d" % [section.x, i]
+			piece.position = Vector2(left.y + (i + .5) * width, left.z)
+			piece.setup(_hero, width, section.z * .01, i)
+			add_child(piece)
+
+
+func _on_fall(body: Node2D) -> void:
+	if body is SoldierWalker:
+		body.queue_free()
+
+
+func _physics_process(_delta: float) -> void:
+	if not is_instance_valid(_hero):
+		return
+	if _hero.position.y <= FALL_LIMIT or _hero.position.x < ACCESS.x or _hero.position.x > EXIT.x:
+		return
+	var health := _hero.get_health()
+	if not health.is_dead():
+		health.take_damage(health.current_health, _hero.global_position)
 
 
 func _slab(a: Vector2, b: Vector2) -> void:
 	var body := StaticBody2D.new()
 	var shape := CollisionPolygon2D.new()
 	var vertices := PackedVector2Array([a, b])
-	if b.y < STREET:
-		vertices.append(Vector2(b.x, STREET))
-	if a.y < STREET:
-		vertices.append(Vector2(a.x, STREET))
+	vertices.append(Vector2(b.x, ABYSS))
+	vertices.append(Vector2(a.x, ABYSS))
 	shape.polygon = vertices
 	body.add_child(shape)
 	add_child(body)
@@ -34,9 +76,15 @@ func _slab(a: Vector2, b: Vector2) -> void:
 
 # Perfil lateral. Os pilares das fraturas coincidem com a face de salto.
 func _draw() -> void:
+	# A névoa cobre a base horizontal dos cenários de fundo, atrás dos pilares.
+	var mist := Color("101935")
+	var clear := Color(mist, 0.)
+	draw_polygon(PackedVector2Array([Vector2(ACCESS.x,260),Vector2(EXIT.x,260),
+			Vector2(EXIT.x,383),Vector2(ACCESS.x,383)]), PackedColorArray([clear,clear,mist,mist]))
+	draw_rect(Rect2(ACCESS.x,383,EXIT.x-ACCESS.x,ABYSS-383),mist)
 	var first := Vector2(SPANS[0].x, SPANS[0].z)
 	var last := Vector2(SPANS[-1].y, SPANS[-1].z)
-	for x in [1224, 1376, 1544, 2048, 2576, 2776, 2984, 3184]:
+	for x in [1120, 1336, 1584, 2080, 2496, 2672, 3264, 3440, 3880, 4576, 4824, 5032, 5232]:
 		var top := 192.0
 		if x < first.x:
 			top = remap(x, ACCESS.x, first.x, STREET, first.y)
@@ -50,7 +98,6 @@ func _draw() -> void:
 	for i in SPANS.size():
 		var span: Vector3i = SPANS[i]
 		if i > 0:
-			_service(SPANS[i-1].y, span.x)
 			_abutment(span.x, span.z, 1)
 		if i < SPANS.size()-1:
 			_abutment(span.y, span.z, -1)
@@ -58,12 +105,12 @@ func _draw() -> void:
 	for mast in MASTS:
 		_lamp(mast)
 	_sign(Vector2(1440,212), "CENTRO", "VIA NORTE")
-	_sign(Vector2(2840,177), "SAÍDA", "DISTRITO 02")
+	_sign(Vector2(4888,177), "SAÍDA", "DISTRITO 02")
 
 
 func _pier(x: int, top: int) -> void:
 	draw_set_transform(Vector2(x, top))
-	var height := STREET - top
+	var height := ABYSS - top
 	# Cabeceira de concreto em T, aparelhos de apoio e frisos verticais.
 	draw_rect(Rect2(-22, 23, 44, height-23), Color("090e21"))
 	draw_rect(Rect2(-18, 35, 34, height-35), Color("323d58"))
@@ -149,7 +196,7 @@ func _fracture(edge: Vector2, side: int) -> void:
 
 func _abutment(x: int, y: int, direction: int) -> void:
 	draw_set_transform(Vector2(x,y),0.,Vector2(direction,1))
-	var height := STREET-y
+	var height := ABYSS-y
 	draw_rect(Rect2(0,20,29,height-20),Color("0c1427"))
 	draw_rect(Rect2(2,28,19,height-28),Color("334463"))
 	draw_rect(Rect2(0,28,2,height-28),Color("90bad0"))
@@ -160,16 +207,6 @@ func _abutment(x: int, y: int, direction: int) -> void:
 		draw_polyline(PackedVector2Array([Vector2(4,dy+5),Vector2(12,dy),Vector2(20,dy+5)]),
 				Color("57ddff"),3.)
 	draw_set_transform(Vector2.ZERO)
-
-
-func _service(left: int, right: int) -> void:
-	var width := right-left
-	draw_rect(Rect2(left, SERVICE, width, 48), Color("0a152c"))
-	for x in range(left, right, 16):
-		draw_line(Vector2(x,SERVICE+4),Vector2(x+16,SERVICE+18),Color("44516d"),3.)
-		draw_line(Vector2(x+16,SERVICE+4),Vector2(x,SERVICE+18),Color("2f405e"),3.)
-	draw_rect(Rect2(left,SERVICE,width,3), Color("acbcd0"))
-	draw_rect(Rect2(left,SERVICE+18,width,2),Color("364560"))
 
 
 func _lamp(base: Vector2) -> void:

@@ -1,13 +1,13 @@
 extends SceneTree
 ## Percursos da primeira rua com inimigos e controles reais. Passo fixo de 60 Hz.
 const NEXT := "res://levels/rooms/room_city_02.tscn"
-const START := [194,306,545,608,720,845,1732,2180,3392]
+const START := [194,306,545,608,720,845,2180,3540,5440]
 const DASH_DELAY := 17
-const DASH_LAUNCHES := [1732, 2180, 2378, 1964]
-const STREET := [3613,3746,3970,4198]
-const BEAMS := [3468,3592,3724,3858,3992,4138]
-const EXIT := [4410,4488,4640,4756,4888]
-const RETURN := [4982,4896,4734,4600,4340,4062,3932,3838,3498,2378,1964,940,812,699,453,286]
+const DASH_LAUNCHES := [2180, 3540, 3740, 2378]
+const STREET := [5661,5794,6018,6246]
+const BEAMS := [5516,5640,5772,5906,6040,6186]
+const EXIT := [6458,6536,6688,6804,6936]
+const RETURN := [7030,6944,6782,6648,6388,6110,5980,5886,5546,3740,2378,940,812,699,453,286]
 
 func _initialize() -> void:
 	call_deferred("go")
@@ -35,17 +35,19 @@ func go() -> void:
 		hero.position = room.get_node("EntryFromCity02").position
 		hero.set_facing(-1)
 	var retry := args.has("--repetir") and not back
-	var missed := false
+	var paused := 0
 	var dash_tick := -3
 	var sliding := 0
 	var landed_middle := false
 	var crossed := false
 	var damage := 0
+	var broken := {}
+	var slabs: Array = room.get_node("Viaduct").find_children("Slab*", "", false, false)
 	var used_wall := false
 	var on_beams := false
 	var on_street := false
 	var success := false
-	for tick in 3100:
+	for tick in 4300:
 		# O mixer de áudio do modo sem janela acompanha o relógio real.
 		if DisplayServer.get_name() == "headless":
 			OS.delay_msec(8)
@@ -60,9 +62,12 @@ func go() -> void:
 			success = full and not back and next == NEXT and (on_beams if high else on_street)
 			break
 
+		for slab in slabs:
+			if slab.phase == slab.Phase.FALLING:
+				broken[slab.name] = true
 		var hp = hero.get_health()
 		damage = maxi(damage, hp.max_health - hp.current_health)
-		if hero.is_on_floor() and hero.position.x > 3788 and hero.position.x < 3920:
+		if hero.is_on_floor() and hero.position.x > 5836 and hero.position.x < 5968:
 			on_beams = on_beams or absf(hero.position.y-176.) < 1.
 			on_street = on_street or absf(hero.position.y-320.) < 1.
 		if back and hero.position.x < 90:
@@ -73,10 +78,15 @@ func go() -> void:
 			break
 		if machine.current_state.name == &"Fall":
 			Input.action_release("jump")
-		# Sem dash, Miguel cai sobre o fogo. O teste de recuperação volta pelo pilar.
-		if retry and not missed and hero.is_on_floor() and Rect2(1890, 300, 46, 8).has_point(hero.position):
-			missed = true
-			Input.action_press("jump")
+		# Parar no meio da primeira laje e saltar antes de perder o apoio.
+		if retry and hero.position.x >= 1790 and paused == 0:
+			Input.action_release(action)
+			paused = 1
+		elif paused > 0 and paused < 23:
+			paused += 1
+			if paused == 23:
+				Input.action_press(action)
+				Input.action_press("jump")
 		if machine.current_state.name == &"WallSlide" and hero.position.x > 1750 and hero.position.x < 2360:
 			sliding += 1
 			if sliding == 5:
@@ -98,19 +108,20 @@ func go() -> void:
 			Input.action_press(action)
 		if hero.is_on_floor() and not jumps.is_empty() and (hero.position.x-jumps[0])*direction >= 0:
 			var launch: int = jumps.pop_front()
-			if launch in DASH_LAUNCHES and not (retry and launch == 1732):
+			if launch in DASH_LAUNCHES:
 				dash_tick = tick + DASH_DELAY
 			Input.action_press("jump")
 		# Interromper os disparos antes da porta e deixar o áudio terminar.
-		var in_combat: bool = hero.position.x <= 800 or (hero.position.x >= 3498 and hero.position.x < 5060)
+		var in_combat: bool = hero.position.x <= 800 or (2260 < hero.position.x and hero.position.x < 4170) or (hero.position.x >= 5546 and hero.position.x < 7108)
 		if tick % 20 == 0 and tick > (48 if back else 95) and in_combat:
 			Input.action_press("shoot")
 		if tick % 20 == 4:
 			Input.action_release("shoot")
 	for key in [action,"jump","shoot","dash"]:
 		Input.action_release(key)
-	success = success and crossed and (back or used_wall) and (not retry or missed)
-	print("Viaduto ", crossed, " | repetição ", missed)
+	success = success and crossed and (back or used_wall) and (not retry or paused == 23)
+	success = success and broken.size() >= (12 if retry else 14)
+	print("Viaduto ", crossed, " | pausa ", paused, " | lajes ", broken.size())
 	print("Concluído ",success," | dano ",damage," | vigas ",on_beams," | rua ",on_street)
 	if current_scene:
 		current_scene.queue_free()
@@ -123,4 +134,4 @@ func go() -> void:
 	await process_frame
 	if FileAccess.file_exists(state.save_path):
 		DirAccess.remove_absolute(state.save_path)
-	quit(int(not (success and damage == int(retry) and jumps.is_empty())))
+	quit(int(not (success and damage == 0 and jumps.is_empty())))

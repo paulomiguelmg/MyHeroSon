@@ -36,6 +36,8 @@ Use uma linha por trecho jogável. Registre a visita inicial e os atalhos de ret
 
 Registre a escala do marco em larguras da tela e mostre a aproximação, a travessia e a saída sem legenda explicativa no cenário. Confira se a forma e a relação com o entorno comunicam o lugar. Na Rua 01, o primeiro viaduto tinha só 192 px de largura e parecia um portão. Faltavam acesso, pista e altura sobre a rua. Demonstre qual decisão muda de um obstáculo para outro. Um roteiro automático bem-sucedido comprova uma solução, mas só quem joga pode avaliar o desafio.
 
+Ao revisar uma travessia suspensa, observe também o terço inferior da tela. Confira na subida, em altura máxima e durante a queda se as vigas continuam além da câmera e se tiles, reflexos, chuva ou linhas de fundo sugerem um piso inexistente. Lance raios de colisão nos vãos. Para pisos que cedem, compare o tempo de aviso com o tempo de travessia por peça. Teste correr, hesitar, cair, empurrar um inimigo para fora, voltar após a recomposição e reaparecer no último ponto de controle. Mostre a gravação até que o jogador recupere o controle.
+
 ### Medir vãos e paredes
 
 Na raiz do repositório, após importar a campanha, rode no PowerShell com o Godot 4.8 no PATH.

@@ -1,5 +1,6 @@
 extends Node2D
 ## Gotas em coordenadas do mundo, sem interferência no HUD.
+var elevated := Vector2.ZERO
 var clock := 0.
 func _process(delta: float) -> void:
 	clock += delta
@@ -13,5 +14,5 @@ func _draw() -> void:
 		var x := origin.x + fposmod(i*241.23 - y*.18 - origin.x,660.) - 10.
 		var p := Vector2(x,y).floor()
 		draw_line(p, p+Vector2(-1,6 if near else 3), Color(.63,.86,1.,.26 if near else .13))
-		if y>339.:
+		if y > 339. and (x < elevated.x or x >= elevated.y):
 			draw_line(Vector2(x-1,352),Vector2(x+2,352),Color(.69,.94,1.,.53))

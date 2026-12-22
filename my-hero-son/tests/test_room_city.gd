@@ -35,26 +35,45 @@ func _run() -> void:
 
 	var soldiers: int = 0
 	var turrets: int = 0
+	var guards := 0
+	var drones := 0
 	for child: Node in room.get_children():
 		if child is SoldierWalker:
-			_check(child.position.x < 960 or child.position.x > 3600, "patrulha fora do viaduto e farol")
+			var x: float = child.position.x
+			if x >= 992 and x <= 5392:
+				guards += 1
+				_check((2352 < x and x < 2816) or (3712 < x and x < 4048), "soldado em vão estável")
+			else:
+				_check(absf(x - 5584.) > 80., "patrulha fora do farol")
 			soldiers += 1
 			var walker: SoldierWalker = child as SoldierWalker
 			_check(walker.is_on_floor(), "%s em pé no chão" % walker.name)
+		elif child is PatrolDrone:
+			drones += 1
+			_check(child.warn_time >= .45, "drone avisa antes de mergulhar")
 		elif child is Turret:
-			_check(child.position.x - child.sight_range > 3344, "viaduto fora da mira da torre")
+			_check(child.position.x - child.sight_range > 5392, "viaduto fora da mira da torre")
 			turrets += 1
 			var below: Vector2i = ground.local_to_map(ground.to_local(child.global_position + Vector2(0, 8)))
 			_check(ground.get_cell_source_id(below) != -1, "%s apoiada num tile" % child.name)
+	_check(guards == 4 and drones == 3, "quatro guardas e três drones no elevado")
 	_check(soldiers >= 4 and turrets >= 2, "a fase tem soldados (%d) e torres (%d)" % [soldiers, turrets])
 
 	# Conferir o mundo físico. A via precisa de rampas e duas rupturas de verdade.
 	var space := room.get_world_2d().direct_space_state
-	for sample: Vector2 in [Vector2(1248,272), Vector2(1600,192), Vector2(1848,304),
-			Vector2(2072,192), Vector2(2280,304), Vector2(2420,96), Vector2(2976,224)]:
+	for sample: Vector2 in [Vector2(1248,272), Vector2(1600,192), Vector2(3380,96),
+			Vector2(2072,192), Vector2(2420,96), Vector2(5024,224)]:
 		var ray := PhysicsRayQueryParameters2D.create(Vector2(sample.x,-128), Vector2(sample.x,360), WORLD_LAYER)
 		var hit := space.intersect_ray(ray)
-		_check(not hit.is_empty() and hit.position.distance_to(sample)<1., "pista e passarelas em %s" % sample)
+		_check(not hit.is_empty() and hit.position.distance_to(sample)<1., "pista e rampas em %s" % sample)
+	for x in [1848,2280,2980,3640,4210]:
+		var ray := PhysicsRayQueryParameters2D.create(Vector2(x,-128), Vector2(x,600), WORLD_LAYER)
+		_check(space.intersect_ray(ray).is_empty(), "sem piso no fundo em %d" % x)
+		ray.collision_mask = 256
+		_check(space.intersect_ray(ray).is_empty() == (x in [2280,3640]), "laje ou vão livre em %d" % x)
+	for i in [1,2]:
+		_check(room.get_node("NorthCheckpoint%d" % i).entry_id == StringName("north_%d" % i),
+				"retorno no elevado %d" % i)
 	_check(room.get_node("Checkpoint").entry_id == &"middle", "farol preserva o retorno middle")
 
 	var door: SceneDoor = room.get_node("ExitDoor") as SceneDoor
@@ -62,6 +81,16 @@ func _run() -> void:
 
 	var camera: Camera2D = player.get_node("Camera2D") as Camera2D
 	_check(camera.limit_right == room.camera_limits.end.x, "câmera presa na sala")
+	var guard := room.get_node("NorthGuard1") as SoldierWalker
+	guard.position = Vector2(2788,96)
+	guard.apply_knockback(Vector2(380.,-60.))
+	var drone := room.get_node("NorthDrone1") as PatrolDrone
+	player.position = Vector2(2072,190)
+	await _physics_frames(8)
+	_check(drone.get_mode() == PatrolDrone.Mode.WARN, "o drone anuncia o mergulho sobre a pista")
+	player.position = Vector2(72,350)
+	await _physics_frames(88)
+	_check(not is_instance_valid(guard), "soldado empurrado para o abismo sai da cena")
 	room.queue_free()
 
 
