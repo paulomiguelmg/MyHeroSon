@@ -1,14 +1,16 @@
 # Aurora · Plano de desafio da primeira rua
 
-**Etapas 1 e 2 implementadas na campanha 2D.** A primeira rua ganhou três barricadas sólidas, apoios em alturas diferentes e uma rota pelas vigas. O viaduto ensina o salto na parede antes do farol. Veja os [percursos de teste](../my-hero-son/tests/aurora/README.md#rua-em-chamas). As etapas 3 a 7 continuam propostas. A primeira visita deve ser possível com Miguel na Forma Base. A meta é ensinar a escolher o momento de pular, usar o dash e subir pela parede antes de cobrar essas habilidades numa queda fatal.
+**Etapas 1 e 2 implementadas na campanha 2D.** A primeira rua ganhou três barricadas sólidas, apoios em alturas diferentes e uma rota pelas vigas. A Via Norte combina dash e salto na parede antes do farol. Veja os [percursos de teste](../my-hero-son/tests/aurora/README.md#rua-em-chamas). As etapas 3 a 7 continuam propostas. A primeira visita deve ser possível com Miguel na Forma Base. A meta é ensinar a escolher o momento de pular, usar o dash e subir pela parede antes de cobrar essas habilidades numa queda fatal.
 
-## Resultado da etapa 2
+## Etapa 2 revista · Via Norte
 
-Entre x 1120 e 1312, o viaduto interrompe o asfalto. A Base precisa ganhar 128 px de altura para chegar ao topo em y 224. As setas nas duas faces indicam o salto e o filete azul marca a chegada. Saíram a caixa, o degrau e a viga que serviriam de atalho, além da torre, do soldado e da explosão cenográfica nesse trecho. O poste passou para o tabuleiro. O asfalto, o reflexo, a cratera e o farol `middle` permanecem na mesma altura.
+O obstáculo de `c66ca36` media 192 px e parecia um portão. O salto isolado era fácil de repetir. A referência de escala para a revisão foi o [Elevado Presidente João Goulart](https://pt.wikipedia.org/wiki/Elevado_Presidente_Jo%C3%A3o_Goulart), em São Paulo. A arte do jogo foi desenhada em GDScript, com defensas, luminárias duplas, placas, vigas e pilares em T. A rua permanece visível por baixo.
 
-No Godot 4.8 a 60 Hz, os comandos de `8dc5e62` pararam em x 1112 na ida e 1320 na volta com a vida cheia. O teste da sala confirma que o dash aéreo gasta a carga, a parede a repõe e a queda permite repetir de ambos os lados. No percurso com inimigos, o impulso após seis quadros de contato alcançou o topo. O teste `--repetir` deixa Miguel escorregar até o asfalto antes de tentar de novo. As duas rotas continuam até a Cidade 02. No retorno, há espaço para o recuo do salto entre o viaduto e a barricada. A leitura das setas por quem joga pela primeira vez ainda precisa de avaliação.
+O percurso entre x 992 e 3344 mede 2.352 px. A rampa inicial sobe 160 px. Há 1.104 px entre a chegada ao alto e o início da descida, incluindo as duas rupturas. A primeira pede alcance, a segunda acrescenta um desnível de 96 px. O trecho intermediário de 272 px permite recuperar o dash e mirar o segundo salto. A descida deixa o jogador retomar o controle antes da barricada e da escolha de rota no farol.
 
-A sonda na sala real variou o segundo comando do 1º ao 24º quadro de deslizamento, saindo a 12, 32 e 46 px das duas faces. Em 144 tentativas com pulo cheio e direção mantida contra a parede, Miguel pousou no topo nos quadros 1 a 22 e precisou de outra tentativa nos dois últimos. A janela medida é específica desses comandos. A simulação de tablet a 960 × 720 mostrou as setas e o piso acima dos controles.
+No Godot 4.8 a 60 Hz, repetir os comandos antigos levou Miguel ao primeiro vão, onde sofreu dois contatos com fogo e ficou junto ao pilar direito. O percurso de referência agora atinge as duas rotas da Cidade 02 com 16 PV. Sem o primeiro dash, o teste de recuperação perde 1 PV e sai pelo pilar. Sem o segundo impulso na parede, Miguel cai na lateral seca. Há saída pelas quatro faces com a Forma Base. Os testes verificam a viabilidade. A dificuldade percebida ainda depende de quem joga.
+
+A rua passou de 3.200 para 5.248 px. As posições depois do antigo obstáculo avançaram 2.048 px. O farol continua com a entrada `middle` e a porta conserva o destino. A próxima cratera continua prevista antes da rampa.
 
 ## Resultado da etapa 1
 
@@ -37,7 +39,7 @@ No salto com dash aéreo iniciado a 32 px da borda, Miguel pousou cerca de 64 px
 | Etapa | Construir e testar | Critério para avançar |
 | --- | --- | --- |
 | 1. Leitura e espaço | Manter a entrada livre. Usar o primeiro tambor para ensinar o salto. Retirar ameaças dos pontos de pouso e distinguir sucata fria, motor prestes a explodir e queda sem fundo. | Com áudio desligado, cada ameaça aparece antes da decisão. O jogador vê o primeiro destino. |
-| 2. Parede | Interromper a pista com um trecho de viaduto 128 px mais alto. Dar espaço para o recuo do salto na parede, marcar a face aderente e liberar o topo. | A Base sobe sem habilidade do Tigre. Errar permite repetir no chão. Conferir se prédios, caixas e vigas permitem ignorar involuntariamente a parede. |
+| 2. Via Norte | Subir pela rampa, cruzar uma ruptura com dash e combinar dash com salto na parede na segunda. | A Base sobe sem Tigre, recupera uma queda pelas passarelas e consegue voltar. |
 | 3. Cratera recuperável | Abrir 160 px. Colocar um carro inclinado no fundo com fogo, faíscas e uma faixa seca na lateral. Ao cair no motor, disparar uma explosão e testar 2 pontos de dano. Afastar Miguel para a faixa segura e permitir que saia pela parede. | Dash aéreo e salto durante o dash funcionam. Cair com vida suficiente custa um único impacto. Com pouca vida, testar derrota e retorno. Reativar o motor só após sair da zona e repetir o aviso. |
 | 4. Inimigo voador | Trocar uma torre pelo drone de patrulha da base aérea. Testar em piso inteiro. Ele fixa a posição, acende o olho por 0,45 s e mergulha. | Miguel consegue atrair o mergulho e esquivar ou atacar. O drone não mira durante o renascimento nem cobre a borda fatal. |
 | 5. Queda fatal | Abrir um segundo vão de 192 px após um ponto de retorno. Mostrar asfalto rompido, destroços caindo e profundidade sem apoio. Deixar a borda agarrável para a última chance. Abaixo do limite de resgate, disparar a morte normal uma vez. | A tentativa correta pousa sem dano nos dois sentidos. A queda confirmada mata mesmo com vida cheia, não prende a câmera nem deixa o herói caindo indefinidamente. Reiniciar em piso livre. |
@@ -52,13 +54,15 @@ Coordenadas propostas para o primeiro protótipo, em pixels. Reservar espaço pa
 | --- | --- |
 | 0–480 | Entrada em x 72, corrida e primeiro pulo sobre o fogo. |
 | 480–960 | Primeira cratera entre 640 e 800. Um carro em chamas no fundo. O dash evita o dano. Uma lateral permite voltar a subir. |
-| 960–1440 | Viaduto rompido. Subir pela parede perto de x 1120, cruzar o topo e descer antes do farol. A torre foi retirada da área de ensino. |
-| 1440–1600 | Farol existente em x 1488. Preservar o identificador `middle` e afastar fogo e patrulhas. |
-| 1600–2016 | Carro em movimento em pista isolada. Trocar os obstáculos que invadirem a pista por um abrigo alto. |
-| 2016–2352 | Drone sobre chão firme no lugar da torre de x 2208. Limitar patrulha e alcance para proteger o próximo farol. |
-| 2352–2528 | Prototipar farol de retorno em x 2368, com identificador próprio e espaço de impulso. |
-| 2528–2880 | Vão fatal entre 2528 e 2720, depois 160 px livres. Remover caixa, soldado, sucata, fogo e viga que anularem o salto. |
-| 2880–3200 | Saída e retorno seguros. Recuar a torre e o soldado se alcançarem o pouso ou a entrada de volta em x 3136. Manter a porta em x 3176 para a Cidade 02. |
+| 960–1504 | Entrada pela rampa a partir de x 992. |
+| 1504–2608 | Trecho aéreo. Vãos de 176 px entre 1760 e 1936 e de 144 px entre 2208 e 2352. Passarelas em y 304, com fogo no centro. |
+| 2608–3488 | Descida até x 3344 e barricada em x 3440. |
+| 3488–3648 | Farol em x 3536. Preservar a entrada `middle`. |
+| 3648–4064 | Proposta de carro em movimento em pista isolada, com abrigo alto. |
+| 4064–4400 | Proposta de drone sobre chão firme no lugar da torre de x 4256. |
+| 4400–4576 | Prototipar farol de retorno em x 4416. |
+| 4576–4928 | Proposta de vão fatal até x 4768, depois 160 px livres. |
+| 4928–5248 | Entrada em x 5184 e porta para a Cidade 02 em x 5224. |
 
 Se a pista ficar apertada, reduzir o encontro ou alongar o trecho antes de sacrificar o aviso, o pouso ou o retorno. A primeira entrega jogável deve conter somente a cratera recuperável, o viaduto e o farol atual. A queda fatal entra depois que a recuperação estiver comprovada.
 

@@ -32,6 +32,10 @@ Use uma linha por trecho jogável. Registre a visita inicial e os atalhos de ret
 4. **Forçar os erros no Godot.** Antecipe e atrase o comando, falhe com pouca vida, deixe a ameaça repetir, recue e entre pelo outro lado. Verifique a possibilidade de escapar, ausência de dano duplicado, morte única, retorno seguro e progresso preservado. Teste com o mínimo de habilidades da rota, inclusive sem melhorias opcionais.
 5. **Comparar o resultado.** Guarde uma travessia limpa e uma falha com recuperação. Registre tentativas, mortes por trecho, causa percebida, tempo para tentar de novo e comandos usados. Se a falha não for compreensível, melhore o aviso antes de ajustar a dificuldade. Testes automáticos medem viabilidade. Só atribua dificuldade percebida a quem jogou.
 
+### Escala e desafio na câmera do jogo
+
+Registre a escala do marco em larguras da tela e mostre a aproximação, a travessia e a saída sem legenda explicativa no cenário. Confira se a forma e a relação com o entorno comunicam o lugar. Na Rua 01, o primeiro viaduto tinha só 192 px de largura e parecia um portão. Faltavam acesso, pista e altura sobre a rua. Demonstre qual decisão muda de um obstáculo para outro. Um roteiro automático bem-sucedido comprova uma solução, mas só quem joga pode avaliar o desafio.
+
 ### Medir vãos e paredes
 
 Na raiz do repositório, após importar a campanha, rode no PowerShell com o Godot 4.8 no PATH.

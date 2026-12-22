@@ -1,4 +1,5 @@
 shader_type canvas_item;
+uniform vec2 road_size;
 uniform sampler2D scene : hint_screen_texture, filter_nearest, repeat_disable;
 
 float noise(vec2 p) {
@@ -6,7 +7,7 @@ float noise(vec2 p) {
 }
 
 void fragment(){
-	vec2 p = floor(UV*vec2(3200.,94.));
+	vec2 p = floor(UV*road_size);
 	if (p.x >= 672. && p.x < 768. && p.y < 62.) { discard; }
 	// Deslocamento do reflexo em unidades do cenário, mesmo em tela cheia.
 	vec2 px = SCREEN_PIXEL_SIZE / fwidth(UV * vec2(3200., 94.));

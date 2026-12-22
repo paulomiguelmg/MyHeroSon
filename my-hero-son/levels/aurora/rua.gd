@@ -60,11 +60,12 @@ func _light(parent_node: Node, at: Vector2, tint: Color, diameter: float) -> Spr
 func _surface() -> void:
 	var road := ColorRect.new()
 	road.position = Vector2(0,354)
-	road.size = Vector2(3200,94)
+	road.size = Vector2(camera_limits.size.x,94)
 	road.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	road.z_index = 2
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("asfalto.gdshader")
+	mat.set_shader_parameter("road_size", road.size)
 	road.material = mat
 	add_child(road)
 
@@ -72,9 +73,10 @@ const BURN := preload("incendio.gd")
 const BARRELS := preload("res://assets/sprites/props/airbase_barrels.png")
 const CARGO := preload("res://assets/sprites/props/airbase_container.png")
 
-# Pés dos tambores. O terceiro fogo fica sobre o patamar de concreto.
-const FIRES := [Vector2(240,352), Vector2(888,352), Vector2(1744,320),
-		Vector2(1968,352), Vector2(2640,352)]
+# Pés dos tambores. Dois focos ficam nas passarelas de manutenção.
+const FIRES := [Vector2(240,352), Vector2(888,352), Vector2(1848,304),
+		Vector2(2280,304), Vector2(3792,320),
+		Vector2(4016,352), Vector2(4688,352)]
 
 func _build_route() -> void:
 	for foot in FIRES:
@@ -91,43 +93,39 @@ func _build_route() -> void:
 		_burn(car.position+Vector2(-32,-24),true)
 	# Um apoio no fundo da cratera e degraus para alcançar as vigas.
 	for foot in [Vector2(616,352), Vector2(720,416),
-			Vector2(1632,352), Vector2(2224,352), Vector2(2496,352)]:
+			Vector2(3680,352), Vector2(4272,352), Vector2(4544,352)]:
 		_cargo(foot)
 	for barrier in [$Decor/Barricade1,$Decor/Barricade2,$Decor/Barricade3]:
 		var size: Vector2 = barrier.texture.get_size()
 		_solid(barrier.name,barrier.position,size)
 		_mark_landing(barrier, barrier.offset, size.x)
 
-	_mark_wall($Ground/Viaduct)
+	for mast: Vector2 in $Viaduct.MASTS:
+		for side in [-1, 1]:
+			var bulb := mast + Vector2(side*28, -97)
+			_light($Viaduct, bulb, Color("50bfff"), 82.)
+			_light($Viaduct, bulb, Color("cbffff"), 19.)
+	for span: Vector3i in $Viaduct.SPANS:
+		if span.x != $Viaduct.SPANS[0].x:
+			_beacon(Vector2(span.x + 24, span.z - 23))
+		if span.y != $Viaduct.SPANS[-1].y:
+			_beacon(Vector2(span.y - 24, span.z - 23))
 	# Os cabos ficam atrás dos prédios mais próximos.
 	var lines := Node2D.new()
 	lines.z_index = -7
 	lines.draw.connect(_cables.bind(lines))
 	add_child(lines)
 	# A largura marcada acompanha a parte transitável de cada viga.
-	for bridge in [Vector3(1120,224,192), Vector3(1472,272,80),
-			Vector3(1616,208,80), Vector3(1744,176,80), Vector3(1888,176,80),
-			Vector3(2032,256,64), Vector3(2144,208,128), Vector3(2944,272,64)]:
+	for bridge in [Vector3(3520,272,80),
+			Vector3(3664,208,80), Vector3(3792,176,80), Vector3(3936,176,80),
+			Vector3(4080,256,64), Vector3(4192,208,128), Vector3(4992,272,64)]:
 		_mark_landing($Ground, Vector2(bridge.x,bridge.y), bridge.z)
 
-# Setas sobem em sequência nas duas faces. A borda contínua indica o pouso.
-func _mark_wall(deck: Sprite2D) -> void:
-	const RAIL_WIDTH := 17
-	for x: int in [RAIL_WIDTH, deck.texture.get_width() - RAIL_WIDTH]:
-		_light(deck, Vector2(x, 92), Color("147fba"), 74.)
-		for i in 3:
-			var arrow := Line2D.new()
-			arrow.position = Vector2(x, 107 - 15*i)
-			arrow.points = PackedVector2Array([Vector2(-8,4), Vector2(0,-3), Vector2(8,4)])
-			arrow.width = 4.
-			arrow.default_color = Color("80faff")
-			arrow.modulate.a = .5
-			deck.add_child(arrow)
-			var pulse := arrow.create_tween().set_loops()
-			pulse.tween_property(arrow, "modulate:a", 1., .14).set_delay(i*.14)
-			pulse.tween_property(arrow, "modulate:a", .5, .4)
-			pulse.tween_interval(.72 - i*.14)
-	_light(deck, Vector2(96, 56), Color("ff8645"), 65.)
+func _beacon(at: Vector2) -> void:
+	var lamp := _light($Viaduct, at, Color("ff5b18"), 58.)
+	var pulse := lamp.create_tween().set_loops()
+	pulse.tween_property(lamp, "modulate:a", .25, .40)
+	pulse.tween_property(lamp, "modulate:a", 1., .40)
 
 
 func _burn(at: Vector2, background: bool) -> void:
@@ -156,7 +154,7 @@ func _solid(id: StringName, foot: Vector2, size: Vector2) -> StaticBody2D:
 
 
 func _cargo(foot: Vector2) -> void:
-	var size := Vector2(96 if foot.x == 720 else 64,32 if foot.x == 1632 else 34)
+	var size := Vector2(96 if foot.x == 720 else 64,32 if foot.x == 3680 else 34)
 	var body := _solid("Cargo"+str(int(foot.x)),foot,size)
 	var box := Sprite2D.new()
 	box.texture = CARGO
@@ -178,7 +176,7 @@ func _mark_landing(surface: Node2D, edge: Vector2, width: float) -> void:
 		_light(surface, edge+Vector2(dx,2), Color.WHITE, 7.)
 
 func _cables(layer: Node2D) -> void:
-	for span in [Vector3(-50,323,158),Vector3(826,1230,154),Vector3(1708,2056,163),Vector3(2450,2890,136)]:
+	for span in [Vector3(-50,323,158),Vector3(806,1048,154),Vector3(3756,4104,163),Vector3(4498,4938,136)]:
 		for end in [Vector2(span.x,span.z),Vector2(span.y,span.z+59)]:
 			layer.draw_rect(Rect2(end-Vector2(3,9),Vector2(7,361-end.y)),Color("101530"))
 			layer.draw_rect(Rect2(end-Vector2(1,9),Vector2(2,361-end.y)),Color("283157"))
