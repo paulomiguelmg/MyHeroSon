@@ -6,12 +6,14 @@ const READY_POSE := 13
 const PLANT := 26
 const FIRE := 30
 const REST := 44
-const DEPLOY_TIME := 0.14
+const DEPLOY_TIME := 0.18
+# A arte de 132 × 34 tem o pivô em (17, 17) e a saída em x = 130.
+const BARREL_RECT := Rect2(-4.25, -4.25, 33, 8.5)
+const REACH := 28.25
 const SLIDE_TIME := 0.21
 const PAWS := [-20.0, -4.0, 3.0, 15.0]
 
-@onready var hurt_shape: CollisionShape2D = $"../Hurtbox/CollisionShape2D"
-
+var elevated := false
 var solar_active := false
 var deploy := 0.0
 var linger := 0.0
@@ -25,6 +27,7 @@ var skid := 0.0
 var travel := 0.0
 var smoke := 0.0
 var clock := 0.0
+@onready var hurt_shape: CollisionShape2D = $"../Hurtbox/CollisionShape2D"
 @onready var sprite: AnimatedSprite2D = $"../Sprite"
 @onready var melee: MeleeComponent = $"../Melee"
 
@@ -34,6 +37,16 @@ func _ready() -> void:
 	$"../FormComponent".form_changed.connect(_on_form)
 	fired.connect(_on_shot)
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not solar_active or _charging or pending >= 0 or bracing or melee.is_swinging():
+		return
+	if event.is_pressed() and not event.is_echo() and event.keycode in [KEY_1, KEY_2]:
+		elevated = event.keycode == KEY_2
+		# Pré-visualiza a articulação escolhida sem gastar um tiro.
+		deploy = 0.0
+		linger = 1.0
 
 
 func _on_form(form: FormData) -> void:
@@ -65,7 +78,7 @@ func _physics_process(delta: float) -> void:
 	smoke = maxf(0.0, smoke - delta)
 	linger = maxf(0.0, linger - delta)
 	queue_redraw()
-	show_behind_parent = pose > 5 and pose < 20
+	show_behind_parent = elevated or (pose > 14 and pose < 21)
 	modulate.a = sprite.modulate.a
 	if not player.can_attack() or player.is_attack_locked() or (bracing and not player.is_on_floor()):
 		_reset()
@@ -179,21 +192,69 @@ func _on_shot(level: int) -> void:
 			smoke = 0.72
 
 
-func _pivot() -> Vector2:
-	var low := smoothstep(7.0, 20.0, pose)
-	var step := 0.0
+# Pontos projetados do ombro no modelo. A arma acompanha o corpo
+# mesmo quando o jogador interrompe a mira para usar as garras.
+func _shoulder() -> Vector2:
+	if bracing:
+		var lower := smoothstep(14.0, 25.0, pose)
+		var lean := smoothstep(0.0, 15.0, pose)
+		var compress := smoothstep(30.0, 34.0, pose) * (1.0 - smoothstep(35.0, 41.0, pose))
+		return Vector2(-6 + 4*lean - 3*lower, -42 + 6*lean + 12*lower) + Vector2(-2, 2)*compress
 	if sprite.animation == &"run":
-		step = 1.4 * cos(TAU * (sprite.frame / 24.0 - 0.16) * 2.0)
+		var phase := TAU * sprite.frame / 24.0
+		return Vector2(-2.5 - 1.5*cos(phase), -42 - 1.4*cos(2.0*phase + 1.1))
 	if sprite.animation in [&"claw_1", &"claw_3", &"claw_air", &"hurt"]:
-		return Vector2(-11, -37)
-	var compression := 3.0 * smoothstep(30.0, 34.0, pose) * (1.0 - smoothstep(35.0, 41.0, pose))
-	return Vector2(lerpf(-13, -7, low) - compression, lerpf(-40 + step, -43, low) + compression)
+		var frame := sprite.frame
+		if sprite.animation == &"claw_3":
+			frame += 21
+		elif sprite.animation == &"claw_air":
+			frame += 10
+		elif sprite.animation == &"hurt":
+			frame = 48
+		var reach := smoothstep(10, 18, frame) * (1.0 - smoothstep(20, 29, frame))
+		reach += smoothstep(34, 42, frame) * (1.0 - smoothstep(47, 62, frame))
+		return Vector2(-7, -41) + Vector2(10, 7) * reach
+	return Vector2(-6, -42)
+
+
+func _pivot() -> Vector2:
+	var forward := smoothstep(0.30, 1.0, deploy)
+	if elevated:
+		var lift := smoothstep(0.18, 0.85, deploy)
+		var low := smoothstep(13.0, 24.0, pose)
+		return _shoulder() + Vector2(-4.5 + 5.5 * forward, -7.0 - lift * (17.5 - 5.5 * low))
+	var arc := 2.0 * smoothstep(0.0, 0.65, deploy) * (1.0 - forward)
+	return _shoulder() + Vector2(-5.0 + 4.75 * forward, -4.1 - 15.0 * smoothstep(13.0, 22.0, pose) - arc)
+
+
+func _angle() -> float:
+	var aim := lerpf(8.0, 0.0, smoothstep(12.0, 24.0, pose)) if elevated else 0.0
+	return deg_to_rad(lerpf(-106.0, aim, smoothstep(0.18, 1.0, deploy)))
+
+
+func _slide() -> float:
+	return kick * 15.0
+
+
+func _tip() -> Vector2:
+	return _pivot() + Vector2.from_angle(_angle()) * (REACH - _slide())
 
 
 func get_muzzle_position() -> Vector2:
 	if not solar_active:
 		return super()
-	return (_pivot() + Vector2(36.5, 0)) * Vector2(player.facing, 1)
+	return _tip() * Vector2(player.facing, 1)
+
+
+func _spawn_shot(data: BusterData, level: int, muzzle: Vector2, angle: float = 0.0) -> void:
+	super(data, level, muzzle, angle + rad_to_deg(_angle()) if solar_active else angle)
+
+
+func _strut(a: Vector2, b: Vector2) -> void:
+	draw_line(a, b, Color("#0c0f21"), 5.2)
+	draw_line(a, b, Color("#75879c"), 3.3)
+	draw_line(a, b, Color("#252b43"), 1.7)
+	draw_line(a, a.lerp(b, 0.58), Color("#f47a18"), 1.0)
 
 
 func _draw() -> void:
@@ -204,27 +265,28 @@ func _draw() -> void:
 		return
 	var mirror := Vector2(player.facing, 1)
 	var pivot := _pivot()
-	var amount := smoothstep(0.0, 1.0, deploy)
-	var scale_x := lerpf(0.67, 1.0, amount)
-	var angle := lerpf(deg_to_rad(-108.0), 0.0, amount)
-	var slide := kick * 27.0
+	var base := _shoulder()
+	var joint := Vector2(base.x - 4.0, lerpf(base.y, pivot.y, 0.54))
 	draw_set_transform(Vector2.ZERO, 0.0, mirror)
-	var base := Vector2(-7, lerpf(-35, -24, smoothstep(0.0, 21.0, pose)))
-	draw_line(base, pivot, Color("#090e20"), 8.0)
-	draw_line(base, pivot, Color("#7e8ba8"), 5.0)
-	draw_line(base, pivot, Color("#252b42"), 2.5)
-	draw_line(base + Vector2(-2, 0), pivot + Vector2(-1, 0), Color("#f58019"), 1.6)
-	draw_line(base + Vector2(2, 0), pivot + Vector2(2, 0), Color("#e0e7ff"), 1.0)
-	draw_circle(base, 3.6, Color("#171931"))
-	draw_circle(base, 2.5, Color("#ba4b08"))
-	draw_circle(base, 1.2, Color("#ffce62"))
-	var axis := Vector2.from_angle(angle)
-	var tip := pivot + axis * (36.5 * scale_x - slide)
-	draw_set_transform(pivot * mirror, angle * player.facing, mirror)
-	draw_texture_rect(BARREL, Rect2(-6.75 * scale_x - slide, -6.5, 44 * scale_x, 13), false)
+	_strut(base, joint)
+	_strut(joint, pivot)
+	for point: Vector2 in [base, joint]:
+		draw_circle(point, 2.9, Color("#0b1021"))
+		draw_circle(point, 2.0, Color("#b1bed1"))
+		draw_circle(point, 1.4, Color("#2b3046"))
+		draw_circle(point, 0.85, Color("#ffa537"))
+	draw_set_transform(pivot * mirror, _angle() * player.facing, mirror)
+	var rect := BARREL_RECT
+	rect.position.x -= _slide()
+	draw_texture_rect(BARREL, rect, false)
+	var charge := clampf(_charge_time / get_data().charge_level_2_time, 0.0, 1.0)
+	if deploy == 1.0 and charge > 0.08:
+		for j in 3:
+			var pos := Vector2(9.0 + j * 2.15, 0.75)
+			draw_line(pos, pos + Vector2(1.15, -0.8), Color("#fff9d4") if charge > (j+1)/3.1 else Color("#ff7812"), 0.9)
 	draw_set_transform(Vector2.ZERO, 0.0, mirror)
 	if deploy == 1.0:
-		_draw_energy(tip)
+		_draw_energy(_tip())
 	if roundi(pose) >= PLANT:
 		_draw_contact()
 	draw_set_transform(Vector2.ZERO)
@@ -235,12 +297,9 @@ func _draw_energy(tip: Vector2) -> void:
 	if launching and pose < FIRE:
 		charge = 1.0
 	if charge > 0.08:
-		var radius := 1.5 + 5.0 * charge + 0.55 * sin(clock * 22.0)
+		var radius := 1.0 + 4.6 * charge + 0.55 * sin(clock * 22.0)
 		var orange := Color("#ff8311")
 		var white := Color("#fff7bd")
-		for j in 3:
-			draw_line(tip - Vector2(14 + 3*j, -2), tip - Vector2(13 + 3*j, -1),
-					white if charge > (j+1)/3.1 else orange, 1.3)
 		for i in 10:
 			var phase := fposmod(clock * 1.9 + i * 0.31, 1.0)
 			var ray := Vector2.from_angle(i * 2.4 + clock)

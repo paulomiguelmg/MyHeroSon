@@ -8,7 +8,8 @@ var failures := 0
 func _ready() -> void:
 	for direction in [1, -1]:
 		await _fight(direction)
-		await _shoot(direction)
+		await _shoot(direction, false)
+		await _shoot(direction, true)
 	await _interrupt()
 	for id in Audio.get_sound_ids():
 		Audio.stop(id)
@@ -75,7 +76,7 @@ func _check_paws(frames: SpriteFrames) -> void:
 	_check(grounded, "as quatro patas tocam o piso na cravada, no tiro e no recuo")
 
 
-func _shoot(direction: int) -> void:
+func _shoot(direction: int, elevated: bool) -> void:
 	var room := AVENIDA.instantiate() as Room
 	add_child(room)
 	var hero: Player = room.get_node("Player")
@@ -84,23 +85,40 @@ func _shoot(direction: int) -> void:
 	var sprite: AnimatedSprite2D = hero.get_node("Sprite")
 	var levels: Array[int] = []
 	var muzzles: Array[Vector2] = []
-	gun.fired.connect(func(level: int) -> void:
-		levels.append(level)
-		muzzles.append(gun.get_muzzle_position()))
+	gun.fired.connect(func(level: int) -> void: levels.append(level))
+	# Medir a origem real antes do recuo do cano, não a posição pós-disparo.
+	room.child_entered_tree.connect(func(node: Node) -> void:
+		if node is Projectile and node.scene_file_path == hero.form.buster.shot_scene.resource_path:
+			muzzles.append(node.global_position - hero.global_position))
 	await _ticks(8)
 	if direction < 0:
 		hero.position.x = guard.position.x + (guard.position.x - hero.position.x)
 		hero.set_facing(-1)
 		await _ticks(4)
 	var origin := hero.position
+	var choice := InputEventKey.new()
+	choice.keycode = KEY_2 if elevated else KEY_1
+	choice.pressed = true
+	gun._unhandled_key_input(choice)
+	await _ticks(20)
+	var aligned := gun.get_muzzle_position()
+	var target_height := -62.75 if elevated else -46.1
+	_check(absf(aligned.y - target_height) < 0.5 and levels.is_empty(),
+			"a tecla %d posiciona o cano sem disparar" % (2 if elevated else 1))
+	await _ticks(70)
+	var rest := gun.get_muzzle_position()
+	_check(rest.x * direction < -10 and rest.y < -65, "em repouso, cano para cima atrás do ombro")
 	Input.action_press("shoot")
 	await _ticks(2)
 	Input.action_release("shoot")
 	await _ticks(3)
 	_check(levels.is_empty(), "o tiro espera o cano girar")
 	await _ticks(40)
-	_check(levels == [0] and muzzles[0].x * direction > 20 and is_instance_valid(guard),
-			"toque curto dispara uma vez e preserva o Vigia para o teste de carga")
+	_check(levels == [0] and muzzles.size() == 1 and muzzles[0].is_equal_approx(aligned)
+			and absf(muzzles[0].x * direction - 22.0) < 2.0,
+			"tiro acima do peito e alinhado à ponta do cano curto")
+	_check(is_instance_valid(guard) and guard.get_node("HealthComponent").current_health == 3,
+			"o tiro normal tira um ponto do Vigia à distância inicial")
 	Input.action_press("shoot")
 	await _ticks(165)
 	_check(gun.get_charge_level() == 1 and levels == [0], "sem supertiro antes de 3 s")
@@ -113,7 +131,8 @@ func _shoot(direction: int) -> void:
 			and hero.position.is_equal_approx(origin), "patas no piso antes do disparo e do recuo")
 	await _ticks(60)
 	var recoil := (origin.x - hero.position.x) * direction
-	_check(levels == [0, 2] and muzzles[1].x * direction > 28 and not is_instance_valid(guard),
+	_check(levels == [0, 2] and muzzles.size() == 2 and absf(muzzles[1].x * direction - 23.0) < 2.0
+			and absf(muzzles[1].y + 43.0) < 1.0 and not is_instance_valid(guard),
 			"um único Rugido Solar sai do canhão e derrota o Vigia")
 	_check(recoil > 26.0 and recoil < 30.0 and absf(hero.position.y - origin.y) < 0.2
 			and hero.is_physics_processing() and sprite.animation != &"brace",

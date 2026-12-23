@@ -8,6 +8,9 @@ x = 315 e x = 592. Miguel começa em x = 376, fora do alcance do Vigia
 
 ## Canhão de ombro
 
+- Use **1** para a posição A, rente à ombreira, ou **2** para a posição B,
+  elevada sobre o capacete. A sala começa em A. A troca abre o canhão por
+  um segundo sem disparar. Faça a comparação fora do ataque e da carga.
 - Toque **J** parado. O canhão gira e lança uma garra de energia quando
   termina de alinhar o cano. Segurar e soltar a partir de 0,5 s produz
   o tiro médio. Os dois tiros causam 1 e 2 de dano, respectivamente.
@@ -43,7 +46,14 @@ chão têm animação própria. Pulo, queda, dash, dano e deslizamento na parede
 usam poses provisórias. O ataque no ar reaproveita a diagonal.
 
 O canhão usa uma peça 2D independente, `canhao.svg`, articulada em tempo
-real. A folha `apoio.png` vem da nova pose do esqueleto 3D. Antes, os
+real. Na primeira versão, o cano de 44 × 13 cruzava o peito. Agora mede
+33 × 8,5 e gira em 0,18 s, acompanhando a ombreira na corrida e na descida.
+Na posição A o tiro sai a 46,1 unidades do chão. Em B, sai a 62,7 unidades
+e segue a inclinação de 8° para baixo. Nas quatro patas, os dois suportes
+apontam para a frente. Confira a origem dos tiros e o acerto no Vigia antes
+de mudar o alcance ou a inclinação.
+
+A folha `apoio.png` vem da nova pose do esqueleto 3D. Antes, os
 punhos apontavam para a frente e a cintura ficava baixa. Confira a direção
 das pontas, a linha do quadril acima dos ombros e o apoio das quatro patas
 no quadro 26 da animação `brace`, no disparo (30) e na compressão (35).
