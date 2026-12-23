@@ -10,6 +10,8 @@ func _ready() -> void:
 		await _fight(direction)
 		await _shoot(direction, false)
 		await _shoot(direction, true)
+		await _air_shots(direction)
+	await _wall_recoil()
 	await _interrupt()
 	for id in Audio.get_sound_ids():
 		Audio.stop(id)
@@ -79,17 +81,17 @@ func _check_paws(frames: SpriteFrames) -> void:
 	# Os quatro apoios devem continuar tocando o piso durante a compressão.
 	# As coordenadas vêm da folha 2x, com origem dos pés em (128, 152).
 	var grounded := true
-	for frame in [26, 30, 35, 40, 44]:
+	for frame in range(26, 45):
 		var image := frames.get_frame_texture(&"brace", frame).get_image()
-		for center in [80, 110, 138, 158]:
+		for center in [77, 105, 142, 164]:
 			var opaque := 0
 			for x in range(center - 4, center + 5):
-				for y in range(149, 154):
+				for y in range(151, 154):
 					if image.get_pixel(x, y).a > 0.6:
 						opaque += 1
 						break
-			grounded = grounded and opaque >= 5
-	_check(grounded, "as quatro patas tocam o piso na cravada, no tiro e no recuo")
+			grounded = grounded and opaque >= 7
+	_check(grounded, "solas e palmas em contato amplo do apoio ao fim do recuo")
 
 
 func _shoot(direction: int, elevated: bool) -> void:
@@ -140,12 +142,15 @@ func _shoot(direction: int, elevated: bool) -> void:
 	await _ticks(165)
 	_check(gun.get_charge_level() == 1 and levels == [0], "sem supertiro antes de 3 s")
 	await _ticks(22)
-	_check(gun.get_charge_level() == 2 and sprite.animation == &"brace" and sprite.frame == 13,
-			"carga cheia prepara a postura sem cravar antes de soltar")
+	_check(gun.get_charge_level() == 2 and sprite.animation == &"idle" and hero.is_physics_processing(),
+			"Miguel continua de pé e livre para pular mesmo com carga cheia")
 	Input.action_release("shoot")
-	await _ticks(15)
-	_check(sprite.animation == &"brace" and sprite.frame >= 26 and levels == [0]
-			and hero.position.is_equal_approx(origin), "patas no piso antes do disparo e do recuo")
+	await _ticks(6)
+	_check(sprite.animation == &"brace" and sprite.frame == 26 and levels == [0]
+			and hero.position.is_equal_approx(origin), "palmas no piso em 0,10 s antes do disparo")
+	await _ticks(2)
+	_check(levels == [0, 2] and sprite.frame == 30 and hero.position.is_equal_approx(origin),
+			"Rugido no oitavo quadro depois de soltar, antes de recuar")
 	await _ticks(60)
 	var recoil := (origin.x - hero.position.x) * direction
 	_check(levels == [0, 2] and muzzles.size() == 2 and absf(muzzles[1].x * direction - 23.0) < 2.0
@@ -154,6 +159,72 @@ func _shoot(direction: int, elevated: bool) -> void:
 	_check(recoil > 26.0 and recoil < 30.0 and absf(hero.position.y - origin.y) < 0.2
 			and hero.is_physics_processing() and sprite.animation != &"brace",
 			"recuo de %.1f no piso e controle devolvido, direção %d" % [recoil, direction])
+	room.queue_free()
+	await get_tree().process_frame
+
+
+func _air_shots(direction: int) -> void:
+	# O primeiro salto, sem disparo, serve de referência para o movimento vertical.
+	var reference: Array[float] = []
+	for level in [-1, 0, 1, 2]:
+		var room := AVENIDA.instantiate() as Room
+		add_child(room)
+		var hero: Player = room.get_node("Player")
+		var gun: BusterComponent = hero.get_node("Buster")
+		var sprite: AnimatedSprite2D = hero.get_node("Sprite")
+		var shots: Array[int] = []
+		gun.fired.connect(func(value: int) -> void: shots.append(value))
+		await _ticks(8)
+		# Evita o soco do Vigia durante a carga. Essa faixa fica fora da marquise.
+		room.get_node("SoldierWalker1").queue_free()
+		hero.position.x = 384.0 if direction > 0 else 350.0
+		hero.set_facing(direction)
+		var start := hero.position
+		if level > 0:
+			Input.action_press("shoot")
+			await _ticks(185 if level == 2 else 34)
+		Input.action_press("jump")
+		await _ticks(3)
+		if level == 0:
+			Input.action_press("shoot")
+		await _ticks(2)
+		Input.action_release("shoot")
+		var airborne := true
+		for tick in 24:
+			await _ticks(1)
+			if level < 0:
+				reference.append(hero.position.y)
+			else:
+				airborne = airborne and not hero.is_on_floor() and sprite.animation != &"brace" \
+						and is_equal_approx(hero.position.y, reference[tick])
+		Input.action_release("jump")
+		if level >= 0:
+			var recoil := (start.x - hero.position.x) * direction
+			_check(shots == [level] and airborne and absf(recoil - [12, 21, 36][level]) < 0.2,
+					"tiro aéreo %d recua %.1f sem mudar o salto, direção %d" % [level, recoil, direction])
+			await _ticks(22)
+			_check(hero.is_on_floor() and absf(hero.position.y - start.y) < 0.2
+					and absf((start.x - hero.position.x) * direction - recoil) < 0.2,
+					"pouso sem deslizar depois do tiro aéreo")
+		room.queue_free()
+		await get_tree().process_frame
+
+
+func _wall_recoil() -> void:
+	var room := AVENIDA.instantiate() as Room
+	add_child(room)
+	var hero: Player = room.get_node("Player")
+	await _ticks(8)
+	hero.position.x = 350.0
+	Input.action_press("shoot")
+	await _ticks(15)
+	Input.action_press("jump")
+	await _ticks(1)
+	Input.action_release("shoot")
+	await _ticks(5)
+	Input.action_release("jump")
+	_check(not hero.is_on_floor() and hero.position.x >= 346.0 and hero.position.x < 347.0,
+			"a torre bloqueia o recuo no ar em x = %.2f" % hero.position.x)
 	room.queue_free()
 	await get_tree().process_frame
 

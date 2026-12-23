@@ -14,13 +14,17 @@ x = 315 e x = 592. Miguel começa em x = 376, fora do alcance do Vigia
 - Toque **J** parado. O canhão gira e lança uma garra de energia quando
   termina de alinhar o cano. Segurar e soltar a partir de 0,5 s produz
   o tiro médio. Os dois tiros causam 1 e 2 de dano, respectivamente.
-- No chão, segure **J** por **3 s**. A partir de 1,5 s Miguel firma a base
-  e perde mobilidade. O anel claro na boca do canhão indica carga máxima.
-  Um golpe inimigo interrompe a carga. No ar, só há tiro curto ou médio.
-- Solte **J** com o anel aceso. Miguel desce com a cintura alta, crava as
-  quatro patas e dispara o Rugido Solar. O X atravessa inimigos e causa
-  9 de dano. O recuo arrasta Miguel por cerca de 28 unidades em piso livre.
-  Uma parede atrás dele encurta o deslizamento.
+- Segure **J** por **3 s** até o anel claro aparecer na boca do canhão.
+  Miguel pode andar e pular durante toda a carga. Um golpe inimigo a interrompe.
+- No chão, solte **J** com o anel aceso. Miguel apoia as palmas em 0,10 s,
+  firma as garras e dispara o Rugido Solar no oitavo quadro de física (60 Hz).
+  O X atravessa inimigos e causa 9 de dano. O recuo arrasta Miguel por
+  cerca de 28 unidades em piso livre.
+- Para o Rugido no ar, carregue **J**, segure **Z** para pular e solte **J**
+  no alto. O tiro sai sem a pose de apoio. No salto vertical em espaço livre,
+  o impulso horizontal dura 0,15 s e recua 12, 21 ou 36 unidades conforme
+  a carga. O pouso e as paredes interrompem o recuo. A posição inicial
+  fica perto da torre, que limita a distância do tiro mais forte.
 - **R** reinicia a sala. **T** alterna entre o Solar e o Tigre da campanha
   em pé e fora do ataque.
 
@@ -62,12 +66,12 @@ e segue a inclinação de 8° para baixo. Nas quatro patas, os dois suportes
 apontam para a frente. Confira a origem dos tiros e o acerto no Vigia antes
 de mudar o alcance ou a inclinação.
 
-A folha `apoio.png` vem da nova pose do esqueleto 3D. Antes, os
-punhos apontavam para a frente e a cintura ficava baixa. Confira a direção
-das pontas, a linha do quadril acima dos ombros e o apoio das quatro patas
-no quadro 26 da animação `brace`, no disparo (30) e na compressão (35).
-O teste automático confere pixels opacos nos quatro contatos, a ordem das
-ações, o recuo nos dois sentidos e o cancelamento por dano.
+A folha `apoio.png` inclui a articulação das garras separada da rotação
+dos punhos. Confira a cintura acima dos ombros e as duas palmas inteiras
+no piso a partir do quadro 26 de `brace`, inclusive no disparo (30) e
+na compressão (35). Os testes medem o contato até o fim do recuo,
+a ordem dos movimentos e o cancelamento por dano. Para o tiro aéreo,
+comparam a altura a cada passo com a de um salto livre, nas duas direções.
 
 Para repetir o teste a partir da raiz do repositório, execute
 `godot --headless --path my-hero-son res://tests/test_tigre_solar.tscn`.

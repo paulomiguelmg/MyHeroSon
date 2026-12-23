@@ -2,8 +2,12 @@ extends BusterComponent
 ## Variante local da Avenida. A Forma antiga continua usando o Buster original.
 const BARREL := preload("res://tests/tigre_solar/canhao.png")
 const TRACK := preload("res://tests/tigre_solar/coluna.gd")
-const BRACE_START := 1.5
-const READY_POSE := 13
+# Tempos a partir da soltura. O atlas preserva a compressão após o tiro.
+const DROP_TIME := 6.0 / 60.0
+const GRIP_TIME := 2.0 / 60.0
+const RISE_TIME := 0.22
+const AIR_TIME := 0.15
+const AIR_RECOIL := [12.0, 21.0, 36.0]
 const PLANT := 26
 const FIRE := 30
 const REST := 44
@@ -12,7 +16,7 @@ const DEPLOY_TIME := 0.18
 const BARREL_RECT := Rect2(-6.99, -6.525, 36.98, 13.05)
 const REACH := 28.25
 const SLIDE_TIME := 0.21
-const PAWS := [-20.0, -4.0, 3.0, 15.0]
+const PAWS := [-22.0, -5.0, 10.0, 22.0]
 
 var elevated := false
 var solar_active := false
@@ -26,6 +30,8 @@ var recovery := false
 var kick := 0.0
 var skid := 0.0
 var travel := 0.0
+var air_time := 0.0
+var air_distance := 0.0
 var smoke := 0.0
 var clock := 0.0
 @onready var hurt_shape: CollisionShape2D = $"../Hurtbox/CollisionShape2D"
@@ -67,6 +73,7 @@ func _reset() -> void:
 	pending = -1
 	kick = 0.0
 	smoke = 0.0
+	air_time = 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -84,6 +91,8 @@ func _physics_process(delta: float) -> void:
 	if not player.can_attack() or player.is_attack_locked() or (bracing and not player.is_on_floor()):
 		_reset()
 		return
+	if air_time > 0.0:
+		_recoil_in_air(delta)
 	if launching or recovery:
 		_advance(delta)
 		return
@@ -95,21 +104,15 @@ func _physics_process(delta: float) -> void:
 		_charge_time = 0.0
 	if _charging:
 		_charge_time += delta
-		if _charge_time >= BRACE_START and not bracing:
-			if player.is_on_floor() and not player.is_dashing() and not melee.is_swinging():
-				_lock()
-			else:
-				_charge_time = BRACE_START - delta
-		if bracing:
-			pose = READY_POSE * clampf((_charge_time - BRACE_START) / 1.0, 0.0, 1.0)
-			_show_frame()
 		_update_charge_sound()
 		if not Input.is_action_pressed(&"shoot"):
 			pending = get_charge_level()
 			_stop_charge()
-			if pending == MAX_CHARGE_LEVEL:
+			if pending == MAX_CHARGE_LEVEL and player.is_on_floor():
+				_lock()
 				launching = true
 				pending = -1
+				_advance(delta)
 				return
 
 	var aiming := _charging or pending >= 0 or linger > 0.0
@@ -118,9 +121,6 @@ func _physics_process(delta: float) -> void:
 		_fire(pending)
 		pending = -1
 		linger = 0.62
-		if bracing:
-			recovery = true
-			_show_frame()
 
 
 func _lock() -> void:
@@ -158,14 +158,23 @@ func _show_frame() -> void:
 
 func _advance(delta: float) -> void:
 	if recovery:
-		pose = move_toward(pose, 0.0, 58.0 * delta)
+		pose = move_toward(pose, 0.0, FIRE * delta / RISE_TIME)
 		if pose == 0.0:
 			_unlock()
 			sprite.play(&"idle")
 			return
 	else:
 		var before := pose
-		pose = minf(REST, pose + delta * 60.0)
+		if pose < PLANT:
+			pose = move_toward(pose, PLANT, PLANT * delta / DROP_TIME)
+			if is_equal_approx(pose, PLANT):
+				pose = PLANT
+		elif pose < FIRE:
+			pose = move_toward(pose, FIRE, (FIRE - PLANT) * delta / GRIP_TIME)
+			if is_equal_approx(pose, FIRE):
+				pose = FIRE
+		else:
+			pose = minf(REST, pose + delta * 60.0)
 		if before < PLANT and pose >= PLANT:
 			EventBus.screen_shake_requested.emit(1.6, 0.065)
 		if before < FIRE and pose >= FIRE:
@@ -191,6 +200,23 @@ func _on_shot(level: int) -> void:
 		kick = 0.17 if level == MAX_CHARGE_LEVEL else 0.085
 		if level == MAX_CHARGE_LEVEL:
 			smoke = 0.72
+		if not player.is_on_floor():
+			air_distance = -player.facing * AIR_RECOIL[level]
+			air_time = AIR_TIME
+
+
+func _recoil_in_air(delta: float) -> void:
+	# O Player já aplicou o pulo e a gravidade. Somamos só o recuo lateral,
+	# com a direção do disparo, mesmo que o jogador vire no ar.
+	if player.is_on_floor():
+		air_time = 0.0
+		return
+	var previous := air_time / AIR_TIME
+	air_time = maxf(air_time - delta, 0.0)
+	var remaining := air_time / AIR_TIME
+	var dx := air_distance * (previous * previous - remaining * remaining)
+	if player.move_and_collide(Vector2(dx, 0.0)):
+		air_time = 0.0
 
 
 # Pontos projetados do ombro no modelo. A arma acompanha o corpo
@@ -345,9 +371,7 @@ func _draw_energy(tip: Vector2) -> void:
 
 func _draw_contact() -> void:
 	for x: float in PAWS:
-		for i in 3:
-			var p := Vector2(x + i*1.5, 0.0)
-			draw_line(p + Vector2(-0.25, -2.8), p, Color("#ffae33"), 0.85)
+		# As unhas já estão articuladas na folha. Só o atrito deixa marcas.
 		if travel > 0.0:
 			draw_line(Vector2(x, 0), Vector2(x+travel, 0), Color("#5b261d"), 1.6)
 			draw_line(Vector2(x, 0), Vector2(x+travel, 0), Color(1, 0.57, 0.1, 0.7), 0.65)
