@@ -33,6 +33,7 @@ func _fight(direction: int) -> void:
 	for tick in 8:
 		await get_tree().physics_frame
 	if direction == 1:
+		_check_back(hero)
 		_check_paws(hero.form.sprite_frames)
 		var texture := hero.form.sprite_frames.get_frame_texture(&"idle", 0)
 		var rect := texture.get_image().get_used_rect()
@@ -57,6 +58,21 @@ func _fight(direction: int) -> void:
 			"Miguel recupera o controle sem perder vida, direção %d" % direction)
 	room.queue_free()
 	await get_tree().process_frame
+
+
+func _check_back(hero: Player) -> void:
+	# Pontos de referência projetados da bacia à nuca no modelo aprovado.
+	# A garrada dupla inverte a inclinação do tronco entre os quadros 12 e 21.
+	var sprite: AnimatedSprite2D = hero.get_node("Sprite")
+	var gun: BusterComponent = hero.get_node("Buster")
+	var aligned := true
+	for sample in [[&"idle", 0, Vector2(-6.8, -59.4)], [&"run", 7, Vector2(-2.9, -60.4)],
+			[&"claw_3", 12, Vector2(-15.9, -58.3)], [&"claw_3", 21, Vector2(9.8, -53.2)]]:
+		sprite.animation = sample[0]
+		sprite.frame = sample[1]
+		aligned = aligned and gun.get_muzzle_position().distance_to(sample[2]) < 1.0
+	sprite.play(&"idle")
+	_check(aligned, "canhão recolhido segue a coluna em guarda, na corrida e na garrada")
 
 
 func _check_paws(frames: SpriteFrames) -> void:
@@ -107,7 +123,8 @@ func _shoot(direction: int, elevated: bool) -> void:
 			"a tecla %d posiciona o cano sem disparar" % (2 if elevated else 1))
 	await _ticks(70)
 	var rest := gun.get_muzzle_position()
-	_check(rest.x * direction < -10 and rest.y < -65, "em repouso, cano para cima atrás do ombro")
+	_check(absf(rest.x * direction + 6.8) < 1.4 and absf(rest.y + 59.4) < 1.0,
+			"em repouso, cano para cima junto à nuca e abaixo do topo do capacete")
 	Input.action_press("shoot")
 	await _ticks(2)
 	Input.action_release("shoot")

@@ -45,9 +45,18 @@ a partir do modelo 3D do Miguel. A guarda, a corrida e os dois ataques no
 chão têm animação própria. Pulo, queda, dash, dano e deslizamento na parede
 usam poses provisórias. O ataque no ar reaproveita a diagonal.
 
-O canhão usa uma peça 2D independente, `canhao.svg`, articulada em tempo
-real. Na primeira versão, o cano de 44 × 13 cruzava o peito. Agora mede
-33 × 8,5 e gira em 0,18 s, acompanhando a ombreira na corrida e na descida.
+A carcaça retangular segue o laranja e as placas de metal da armadura.
+A folha `canhao.png` contém 23 vistas do modelo 3D com iluminação a cada
+5 graus, de −100° a +10°. O cano gira de forma contínua. A área visível
+mede cerca de 33 × 8,5 unidades.
+
+O canhão anterior ficava inclinado para trás mesmo quando Miguel avançava.
+Agora, `coluna.gd` fornece a posição da bacia e o ângulo até a nuca para
+cada quadro de `solar.png`. O encaixe acompanha esse eixo. A peça sobe
+pelo trilho antes de girar sobre o ombro em 0,18 s. Confira se a boca
+fica abaixo do topo do capacete em guarda e se acompanha o dorso nos
+quadros 12 e 21 de `claw_3`, quando a inclinação muda de sentido.
+
 Na posição A o tiro sai a 46,1 unidades do chão. Em B, sai a 62,7 unidades
 e segue a inclinação de 8° para baixo. Nas quatro patas, os dois suportes
 apontam para a frente. Confira a origem dos tiros e o acerto no Vigia antes

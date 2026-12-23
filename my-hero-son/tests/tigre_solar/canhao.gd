@@ -1,14 +1,15 @@
 extends BusterComponent
 ## Variante local da Avenida. A Forma antiga continua usando o Buster original.
-const BARREL := preload("res://tests/tigre_solar/canhao.svg")
+const BARREL := preload("res://tests/tigre_solar/canhao.png")
+const TRACK := preload("res://tests/tigre_solar/coluna.gd")
 const BRACE_START := 1.5
 const READY_POSE := 13
 const PLANT := 26
 const FIRE := 30
 const REST := 44
 const DEPLOY_TIME := 0.18
-# A arte de 132 × 34 tem o pivô em (17, 17) e a saída em x = 130.
-const BARREL_RECT := Rect2(-4.25, -4.25, 33, 8.5)
+# Margens transparentes do atlas incluídas. O pivô fica 11,5 px atrás do centro.
+const BARREL_RECT := Rect2(-6.99, -6.525, 36.98, 13.05)
 const REACH := 28.25
 const SLIDE_TIME := 0.21
 const PAWS := [-20.0, -4.0, 3.0, 15.0]
@@ -78,7 +79,7 @@ func _physics_process(delta: float) -> void:
 	smoke = maxf(0.0, smoke - delta)
 	linger = maxf(0.0, linger - delta)
 	queue_redraw()
-	show_behind_parent = elevated or (pose > 14 and pose < 21)
+	show_behind_parent = elevated or deploy < 0.38 or (pose > 14 and pose < 21)
 	modulate.a = sprite.modulate.a
 	if not player.can_attack() or player.is_attack_locked() or (bracing and not player.is_on_floor()):
 		_reset()
@@ -217,19 +218,30 @@ func _shoulder() -> Vector2:
 	return Vector2(-6, -42)
 
 
+func _rest() -> Transform2D:
+	var spine := TRACK.sample(sprite)
+	var axis := Transform2D(deg_to_rad(spine.z), Vector2(spine.x, spine.y))
+	# Deslocamento no espaço do tronco, não na vertical da tela.
+	return axis.translated_local(Vector2(5.0, -10.75))
+
+
 func _pivot() -> Vector2:
-	var forward := smoothstep(0.30, 1.0, deploy)
+	var back := _rest()
+	# O carro sobe pelo trilho nas costas antes de girar para o ombro.
+	var lift := smoothstep(0.0, 0.50, deploy)
+	var swing := smoothstep(0.28, 1.0, deploy)
+	var raised := back.origin + back.x * (15.0 * lift)
+	var socket := _shoulder()
 	if elevated:
-		var lift := smoothstep(0.18, 0.85, deploy)
 		var low := smoothstep(13.0, 24.0, pose)
-		return _shoulder() + Vector2(-4.5 + 5.5 * forward, -7.0 - lift * (17.5 - 5.5 * low))
-	var arc := 2.0 * smoothstep(0.0, 0.65, deploy) * (1.0 - forward)
-	return _shoulder() + Vector2(-5.0 + 4.75 * forward, -4.1 - 15.0 * smoothstep(13.0, 22.0, pose) - arc)
+		return raised.lerp(socket + Vector2(1.0, -24.5 + 5.5 * low), smoothstep(0.18, 0.81, deploy))
+	var rise := 15.0 * smoothstep(13.0, 22.0, pose)
+	return raised.lerp(socket + Vector2(-0.25, -4.1 - rise), swing)
 
 
 func _angle() -> float:
 	var aim := lerpf(8.0, 0.0, smoothstep(12.0, 24.0, pose)) if elevated else 0.0
-	return deg_to_rad(lerpf(-106.0, aim, smoothstep(0.18, 1.0, deploy)))
+	return lerp_angle(_rest().get_rotation(), deg_to_rad(aim), smoothstep(0.32, 1.0, deploy))
 
 
 func _slide() -> float:
@@ -268,22 +280,30 @@ func _draw() -> void:
 	var base := _shoulder()
 	var joint := Vector2(base.x - 4.0, lerpf(base.y, pivot.y, 0.54))
 	draw_set_transform(Vector2.ZERO, 0.0, mirror)
+	if deploy < 0.5:
+		# A guia do encaixe continua encostada no dorso quando o tronco gira.
+		var rest := _rest()
+		_strut(rest.origin + rest.x * 3.0, rest.origin + rest.x * 3.0 + rest.y * 9.0)
 	_strut(base, joint)
 	_strut(joint, pivot)
 	for point: Vector2 in [base, joint]:
-		draw_circle(point, 2.9, Color("#0b1021"))
-		draw_circle(point, 2.0, Color("#b1bed1"))
-		draw_circle(point, 1.4, Color("#2b3046"))
-		draw_circle(point, 0.85, Color("#ffa537"))
-	draw_set_transform(pivot * mirror, _angle() * player.facing, mirror)
+		draw_circle(point, 2.5, Color("#0b1021"))
+		draw_circle(point, 1.85, Color("#a8acbb"))
+		draw_circle(point, 1.35, Color("#292535"))
+		draw_circle(point, 0.78, Color("#f37314"))
+	var angle := _angle()
+	draw_set_transform(pivot * mirror, angle * player.facing, mirror)
+	# A orientação é contínua. A luz sobre as placas vem do modelo 3D
+	# renderizado a cada 5 graus, de -100° a +10°.
+	var light_frame := clampi(roundi((rad_to_deg(angle) + 100.0) / 5.0), 0, 22)
+	var region := Rect2(0, light_frame * 48, 136, 48)
 	var rect := BARREL_RECT
 	rect.position.x -= _slide()
-	draw_texture_rect(BARREL, rect, false)
-	var charge := clampf(_charge_time / get_data().charge_level_2_time, 0.0, 1.0)
-	if deploy == 1.0 and charge > 0.08:
+	draw_texture_rect_region(BARREL, rect, region)
+	if deploy == 1.0 and _charging:
 		for j in 3:
-			var pos := Vector2(9.0 + j * 2.15, 0.75)
-			draw_line(pos, pos + Vector2(1.15, -0.8), Color("#fff9d4") if charge > (j+1)/3.1 else Color("#ff7812"), 0.9)
+			if _charge_time >= (j + 1) * get_data().charge_level_2_time / 3.0:
+				draw_rect(Rect2(13.8 + j * 2.0, 1.2, 1.2, 0.95), Color("#fff7ba"))
 	draw_set_transform(Vector2.ZERO, 0.0, mirror)
 	if deploy == 1.0:
 		_draw_energy(_tip())
