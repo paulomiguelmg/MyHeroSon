@@ -22,7 +22,7 @@ x = 315 e x = 592. Miguel começa em x = 376, fora do alcance do Vigia
   cerca de 28 unidades em piso livre.
 - Para o Rugido no ar, carregue **J**, segure **Z** para pular e solte **J**
   no alto. O tiro sai sem a pose de apoio. No salto vertical em espaço livre,
-  o impulso horizontal dura 0,15 s e recua 12, 21 ou 36 unidades conforme
+  o impulso horizontal dura 0,18 s e recua 24, 42 ou 72 unidades conforme
   a carga. O pouso e as paredes interrompem o recuo. A posição inicial
   fica perto da torre, que limita a distância do tiro mais forte.
 - **R** reinicia a sala. **T** alterna entre o Solar e o Tigre da campanha
@@ -33,8 +33,22 @@ x = 315 e x = 592. Miguel começa em x = 376, fora do alcance do Vigia
 Use **A/D** ou as setas. Avance um passo e toque **K** quando o Vigia se
 abaixar para atacar. De longe a garra passa no vazio. Se demorar, o soco
 dele pode interromper a entrada. No chão, um toque combina o corte diagonal
-desde o ombro (2 de dano) e a descida das duas garras (4). O teste reproduz
-a entrada a 68 unidades do Vigia nos dois sentidos.
+desde o ombro (1 de dano), o corte ascendente da outra pata (2) e a
+descida das duas garras (4). Assim os três cortes alcançam o Vigia de 4 PV.
+O teste reproduz a entrada a 68 unidades nos dois sentidos.
+
+No salto, **K** cruza as garras num X de seis rastros. A área de dano
+de 48 × 54 acompanha o centro do corte e causa 3 de dano por alvo.
+Experimente um salto curto para atingir o Vigia no piso.
+
+## Treino na parede
+
+A tecla **3** leva à torre 04, no fim da mesma Avenida. O terceiro Vigia
+fica desativado neste ensaio. O ponto de partida deixa espaço para medir
+o recuo aéreo completo. Avance à direita, segure **L** junto à parede e
+use **↑** para começar a subir. Solte a seta mantendo **L** para se pendurar.
+Use **↓** para descer ou **Z** para saltar da parede. Toque **K** durante
+o salto para ver o X longe do chão. **R** volta ao primeiro Vigia.
 
 ## Referência visual e verificações
 
@@ -44,10 +58,13 @@ aprovada o corpo mede cerca de 126 pixels em guarda, contra 122 do Tigre
 original e 116 do Vigia. Confira também se as solas continuam no chão,
 se o capacete deixa as garras visíveis e se as duas mãos descem juntas.
 
-A folha transparente `solar.png` traz 100 quadros de 256 × 176 renderizados
-a partir do modelo 3D do Miguel. A guarda, a corrida e os dois ataques no
-chão têm animação própria. Pulo, queda, dash, dano e deslizamento na parede
-usam poses provisórias. O ataque no ar reaproveita a diagonal.
+A folha transparente `solar.png` traz 180 quadros de 256 × 176 renderizados
+a partir do modelo 3D do Miguel. Corrida e escalada têm 24 quadros cada.
+Um ciclo cobre 92,4 unidades na horizontal e 23 na vertical. A distância
+percorrida controla os quadros, inclusive na descida. O salto e a queda
+usam seis quadros cada. O salto da parede reaproveita a subida do pulo,
+e o deslizamento segura uma pose da escalada. Dash e dano ainda usam poses
+provisórias.
 
 A carcaça retangular segue o laranja e as placas de metal da armadura.
 A folha `canhao.png` contém 23 vistas do modelo 3D com iluminação a cada

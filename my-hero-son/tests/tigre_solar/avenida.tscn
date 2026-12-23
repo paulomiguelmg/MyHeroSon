@@ -3,6 +3,13 @@
 [ext_resource type="PackedScene" path="res://levels/rooms/room_city_02.tscn" id="1_room"]
 [ext_resource type="Script" path="res://tests/tigre_solar/avenida.gd" id="2_test"]
 [ext_resource type="Script" path="res://tests/tigre_solar/canhao.gd" id="3_cannon"]
+[ext_resource type="Script" path="res://tests/tigre_solar/cortes.gd" id="4_slash"]
+[ext_resource type="Script" path="res://tests/tigre_solar/parede.gd" id="5_wall"]
+
+[ext_resource type="FontFile" path="res://assets/fonts/silkscreen.ttf" id="6_font"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(64, 160)
 
 [node name="AvenidaSolar" instance=ExtResource("1_room")]
 script = ExtResource("2_test")
@@ -17,12 +24,38 @@ script = ExtResource("3_cannon")
 [node name="Turret1" parent="." index="12"]
 sector = Vector2(108, 315)
 
-
 [node name="Turret2" parent="." index="13"]
 sector = Vector2(592, 906)
 
 [node name="SoldierWalker1" parent="." index="15"]
 position = Vector2(464, 272)
 sector = Vector2(382, 546)
+
+[node name="SoldierWalker3" parent="." index="17"]
+process_mode = 4
+visible = false
+
+[node name="Parede" type="StaticBody2D" parent="."]
+position = Vector2(1456, 192)
+script = ExtResource("5_wall")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Parede"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="Cortes" type="Node2D" parent="Player"]
+z_index = 2
+script = ExtResource("4_slash")
+
+[node name="Treino" type="CanvasLayer" parent="."]
+
+[node name="Teclas" type="Label" parent="Treino"]
+offset_left = 16.0
+offset_top = 326.0
+theme_override_colors/font_color = Color(0.96, 0.95, 0.88, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.07, 0.12, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("6_font")
+theme_override_font_sizes/font_size = 11
+text = "K  COMBO     Z + K  CORTE EM X     3  TREINO NA PAREDE"
 
 [editable path="Player"]

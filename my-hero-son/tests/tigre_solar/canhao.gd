@@ -6,8 +6,8 @@ const TRACK := preload("res://tests/tigre_solar/coluna.gd")
 const DROP_TIME := 6.0 / 60.0
 const GRIP_TIME := 2.0 / 60.0
 const RISE_TIME := 0.22
-const AIR_TIME := 0.15
-const AIR_RECOIL := [12.0, 21.0, 36.0]
+const AIR_TIME := 0.18
+const AIR_RECOIL := [24.0, 42.0, 72.0]
 const PLANT := 26
 const FIRE := 30
 const REST := 44
@@ -81,6 +81,8 @@ func _physics_process(delta: float) -> void:
 		super(delta)
 		return
 	clock += delta
+	if sprite.animation == &"wall_climb":
+		_climb()
 	_cooldown = maxf(0.0, _cooldown - delta)
 	kick = maxf(0.0, kick - delta)
 	smoke = maxf(0.0, smoke - delta)
@@ -121,6 +123,14 @@ func _physics_process(delta: float) -> void:
 		_fire(pending)
 		pending = -1
 		linger = 0.62
+
+
+# A garra apoiada não desliza. Inverter o deslocamento inverte a passada.
+func _climb() -> void:
+	sprite.speed_scale = 0.0
+	var advance := -player.get_position_delta().y * 24.0 / 23.0
+	var phase := fposmod(sprite.frame + sprite.frame_progress + advance, 24.0)
+	sprite.set_frame_and_progress(floori(phase), phase - floorf(phase))
 
 
 func _lock() -> void:
@@ -227,15 +237,14 @@ func _shoulder() -> Vector2:
 		var lean := smoothstep(0.0, 15.0, pose)
 		var compress := smoothstep(30.0, 34.0, pose) * (1.0 - smoothstep(35.0, 41.0, pose))
 		return Vector2(-6 + 4*lean - 3*lower, -42 + 6*lean + 12*lower) + Vector2(-2, 2)*compress
-	if sprite.animation == &"run":
-		var phase := TAU * sprite.frame / 24.0
-		return Vector2(-2.5 - 1.5*cos(phase), -42 - 1.4*cos(2.0*phase + 1.1))
-	if sprite.animation in [&"claw_1", &"claw_3", &"claw_air", &"hurt"]:
+	if sprite.animation in [&"run", &"wall_slide", &"wall_climb", &"wall_jump",
+			&"claw_2", &"claw_air", &"jump", &"fall", &"dash"]:
+		var spine := TRACK.sample(sprite)
+		return Vector2(spine.x, spine.y) + Vector2.from_angle(deg_to_rad(spine.z)) * 16.0
+	if sprite.animation in [&"claw_1", &"claw_3", &"hurt"]:
 		var frame := sprite.frame
 		if sprite.animation == &"claw_3":
 			frame += 21
-		elif sprite.animation == &"claw_air":
-			frame += 10
 		elif sprite.animation == &"hurt":
 			frame = 48
 		var reach := smoothstep(10, 18, frame) * (1.0 - smoothstep(20, 29, frame))
@@ -248,7 +257,11 @@ func _rest() -> Transform2D:
 	var spine := TRACK.sample(sprite)
 	var axis := Transform2D(deg_to_rad(spine.z), Vector2(spine.x, spine.y))
 	# Deslocamento no espaço do tronco, não na vertical da tela.
-	return axis.translated_local(Vector2(5.0, -10.75))
+	return axis.translated_local(Vector2(5.0, 10.75 if _on_wall() else -10.75))
+
+
+func _on_wall() -> bool:
+	return sprite.animation in [&"wall_climb", &"wall_slide"]
 
 
 func _pivot() -> Vector2:
@@ -304,12 +317,12 @@ func _draw() -> void:
 	var mirror := Vector2(player.facing, 1)
 	var pivot := _pivot()
 	var base := _shoulder()
-	var joint := Vector2(base.x - 4.0, lerpf(base.y, pivot.y, 0.54))
+	var joint := Vector2(base.x + (4.0 if _on_wall() else -4.0), lerpf(base.y, pivot.y, 0.54))
 	draw_set_transform(Vector2.ZERO, 0.0, mirror)
 	if deploy < 0.5:
 		# A guia do encaixe continua encostada no dorso quando o tronco gira.
 		var rest := _rest()
-		_strut(rest.origin + rest.x * 3.0, rest.origin + rest.x * 3.0 + rest.y * 9.0)
+		_strut(rest.origin + rest.x * 3.0, rest.origin + rest.x * 3.0 + rest.y * (-9.0 if _on_wall() else 9.0))
 	_strut(base, joint)
 	_strut(joint, pivot)
 	for point: Vector2 in [base, joint]:

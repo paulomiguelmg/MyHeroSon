@@ -11,6 +11,8 @@ func _ready() -> void:
 		await _shoot(direction, false)
 		await _shoot(direction, true)
 		await _air_shots(direction)
+		await _air_cut(direction)
+	await _climb()
 	await _wall_recoil()
 	await _interrupt()
 	for id in Audio.get_sound_ids():
@@ -52,10 +54,10 @@ func _fight(direction: int) -> void:
 	Input.action_press("melee")
 	await get_tree().physics_frame
 	Input.action_release("melee")
-	for tick in 100:
+	for tick in 122:
 		await get_tree().physics_frame
-	_check(hits == [2, 4] and not is_instance_valid(guard),
-			"um toque derrota o Vigia em dois impactos, direção %d" % direction)
+	_check(hits == [1, 2, 4] and not is_instance_valid(guard),
+			"um toque derrota o Vigia em três impactos, direção %d" % direction)
 	_check(hero.get_health().current_health == health and not melee.is_swinging(),
 			"Miguel recupera o controle sem perder vida, direção %d" % direction)
 	room.queue_free()
@@ -68,7 +70,7 @@ func _check_back(hero: Player) -> void:
 	var sprite: AnimatedSprite2D = hero.get_node("Sprite")
 	var gun: BusterComponent = hero.get_node("Buster")
 	var aligned := true
-	for sample in [[&"idle", 0, Vector2(-6.8, -59.4)], [&"run", 7, Vector2(-2.9, -60.4)],
+	for sample in [[&"idle", 0, Vector2(-6.8, -59.4)], [&"run", 7, Vector2(-2.0, -61.8)],
 			[&"claw_3", 12, Vector2(-15.9, -58.3)], [&"claw_3", 21, Vector2(9.8, -53.2)]]:
 		sprite.animation = sample[0]
 		sprite.frame = sample[1]
@@ -175,9 +177,8 @@ func _air_shots(direction: int) -> void:
 		var shots: Array[int] = []
 		gun.fired.connect(func(value: int) -> void: shots.append(value))
 		await _ticks(8)
-		# Evita o soco do Vigia durante a carga. Essa faixa fica fora da marquise.
-		room.get_node("SoldierWalker1").queue_free()
-		hero.position.x = 384.0 if direction > 0 else 350.0
+		# Salto em área aberta, junto à torre de treino.
+		hero.position.x = 1332.0
 		hero.set_facing(direction)
 		var start := hero.position
 		if level > 0:
@@ -200,7 +201,7 @@ func _air_shots(direction: int) -> void:
 		Input.action_release("jump")
 		if level >= 0:
 			var recoil := (start.x - hero.position.x) * direction
-			_check(shots == [level] and airborne and absf(recoil - [12, 21, 36][level]) < 0.2,
+			_check(shots == [level] and airborne and absf(recoil - [24, 42, 72][level]) < 0.2,
 					"tiro aéreo %d recua %.1f sem mudar o salto, direção %d" % [level, recoil, direction])
 			await _ticks(22)
 			_check(hero.is_on_floor() and absf(hero.position.y - start.y) < 0.2
@@ -208,6 +209,78 @@ func _air_shots(direction: int) -> void:
 					"pouso sem deslizar depois do tiro aéreo")
 		room.queue_free()
 		await get_tree().process_frame
+
+
+func _air_cut(direction: int) -> void:
+	var room := AVENIDA.instantiate() as Room
+	add_child(room)
+	var hero: Player = room.get_node("Player")
+	var guard: Node2D = room.get_node("SoldierWalker1")
+	var sprite: AnimatedSprite2D = hero.get_node("Sprite")
+	await _ticks(8)
+	hero.position.x = guard.position.x - 56.0 * direction
+	hero.set_facing(direction)
+	Input.action_press("jump")
+	await _ticks(1)
+	Input.action_release("jump")
+	Input.action_press("melee")
+	await _ticks(1)
+	Input.action_release("melee")
+	await _ticks(10)
+	_check(sprite.animation == &"claw_air" and hero.form.melee_air_attack.hitbox_size.x >= 48,
+			"corte em X durante o salto, direção %d" % direction)
+	await _ticks(22)
+	_check(is_instance_valid(guard) and guard.get_node("HealthComponent").current_health == 1,
+			"o X atinge o Vigia só uma vez a 56 unidades")
+	room.queue_free()
+	await get_tree().process_frame
+
+
+func _climb() -> void:
+	var room := AVENIDA.instantiate() as Room
+	add_child(room)
+	var hero: Player = room.get_node("Player")
+	var sprite: AnimatedSprite2D = hero.get_node("Sprite")
+	await _ticks(8)
+	var event := InputEventKey.new()
+	event.keycode = KEY_3
+	event.pressed = true
+	room._unhandled_key_input(event)
+	Input.action_press("move_right")
+	await _ticks(19)
+	_check(sprite.animation == &"run" and absf(hero.position.x - 1389.0) < 1.0,
+			"corrida segue o deslocamento no trecho de treino")
+	Input.action_press("special")
+	Input.action_press("move_up")
+	await _ticks(45)
+	Input.action_release("move_right")
+	Input.action_release("move_up")
+	await _ticks(3)
+	# A 2x, a face da torre está em x = 128 - 2 * 10 no quadro sem espelhamento.
+	var contact := true
+	for index in 24:
+		var image := sprite.sprite_frames.get_frame_texture(&"wall_climb", index).get_image()
+		for band: Rect2i in [Rect2i(64, 20, 66, 68), Rect2i(64, 96, 66, 64)]:
+			var edge := band.position.x + image.get_region(band).get_used_rect().position.x
+			contact = contact and edge >= 103 and edge <= 109
+	_check(contact, "uma garra e uma bota junto à parede em todos os quadros da escalada")
+	var grip := hero.position
+	var hold := sprite.frame
+	await _ticks(13)
+	_check(sprite.animation == &"wall_climb" and sprite.frame == hold and grip.y < 248.0
+			and absf(hero.position.y - grip.y) < 0.1, "garras imóveis enquanto segura L")
+	Input.action_press("move_down")
+	await _ticks(6)
+	Input.action_release("move_down")
+	_check(sprite.frame != hold and hero.position.y > grip.y + 6, "desce alternando as garras")
+	Input.action_press("move_up")
+	await _ticks(152)
+	Input.action_release("move_up")
+	Input.action_release("special")
+	await _ticks(10)
+	_check(hero.is_on_floor() and absf(hero.position.y - 112.0) < 0.5, "sobe até o topo da torre")
+	room.queue_free()
+	await get_tree().process_frame
 
 
 func _wall_recoil() -> void:
