@@ -6,6 +6,13 @@ const SHADE := Color(.66, .64, .74)
 const WHITE := Color.WHITE
 const CLAW := Color("ffe791")
 const ZERO := Vector2.ZERO
+const OPEN_HIGH := Vector3(-47., -11., 3.08)
+const OPEN_LOW := Vector3(-46., 15., 2.65)
+const GUARD := Vector3(44., 19., .48)
+const LOW_END := Vector3(30., 35., 1.12)
+const HIGH_END := Vector3(32., -25., -.81)
+const FIRST_LEAD := .17
+const SECOND_LEAD := .14
 
 var time := 0.0
 var stride := 0.0
@@ -22,6 +29,7 @@ var claws: Array[float] = [0.9, 1.1]
 var near_wall := 0.0
 var tuck := 0.0
 var link := 0.0
+var anticipation := 0.
 var flight := 0.0
 var touchdown := 0.0
 var floor_probe := KinematicCollision2D.new()
@@ -30,6 +38,10 @@ var brace_time := 0.0
 var wall_fold := 0.0
 var wall_tail := 0.0
 var paw_angle: Array[float] = [0., 0.]
+var front_angle: Array[float] = [0., 0.]
+var shoulders: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
+var prowl := 0.
+var twist := 0.
 var trails: Array[PackedVector2Array] = [PackedVector2Array(), PackedVector2Array()]
 var flare := 0.0
 var barrel := 0.0
@@ -59,7 +71,7 @@ func advance(delta: float) -> void:
 	var air := pose == &"leap"
 	var wall := boss.braced
 	if run and running == 0.:
-		stride = .065
+		stride = .17
 	running = move_toward(running, float(run), delta * 9.)
 	touchdown = 0.
 	if air and not wall and boss.velocity.y >= 0.:
@@ -115,67 +127,106 @@ func advance(delta: float) -> void:
 		elif pose == &"claw_recover":
 			swing = 1.0 + phase
 	var stroke := clampf(swing, 0., 1.)
-	var slash := sin(stroke * PI)
-	var finish := smoothstep(.5, 1., stroke) * (1. - smoothstep(1., 1.8, swing))
-	# A primeira garra desce, a outra ergue o peito, as duas fecham em X.
-	var windup := wind
+	# A base continua baixa entre os golpes. Girar a linha dos ombros
+	# troca o braço da frente sem espelhar o personagem.
+	prowl = wind if swing < 0. else 1. - smoothstep(1., 2., swing)
+	var drive := smoothstep(.0, .73, stroke)
 	var push := 0.
 	var sink := 0.
+	twist = -wind
 	if swing >= 0.:
 		if cross:
-			var drive := smoothstep(0., 1., stroke)
-			windup = 1. - drive
-			sink = 5. * windup + 7. * finish
-			push = .58 * drive * (1. - smoothstep(1., 1.85, swing))
-			slash = drive * (1. - smoothstep(1., 1.85, swing))
+			drive = smoothstep(.05, .95, stroke)
+			twist = lerpf(-1., .38, drive)
+			push = .46 * drive
+			sink = 3. * drive
 		elif leading == 1:
-			windup = 1. - smoothstep(0., .5, stroke)
-			sink = 8. * finish
-			push = .41 * slash + finish * lerpf(.32, .13, link)
+			twist = lerpf(-1., 1., drive)
+			push = drive * (.34 - .25 * link)
+			sink = 4. * drive
 		else:
-			sink = 8. * (1. - smoothstep(0., .72, stroke)) + 5. * link
-			windup = link
-			push = .13 * (1. - stroke) + .32 * slash - .17 * finish * (1. - link)
+			twist = lerpf(1., -1., drive)
+			push = .09 * (1. - stroke) + .30 * sin(stroke * PI)
+			sink = 4. * (1. - drive) - 3. * drive * (1. - link)
+		twist *= prowl
+		push *= prowl
+		sink *= prowl
 	var breath := sin(time * 4.4)
-	var cycle := stride * TAU
-	var flex := sin(cycle - .65) * running
+	var cycle := (stride - .415) * TAU
+	var flex := cos(cycle) * running
 	var recoil := flare * barrel
 	var back := 1.0 - near_wall
 	var crouch := low * back
 	var target := Vector2(
-		-6 - 12 * crouch + 8 * slash - 4 * windup - 3 * flex,
-		-53 + 12 * crouch + 7 * barrel + 4 * flex + breath - 5 * lift + 6 * landing + sink
+		-6 - 12 * crouch + 22 * push - 7 * prowl,
+		-53 + 12 * crouch + 7 * barrel + breath - 5 * lift + 6 * landing + 9 * prowl + sink
 	)
 	var vertical := clampf(boss.velocity.y / 1150., -.42, .45)
 	var coil := maxf(near_wall, wall_fold)
 	var airborne_hip := Vector2(-15, -32 - vertical * 13.).lerp(Vector2(-10, -23), coil)
 	target = target.lerp(airborne_hip, flight)
 	hip = hip.lerp(target, minf(delta * 28, 1.0))
-	var lean := .21 + 1.08 * crouch + push - .24 * windup - .27 * lift + .07 * barrel
-	lean += .16 * cos(cycle - .4) * running + landing * .16
+	var lean := .21 + 1.08 * crouch + push + .25 * prowl - .27 * lift + .07 * barrel
+	lean += landing * .16
 	var leap := lerpf(1.53 + vertical, .5, near_wall)
 	angle = lerpf(lean, lerpf(leap, .03, wall_fold), flight)
-	chest = hip + Vector2(0, -34).rotated(angle) + Vector2(-recoil * 3, breath + 2 * flex)
-	tilt = lerpf(.04 + .24 * push - lift * .39 + crouch * .09 + flex * .08, vertical * (1. - coil), flight)
+	chest = hip + Vector2(0, -34).rotated(angle) + Vector2(-recoil * 3, breath)
+	tilt = lerpf(.04 + .29 * push + .08 * prowl - lift * .39 + crouch * .09, vertical * (1. - coil), flight)
 	head = chest + Vector2(11 + 5 * crouch, -16 + 7 * crouch - 3 * lift + breath * .6)
 	head.x = lerpf(head.x, 0., wall_fold)
+	if running > 0.:
+		_gallop(cycle)
 	weight = flex
 	for i in 2:
 		_solve_paws(i, wind, run, air, delta)
+		# O punho não pode se soltar ao estender o braço ou baixar a guarda.
+		if prowl > 0.:
+			wrists[i] = shoulders[i] + (wrists[i] - shoulders[i]).limit_length(52.)
 		_record_tip(i)
 	position = clock.position - boss._sprite_base_position
 	queue_redraw()
 
 
-## A pata apoiada viaja para trás exatamente a distância percorrida pelo corpo.
-func _gait(t: float, center: float, height: float) -> Vector2:
-	const STANCE := .28
-	var reach := boss.run_stride * STANCE * .5
+## Duas suspensões por passada. A garupa recebe o peso primeiro e o peito
+## desce meio ciclo depois. A cabeça acompanha só parte da oscilação.
+func _gallop(cycle: float) -> void:
+	var stretch := cos(cycle)
+	var pitch := sin(cycle)
+	var bounce := -3.5 * cos(2. * cycle)
+	var pelvis := Vector2(-17. - 6. * stretch, -40. + bounce - 6. * pitch)
+	var ribs := Vector2(15. + 5. * stretch, -43. + bounce + 6. * pitch)
+	hip = hip.lerp(pelvis, running)
+	chest = chest.lerp(ribs, running)
+	angle = lerp_angle(angle, (ribs - pelvis).angle() + PI * .5, running)
+	head = head.lerp(Vector2(32. + 5. * stretch, -54. + bounce * .55 + 3. * pitch), running)
+	tilt = lerpf(tilt, .09 + .11 * pitch, running)
+
+
+## No apoio a pata compensa exatamente o avanço. No ar as traseiras
+## primeiro empurram para trás e as dianteiras recolhem antes de alcançar.
+func _gait(t: float, front: bool, side: float) -> Vector2:
+	const STANCE := .23
 	t = fposmod(t, 1.0)
+	var contact := (40. if front else -4.) + side * 3.
+	var release := contact - boss.run_stride * STANCE
 	if t < STANCE:
-		return Vector2(center + reach - boss.run_stride * t, -9)
-	var u := (t - STANCE) / (1. - STANCE)
-	return Vector2(center - reach * cos(u * PI), -9 - height * sin(u * PI))
+		return Vector2(contact - boss.run_stride * t, -9.)
+	var push := Vector2(-8. if front else -65., -23. if front else -37.)
+	var reach := Vector2(58. if front else 2., -24. if front else -21.)
+	push.x += 4. * side
+	reach.x += 4. * side
+	if t < .385:
+		return Vector2(release, -9.).bezier_interpolate(
+			Vector2(release - 8., -10.), push + Vector2(5., 6.), push, (t - STANCE) / (.385 - STANCE)
+		)
+	if t < .88:
+		var lift_paw := 6. if front else 14.
+		return push.bezier_interpolate(
+			push + Vector2(-10., -lift_paw), reach + Vector2(8., -lift_paw), reach, (t - .385) / .495
+		)
+	return reach.bezier_interpolate(
+		reach + Vector2(-2., 7.), Vector2(contact + 5., -9.), Vector2(contact, -9.), (t - .88) / .12
+	)
 
 
 func _solve_paws(i: int, wind: float, run: bool, air: bool, dt: float) -> void:
@@ -183,6 +234,7 @@ func _solve_paws(i: int, wind: float, run: bool, air: bool, dt: float) -> void:
 	var foot := Vector2(20 * side - 2, -9)
 	var hand := chest + Vector2(6 + side * 23, 35 + side * 2 * sin(time * 4.4))
 	var curl := 1.15 - side * .17
+	shoulders[i] = chest + Vector2(8 * side, 2)
 	var blend := low
 	if clock.animation == &"turn":
 		blend = 0.
@@ -192,8 +244,11 @@ func _solve_paws(i: int, wind: float, run: bool, air: bool, dt: float) -> void:
 	if run:
 		# A arrancada já tem as traseiras apoiadas. Interpolar essas patas
 		# deslocaria o ponto de contato enquanto o corpo acelera.
-		foot = _gait(stride + i * .17, -24 + side * 4., 14.)
-		hand = hand.lerp(_gait(stride + .51 + i * .16, 20 + side * 5., 15.), running)
+		var phase := stride - i * .095
+		foot = _gait(phase, false, side)
+		hand = hand.lerp(_gait(phase - .5, true, side), running)
+		shoulders[i].x += running * (hand.x - chest.x) * .19
+		front_angle[i] = running * smoothstep(0., 16., -hand.y - 9.) * (.36 + .63 * cos(phase * TAU))
 	elif air:
 		var reach := Vector2(-39 + side * 9, 10 + side * 8).rotated(tilt)
 		foot = foot.lerp(hip + reach, flight)
@@ -209,19 +264,29 @@ func _solve_paws(i: int, wind: float, run: bool, air: bool, dt: float) -> void:
 		hand.x += (16. if i == 0 else 30.) * sin(lift * PI)
 		curl = lerpf(curl, -1.35 + side * .18, lift)
 	elif wind > 0. or swing >= 0.:
-		var t := smoothstep(0., 1., swing)
-		var recovery := smoothstep(1., 2., swing)
+		var t := clampf(swing, 0., 1.)
 		var cut := 2 if cross else (1 - leading)
+		# O cotovelo começa a puxar durante o aviso. A garra atravessa o
+		# eixo do corpo antes da janela de dano, sem atrasar a colisão.
+		if swing < 0.:
+			t = anticipation
+		elif cut != 2:
+			var start := FIRST_LEAD if cut == 0 else SECOND_LEAD
+			t = lerpf(maxf(start, anticipation), 1., t)
 		var pose := _cut_pose(i, cut, t)
 		if link > 0.:
-			pose = pose.lerp(_cut_pose(i, cut + 1, 0.), link)
-		var amount := wind if swing < 0. else 1. - recovery
-		hand = hand.lerp(chest + Vector2(pose.x, pose.y), amount)
-		if i == 1 and (wind > 0. or cross):
-			# Contorna o ombro ao erguer a garra e ao baixar a guarda.
-			hand.x += 28. * sin(amount * PI)
-		curl = lerp_angle(curl, pose.z, amount)
-		foot.x += side * 5 * amount
+			pose = pose.lerp(_cut_pose(i, cut + 1, SECOND_LEAD if cut == 0 else 0.), link)
+			if cut == 1 and i == 1:
+				# Passa por baixo do cotovelo ao preparar o X.
+				pose.y += 10. * sin(link * PI)
+		shoulders[i] += Vector2(-side * (8. * prowl + 12. * twist), -side * 5. * twist)
+		if cut != 2 and cut != i:
+			shoulders[i].y -= 9. * sin(t * PI) * prowl
+		hand = hand.lerp(chest + Vector2(pose.x, pose.y), prowl)
+		if i == 1 and cross and swing > 1.:
+			hand.x += 23. * sin(prowl * PI)
+		curl = lerp_angle(curl, pose.z, prowl)
+		foot.x += side * 9. * prowl
 	if barrel > 0.:
 		hand = hand.lerp(Vector2(15 - 4 * flare, -39 + 4 * side), barrel)
 		curl = lerpf(curl, 0., barrel)
@@ -237,22 +302,34 @@ func _solve_paws(i: int, wind: float, run: bool, air: bool, dt: float) -> void:
 		wrists[i].y = -9.
 	claws[i] = lerp_angle(claws[i], curl, rate)
 	var pitch := minf(.72, maxf(0., -feet[i].y - 9) * .028)
+	if run:
+		pitch += smoothstep(0., 31., hip.x - foot.x) * smoothstep(0., 20., -9. - foot.y) * 1.84
+	else:
+		front_angle[i] = move_toward(front_angle[i], 0., dt * 9.)
 	paw_angle[i] = lerpf(pitch, PI * .5, near_wall)
 
 
-## Posição em relação ao peito e rotação da garra. O braço livre prepara
-## o próximo corte enquanto o outro ainda conclui o seu.
+## X e Y a partir do esterno, Z em radianos. A garra próxima abre por
+## fora, passa de lado e desce. A distante volta por baixo. A abertura
+## final é assimétrica para as duas mãos continuarem visíveis de perfil.
 func _cut_pose(i: int, cut: int, t: float) -> Vector3:
-	var side := 1. if i == 0 else -1.
-	if cut == 2:
-		var sweep := side * (2. * t - 1.)
-		return Vector3(23. + 13. * t, 5. + sweep * 28., .07 + sweep * .69)
-	if i == cut:
-		if cut == 0:
-			return Vector3(32., 18., .34).lerp(Vector3(18., 36., 1.1), t)
-		return Vector3(8., 34., 1.23).lerp(Vector3(17., 30., .87), t)
-	var arc := lerpf(-1.26, 1.21, t) if cut == 0 else lerpf(1.21, -1.0, t)
-	return Vector3(cos(arc) * 43., sin(arc) * 40., arc)
+	if cut == 0:
+		if i == 1:
+			# O cotovelo puxa primeiro. A garra descreve uma varredura
+			# rasa à altura das costelas e termina voltada para baixo.
+			return OPEN_HIGH.bezier_interpolate(
+				Vector3(7., 35., .32), Vector3(85., -11., -.45), LOW_END, t
+			)
+		return GUARD.bezier_interpolate(Vector3(28., 36., .9), Vector3(-36., 32., 2.2), OPEN_LOW, t)
+	if cut == 1:
+		if i == 0:
+			return OPEN_LOW.bezier_interpolate(
+				Vector3(1., 40., 1.81), Vector3(78., 28., -.38), HIGH_END, t
+			)
+		return LOW_END.bezier_interpolate(Vector3(2., 34., 1.43), Vector3(-42., 15., 2.87), OPEN_HIGH, t)
+	var u := smoothstep(0., 1., t)
+	var sweep := (1. if i == 0 else -1.) * (2. * u - 1.)
+	return Vector3(16. + 21. * u, 4. + sweep * 27., .06 + sweep * .61)
 
 
 ## Junta de dois ossos. O joelho dobra para a frente e o cotovelo para trás.
@@ -293,18 +370,23 @@ func _leg(i: int, tint: Color) -> void:
 	)
 
 
-func _arm(i: int, tint: Color) -> void:
-	var shoulder := chest + Vector2(8 if i == 0 else -8, 2)
-	var end: Vector2 = wrists[i]
-	var elbow := _joint(shoulder, end, 26., -1.)
+func elbow_position(i: int) -> Vector2:
+	var elbow := _joint(shoulders[i], wrists[i], 26., -1.)
 	if boss.is_on_floor():
 		elbow.y = minf(elbow.y, -15.)
+	return elbow
+
+
+func _arm(i: int, tint: Color) -> void:
+	var shoulder := shoulders[i]
+	var end: Vector2 = wrists[i]
+	var elbow := elbow_position(i)
 	_bone(64, shoulder, elbow, tint)
 	_bone(92, elbow, end, tint)
 	if i == 1 and barrel > .4:
 		_plate(Rect2(0, 120, 85, 44), Vector2(16, 24), end, claws[i], WHITE, .64 + .36 * barrel)
 	elif low > .65 and (clock.animation != &"leap" or touchdown > .52):
-		_plate(Rect2(125, 68, 38, 32), Vector2(12, 18), end, 0., tint)
+		_plate(Rect2(125, 68, 38, 32), Vector2(12, 18), end, front_angle[i], tint)
 	else:
 		_plate(
 			Rect2(165, 68, 50, 36),
@@ -328,7 +410,8 @@ func _tail() -> void:
 	for i in 12:
 		var t := (i + 1) / 12.
 		a = PI - .78 + low * .84 + t * 1.34 + .58 * sin(t * 4. - time * 5.) + weight * .22
-		a = lerpf(a, PI + .16 + sin(time * 11. - t * 4.) * .36, maxf(running, flight))
+		a = lerpf(a, PI + .16 + sin(time * 11. - t * 4.) * .36, flight)
+		a = lerpf(a, PI + .19 + .27 * sin(stride * TAU - t * 3.), running)
 		a = lerpf(a, 1.42 - t * 1.8 * (1. - wall_fold), wall_tail)
 		end = p + Vector2.from_angle(a) * 5.1
 		if boss.is_on_floor():
@@ -409,8 +492,8 @@ func _draw_trail(path: PackedVector2Array) -> void:
 		var prev: Vector2
 		for j in range(curve.size()):
 			var t := float(j) / (curve.size() - 1)
-			var axis := (curve[j] - chest).normalized()
-			var offset := Vector2.UP if cross else axis
+			var tangent := curve[mini(j + 1, curve.size() - 1)] - curve[maxi(j - 1, 0)]
+			var offset := tangent.normalized().orthogonal()
 			var point := curve[j] + offset * (stripe * 5.)
 			point.y = minf(point.y, -3.)
 			if j > 0:

@@ -68,11 +68,20 @@ func _fight(attack: StringName, side: int, evade: bool) -> void:
 	var sampled_tips := 0
 	var crossed := false
 	var landed := false
+	var extension := 0.
+	var gathered := false
+	var opening := 0.
+	var wide_cuts := [false, false]
+	var suspensions := 0
+	var elbow_jump := 0.
+	var last_elbows: Array[Vector2] = []
 	machine.transition_to(attack)
 	for tick in 310:
 		await get_tree().physics_frame
 		# Desconta a translação, mas conserva o espelhamento visto pelo jogador.
 		var turn: bool = tiger.braced and (walls.is_empty() or walls.back() != tiger.facing)
+		if tiger.warning and attack == &"Barrage" and cuts == 0:
+			opening = maxf(opening, tiger.armor.wrists[0].x - tiger.armor.wrists[1].x)
 		if tiger.cross_cut and tiger.cut_progress > .8:
 			var far: Vector2 = tiger.armor.wrists[0]
 			var near: Vector2 = tiger.armor.wrists[1]
@@ -87,6 +96,14 @@ func _fight(attack: StringName, side: int, evade: bool) -> void:
 				last_wrists.append(wrist)
 			var jump := wrist.distance_to(last_wrists[i])
 			last_wrists[i] = wrist
+			var elbow: Vector2 = tiger.armor.elbow_position(i)
+			if last_elbows.size() <= i:
+				last_elbows.append(elbow)
+			if attack == &"Barrage" and tiger.cut_progress >= 0.:
+				if not tiger.cross_cut and tiger.cut_hand == i and tiger.cut_progress < .05:
+					wide_cuts[i] = tiger.armor.wrists[i].x < tiger.armor.chest.x - 20.
+				elbow_jump = maxf(elbow_jump, elbow.distance_to(last_elbows[i]))
+			last_elbows[i] = elbow
 			if turn:
 				wall_jump = maxf(wall_jump, jump)
 			if attack == &"Barrage" and tiger.cut_progress >= 0.:
@@ -112,6 +129,11 @@ func _fight(attack: StringName, side: int, evade: bool) -> void:
 		low = low or (tiger.is_on_all_fours() and tiger.get_pose() == &"run")
 		if tiger.get_pose() == &"run":
 			var paws: Array = tiger.armor.feet + tiger.armor.wrists
+			var span := maxf(paws[2].x, paws[3].x) - minf(paws[0].x, paws[1].x)
+			if paws.all(func(p: Vector2) -> bool: return p.y < -10.):
+				suspensions += 1
+				extension = maxf(extension, span)
+				gathered = gathered or span < 16.
 			for i in paws.size():
 				var foot: Vector2 = paws[i]
 				if absf(foot.y + 9.) < .001:
@@ -182,6 +204,13 @@ func _fight(attack: StringName, side: int, evade: bool) -> void:
 		&"Burst":
 			_check(pulses == 3 and not tiger.aiming, label + " três disparos e arma recolhida")
 		&"Barrage":
+			_check(
+				suspensions >= 3 and extension > 105. and gathered,
+				label + " alterna extensão e recolhimento no ar (%.1f px)" % extension
+			)
+			_check(opening > 70., label + " abre os braços antes do corte (%.1f px)" % opening)
+			_check(wide_cuts == [true, true], label + " arma cada garra por fora do tronco")
+			_check(elbow_jump < 21., label + " giro do cotovelo (%.1f px)" % elbow_jump)
 			_check(crossed, label + " cruza as duas garras à frente")
 			_check(combo_jump < 23., label + " deslocamento das garras no combo %.2f px" % combo_jump)
 			_check(sampled_tips > 30 and tip_error < 1., label + " rastro na ponta das garras")

@@ -73,7 +73,7 @@ const DUST_COLOR: Color = Color(0.7, 0.68, 0.75)
 @export var dash_max_time: float = 3.0
 ## Distância (px) que o corpo anda em um ciclo da corrida (8 quadros).
 ## A animação acelera junto com a velocidade para as patas não deslizarem.
-@export var run_stride: float = 122.0
+@export var run_stride: float = 144.0
 ## Uma nuvem de poeira a cada tantos px de escorregão.
 @export var skid_dust_spacing: float = 20.0
 ## Tempo (s) tonto depois de bater na parede.
@@ -126,8 +126,7 @@ const DUST_COLOR: Color = Color(0.7, 0.68, 0.75)
 @export var claw_active_time: float = 0.15
 @export var claw_recover_time: float = 0.35
 @export var claw_lunge_speed: float = 190.0
-## Onde brilha o aviso da garra (na garra erguida da pose `claw_windup`).
-@export var claw_glint_point: Vector2 = Vector2(7, -129)
+var _claw_glint: BossGlint
 
 @export_group("Impactos")
 ## Poeira grande (pisão, pouso, arrancada e frenagem).
@@ -183,8 +182,21 @@ func _physics_process(delta: float) -> void:
 	_state_machine.physics_update(delta)
 	move_and_slide()
 	armor.advance(delta)
+	if is_instance_valid(_claw_glint):
+		_claw_glint.global_position = _claw_tip()
 	_align_claws()
 	queue_redraw()
+
+
+func _claw_tip() -> Vector2:
+	return to_world_point(armor.wrists[1] + Vector2.from_angle(armor.claws[1]) * 28.)
+
+
+func warn_claw() -> void:
+	_claw_glint = BossGlint.create(GLINT_COLOR)
+	get_parent().add_child(_claw_glint)
+	_claw_glint.global_position = _claw_tip()
+	Audio.play(WARN_SOUND, _claw_glint.global_position)
 
 
 ## O corte varre a frente do tronco. As pontas do rastro são só luz.

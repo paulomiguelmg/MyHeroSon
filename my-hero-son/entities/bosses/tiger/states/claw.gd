@@ -1,8 +1,8 @@
 extends BossTigerState
 
 ## Garras:
-## 1. Antecipação: gira o tronco e ergue a garra (transição + brilho).
-## 2. Ação: corta para a frente num bote curto (área de dano + risco âmbar).
+## 1. Antecipação: abre os braços, gira o tronco e puxa a garra pela lateral.
+## 2. Ação: fecha o arco num bote curto (área de dano + risco âmbar).
 ## 3. Recuperação: recolhe a garra e volta à pose parada (janela do herói).
 
 enum Phase { TELEGRAPH, SWING, RECOVER }
@@ -17,7 +17,7 @@ func enter(_previous_state: StringName, _data: Dictionary) -> void:
 	_timer = boss.claw_telegraph_time
 	boss.set_telegraph(true)
 	boss.play_pose(BossTiger.POSE_CLAW_WINDUP, &"", boss.claw_telegraph_time * 0.8)
-	boss.spawn_glint(boss.claw_glint_point, BossTiger.GLINT_COLOR)
+	boss.warn_claw()
 
 
 func physics_update(delta: float) -> void:
@@ -26,6 +26,7 @@ func physics_update(delta: float) -> void:
 	match _phase:
 		Phase.TELEGRAPH:
 			boss.velocity.x = 0.0
+			boss.armor.anticipation = .4 * (1. - smoothstep(0., .11, _timer))
 			if _timer <= 0.0:
 				_phase = Phase.SWING
 				_timer = boss.claw_active_time
@@ -47,5 +48,6 @@ func physics_update(delta: float) -> void:
 
 
 func exit() -> void:
+	boss.armor.anticipation = 0.
 	boss.set_telegraph(false)
 	boss.set_claw_active(false)

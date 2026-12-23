@@ -41,11 +41,13 @@ func physics_update(delta: float) -> void:
 				boss.spawn_dust(boss.global_position, -boss.facing)
 				boss.set_telegraph(true)
 				boss.play_pose(BossTiger.POSE_CLAW_WINDUP, &"", .35)
-				boss.spawn_glint(boss.claw_glint_point, BossTiger.GLINT_COLOR)
+				boss.warn_claw()
 		Step.BRANDISH, Step.RESET:
 			boss.velocity.x = move_toward(boss.velocity.x, 0., delta * 3000.)
 			if step == Step.RESET:
 				boss.armor.link = smoothstep(0., _duration, _duration - _time)
+			else:
+				boss.armor.anticipation = boss.armor.FIRST_LEAD * (1. - smoothstep(0., .08, _time))
 			if _time <= 0.:
 				_start_cut()
 		Step.CUT:
@@ -79,6 +81,7 @@ func physics_update(delta: float) -> void:
 
 
 func _start_cut() -> void:
+	boss.armor.anticipation = 0.
 	boss.armor.link = 0.
 	step = Step.CUT
 	_duration = [.17, .15, .22][index]
@@ -93,6 +96,7 @@ func _start_cut() -> void:
 
 
 func exit() -> void:
+	boss.armor.anticipation = 0.
 	boss.armor.link = 0.
 	boss.set_claw_active(false)
 	boss.claw_hitbox.damage = _base_damage
