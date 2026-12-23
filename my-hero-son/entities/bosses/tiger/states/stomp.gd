@@ -1,6 +1,6 @@
 extends BossTigerState
 
-## Pisão (ataque de longe, no lugar do antigo canhão):
+## Pisão com onda rente ao chão:
 ## 1. Antecipação: se ergue com as garras no alto (brilho de aviso) e segura
 ##    tremendo um instante.
 ## 2. Ação: bate as garras no chão. Tremor, poeira, faíscas e uma onda de

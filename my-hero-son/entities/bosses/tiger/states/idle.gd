@@ -4,13 +4,9 @@ extends BossTigerState
 ## próximo ataque. Se estava sobre as 4 patas, levanta primeiro (transição).
 ## Se o herói passa para o outro lado, reage depois de `turn_delay` e vira
 ## com uma pose de virada (abaixa o corpo), em vez de espelhar seco.
-## Nunca repete um ataque mais de duas vezes seguidas; a investida
-## de 4 patas é rara e nunca vem duas vezes seguidas.
-
-const MAX_REPEATS: int = 2
-## De longe: pisão e salto são comuns; a investida, rara (1 em 5).
-const FAR_ATTACKS: Array[StringName] = [&"Stomp", &"Stomp", &"Pounce", &"Pounce", &"Dash"]
-const NEAR_ATTACKS: Array[StringName] = [&"Claw", &"Claw", &"Pounce"]
+## Atravessa a arena, pressiona de perto e alterna com o ataque à distância.
+## A distância decide qual opção faz sentido em cada abertura.
+var _turns := 0
 
 var _timer: float = 0.0
 ## Quanto tempo (s) o herói está do outro lado.
@@ -70,15 +66,21 @@ func _turn() -> void:
 
 
 func _choose_attack() -> StringName:
-	var options: Array[StringName] = NEAR_ATTACKS if boss.distance_to_target() < boss.claw_range else FAR_ATTACKS
-	var choice: StringName = options.pick_random()
-	var limit: int = 1 if choice == DASH else MAX_REPEATS
-	if choice == boss.last_attack and boss.repeat_count >= limit:
-		var others: Array[StringName] = options.filter(func(o: StringName) -> bool: return o != choice)
-		choice = others.pick_random()
+	var distance := boss.distance_to_target()
+	var choice := CROSSING
+	match _turns % 8:
+		1: choice = POUNCE if distance < 165. else BARRAGE
+		2: choice = BURST if distance > 165. else CLAW
+		3: choice = BARRAGE if distance > 75. else POUNCE
+		4: choice = STOMP if distance > 110. else CLAW
+		5: choice = DASH if distance > 135. else POUNCE
+		6: choice = STOMP if distance > 165. else BARRAGE
+		7: choice = BARRAGE if distance > 135. else CLAW
+	# Com o adversário colado na parede, o arco sairia da arena.
+	if distance < 38. and choice in [CLAW, BARRAGE]:
+		choice = POUNCE
 	if choice == boss.last_attack:
-		boss.repeat_count += 1
-	else:
-		boss.last_attack = choice
-		boss.repeat_count = 1
+		choice = DASH if distance > 140. else CROSSING
+	_turns += 1
+	boss.last_attack = choice
 	return choice

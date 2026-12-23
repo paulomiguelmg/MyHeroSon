@@ -4,17 +4,10 @@ extends Boss
 ## Chefe Tigre. Este script é o "corpo": física, visual e atalhos.
 ## As decisões ficam nos estados (pasta states/), como no Player.
 ##
-## Robô-tigre bípede (ver reference/bosses/tiger/). Luta em pé:
-## pisão e salto de longe, garras de perto. De vez em quando cai sobre as
-## 4 patas para a investida (bate na parede e fica tonto).
-## Com metade da vida fica furioso: mais rápido, pausas menores, dá dois
-## pisões seguidos e o salto solta ondas de choque no chão.
-##
-## Animação: cada ataque tem antecipação -> ação -> recuperação, com
-## quadros intermediários (PixelLab). `play_pose(a, b)` toca `a` e emenda
-## `b` quando `a` acaba, para não haver troca seca de pose.
+## A armadura articula as placas a partir das poses e do deslocamento real.
+## O relógio das poses continua sendo o AnimatedSprite2D.
 
-const TELEGRAPH_COLOR: Color = Color(1.0, 0.35, 0.3)
+const MUZZLE := Vector2(79, -43)
 ## A área de dano por contato é um pouco menor que o corpo (mais justo).
 const CONTACT_SHRINK: float = 4.0
 ## Parado: respiração com a cauda balançando (laço).
@@ -49,8 +42,8 @@ const DUST_COLOR: Color = Color(0.7, 0.68, 0.75)
 
 @export_group("Comportamento")
 ## Pausa (s) entre ataques.
-@export var idle_time: float = 0.8
-@export var enraged_idle_time: float = 0.45
+@export var idle_time: float = 0.34
+@export var enraged_idle_time: float = 0.22
 ## Distância (px) em que prefere atacar com as garras.
 @export var claw_range: float = 80.0
 ## Tempo (s) da apresentação depois de pousar (levanta e ruge).
@@ -70,7 +63,7 @@ const DUST_COLOR: Color = Color(0.7, 0.68, 0.75)
 @export_group("Investida")
 @export var dash_telegraph_time: float = 0.5
 @export var enraged_dash_telegraph_time: float = 0.35
-@export var dash_speed: float = 330.0
+@export var dash_speed: float = 414.0
 ## Tempo (s) para chegar à velocidade máxima (arrancada).
 @export var dash_accel_time: float = 0.22
 ## Frenagem (px/s²) quando a corrida acaba sem bater: escorrega soltando poeira.
@@ -80,7 +73,7 @@ const DUST_COLOR: Color = Color(0.7, 0.68, 0.75)
 @export var dash_max_time: float = 3.0
 ## Distância (px) que o corpo anda em um ciclo da corrida (8 quadros).
 ## A animação acelera junto com a velocidade para as patas não deslizarem.
-@export var run_stride: float = 96.0
+@export var run_stride: float = 122.0
 ## Uma nuvem de poeira a cada tantos px de escorregão.
 @export var skid_dust_spacing: float = 20.0
 ## Tempo (s) tonto depois de bater na parede.
@@ -96,7 +89,7 @@ const DUST_COLOR: Color = Color(0.7, 0.68, 0.75)
 ## Dano do corpo durante o bote (só no ar).
 @export var pounce_damage: int = 3
 @export var pounce_jump_velocity: float = 520.0
-@export var pounce_max_horizontal_speed: float = 300.0
+@export var pounce_max_horizontal_speed: float = 460.0
 ## Segurança: tempo máximo (s) no ar.
 @export var pounce_max_time: float = 2.0
 ## Assentar (s) depois do pouso: janela para o herói bater.
@@ -132,12 +125,9 @@ const DUST_COLOR: Color = Color(0.7, 0.68, 0.75)
 @export var claw_telegraph_time: float = 0.35
 @export var claw_active_time: float = 0.15
 @export var claw_recover_time: float = 0.35
-@export var claw_lunge_speed: float = 120.0
-## Risco das garras (efeito) e onde ele aparece (olhando para a direita).
-@export var claw_swipe_scene: PackedScene
-@export var claw_swipe_offset: Vector2 = Vector2(40, -56)
+@export var claw_lunge_speed: float = 190.0
 ## Onde brilha o aviso da garra (na garra erguida da pose `claw_windup`).
-@export var claw_glint_point: Vector2 = Vector2(34, -132)
+@export var claw_glint_point: Vector2 = Vector2(7, -129)
 
 @export_group("Impactos")
 ## Poeira grande (pisão, pouso, arrancada e frenagem).
@@ -146,10 +136,19 @@ const DUST_COLOR: Color = Color(0.7, 0.68, 0.75)
 @export var wall_hit_shake_strength: float = 4.0
 @export var wall_hit_shake_time: float = 0.3
 
+var braced := false
+var warning := false
+var aiming := false
+var marked := false
+var mark := Vector2.ZERO
+var cut_hand := 1
+var cut_progress := -1.0
+var cross_cut := false
 var _on_all_fours: bool = false
 ## Animação que entra quando a atual acabar (vazio = nenhuma).
 var _queued_pose: StringName = &""
 
+@onready var armor = $Visual/Armor
 @onready var contact_hitbox: HitboxComponent = $ContactHitbox
 @onready var claw_hitbox: HitboxComponent = $ClawHitbox
 @onready var _visual: Node2D = $Visual
@@ -164,7 +163,7 @@ var _queued_pose: StringName = &""
 
 func _ready() -> void:
 	super()
-	flash_target = _sprite
+	flash_target = armor
 	shake_target = _visual
 	for child: Node in _state_machine.get_children():
 		var state: BossTigerState = child as BossTigerState
@@ -183,6 +182,31 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_state_machine.physics_update(delta)
 	move_and_slide()
+	armor.advance(delta)
+	_align_claws()
+	queue_redraw()
+
+
+## O corte varre a frente do tronco. As pontas do rastro são só luz.
+func _align_claws() -> void:
+	if not claw_hitbox.active:
+		return
+	var reach: Vector2 = armor.wrists[cut_hand] + Vector2.from_angle(armor.claws[cut_hand]) * 18.
+	if cross_cut:
+		reach = armor.chest + Vector2(54, 17)
+	claw_hitbox.position = Vector2(clampf(reach.x, 25.0, 58.0) * facing, minf(reach.y, -29.0))
+
+
+func _draw() -> void:
+	if marked:
+		var end := to_local(mark)
+		draw_dashed_line(Vector2(0, -32), end, Color(1, .63, .13, .65), 1.6, 9.0)
+		for side in [-1, 1]:
+			draw_line(end + Vector2(side * 24, -7), end + Vector2(side * 12, -1), GLINT_COLOR, 3.0)
+		draw_line(end - Vector2(15, 2), end + Vector2(15, -2), Color.WHITE, 2.0)
+	if aiming and warning and armor.barrel >= .95:
+		var start := MUZZLE * Vector2(facing, 1)
+		draw_dashed_line(start, start + Vector2(620 * facing, 0), Color(1, .65, .15, .56), 1.5, 7.0)
 
 
 func set_facing(direction: int) -> void:
@@ -193,20 +217,16 @@ func set_facing(direction: int) -> void:
 	claw_hitbox.position.x = absf(claw_hitbox.position.x) * direction
 
 
-## Aviso visual de ataque: fica avermelhado.
+## Brilho localizado sem esconder as silhuetas.
 func set_telegraph(on: bool) -> void:
-	_visual.modulate = TELEGRAPH_COLOR if on else Color.WHITE
+	warning = on
 
 
 func set_claw_active(on: bool) -> void:
 	claw_hitbox.active = on
 	if on:
 		claw_hitbox.reset_hits()
-	if on and claw_swipe_scene:
-		var swipe: OneShotEffect = claw_swipe_scene.instantiate() as OneShotEffect
-		swipe.global_position = to_world_point(claw_swipe_offset)
-		swipe.face(facing)
-		get_parent().add_child(swipe)
+		Audio.play(&"slash", global_position)
 
 
 ## Em pé (padrão) ou sobre as 4 patas (investida). Troca a colisão; a pose
@@ -361,3 +381,17 @@ func _on_died() -> void:
 
 func _on_state_changed(state_name: StringName) -> void:
 	_state_label.text = String(state_name)
+
+
+## Mede a arena pela colisão na altura dos apoios, acima da porta.
+func wall_limit(side: int) -> float:
+	# Uma varredura longa com test_move perde precisão no ponto de contato.
+	var origin := global_position + Vector2.UP * 120.0
+	var query := PhysicsRayQueryParameters2D.create(
+		origin, origin + Vector2.RIGHT * side * 1200.0, collision_mask, [get_rid()]
+	)
+	var hit := get_world_2d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return global_position.x
+	var point: Vector2 = hit.position
+	return point.x - side * (all_fours_body_size.x * 0.5 + safe_margin)

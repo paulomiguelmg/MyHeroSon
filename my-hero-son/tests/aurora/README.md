@@ -171,3 +171,21 @@ Edite a geometria em `room_03()` de `tools/build_area_rooms.py`. Os quatro apoio
 Os sete Falcões da Via Norte guardam apoios firmes. O primeiro mantém a mira âmbar por 0,60 s. A janela diminui até 0,42 s no alto. O alvo fica fixo após a marcação. Só o mergulho tira vida (2 PV).
 
 Em F6, corra pela viga antes do farol e observe a mira à esquerda. Manter o ritmo pode derrubar Miguel no andar anterior. Tente frear ao pousar, espere o mergulho passar e retome o salto. No patamar das máquinas, experimente interromper o quinto mergulho com a katana. Confira também o regresso da Sala 04 à 02. Os limites de patrulha e de mira ficam em `room_03()` no gerador de salas.
+
+## Chefe Tigre
+
+No Godot 4.8, abra `res://levels/rooms/room_boss_tiger.tscn` e use F6. O editor mostra o sprite de referência. Em execução, o Tigre usa a armadura articulada de `entities/bosses/tiger/ferro.svg`. O avanço real por quadro controla a passada. Os joelhos e cotovelos seguem as patas, e a cauda acompanha a inclinação do corpo. A Forma Tigre de Miguel é independente.
+
+| Sinal | Ataque | Resposta na Forma Base |
+| --- | --- | --- |
+| O Tigre se prende à parede e troca de altura | Duas diagonais de 552 px entre apoios. A linha âmbar marca o bote final por 0,48 s. | Fique abaixo dos saltos. Saia do ponto marcado com o dash. Atire durante os 0,52 s de recuperação. |
+| O canhão se abre e projeta uma linha horizontal | Três pulsos de 2 PV a 390 px/s na mesma altura. | Pule a primeira bala e mantenha o salto para passar sobre a terceira. |
+| Corre de quatro patas, freia e levanta a garra | Dois cortes alternados e um X. O primeiro contato com os cortes tira 2 PV e o fechamento tira 3 PV. A invencibilidade impede somar os três acertos. | No aviso, salte em direção ao Tigre e use o dash aéreo para cruzar. Ele mantém a direção e abre a guarda por 0,65 s. |
+| Salto para ganhar distância, sem aviso de ataque | Troca de lado quando encurralado. | Aproveite a aterrissagem para se posicionar. O pisão e a investida contra a parede continuam possíveis. |
+
+O roteiro automatizado verifica os três novos ataques nos dois sentidos, o dano parado, as esquivas, o contra-ataque ao bote, o apoio das patas e a volta à guarda. O teste anterior cobre o pisão, a investida, o atordoamento, a derrota e a recompensa.
+
+```powershell
+godot --headless --fixed-fps 60 --path my-hero-son res://tests/test_tiger_hunt.tscn
+godot --headless --fixed-fps 60 --path my-hero-son res://tests/test_boss_tiger.tscn
+```

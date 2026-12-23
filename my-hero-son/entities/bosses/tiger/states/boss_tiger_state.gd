@@ -10,6 +10,9 @@ const POUNCE: StringName = &"Pounce"
 const CLAW: StringName = &"Claw"
 const STOMP: StringName = &"Stomp"
 const STUNNED: StringName = &"Stunned"
+const CROSSING: StringName = &"Crossing"
+const BARRAGE: StringName = &"Barrage"
+const BURST: StringName = &"Burst"
 const DEAD: StringName = &"Dead"
 
 ## Preenchido pelo BossTiger no _ready.

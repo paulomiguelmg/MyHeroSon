@@ -18,7 +18,13 @@
 [ext_resource type="PackedScene" path="res://entities/bosses/tiger/tiger_quake.tscn" id="16_quake"]
 [ext_resource type="PackedScene" path="res://entities/bosses/tiger/tiger_dust.tscn" id="19_dust"]
 [ext_resource type="SpriteFrames" path="res://entities/bosses/tiger/tiger_frames.tres" id="17_frames"]
-[ext_resource type="PackedScene" path="res://entities/effects/claw_swipe_down.tscn" id="18_swipe"]
+[ext_resource type="Script" path="res://entities/bosses/tiger/armor.gd" id="18_armor"]
+
+[ext_resource type="Script" path="res://entities/bosses/tiger/states/crossing.gd" id="Crossing"]
+
+[ext_resource type="Script" path="res://entities/bosses/tiger/states/barrage.gd" id="Barrage"]
+
+[ext_resource type="Script" path="res://entities/bosses/tiger/states/burst.gd" id="Burst"]
 
 [sub_resource type="RectangleShape2D" id="Shape_body"]
 size = Vector2(40, 100)
@@ -30,7 +36,7 @@ size = Vector2(40, 100)
 size = Vector2(36, 96)
 
 [sub_resource type="RectangleShape2D" id="Shape_claw"]
-size = Vector2(34, 60)
+size = Vector2(48, 54)
 
 [node name="BossTiger" type="CharacterBody2D"]
 collision_layer = 4
@@ -42,7 +48,6 @@ reward_form = ExtResource("2_reward")
 shockwave_scene = ExtResource("3_wave")
 quake_wave_scene = ExtResource("16_quake")
 dust_scene = ExtResource("19_dust")
-claw_swipe_scene = ExtResource("18_swipe")
 defeat_area = Rect2(-36, -112, 72, 104)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
@@ -50,12 +55,16 @@ position = Vector2(0, -50)
 shape = SubResource("Shape_body")
 
 [node name="Visual" type="Node2D" parent="."]
+z_index = -1
 
 [node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
 position = Vector2(0, -80)
 sprite_frames = ExtResource("17_frames")
 animation = &"idle"
 autoplay = "idle"
+
+[node name="Armor" type="Node2D" parent="Visual"]
+script = ExtResource("18_armor")
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("4_health")
@@ -84,7 +93,7 @@ position = Vector2(0, -50)
 shape = SubResource("Shape_contact")
 
 [node name="ClawHitbox" type="Area2D" parent="."]
-position = Vector2(38, -50)
+position = Vector2(48, -52)
 collision_layer = 16
 collision_mask = 32
 script = ExtResource("6_hitbox")
@@ -129,3 +138,12 @@ script = ExtResource("14_dead")
 
 [node name="Stomp" type="Node" parent="StateMachine"]
 script = ExtResource("15_stomp")
+
+[node name="Crossing" type="Node" parent="StateMachine"]
+script = ExtResource("Crossing")
+
+[node name="Barrage" type="Node" parent="StateMachine"]
+script = ExtResource("Barrage")
+
+[node name="Burst" type="Node" parent="StateMachine"]
+script = ExtResource("Burst")
