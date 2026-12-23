@@ -7,6 +7,12 @@ description: Orienta o desenvolvimento do MyHeroSon em Godot. Use ao planejar, i
 
 Leia as regras do [projeto](../../../AGENTS.md). Use o menor ciclo que consiga demonstrar o resultado.
 
+## Quando Paulo escolher uma ferramenta
+
+O serviço pedido faz parte da entrega. Resolva também menções como “nele” pelo contexto. Antes de gerar, confirme a ferramenta na conversa atual e a autorização aplicável. Se o serviço estiver indisponível, pare a geração, explique o bloqueio e indique como retomar. Só troque de serviço, conta, formato ou etapa com autorização explícita. Isso vale mesmo para uma prévia gratuita. Aprovar uma imagem não autoriza outra geração.
+
+Para Tripo, MCP, troca de dispositivo ou teste de uma Forma em 3D, siga [o roteiro de acesso e produção](references/tripo.md). Diferencie catálogo, acesso autenticado, tarefa enviada e resultado inspecionado.
+
 ## Ciclo de trabalho
 
 1. Resuma em uma frase o efeito percebido, o que preservar e a prova de melhora. Registre a revisão, a cena, os comandos e o comportamento original uma vez. Separe decisões aprovadas de problemas abertos.
