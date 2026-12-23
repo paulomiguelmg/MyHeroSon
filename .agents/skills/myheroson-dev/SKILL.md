@@ -43,6 +43,7 @@ Reveja o desenho se uma ação repetida anular todos os desafios previstos, se a
 
 ## Bloqueios de animação
 
+- **Defina a saída antes da primeira geração.** Se uma prévia puder virar sprite, produza o personagem separado do cenário desde o primeiro teste. Confira o canal alfa real ou use fundo sólido contrastante e valide a extração em uma amostra. Siga o [protocolo de sprites e transparência](references/movimento.md#sprites-e-transparência) antes de aprovar o lote ou começar a recortar à mão.
 - **Um combo precisa de golpes distintos.** Antes de polir a espada, descreva o que cada ataque faz com o corpo e como deixa Miguel preparado para o seguinte. Compare os golpes lado a lado em velocidade normal. Se os três parecerem o mesmo corte curto para a frente, interrompa o polimento e refaça a coreografia. Aplique o [teste de leitura do combo](references/movimento.md#identidade-dos-golpes).
 - Se Paulo apontar uma desconexão, uma torção ou um movimento repetido, registre o defeito e os quadros citados como teste de regressão. Volte a eles e aos vizinhos antes de variar o estilo ou os efeitos. Não peça outra referência quando o material existente permitir testar a hipótese.
 - **Bloqueie a publicação** se mão e equipamento se separarem, se a articulação inverter ou se houver salto de pose na passagem entre ações. Mesmo que a física, o dano e a trajetória estejam corretos, confira o contato na imagem renderizada. Use o protocolo de [articulações e empunhadura](references/movimento.md#articulações-e-empunhadura).

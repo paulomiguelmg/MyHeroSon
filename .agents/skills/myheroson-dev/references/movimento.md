@@ -1,5 +1,13 @@
 # Revisão de movimento
 
+## Sprites e transparência
+
+1. Identifique o destino da arte. Um vídeo só de direção artística pode ter cenário. Para material reutilizável no Godot, gere o personagem isolado e faça a prévia sobre o cenário em uma camada separada. Preserve a fonte limpa, sem títulos, câmera móvel ou chão desenhado. Separe sombra, brilho, rastro e partículas para não recortar a anatomia junto com a luz.
+2. Consulte os formatos de saída do modelo e o custo antes de gerar. Priorize PNG ou WebP com alfa real para as poses e sequências com transparência para movimento. Um PNG de referência transparente não garante vídeo transparente. Use `identify -format "%[channels] %[opaque]" arquivo.png` e `ffprobe -v error -show_entries stream=codec_name,pix_fmt arquivo.mp4`. Confira a máscara decodificada, os cantos transparentes e o corpo opaco. Quadriculado pintado e H.264 yuv420p sem máscara separada não fornecem alfa.
+3. Sem alfa nativo, escolha um fundo liso de cor ausente da paleta, luz uniforme, câmera fixa e margem para as extremidades. Faça o menor teste permitido. Se o vídeo já existe, compare uma máscara automática ou chroma key em uma amostra antes de traçar qualquer contorno manual. Registre custo cotado, custo cobrado e falhas do serviço separadamente.
+4. Inspecione pelo menos uma extensão, um apoio, uma compressão, uma abertura, um impacto e uma recuperação sobre fundo claro, escuro e na arena. Conte quantas poses perderam partes ou trouxeram cenário. Amplie garras, dedos, cauda e vãos entre membros. Se uma parte se perder, corrija a fonte ou a máscara e repita a amostra antes de multiplicar o trabalho. Preserve o mesmo pivô de chão e a mesma escala durante a exportação.
+5. Para liberar o sprite, teste em movimento nos dois sentidos, na escala de jogo, conferindo alcance e janela de dano. Se ainda houver defeitos, identifique a entrega como ensaio e mantenha a campanha intacta. No Tigre V3, a silhueta escura da cauda se confundiu com o horizonte azul e o brilho das garras carregou o fundo da prévia.
+
 ## Antes de produzir quadros
 
 - Extraia da referência ritmo, direção, apoio e trajetória. Preserve a identidade de Miguel. Fixe câmera, escala, entrada, FPS e chão para o antes e depois. Registre alcance, dano e janelas de comando quando pertinentes.
