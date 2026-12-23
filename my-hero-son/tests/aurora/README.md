@@ -185,6 +185,8 @@ No Godot 4.8, abra `res://levels/rooms/room_boss_tiger.tscn` e use F6. O editor 
 
 O roteiro automatizado verifica os três novos ataques nos dois sentidos, o dano parado, as esquivas, o contra-ataque ao bote, o apoio das patas e a volta à guarda. O teste anterior cobre o pisão, a investida, o atordoamento, a derrota e a recompensa.
 
+Na revisão de movimento, compare os quadros imediatamente antes e depois da inversão na parede, do pouso e da entrada do X. Em `0b45a02`, o deslocamento de uma pata dianteira na inversão chegava a 119 px em um quadro a 60 Hz. Meça em relação à origem do chefe, mantendo o sinal da direção na tela. O teste limita essa variação a 12 px na virada e 23 px durante os cortes. Confira também se as quatro patas chegam ao piso, se os rastros seguem as garras e se as mãos trocam de altura no X. A captura em câmera lenta permite identificar partes ocultas pela parede ou pelo piso que o teste de posição não detecta.
+
 ```powershell
 godot --headless --fixed-fps 60 --path my-hero-son res://tests/test_tiger_hunt.tscn
 godot --headless --fixed-fps 60 --path my-hero-son res://tests/test_boss_tiger.tscn

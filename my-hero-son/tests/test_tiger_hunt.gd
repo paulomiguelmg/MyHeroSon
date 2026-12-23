@@ -61,15 +61,47 @@ func _fight(attack: StringName, side: int, evade: bool) -> void:
 	var anchors: Array[Vector2] = []
 	var max_slip := 0.0
 	var planted := {}
+	var last_wrists: Array[Vector2] = []
+	var wall_jump := 0.
+	var combo_jump := 0.
+	var tip_error := 0.
+	var sampled_tips := 0
+	var crossed := false
+	var landed := false
 	machine.transition_to(attack)
 	for tick in 310:
 		await get_tree().physics_frame
+		# Desconta a translação, mas conserva o espelhamento visto pelo jogador.
+		var turn: bool = tiger.braced and (walls.is_empty() or walls.back() != tiger.facing)
+		if tiger.cross_cut and tiger.cut_progress > .8:
+			var far: Vector2 = tiger.armor.wrists[0]
+			var near: Vector2 = tiger.armor.wrists[1]
+			crossed = crossed or (far.y > near.y + 25. and minf(far.x, near.x) > 40.)
+		if first_mark >= 0 and tiger.is_on_floor() and tiger.get_pose() == &"leap":
+			landed = true
+			for paw in tiger.armor.wrists + tiger.armor.feet:
+				landed = landed and absf(paw.y + 9.) < 1.
+		for i in 2:
+			var wrist: Vector2 = tiger.armor.wrists[i] * Vector2(tiger.facing, 1)
+			if last_wrists.size() <= i:
+				last_wrists.append(wrist)
+			var jump := wrist.distance_to(last_wrists[i])
+			last_wrists[i] = wrist
+			if turn:
+				wall_jump = maxf(wall_jump, jump)
+			if attack == &"Barrage" and tiger.cut_progress >= 0.:
+				combo_jump = maxf(combo_jump, jump)
+				var path: PackedVector2Array = tiger.armor.trails[i]
+				if path.size() >= 2:
+					var tip: Vector2 = tiger.armor.wrists[i] + Vector2.from_angle(tiger.armor.claws[i]) * 32.
+					tip_error = maxf(tip_error, path[-1].distance_to(tip))
+					sampled_tips += 1
 		if tiger.marked and first_mark == -1:
 			first_mark = tick
 			anchor = tiger.mark.x
 		if tiger.marked and anchor != tiger.mark.x:
 			_check(false, label + " mudou a mira depois do aviso")
-		if tiger.braced and (walls.is_empty() or walls.back() != tiger.facing):
+		if turn:
 			walls.append(tiger.facing)
 			anchors.append(tiger.position)
 		if tiger.warning and warning < 0:
@@ -130,6 +162,8 @@ func _fight(attack: StringName, side: int, evade: bool) -> void:
 	)
 	match attack:
 		&"Crossing":
+			_check(landed, label + " pouso nas quatro patas")
+			_check(wall_jump < 12., label + " deslocamento das patas na virada %.2f px" % wall_jump)
 			_check(
 				walls == [side, -side, side] and first_mark > 0,
 				label + " cruza entre três apoios " + str(walls)
@@ -148,6 +182,9 @@ func _fight(attack: StringName, side: int, evade: bool) -> void:
 		&"Burst":
 			_check(pulses == 3 and not tiger.aiming, label + " três disparos e arma recolhida")
 		&"Barrage":
+			_check(crossed, label + " cruza as duas garras à frente")
+			_check(combo_jump < 23., label + " deslocamento das garras no combo %.2f px" % combo_jump)
+			_check(sampled_tips > 30 and tip_error < 1., label + " rastro na ponta das garras")
 			_check(
 				low and contacts > 0 and max_slip < 0.1 and cuts == 3,
 				label + " corre em quatro patas e corta três vezes"

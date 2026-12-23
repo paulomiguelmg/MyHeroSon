@@ -42,6 +42,7 @@ func _flight(next: Step, point: Vector2, seconds: float, rise: float) -> void:
 	_span = seconds
 	_arc = rise
 	boss.braced = false
+	boss.armor.tuck = 0.
 	boss.set_pose(BossTiger.POSE_LEAP)
 	boss.set_facing(int(signf(point.x - _start.x)))
 	boss.set_telegraph(false)
@@ -68,6 +69,9 @@ func physics_update(delta: float) -> void:
 			return
 		_time = minf(_time + delta, _span)
 		var u := _time / _span
+		if step == Step.APPROACH or step == Step.CROSS:
+			# Recolhe as patas antes de inverter o apoio, ainda em voo.
+			boss.armor.tuck = 1. - smoothstep(.015, .16, _span - _time)
 		if step == Step.SLIDE:
 			u = u * u
 		var point := _start.lerp(_goal, u) - Vector2(0, 4. * _arc * u * (1. - u))
@@ -127,6 +131,7 @@ func _arrive() -> void:
 
 
 func exit() -> void:
+	boss.armor.tuck = 0.
 	boss.marked = false
 	boss.braced = false
 	boss.set_body_attack(0)
