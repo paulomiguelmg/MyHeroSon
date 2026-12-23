@@ -1,5 +1,5 @@
 extends Node
-## Confere a escala aprovada e o combo com um único toque em cada direção.
+## Confere a escala aprovada, o combo, o apoio e o recuo nas duas direções.
 const AVENIDA := preload("res://tests/tigre_solar/avenida.tscn")
 const TIGRE := preload("res://data/forms/tiger_form.tres")
 var failures := 0
@@ -8,6 +8,8 @@ var failures := 0
 func _ready() -> void:
 	for direction in [1, -1]:
 		await _fight(direction)
+		await _shoot(direction)
+	await _interrupt()
 	for id in Audio.get_sound_ids():
 		Audio.stop(id)
 	# O mixer de áudio usa tempo real, mesmo com --fixed-fps.
@@ -30,6 +32,7 @@ func _fight(direction: int) -> void:
 	for tick in 8:
 		await get_tree().physics_frame
 	if direction == 1:
+		_check_paws(hero.form.sprite_frames)
 		var texture := hero.form.sprite_frames.get_frame_texture(&"idle", 0)
 		var rect := texture.get_image().get_used_rect()
 		_check(rect.size.y >= 125 and rect.size.y <= 133 and abs(rect.end.y - 152) <= 2,
@@ -53,6 +56,92 @@ func _fight(direction: int) -> void:
 			"Miguel recupera o controle sem perder vida, direção %d" % direction)
 	room.queue_free()
 	await get_tree().process_frame
+
+
+func _check_paws(frames: SpriteFrames) -> void:
+	# Os quatro apoios devem continuar tocando o piso durante a compressão.
+	# As coordenadas vêm da folha 2x, com origem dos pés em (128, 152).
+	var grounded := true
+	for frame in [26, 30, 35, 40, 44]:
+		var image := frames.get_frame_texture(&"brace", frame).get_image()
+		for center in [80, 110, 138, 158]:
+			var opaque := 0
+			for x in range(center - 4, center + 5):
+				for y in range(149, 154):
+					if image.get_pixel(x, y).a > 0.6:
+						opaque += 1
+						break
+			grounded = grounded and opaque >= 5
+	_check(grounded, "as quatro patas tocam o piso na cravada, no tiro e no recuo")
+
+
+func _shoot(direction: int) -> void:
+	var room := AVENIDA.instantiate() as Room
+	add_child(room)
+	var hero: Player = room.get_node("Player")
+	var guard: Node2D = room.get_node("SoldierWalker1")
+	var gun: BusterComponent = hero.get_node("Buster")
+	var sprite: AnimatedSprite2D = hero.get_node("Sprite")
+	var levels: Array[int] = []
+	var muzzles: Array[Vector2] = []
+	gun.fired.connect(func(level: int) -> void:
+		levels.append(level)
+		muzzles.append(gun.get_muzzle_position()))
+	await _ticks(8)
+	if direction < 0:
+		hero.position.x = guard.position.x + (guard.position.x - hero.position.x)
+		hero.set_facing(-1)
+		await _ticks(4)
+	var origin := hero.position
+	Input.action_press("shoot")
+	await _ticks(2)
+	Input.action_release("shoot")
+	await _ticks(3)
+	_check(levels.is_empty(), "o tiro espera o cano girar")
+	await _ticks(40)
+	_check(levels == [0] and muzzles[0].x * direction > 20 and is_instance_valid(guard),
+			"toque curto dispara uma vez e preserva o Vigia para o teste de carga")
+	Input.action_press("shoot")
+	await _ticks(165)
+	_check(gun.get_charge_level() == 1 and levels == [0], "sem supertiro antes de 3 s")
+	await _ticks(22)
+	_check(gun.get_charge_level() == 2 and sprite.animation == &"brace" and sprite.frame == 13,
+			"carga cheia prepara a postura sem cravar antes de soltar")
+	Input.action_release("shoot")
+	await _ticks(15)
+	_check(sprite.animation == &"brace" and sprite.frame >= 26 and levels == [0]
+			and hero.position.is_equal_approx(origin), "patas no piso antes do disparo e do recuo")
+	await _ticks(60)
+	var recoil := (origin.x - hero.position.x) * direction
+	_check(levels == [0, 2] and muzzles[1].x * direction > 28 and not is_instance_valid(guard),
+			"um único Rugido Solar sai do canhão e derrota o Vigia")
+	_check(recoil > 26.0 and recoil < 30.0 and absf(hero.position.y - origin.y) < 0.2
+			and hero.is_physics_processing() and sprite.animation != &"brace",
+			"recuo de %.1f no piso e controle devolvido, direção %d" % [recoil, direction])
+	room.queue_free()
+	await get_tree().process_frame
+
+
+func _interrupt() -> void:
+	var room := AVENIDA.instantiate() as Room
+	add_child(room)
+	var hero: Player = room.get_node("Player")
+	var gun: BusterComponent = hero.get_node("Buster")
+	await _ticks(8)
+	Input.action_press("shoot")
+	await _ticks(125)
+	hero.get_health().take_damage(1, hero.position + Vector2.RIGHT)
+	await _ticks(6)
+	Input.action_release("shoot")
+	_check(hero.is_physics_processing() and hero.get_node("Melee").is_physics_processing()
+			and gun.get_charge_level() == 0, "dano cancela carga e libera o controle")
+	room.queue_free()
+	await get_tree().process_frame
+
+
+func _ticks(count: int) -> void:
+	for tick in count:
+		await get_tree().physics_frame
 
 
 func _check(ok: bool, label: String) -> void:

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="52" viewBox="0 0 176 52">
+ <defs>
+  <linearGradient id="steel" x2="0" y2="1">
+   <stop stop-color="#f8feff"/><stop offset=".17" stop-color="#a7bdd7"/><stop offset=".36" stop-color="#475070"/><stop offset=".5" stop-color="#303950"/><stop offset=".76" stop-color="#171c31"/><stop offset=".9" stop-color="#647897"/><stop offset="1" stop-color="#141a2d"/>
+  </linearGradient>
+  <linearGradient id="tiger" x2="0" y2="1">
+   <stop stop-color="#fff4b2"/><stop offset=".16" stop-color="#ffae42"/><stop offset=".45" stop-color="#ff6308"/><stop offset=".76" stop-color="#cc3604"/><stop offset="1" stop-color="#591415"/>
+  </linearGradient>
+ </defs>
+ <g stroke="#090e20" stroke-width="3" stroke-linejoin="round">
+  <path fill="url(#steel)" d="M5 12L18 3H54L62 7H112L118 12H149L155 7H168L174 14V38L168 45H155L149 40H107L98 46H63L56 49H15L3 40Z"/>
+  <path fill="#191d32" d="M40 38H94L108 29H148V34H123L104 44H40Z"/>
+  <path fill="url(#steel)" d="M82 12H153V35H82Z"/>
+  <path fill="url(#tiger)" d="M14 6H53L64 11H110L100 23L64 24L53 35H11L4 29V14Z"/>
+  <path fill="url(#steel)" d="M41 3H89L98 8H60L53 15H36Z"/>
+  <path fill="url(#steel)" d="M111 6H123V44H111L104 37V17Z"/>
+  <path fill="url(#tiger)" d="M146 9H154L158 15V37L154 42H146Z"/>
+  <path fill="url(#steel)" d="M157 7H168L174 14V38L168 45H157Z"/>
+  <path fill="#070b1b" d="M169 14H174V38H169Z"/>
+  <path fill="#101425" d="M61 25L68 17H102L93 29H62Z"/>
+  <circle cx="27" cy="27" r="20" fill="url(#steel)"/>
+  <circle cx="27" cy="27" r="13" fill="#14182d"/>
+  <circle cx="27" cy="27" r="8" fill="url(#tiger)"/>
+ </g>
+ <path fill="#fff6cb" d="M23 25L27 21L31 25V29L27 32L23 29ZM68 21H93L90 24H66ZM126 18H143V21H126Z"/>
+ <path fill="#ff7200" d="M126 25H143V28H126ZM65 34L70 32L64 41H59ZM77 34L82 32L76 41H71ZM89 34L94 32L88 41H83ZM170 16H173V36H170Z"/>
+ <path fill="#f9fbff" d="M18 9L31 8L39 12L27 11L16 14L11 21L12 15ZM46 5H86V7H44ZM113 8H121V11H111ZM159 10H166L170 14H160Z"/>
+ <path fill="#151829" d="M47 15L56 13L47 25ZM52 24L62 15L55 31L50 33Z"/>
+</svg>

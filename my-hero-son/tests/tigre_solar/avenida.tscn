@@ -2,13 +2,27 @@
 
 [ext_resource type="PackedScene" path="res://levels/rooms/room_city_02.tscn" id="1_room"]
 [ext_resource type="Script" path="res://tests/tigre_solar/avenida.gd" id="2_test"]
+[ext_resource type="Script" path="res://tests/tigre_solar/canhao.gd" id="3_cannon"]
 
 [node name="AvenidaSolar" instance=ExtResource("1_room")]
 script = ExtResource("2_test")
 camera_limits = Rect2i(0, 0, 1536, 368)
 
 [node name="Player" parent="." index="3"]
-position = Vector2(352, 272)
+position = Vector2(376, 272)
+
+[node name="Buster" parent="Player" index="9"]
+script = ExtResource("3_cannon")
 
 [node name="Turret1" parent="." index="12"]
 sector = Vector2(108, 315)
+
+
+[node name="Turret2" parent="." index="13"]
+sector = Vector2(592, 906)
+
+[node name="SoldierWalker1" parent="." index="15"]
+position = Vector2(464, 272)
+sector = Vector2(382, 546)
+
+[editable path="Player"]
