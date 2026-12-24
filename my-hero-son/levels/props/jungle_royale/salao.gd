@@ -96,7 +96,8 @@ func _bay(x: int, y: int, index: int) -> void:
 		box(ax-2,y-255,5,267,Color("122937"))
 		box(ax,y-255,1,267,Color("83d5be"))
 	if index in [1,3,4,5,9,10,12,16]:
-		box(x-212,y-40,424,40,Color("0e1b2b"))
+		var base_y := maxi(y, maxi(_floor_y(x-212), _floor_y(x+211)))
+		box(x-212,y-40,424,40+base_y-y,Color("0e1b2b"))
 		for row: int in [1,0]:
 			var base := y-36-row*66
 			box(x-212,base-68,424,70,Color("100e23",0.54))
@@ -111,11 +112,13 @@ func _bay(x: int, y: int, index: int) -> void:
 		_booth(x,y)
 	for side: int in [-1,1]:
 		var pillar := x+side*216
+		# Uma coluna pode ficar em outro patamar que o centro do salão.
+		var foot := _floor_y(pillar)
 		box(pillar-22,-320,44,1170,Color("061e29"))
 		for j in 4:
 			box(pillar-17+j*10,-320,2,1170,Color("96703e"))
 			box(pillar-17+j*10,-320,1,1170,Color("daae72"))
-		draw_texture_rect_region(SPRITES["fachada"],Rect2(pillar-20,y-280,40,280),Rect2(144,482,110,422),Color(0.64,0.74,0.74))
+		draw_texture_rect_region(SPRITES["fachada"],Rect2(pillar-20,y-280,40,280+foot-y),Rect2(144,482,110,422),Color(0.64,0.74,0.74))
 		# Capitel escalonado, com o mesmo friso polido das varandas.
 		draw_texture_rect_region(SPRITES["balcao"], Rect2(pillar-23,y-281,46,18),Rect2(404,447,276,218),Color(0.55,0.68,0.66))
 		for dy in [-283,-265]:
@@ -124,7 +127,7 @@ func _bay(x: int, y: int, index: int) -> void:
 		draw_texture_rect_region(SPRITES["balcao"],Rect2(pillar-24,y-292,48,10),Rect2(391,398,308,46),Color(0.8,0.78,0.76))
 		box(pillar-24,y-293,48,1,Color("d8a65a"))
 		art("vine",pillar-32,y-270,17,106,Color(0.58,0.73,0.63))
-		_leaf(pillar-22,y-43,48,42)
+		_leaf(pillar-22,foot-42,48,42)
 		if index in [0,6,8,13,16]:
 			_chandelier(x+side*125,y-162)
 	if index not in [0,6,8,13,16]:
@@ -199,9 +202,6 @@ func _landmarks() -> void:
 			label("A", -22,-30,11,gold,true)
 			label("A",22,39,11,gold,true)
 			draw_set_transform(Vector2.ZERO)
-	for x in [1670,3780,5850,7470]:
-		if _near(x,260):
-			_staircase(x,_floor_y(x))
 	if _near(4328,280):
 		box(4188,191,280,244,Color("052631"))
 		aura(4328,354,112,143,Color("2acbd8"),0.53)
@@ -225,19 +225,6 @@ func _landmarks() -> void:
 				var direction := -1 if x==32 else 1
 				var px: int = x+(i*8-6)*direction
 				draw_polyline([Vector2(px,y-45),Vector2(px+6*direction,y-39),Vector2(px,y-33)],mint,2,true)
-
-func _staircase(x: int,y: int) -> void:
-	for i in 23:
-		var sx := x-252+i*22
-		var sy := y+48-i*6
-		box(sx,sy,22,208,Color("321e32"))
-		box(sx,sy,22,3,Color("bd8756"))
-		box(sx,sy+3,22,2,Color("914352"))
-		line(sx+10,sy,sx+10,sy-44,Color("a76b43"),2)
-		diamond(sx+10,sy-44,3,gold)
-	line(x-248,y+6,x+252,y-130,Color("edba66"),2)
-	for j in 4:
-		_leaf(x-226+j*120,y+10-j*32,70,54)
 
 func _wheel(x: int, y: int, r: int) -> void:
 	draw_set_transform(Vector2(x,y), t*0.19)
