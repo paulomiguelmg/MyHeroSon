@@ -241,7 +241,7 @@ Preservar a regra de contato específica de cada inimigo. Para os novos, começa
 
 O Crupiê passa as cartas de uma mão para a outra em cascata. Ao abrir o leque, dispara três cartas ao mesmo tempo, uma para baixo, uma reta e uma para cima. Se puxar a Dama de Copas, levanta a carta com a coroa e o coração, sustenta a pose e lança 16 cartas em todas as direções. O chão e as paredes interceptam as cartas. Ao recolher o baralho, dá 0,8 s para o contra-ataque.
 
-Para o primeiro teste, cada Crupiê faz duas salvas comuns e uma especial em sequência. Só contam os disparos realizados. A frequência e a quantidade de cartas da Dama são ajustes de dificuldade em avaliação. A Dama é uma carta do baralho e a Rainha de Copas é a planta do Jardim Imperial.
+O Crupiê da entrada começa com dois leques e uma Dama. O da varanda começa com a Dama e depois lança dois leques. Ambos repetem o ciclo e só contam os disparos realizados. As cartas de copas atravessam os apoios finos para alcançar a rota alta. As paredes e o piso sólido continuam protegendo o jogador. A Dama é uma carta do baralho e a Rainha de Copas é a planta do Jardim Imperial.
 
 ### Dado Mecânico · controle de pouso
 

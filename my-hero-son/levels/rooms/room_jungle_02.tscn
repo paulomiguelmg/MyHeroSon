@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://entities/enemies/casino_waiter/garcom.tscn" id="waiter"]
 [ext_resource type="PackedScene" path="res://entities/enemies/fortune_flower/flor.tscn" id="flower"]
 [ext_resource type="PackedScene" path="res://levels/props/jungle_royale/letreiro.tscn" id="sign"]
+[ext_resource type="PackedScene" path="res://entities/enemies/casino/drone.tscn" id="drone"]
 [ext_resource type="Script" path="res://levels/room.gd" id="room"]
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
@@ -133,6 +134,22 @@ sequence = PackedInt32Array(777)
 [node name="SegurancaVIP" parent="." instance=ExtResource("guard")]
 position = Vector2(8152, 160)
 bounds = Vector2(7832, 8344)
+
+[node name="DroneGaleria" parent="." instance=ExtResource("drone")]
+position = Vector2(1968, 422)
+floor_y = 560.0
+patrol_radius = 110.0
+
+[node name="DroneJardim" parent="." instance=ExtResource("drone")]
+position = Vector2(4080, 304)
+floor_y = 432.0
+patrol_radius = 84.0
+watch_zone = Rect2(3776, 200, 480, 352)
+
+[node name="DroneCoroa" parent="." instance=ExtResource("drone")]
+position = Vector2(7112, 106)
+floor_y = 236.0
+patrol_radius = 100.0
 
 [node name="Titulo" type="CanvasLayer" parent="."]
 script = ExtResource("royale_title")

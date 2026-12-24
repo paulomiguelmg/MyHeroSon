@@ -21,12 +21,23 @@ func _physics_process(delta: float) -> void:
 	var motion := velocity * delta
 	distance += motion.length()
 	var ray := PhysicsRayQueryParameters2D.create(global_position, global_position + motion, 1)
-	if distance > 370 or not get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
+	var hit := get_world_2d().direct_space_state.intersect_ray(ray)
+	if distance > 370 or (not hit.is_empty() and not _passes_shelf(hit)):
 		queue_free()
 		return
 	super._physics_process(delta)
 	position += motion
 	queue_redraw()
+
+func _passes_shelf(hit: Dictionary) -> bool:
+	# Só as cartas de copas atravessam os apoios finos da varanda.
+	if not heart or not hit.collider is TileMapLayer:
+		return false
+	var layer := hit.collider as TileMapLayer
+	# O Godot agrupa colisões de vários tiles no mesmo corpo.
+	var inside: Vector2 = hit.position - hit.normal * 0.5
+	var tile := layer.get_cell_tile_data(layer.local_to_map(layer.to_local(inside)))
+	return tile != null and tile.get_collision_polygons_count(0) > 0 and tile.is_collision_polygon_one_way(0, 0)
 
 func _draw() -> void:
 	draw_line(-velocity.normalized()*18, Vector2.ZERO, Color("ef425ca8"), 3)

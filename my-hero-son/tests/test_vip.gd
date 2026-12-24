@@ -14,6 +14,7 @@ func _ready() -> void:
 	GameState.reset()
 	await _cards()
 	await _reverse()
+	await _balcony()
 	await _ride()
 	await _cover()
 	GameState.delete_save()
@@ -112,6 +113,33 @@ func _reverse() -> void:
 	await _frames(190)
 	_check(cards.size()==3,"morte cancela o próximo embaralhamento")
 	await _close()
+
+func _balcony() -> void:
+	for point in [Vector2(3550,288), Vector2(3984,320), Vector2(3670,160)]:
+		_open(point.x,point.y)
+		var dealer := room.get_node("CrupieVaranda")
+		await _frames(99)
+		_check(dealer.queen and dealer.phase == dealer.Phase.SHOW and cards.is_empty(),
+			"varanda mostra a Dama na abertura em %s" % point)
+		await _frames(24)
+		var live := {}
+		for shot in room.get_children():
+			if shot is SHOT and shot.heart and shot.distance > 40:
+				live[roundi(shot.velocity.angle()*100)] = true
+		_check(hearts == 16 and live.size() == 16, "círculo completo após sair da mão em %s" % point)
+		await _frames(12)
+		var across := 0
+		for shot in room.get_children():
+			if shot is SHOT and shot.heart and shot.velocity.y <= 0.01:
+				across += 1
+		# Uma carta some ao atingir Miguel na plataforma superior.
+		var hits := 16 - hero.get_health().current_health
+		_check(across + hits == 9, "cartas atravessam os apoios da varanda em %s" % point)
+		if point.y == 160:
+			_check(hits == 1, "a salva alcança o jogador na plataforma superior")
+		await _frames(115)
+		_check(cards.size() == 19 and hearts == 16, "o leque vem depois da Dama na varanda")
+		await _close()
 
 func _ride() -> void:
 	for delay in [0,34,68]:

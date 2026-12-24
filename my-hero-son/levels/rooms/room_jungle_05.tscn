@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://levels/props/jungle_royale/titulo.gd" id="royale_title"]
+[ext_resource type="PackedScene" path="res://entities/enemies/casino/drone.tscn" id="drone"]
 [ext_resource type="Script" path="res://levels/room.gd" id="room"]
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
@@ -286,6 +287,12 @@ start_direction = -1
 
 [node name="JungleSpitter1" parent="." instance=ExtResource("spitter")]
 position = Vector2(392, 192)
+
+[node name="DroneCofre" parent="." instance=ExtResource("drone")]
+position = Vector2(492, 112)
+floor_y = 272.0
+patrol_radius = 48.0
+watch_zone = Rect2(234, 32, 358, 256)
 
 [node name="FrontLeaves" type="Node2D" parent="."]
 z_index = 6

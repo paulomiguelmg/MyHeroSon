@@ -78,7 +78,8 @@ Abra `res://levels/rooms/room_jungle_03.tscn` com F6 e use a Forma base. A sala 
 1. Pare no primeiro balcão, cerca de 170 px antes do Crupiê. Veja as cartas trocarem de mão e o leque abrir. Salte quando ele soltar as três cartas. Repita o salto na segunda mão.
 2. Ao ver o coração e a coroa, recue cerca de 75 px. Espere a salva circular percorrer metade da distância e pule. Saltar cedo demais deixa a carta diagonal alcançar Miguel na descida. Depois da rajada o Crupiê volta ao leque. Repita pela direita e confira se a letra Q continua legível.
 3. Suba ao camarote para pegar a cura e passe pelo Garçom e pelo Jackpot. Na Grande Roleta, espere na ilha fixa e salte sobre um dos seis apoios. Na volta, tente atravessar em outra fase. Deixe Miguel cair, desvie da Flor e suba pelos apoios de uma das paredes. Confira os dois lados.
-4. Na Galeria de Cristal, espere atrás da primeira coluna. Exponha Miguel e saia do lugar quando a mira fechar. O Drone deve disparar na posição marcada. Passe pelo Segurança e volte pela porta do Jardim.
+4. No Salão de Copas, aproxime-se do segundo Crupiê pela esquerda, pela direita e pelo alto. O primeiro ataque é a Dama. Antes da correção, pela direita só 9 cartas sobreviviam ao primeiro quadro e a plataforma superior não ativava o ataque. Confira as 16 direções após 40 px de voo e o dano na rota alta.
+5. Na Galeria de Cristal, espere atrás da primeira coluna. Exponha Miguel e saia do lugar quando a mira fechar. O Drone deve disparar na posição marcada. Passe pelo Segurança e volte pela porta do Jardim.
 
 `test_vip.tscn` cobre o embaralhamento, a pausa, as salvas, a esquiva, o dano, a morte do Crupiê, três posições da roleta e o disparo do Drone. `test_jungle_area.tscn` verifica as duas rotas de recuperação do fosso, os desníveis e as portas.
 
@@ -89,3 +90,7 @@ $render = (Resolve-Path 'reference/jungle_royale/crupie/render.gd').Path
 $saida = Join-Path $env:TEMP ("crupie-" + [guid]::NewGuid() + ".png")
 godot --path my-hero-son --script $render -- $saida
 ```
+
+## Patrulhas do cassino
+
+Confira os nove drones pela ordem do percurso. A Recepção tem um sobre a plataforma. O Salão de Apostas tem três, na Galeria, no Jardim de Inverno e na subida da Coroa. A Sala VIP tem três, nos Camarotes, na aproximação da roleta e na Galeria de Cristal. O Jardim Imperial e o Cofre têm um cada. Saia da área vigiada durante a mira no Jardim Imperial e confirme que o Drone não dispara dentro da luta da Planta-mãe. Repita no Cofre em direção ao farol.

@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://levels/props/jungle_royale/titulo.gd" id="royale_title"]
+[ext_resource type="PackedScene" path="res://entities/enemies/casino/drone.tscn" id="drone"]
 [ext_resource type="Script" path="res://levels/room.gd" id="room"]
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
@@ -334,6 +335,12 @@ show_frame = false
 [node name="Checkpoint" parent="." instance=ExtResource("checkpoint")]
 position = Vector2(200, 272)
 entry_id = &"clearing"
+
+[node name="DroneClareira" parent="." instance=ExtResource("drone")]
+position = Vector2(318, 104)
+floor_y = 272.0
+patrol_radius = 60.0
+watch_zone = Rect2(232, 32, 184, 256)
 
 [node name="JungleMother" parent="." instance=ExtResource("mother")]
 z_index = -1

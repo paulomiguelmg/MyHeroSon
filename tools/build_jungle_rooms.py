@@ -158,6 +158,7 @@ def branch_atlas(room: JungleRoom, x: int, y: int) -> tuple:
 # Cena
 # ---------------------------------------------------------------------------
 EXT = [
+    ('PackedScene', 'res://entities/enemies/casino/drone.tscn', 'drone'),
     ('Script', 'res://levels/room.gd', 'room'),
     ('PackedScene', 'res://entities/player/player.tscn', 'player'),
     ('PackedScene', 'res://ui/hud/hud.tscn', 'hud'),
@@ -301,7 +302,7 @@ def write_room(room: JungleRoom) -> None:
     if hall:
         out.append(f'[ext_resource type="Script" path="res://levels/props/jungle_royale/{hall}.gd" id="hall"]')
         for rid, scene in {
-            'dealer': 'entities/enemies/casino/dealer', 'drone': 'entities/enemies/casino/drone',
+            'dealer': 'entities/enemies/casino/dealer',
             'roulette': 'levels/props/jungle_royale/roleta',
             'guard': 'entities/enemies/casino/guard', 'die': 'entities/enemies/casino/die',
             'jackpot': 'entities/enemies/casino/jackpot', 'drop': 'levels/props/jungle_royale/cura',
@@ -454,6 +455,10 @@ def jungle_02() -> JungleRoom:
     r.place('drop', 'CuraCoroa', 7416, 104)
     r.place('jackpot', 'JackpotFinal', 7984, 160, sequence='PackedInt32Array(777)')
     r.place('guard', 'SegurancaVIP', 8152, 160, bounds='Vector2(7832, 8344)')
+    r.place('drone', 'DroneGaleria', 1968, 422, floor_y=560.0, patrol_radius=110.0)
+    r.place('drone', 'DroneJardim', 4080, 304, floor_y=432.0, patrol_radius=84.0,
+            watch_zone='Rect2(3776, 200, 480, 352)')
+    r.place('drone', 'DroneCoroa', 7112, 106, floor_y=236.0, patrol_radius=100.0)
     return r
 
 
@@ -490,7 +495,10 @@ def jungle_03() -> JungleRoom:
     r.place('roulette', 'Roleta', 2656, 344)
     r.place('flower', 'FlorFosso', 2656, 592, sight_range=174.0)
     r.place('drop', 'CuraRoleta', 3288, 152)
-    r.place('dealer', 'CrupieVaranda', 3824, 288)
+    r.place('dealer', 'CrupieVaranda', 3744, 288, balcony='true')
+    r.place('drone', 'DroneCamarotes', 868, 42, floor_y=160.0, patrol_radius=76.0,
+            watch_zone='Rect2(810, -80, 340, 360)')
+    r.place('drone', 'DroneRoleta', 2144, 98, floor_y=224.0, patrol_radius=94.0)
     r.place('drone', 'Drone', 4656, 190, floor_y=320.0)
     r.place('drop', 'CuraSaida', 5216, 184)
     r.place('guard', 'SegurancaJardim', 5400, 320, bounds='Vector2(5056, 5512)')
@@ -527,6 +535,8 @@ def jungle_04() -> JungleRoom:
     r.edge_door('ExitLeft', 'left', 11, 16, 'room_jungle_03', 'from_jungle_04')
     r.edge_door('ExitRight', 'right', 11, 16, 'room_jungle_05', 'from_jungle_04')
     r.checkpoint('Checkpoint', foot(12, 17), 'clearing')
+    r.place('drone', 'DroneClareira', 318, 104, floor_y=272.0, patrol_radius=60.0,
+            watch_zone='Rect2(232, 32, 184, 256)')
     mother_subboss(r)
     r.tree(18 * TS, 17 * TS)
     r.sprite('mushrooms', 4 * TS, 7 * TS)
@@ -599,6 +609,8 @@ def jungle_05() -> JungleRoom:
     r.soldier('SoldierWalker1', foot(9, 17))
     r.soldier('SoldierWalker2', foot(28, 17))
     r.spitter('JungleSpitter1', foot(24, 12))   # no galho por cima
+    r.place('drone', 'DroneCofre', 492, 112, floor_y=272.0, patrol_radius=48.0,
+            watch_zone='Rect2(234, 32, 358, 256)')
     r.tree(36 * TS, 17 * TS)
     r.sprite('roots', 11 * TS, 17 * TS)
     r.sprite('fern', 22 * TS, 17 * TS)

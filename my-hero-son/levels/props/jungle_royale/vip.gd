@@ -18,7 +18,7 @@ func _draw() -> void:
 		if _near(x, 300):
 			_window(x, _floor_y(x), i)
 	for item in [[318,23,"SALA VIP"], [1510,91,"CAMAROTES"], [2656,96,"GRANDE ROLETA"],
-			[3740,150,"SALÃO DE COPAS"], [4640,153,"GALERIA DE CRISTAL"], [5500,171,"JARDIM IMPERIAL"]]:
+			[3740,74,"SALÃO DE COPAS"], [4640,153,"GALERIA DE CRISTAL"], [5500,171,"JARDIM IMPERIAL"]]:
 		if _near(item[0],184):
 			_plaque(item[0],item[1],item[2])
 	if _near(2656,260):

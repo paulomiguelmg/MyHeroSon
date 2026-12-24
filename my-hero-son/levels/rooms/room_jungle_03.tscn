@@ -3,13 +3,13 @@
 [ext_resource type="Script" path="res://levels/props/jungle_royale/titulo.gd" id="royale_title"]
 [ext_resource type="Script" path="res://levels/props/jungle_royale/vip.gd" id="hall"]
 [ext_resource type="PackedScene" path="res://entities/enemies/casino/dealer.tscn" id="dealer"]
-[ext_resource type="PackedScene" path="res://entities/enemies/casino/drone.tscn" id="drone"]
 [ext_resource type="PackedScene" path="res://levels/props/jungle_royale/roleta.tscn" id="roulette"]
 [ext_resource type="PackedScene" path="res://entities/enemies/casino/guard.tscn" id="guard"]
 [ext_resource type="PackedScene" path="res://entities/enemies/casino/jackpot.tscn" id="jackpot"]
 [ext_resource type="PackedScene" path="res://levels/props/jungle_royale/cura.tscn" id="drop"]
 [ext_resource type="PackedScene" path="res://entities/enemies/casino_waiter/garcom.tscn" id="waiter"]
 [ext_resource type="PackedScene" path="res://entities/enemies/fortune_flower/flor.tscn" id="flower"]
+[ext_resource type="PackedScene" path="res://entities/enemies/casino/drone.tscn" id="drone"]
 [ext_resource type="Script" path="res://levels/room.gd" id="room"]
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
@@ -90,7 +90,19 @@ sight_range = 174.0
 position = Vector2(3288, 152)
 
 [node name="CrupieVaranda" parent="." instance=ExtResource("dealer")]
-position = Vector2(3824, 288)
+position = Vector2(3744, 288)
+balcony = true
+
+[node name="DroneCamarotes" parent="." instance=ExtResource("drone")]
+position = Vector2(868, 42)
+floor_y = 160.0
+patrol_radius = 76.0
+watch_zone = Rect2(810, -80, 340, 360)
+
+[node name="DroneRoleta" parent="." instance=ExtResource("drone")]
+position = Vector2(2144, 98)
+floor_y = 224.0
+patrol_radius = 94.0
 
 [node name="Drone" parent="." instance=ExtResource("drone")]
 position = Vector2(4656, 190)

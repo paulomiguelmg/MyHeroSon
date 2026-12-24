@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://levels/props/jungle_royale/letreiro.tscn" id="sign"]
 [ext_resource type="PackedScene" path="res://entities/enemies/casino_waiter/garcom.tscn" id="waiter"]
 [ext_resource type="PackedScene" path="res://entities/enemies/fortune_flower/flor.tscn" id="flower"]
+[ext_resource type="PackedScene" path="res://entities/enemies/casino/drone.tscn" id="drone"]
 
 [node name="RoomJungle01" type="Node2D"]
 script = ExtResource("room")
@@ -69,6 +70,12 @@ target_scene = "res://levels/rooms/room_jungle_02.tscn"
 target_entry = &"from_jungle_01"
 size = Vector2(16, 176)
 show_frame = false
+
+[node name="DroneRecepcao" parent="." instance=ExtResource("drone")]
+position = Vector2(784, 65)
+floor_y = 154.0
+patrol_radius = 76.0
+watch_zone = Rect2(604, 0, 409, 224)
 
 [node name="Titulo" type="CanvasLayer" parent="."]
 script = ExtResource("royale_title")

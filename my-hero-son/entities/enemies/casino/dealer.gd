@@ -14,6 +14,7 @@ const RIGHT := [Vector2(16,-41), Vector2(17,-42), Vector2(17,-44), Vector2(17,-4
 	Vector2(17,-48), Vector2(17,-49), Vector2(17,-51), Vector2(16,-53),
 	Vector2(16,-55), Vector2(16,-56), Vector2(16,-58), Vector2(15,-59)]
 enum Phase { IDLE, SHUFFLING, SHOW, REST }
+@export var balcony := false
 var phase := Phase.IDLE
 var queen := false
 var facing := -1
@@ -35,10 +36,11 @@ func _physics_process(delta: float) -> void:
 	timer += delta
 	match phase:
 		Phase.IDLE:
-			if not can_start(271, 94):
+			if not can_start(271, 164 if balcony else 94):
 				return
 			facing = 1 if hero.global_position.x > global_position.x else -1
-			queen = deals % 3 == 2
+			# Na varanda a primeira mão já cobre a rota elevada.
+			queen = deals % 3 == (0 if balcony else 2)
 			_change(Phase.SHUFFLING)
 		Phase.SHUFFLING:
 			var progress := minf(timer/SHUFFLE, 1.0)
