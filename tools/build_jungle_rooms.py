@@ -2,7 +2,7 @@
 arena (room_city_06) e a arena do Tigre: room_jungle_02 a 05. A 01 é editada no Godot e entra apenas no mapa ASCII. Também
 escreve os enfeites de selva da arena do Tigre (levels/props/jungle_arena_decor.tscn).
 
-Uso: python tools/build_jungle_rooms.py [--ascii | --salao | --vip | --jardim]
+Uso: python tools/build_jungle_rooms.py [--ascii | --salao | --vip | --jardim | --cofre]
 
 Igual ao tools/build_area_rooms.py (de onde vêm RoomDef, foot e as regras
 de geometria), mas com o TileSet da selva (jungle_tileset.tres) e quatro
@@ -404,7 +404,8 @@ def jungle_01() -> JungleRoom:
 
 
 def casino_floor(r: JungleRoom) -> None:
-    r.backdrop = {'room_jungle_02': 'salao', 'room_jungle_03': 'vip'}[r.name]
+    r.backdrop = {'room_jungle_02': 'salao', 'room_jungle_03': 'vip',
+                  'room_jungle_05': 'cofre'}[r.name]
     for i, (x, y) in enumerate(r.steps):
         end = r.steps[i + 1][0] if i + 1 < len(r.steps) else r.w
         # Câmara vedada por baixo, com a face vertical inteira nas mudanças de cota.
@@ -507,14 +508,12 @@ def jungle_03() -> JungleRoom:
 
 
 def jungle_04() -> JungleRoom:
-    """Clareira: um espaço largo e plano no meio das árvores, onde mora o
-    subchefe da Selva, a Planta-mãe (enraizada no lado direito). Ao entrar
+    """Jardim Imperial. A Rainha de Copas fica enraizada à direita. Ao entrar
     no meio da clareira, paredes de cipós fecham as saídas e a luta começa;
     na vitória elas abrem e fica a marca `subboss_jungle_mother`. O farol
     `clearing` fica na entrada, fora da luta. No alto, à esquerda, uma
     saliência que só se alcança escalando a parede lisa pendurada embaixo
-    dela (Forma Tigre); hoje só tem cogumelos, um lugar pronto para um
-    prêmio futuro."""
+    dela (Forma Tigre)."""
     r = JungleRoom('room_jungle_04', 72, 23, 'Jardim Imperial')
     r.backdrop = 'jardim'
     r.steps = [(0, 17)]
@@ -572,43 +571,39 @@ def mother_subboss(r: JungleRoom) -> None:
 
 
 def jungle_05() -> JungleRoom:
-    """Portão da selva: o último trecho antes da arena. Um prédio baixo
-    tomado pelas raízes (torre em cima), depois um trecho seguro com o
-    farol `gate` e a porta do Tigre."""
-    r = JungleRoom('room_jungle_05', 56, 23, 'Cofre')
-    r.street_y = 17 * TS
-    r.shade_y = r.street_y + 24
-    r.earth(0, 17, 27, 22)
-    r.fill(28, 17, 55, 22)                # calçada velha perto do portão
-    r.fill(14, 13, 19, 16)                # prédio baixo
-    r.earth(12, 15, 13, 16)               # rampa de terra
-    r.branch(21, 25, 12)                  # galho por cima
-    r.bark(54, 0, 55, 13)                 # muro/árvore do portão
-    r.earth(0, 0, 53, 1)                  # copa
+    """Cofre. A antecâmara final conserva as distâncias do farol e da porta."""
+    r = JungleRoom('room_jungle_05', 360, 28, 'Cofre')
+    r.steps = [(0, 17), (50, 13), (54, 17), (79, 13), (89, 17),
+               (121, 21), (146, 17), (161, 13), (189, 17), (204, 21),
+               (230, 17), (236, 13), (261, 17), (277, 13), (281, 17),
+               (301, 13), (305, 17)]
+    r.shelves = [(65, 71, 13), (98, 104, 13), (126, 132, 17),
+                 (135, 141, 13), (147, 153, 9), (166, 175, 9),
+                 (210, 216, 17), (219, 225, 13), (230, 236, 9),
+                 (268, 273, 13), (286, 293, 13)]
+    casino_floor(r)
     r.start = foot(4, 17)
-    r.entry('EntryFromJungle04', 'from_jungle_04', foot(4, 17), air=True)
-    r.entry('EntryFromTiger', 'from_tiger', foot(48, 17), facing=-1)
+    r.entry('EntryFromJungle04', 'from_jungle_04', r.start, air=True)
+    end = r.w - 56
+    r.entry('EntryFromTiger', 'from_tiger', foot(end + 48, 17), facing=-1)
     r.edge_door('ExitLeft', 'left', 11, 16, 'room_jungle_04', 'from_jungle_05')
-    r.door('DoorToTiger', foot(53, 17), 'room_boss_tiger', 'start')
-    r.checkpoint('Checkpoint', foot(42, 17), 'gate', facing=-1)
-    r.turret('Turret1', foot(17, 13))
-    r.soldier('SoldierWalker1', foot(9, 17))
-    r.soldier('SoldierWalker2', foot(28, 17))
-    r.spitter('JungleSpitter1', foot(24, 12))   # no galho por cima
-    r.place('drone', 'DroneCofre', 492, 112, floor_y=272.0, patrol_radius=48.0,
-            watch_zone='Rect2(234, 32, 358, 256)')
-    r.tree(36 * TS, 17 * TS)
-    r.sprite('roots', 11 * TS, 17 * TS)
-    r.sprite('fern', 22 * TS, 17 * TS)
-    r.sprite('car', 32 * TS, 17 * TS, True)
-    r.sprite('sign', 46 * TS, 17 * TS)
-    r.sprite('mushrooms', 39 * TS, 17 * TS)
-    r.sprite('mushrooms', 51 * TS, 17 * TS)
-    for x, top, length, v in ((6 * TS, 24, 96, 0), (16 * TS, 24, 48, 1), (23 * TS, 12 * TS + 8, 56, 2),
-                              (30 * TS, 24, 120, 0), (40 * TS, 24, 80, 1), (50 * TS, 24, 112, 2)):
-        r.vine(x, top, length, v)
-    r.foliage(3 * TS, 17 * TS)
-    r.foliage(26 * TS, 17 * TS, True)
+    r.door('DoorToTiger', foot(end + 53, 17), 'room_boss_tiger', 'start', size=(16, 48))
+    r.checkpoint('Checkpoint', foot(end + 42, 17), 'gate', facing=-1)
+    r.place('jackpot', 'JackpotCofre', 464, 272, sequence='PackedInt32Array(777)')
+    r.place('guard', 'SegurancaCofre', 632, 272, bounds='Vector2(312, 768)')
+    r.place('drone', 'DroneBarras', 1056, 136, floor_y=272.0, patrol_radius=104.0)
+    r.place('drop', 'CuraBarras', 1320, 200)
+    r.place('dealer', 'CrupieOuro', 1752, 272, balcony='true')
+    r.place('flower', 'FlorSubsolo', 2216, 208, sight_range=224.0)
+    r.place('drop', 'CuraReserva', 2400, 136, alcove='true')
+    r.place('die', 'DadoCofre', 2848, 208, bounds='Vector2(2624, 2992)')
+    r.place('waiter', 'GarcomTesouro', 3444, 336, lane='Vector2(3304, 3632)')
+    r.place('drop', 'CuraTesouro', 3528, 200)
+    r.place('jackpot', 'JackpotReserva', 3944, 208, sequence='PackedInt32Array(773, 777)')
+    r.place('guard', 'SegurancaReserva', 4096, 208, bounds='Vector2(3808, 4144)')
+    r.place('drone', 'DroneCofre', 4624, 127, floor_y=272.0, patrol_radius=132.0,
+            watch_zone='Rect2(4352, -16, 552, 320)')
+    r.place('drop', 'CuraPortao', 5144, 264)
     return r
 
 
@@ -654,6 +649,9 @@ def arena_decor() -> None:
 
 
 if __name__ == '__main__':
+    if '--cofre' in sys.argv:
+        write_room(jungle_05())
+        sys.exit(0)
     if '--jardim' in sys.argv:
         write_room(jungle_04())
         sys.exit(0)

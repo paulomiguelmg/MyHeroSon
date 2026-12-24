@@ -63,6 +63,8 @@ func _draw() -> void:
 	platform(48,112,80,16)
 	for p in ledges:
 		platform(int(p.x),int(p.y),int(p.z),12)
+	if _center.y < get_viewport_rect().size.y * 0.5:
+		_attic()
 	for i in 12:
 		platform(i*96,0,96,32)
 	_floor_strip(0,FLOOR_Y,WIDTH_PX)
@@ -71,6 +73,23 @@ func _draw() -> void:
 		_leaf(902,198,84,74)
 		box(1048,134,53,23,INK)
 		label("COFRE",1074,145,11,gold,true)
+
+func _attic() -> void:
+	# No tablet, a região acima da viga também fica à vista.
+	box(-160,-420,WIDTH_PX+320,420,INK)
+	for i in 10:
+		var x := i*144
+		box(x-69,-320,138,318,Color("10353e"))
+		box(x-64,-320,128,315,Color("0b2836"))
+		for r in [52,60]:
+			draw_arc(Vector2(x,0),r,PI,TAU,36,BRONZE,1.6,true)
+		for j in range(-2,3):
+			var v := Vector2.from_angle(-PI/2+j*0.48)
+			draw_line(Vector2(x,0),Vector2(x,0)+v*52,BRONZE,1,true)
+		art("canopy",x-84,-35,170,66,Color("538174"))
+	for y in [-80,-69]:
+		box(0,y,WIDTH_PX,6,BRONZE)
+		box(0,y,WIDTH_PX,1,gold)
 
 func _glasshouse(x: int) -> void:
 	var center := Vector2(x,254)

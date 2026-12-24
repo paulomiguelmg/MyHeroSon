@@ -335,12 +335,14 @@ func _test_routes() -> void:
 	_check_at(72.0, 272.0, "04: volta pela clareira")
 	await _close()
 
-	# 05: portão da selva (prédio baixo) até a porta do Tigre.
+	# 05: Cofre, duas colunas de cobertura e antecâmara do Santuário.
 	await _open(JUNGLE_05, true)
 	await _place(Vector2(72, 272))
-	await _run_to(800.0)
-	_check_at(800.0, 272.0, "05: chega à porta do Tigre")
-	await _run_to(72.0)
+	for target in [1160, 2000, 2800, 3560, 4280, 4936, 5664]:
+		await _run_to(target, false)
+	_check_at(5664, 272, "05: chega à porta do Tigre")
+	for target in [4936, 4280, 3560, 2800, 2000, 1160, 72]:
+		await _run_to(target, false)
 	_check_at(72.0, 272.0, "05: volta até a saída da esquerda")
 	await _close()
 

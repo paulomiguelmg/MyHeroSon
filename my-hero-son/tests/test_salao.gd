@@ -1,6 +1,7 @@
 extends Node
 
 const HALL = preload("res://levels/rooms/room_jungle_02.tscn")
+const VAULT = preload("res://levels/rooms/room_jungle_05.tscn")
 const JACKPOT = preload("res://entities/enemies/casino/jackpot.tscn")
 var room: Room
 var hero: Player
@@ -15,8 +16,11 @@ func _ready() -> void:
 	await _blast()
 	await _march()
 	await _jump_punch()
-	await _shield()
-	await _lure()
+	await _shield(HALL, "JackpotGaleria", "SegurancaGaleria", Vector2i(2280,560))
+	await _lure(HALL, "JackpotFinal", "SegurancaVIP", Vector2i(7736,160))
+	await _shield(VAULT, "JackpotCofre", "SegurancaCofre", Vector2i(440,272))
+	await _lure(VAULT, "JackpotCofre", "SegurancaCofre", Vector2i(216,272))
+	await _gate()
 	await _die_pattern()
 	await _teaching()
 	await _checkpoint()
@@ -26,8 +30,8 @@ func _ready() -> void:
 	print("RESULTADO: ", "TUDO PASSOU" if failures == 0 else "%d FALHAS" % failures)
 	get_tree().quit(0 if failures == 0 else 1)
 
-func _open() -> void:
-	room = HALL.instantiate()
+func _open(scene: PackedScene = HALL) -> void:
+	room = scene.instantiate()
 	add_child(room)
 	hero = room.player
 	coins = 0
@@ -148,13 +152,13 @@ func _jump_punch() -> void:
 	await _close()
 
 
-func _shield() -> void:
-	await _open()
-	var box := room.get_node("JackpotGaleria")
+func _shield(scene: PackedScene, machine: NodePath, security: NodePath, at: Vector2i) -> void:
+	await _open(scene)
+	var box := room.get_node(machine)
 	box.health.take_damage(6, hero.position)
-	_move(2280,560)
+	_move(at.x,at.y)
 	await _frames(4)
-	var guard := room.get_node("SegurancaGaleria")
+	var guard := room.get_node(security)
 	var attack := HitboxComponent.new()
 	attack.active = false
 	room.add_child(attack)
@@ -198,13 +202,13 @@ func _balcony() -> void:
 	await _frames(8)
 	_check(not is_instance_valid(drop) and hero.get_health().current_health == 11, "cura opcional de quatro pontos")
 	await _close()
-# Entrada da VIP com os tempos e posições reais, usando apenas a Forma base.
-func _lure() -> void:
-	await _open()
-	_move(7736,160)
+# Entrada da VIP e defesa do Cofre, usando apenas a Forma base.
+func _lure(scene: PackedScene, machine: NodePath, security: NodePath, at: Vector2i) -> void:
+	await _open(scene)
+	_move(at.x,at.y)
 	await _frames(5)
-	var guard := room.get_node("SegurancaVIP")
-	var box := room.get_node("JackpotFinal")
+	var guard := room.get_node(security)
+	var box := room.get_node(machine)
 	Input.action_press(&"move_right")
 	await _frames(14)
 	Input.action_press(&"dash")
@@ -224,6 +228,22 @@ func _lure() -> void:
 	_check(guard.state == guard.GuardState.STUN and absf(guard.position.x - box.position.x) < 88
 		and hero.get_health().current_health == 16, "recuo a tempo e giro interrompido na explosão")
 	await _close()
+
+func _gate() -> void:
+	await _open(VAULT)
+	_move(4560,272)
+	var drone := room.get_node("DroneCofre")
+	for i in 300:
+		if drone.phase == drone.Phase.LOCK:
+			break
+		await _frames(1)
+	_check(drone.phase == drone.Phase.LOCK, "última patrulha trava a mira no corredor")
+	_move(5544,272)
+	await _frames(180)
+	_check(drone.phase == drone.Phase.SEARCH and hero.get_health().current_health == 16
+		and room.get_respawn_arrival().entry_id == &"gate", "farol do Cofre fora da patrulha")
+	await _close()
+
 func _checkpoint() -> void:
 	await _open()
 	_move(4328,432)
