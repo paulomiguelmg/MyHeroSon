@@ -16,6 +16,12 @@ Leia as regras do [projeto](../../../AGENTS.md). Use o menor ciclo que consiga d
 5. Compare com o original sob as mesmas condições no Godot. Veja ou ouça o resultado. Registre em uma linha por rodada o sintoma, a hipótese, a evidência e a decisão. Se duas tentativas repetirem o defeito, mude o método de diagnóstico antes de gastar em outra variante. Mantenha a última versão boa se a candidata piorar.
 6. Informe em português o que mudou, evidência, limites, como testar, gastos externos e commit publicado quando houver. Diferencie teste técnico, avaliação visual e aprovação de Paulo.
 
+## Padrão aprovado de Miguel na campanha 2D
+
+Paulo fechou a Forma Base com **Aurora, opção 04, cel shading pré-renderizado**. Preserve esse visual também em salas isoladas, comparações, capturas e vídeos. Use Miguel como referência de brilho, sombra e contorno para o elenco. Ajuste o entorno e os demais personagens. Mude a identidade de Miguel somente a pedido de Paulo.
+
+Antes de mostrar Miguel, siga a [conferência visual da Forma Base](references/movimento.md#forma-base-de-miguel). Confira o sprite em execução e a resolução final. Arquivos iguais podem produzir imagens diferentes. Preserve os originais, as edições locais e a última versão aprovada. Faça experiências em cópia recuperável e investigue divergências antes de substituir recursos ou gastar créditos.
+
 ## Comunicação durante a revisão
 
 Antes de mostrar uma imagem, identifique a etapa na mensagem e na própria prancha. Numere os testes e as prévias na tarefa. Para vídeos, identifique a etapa na abertura ou na legenda. Na primeira prévia, indique a origem do material e se houve consumo de créditos externos.

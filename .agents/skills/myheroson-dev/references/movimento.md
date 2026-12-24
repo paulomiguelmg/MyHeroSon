@@ -1,5 +1,12 @@
 # Revisão de movimento
 
+## Forma Base de Miguel
+
+- **Fonte aprovada.** Na campanha `my-hero-son`, abra [a origem da arte](../../../../my-hero-son/tests/aurora/README.md#origem-da-arte). O commit `4bae962` integrou o cel shading. Use a revisão aprovada atual, incluindo os ajustes posteriores da katana. Preserve os atlas em `assets/sprites/aurora/` e o histórico. A pasta antiga `assets/sprites/hero/` e o backup original não representam a Forma Base atual.
+- **Prévia fiel.** Reutilize o `Sprite` de `entities/player/player.tscn` após aplicar `data/forms/base_form.tres`. Se a prévia for independente, copie o nó configurado com `data/forms/base_frames.tres`, atlas e parâmetros de importação. Preserve margens, tempo, pivô, filtro linear, densidade 4, escala 0,25 e deslocamento local (0, −128). Evite recortar o PNG à mão, aplicar outro filtro de acabamento ao herói ou gerar uma nova versão para testar uma sala.
+- **Resolução.** Confira `window/stretch/mode="canvas_items"`, escala inteira e área lógica de 640 × 360. A 1280 × 720 o Godot deve desenhar diretamente nessa resolução. No Jungle Royale, `viewport` seguido de ampliação de 640 × 360 apagou detalhes do rosto e da armadura mesmo com os atlas certos. Inspecione também um quadro decodificado do vídeo.
+- **Teste de regressão.** Compare no mesmo tamanho de janela, fundo, pose, orientação e linha dos pés. Use o jogador da campanha ou `res://tests/aurora/galeria.tscn` como referência. Se houver dúvida sobre a identidade, isole os sprites em fundo uniforme e compare os pixels dos quadros usados nos dois sentidos. Ao testar repouso, salto e queda, são 18 + 7 + 7 quadros. Depois confira na própria sala, em movimento. Registre a revisão e o que foi conferido. Se houver diferença inesperada, preserve a referência e corrija primeiro a prévia.
+
 ## Sprites e transparência
 
 1. Identifique o destino da arte. Um vídeo só de direção artística pode ter cenário. Para material reutilizável no Godot, gere o personagem isolado e faça a prévia sobre o cenário em uma camada separada. Preserve a fonte limpa, sem títulos, câmera móvel ou chão desenhado. Separe sombra, brilho, rastro e partículas para não recortar a anatomia junto com a luz.
