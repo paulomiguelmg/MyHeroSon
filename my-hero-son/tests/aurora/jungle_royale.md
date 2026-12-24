@@ -50,6 +50,20 @@ Ao entrar no alcance de 180 px, ele fixa a direção, planta os pés e puxa a ma
 
 O atlas `brutamontes.png` tem 64 poses do modelo 3D do Segurança, com a mesma luz e acabamento do elenco. Os quadros 0–23 são da caminhada, 24–37 da carga, 38–54 do giro e 55–63 da recuperação. Confira a troca de apoio ao entrar no alcance a meio passo e o contato da manopla nos dois sentidos. Na primeira versão, a pose de carga cortava a passada. O teste `test_salao` também verifica se Miguel consegue saltar por cima do golpe e fugir por trás.
 
+#### Encaixe do capacete
+
+Na revisão `acf0e32`, a viseira girava em torno do eixo do tronco enquanto o queixo ficava preso à gola. A máscara de `seguranca.gdshader` segue a inclinação da mandíbula. O capacete gira na base do pescoço antes da inclinação e do giro do tronco.
+
+Confira os quadros 0, 12, 28–39 e 51–57 nos dois sentidos. A viseira e o queixo devem girar juntos. A gola, as fivelas e os dois suportes nas costas devem acompanhar o peito. Observe especialmente o quadro 54. Na malha local, a distância entre os vértices próximos de (0.091924, 0.251854, -0.000099) e (0.097463, 0.345507, -0.001152) deve continuar em 0,09382 unidade após as rotações, com tolerância de 0,001. Na versão anterior ela passava de 0,19 nessa pose. Meça em 3D, antes da projeção.
+
+O modelo, as poses e o acabamento estão em `reference/jungle_royale/seguranca/`. Para gerar uma cópia de revisão, execute na raiz em PowerShell com Godot 4.8 Compatibility e uma janela gráfica. A saída deve ser um arquivo novo.
+
+```powershell
+$render = (Resolve-Path 'reference/jungle_royale/seguranca/render.gd').Path
+$saida = Join-Path $env:TEMP ("seguranca-" + [guid]::NewGuid() + ".png")
+godot --path my-hero-son --script $render -- $saida
+```
+
 ### Regressões do salão
 
 - `godot --headless --path my-hero-son res://tests/test_salao.tscn` cobre as sequências, pausa, guarda, pulsos, cura e retorno pelo farol. O teste de atração usa os comandos reais da Forma base.
