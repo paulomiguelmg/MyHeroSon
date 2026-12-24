@@ -162,12 +162,12 @@ Os intervalos abaixo são propostas de distribuição dentro das dimensões atua
 
 ### 05 · Cofre
 
-**Objetivo** — Combinar o que já foi ensinado em uma sala curta e dar um respiro antes do chefe.
+**Objetivo** — Combinar os desafios do cassino ao longo de 5.760 px e reservar a antecâmara final para uma pausa antes do chefe.
 
 - **Entrada** — Porta circular aberta à força, barras douradas e raízes entre os dentes da trava. Corredor livre para retornar ao Jardim.
 - **Defesa** — Um Segurança protege uma máquina. O jogador pode passar pelas costas durante a arrancada, atacar após a freada ou usar o 777. O Segurança continua vencível se a máquina for destruída cedo.
 - **Vigilância** — Um Drone patrulha o trecho seguinte. Só iniciar a marcação quando existir uma cobertura útil dentro da tela. Se o espaço for insuficiente, alternar o Drone e o Segurança, sem empilhá-los.
-- **Chegada** — Antes do farol `gate`, encerrar projéteis e contagens que poderiam alcançar o ponto de retorno. Daqui se vê a lua pela comporta e se ouve a água do Santuário. A porta em X 856 continua funcionando nos dois sentidos previstos.
+- **Chegada** — A última patrulha termina antes do farol `gate`. A antecâmara começa em X 4864 e mantém a porta a 856 px do início desse trecho, em X 5720. Daqui se vê a lua pela comporta. O som de água ainda está planejado.
 
 ### Final · Santuário do Tigre
 
@@ -497,7 +497,7 @@ Se uma entrega precisar ser desfeita, identificar o commit correto em `git log -
 
 **Onde paramos** — O Santuário está no Git com as plataformas mais altas e estreitas. A lateral escondida foi fechada. Miguel consegue usar parede e dash aéreo para mudar de nível. A velocidade do Tigre continua como na revisão de partida. O vídeo dessa validação ficou fora do Git. Para reproduzir a luta, abrir a arena com F6 e consultar o [roteiro Aurora](../my-hero-son/tests/aurora/README.md#chefe-tigre).
 
-**Campanha na Dev** — A Recepção, o Salão de Apostas e a Sala VIP já têm a arquitetura do cassino. O [roteiro Aurora](../my-hero-son/tests/aurora/jungle_royale.md) detalha o percurso e os testes. O próximo trecho do plano é o Jardim Imperial.
+**Campanha na Dev** — As cinco salas estão jogáveis. O [roteiro Aurora](../my-hero-son/tests/aurora/jungle_royale.md) detalha o percurso e os testes. Próxima avaliação com Paulo, da entrada até o Santuário, para ajustar a dificuldade e o ritmo.
 
 | Marco | Estado ao escrever o plano | Evidência ou próxima decisão |
 |---|---|---|
@@ -510,3 +510,6 @@ Se uma entrega precisar ser desfeita, identificar o commit correto em `git log -
 Ao encerrar cada sessão, acrescentar uma linha com data, revisão, sala, decisão, evidência observada, custo confirmado, pendência e próximo passo. Quem assumir a próxima sessão deve conseguir continuar lendo este arquivo e o histórico da Dev, mesmo sem acesso à conversa original.
 
 - **24/12/2026 · Dev · 6634858 e 59306a3 · 03 Sala VIP** — Crupiê com leque triplo e Dama de Copas em 360°, roleta e Drone. Seis travessias com inimigos, ida e volta em três ângulos iniciais da roleta. As 49 cenas passaram no Godot 4.8 em execução acelerada. Reaproveitamento das malhas locais, zero crédito novo. Avaliar em jogo a frequência de uma Dama a cada três salvas e seguir para o Jardim Imperial.
+- **24/12/2026 · Dev · aa35053 · 03 Sala VIP** — O segundo Crupiê abre com a Dama. A rajada atravessa apoios finos. A patrulha chegou às cinco salas.
+- **24/12/2026 · Dev · 0388cdf e 0e210c6 · 04 Jardim Imperial** — Rainha de Copas, pétalas blindadas, cartas em arco, avisos naturais e fichas das invocadas. Preservados o farol e o segredo do Tigre. A derrota removia corretamente as fichas, mas consultava o dono ausente e emitia erro. O log ficou sem esse erro depois da correção. O relato de erro ao matar só uma invocada continua sem reprodução. Arte local, zero crédito novo.
+- **24/12/2026 · Dev · ec3bd3a · 05 Cofre** — Duas patrulhas, dois pares de Segurança e Jackpot, atalho por cima do Subsolo e farol protegido. Travessias da Base com inimigos até a arena do Tigre e de volta ao Jardim. Enquadramento revisto em 1280 × 720 e 1024 × 768. Zero crédito novo. Avaliar a dificuldade e a ambientação sonora da chegada.

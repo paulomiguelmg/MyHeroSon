@@ -1,6 +1,6 @@
-# Jungle Royale · Recepção, Salão de Apostas e Sala VIP
+# Jungle Royale · Da Recepção ao Santuário
 
-Abra `res://levels/rooms/room_jungle_01.tscn` com F6 no Godot 4.8 Compatibility. A Recepção liga a saída de `room_city_06` ao Salão de Apostas. A Sala VIP fica entre o Salão e o Jardim Imperial. As salas 04 e 05 receberam títulos e conservam o desenho anterior.
+Abra `res://levels/rooms/room_jungle_01.tscn` com F6 no Godot 4.8 Compatibility. A Recepção liga a saída de `room_city_06` ao Salão de Apostas. A Sala VIP leva ao Jardim Imperial. Depois da Rainha de Copas, atravesse o Cofre até o Santuário do Tigre.
 
 ## Referência aprovada por Paulo
 
@@ -91,6 +91,25 @@ $saida = Join-Path $env:TEMP ("crupie-" + [guid]::NewGuid() + ".png")
 godot --path my-hero-son --script $render -- $saida
 ```
 
+## 04 · Jardim Imperial
+
+Abra `res://levels/rooms/room_jungle_04.tscn` com F6. A arena tem 640 × 368 px, com piso em Y 272. Antes de cruzar o portão, acenda o farol `clearing`. A saliência em Y 112 continua reservada à Forma Tigre. Na Base, o salto partindo do apoio em (156, 208) não deve alcançar essa altura.
+
+1. Entre na estufa e confira se as duas paredes de raízes se fecham. Atire no escudo. O núcleo só recebe dano com o coração exposto por 1,6 s.
+2. Salte quando as peças do piso subirem. Ao ver as folhas se soltarem do teto, saia da coluna de queda. Quando a coroa abrir um leque, procure uma brecha na chuva de três a cinco cartas.
+3. Na segunda metade da luta, veja se as duas metades do vaso se separam antes de cada broto. Teste derrotar uma flor por tiro e outra por golpe. Vença a Rainha com uma ficha no ar e volte ao Jardim depois de carregar o save. A água deve parar e os portões devem ficar abertos.
+4. Em `test_jungle_mother.tscn`, confira o log inteiro. Na revisão anterior, o resumo passava mesmo com erros de leitura de `boss_owner` na derrota da Rainha. As fichas das invocadas entram no grupo de projéteis sem esse atributo. A limpeza deve removê-las e preservar os disparos de outro chefe nas lutas em dupla.
+
+## 05 · Cofre
+
+Abra `res://levels/rooms/room_jungle_05.tscn` com F6. Os 5.760 px incluem uma antecâmara de 896 px a partir de X 4864. A entrada `from_tiger`, o farol `gate` e a porta estão em X 5640, 5544 e 5720.
+
+1. Atraia o primeiro Segurança para o 777 e recue antes da explosão. Repita destruindo a máquina antes do giro e contra-ataque durante a recuperação. `test_salao.tscn` exercita os dois caminhos.
+2. Use as colunas nas Barras de Ouro. Passe pelo Crupiê, procure a cura no alto do Subsolo e desvie dos pulsos do Dado. Depois do Garçom, a segunda máquina começa com 773.
+3. Deixe o Drone travar a mira na Última Guarda. Passe pela coluna e siga ao farol. Confira se a vida permanece cheia depois do retorno, se a placa não cobre o aviso e se a porta leva ao Tigre.
+
+Para regenerar as cenas separadamente, use `python tools/build_jungle_rooms.py --jardim` ou `python tools/build_jungle_rooms.py --cofre` na raiz. Revise o diff antes de salvar alterações feitas no editor.
+
 ## Patrulhas do cassino
 
-Confira os nove drones pela ordem do percurso. A Recepção tem um sobre a plataforma. O Salão de Apostas tem três, na Galeria, no Jardim de Inverno e na subida da Coroa. A Sala VIP tem três, nos Camarotes, na aproximação da roleta e na Galeria de Cristal. O Jardim Imperial e o Cofre têm um cada. Saia da área vigiada durante a mira no Jardim Imperial e confirme que o Drone não dispara dentro da luta da Planta-mãe. Repita no Cofre em direção ao farol.
+Confira os dez drones pela ordem do percurso. A Recepção tem um sobre a plataforma. O Salão de Apostas tem três, na Galeria, no Jardim de Inverno e na subida da Coroa. A Sala VIP tem três, nos Camarotes, na aproximação da roleta e na Galeria de Cristal. O Jardim Imperial tem um e o Cofre tem dois. Saia da área vigiada durante a mira no Jardim Imperial e confirme que o Drone não dispara dentro da luta da Rainha. Repita no Cofre em direção ao farol.

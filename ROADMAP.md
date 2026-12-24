@@ -58,7 +58,7 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 
 ## Marco 3: rumo à 1.0 (detalhar ao fim do Marco 2)
 - [x] **3.1 Área da Selva (Tigre):** cidade tomada pela selva entre a cidade e a arena do Tigre; arena com visual de selva; espaço reservado para um subchefe (ideia do dono, a decidir). _Feito (dez/2026); subchefe a decidir._
-  - **Próxima revisão planejada** — [Jungle Royale Casino](design/JUNGLE_ROYALE.md). Começar pela fachada e pelo garçom da Sala 01. O plano inclui as cinco salas, os inimigos, a Rainha de Copas e a retomada com a Tripo no PC.
+  - **Revisão na Dev** — [Jungle Royale Casino](design/JUNGLE_ROYALE.md). As cinco salas e a Rainha de Copas estão jogáveis. Falta avaliar o ritmo da passagem completa com Paulo e a ambientação da chegada ao Santuário.
 - [x] **3.2 Arranha-céu (Girafa):** invadir um arranha-céu, subindo andar por andar, até a luta com a Girafa na cobertura. _Feito (dez/2026)._
 - [x] **3.4 Mina (Rinoceronte):** mina tomada pelo Rinoceronte minerador; mineiros robôs e escavadeiras monstro; entrada pela passagem subterrânea da cidade. _Feito (dez/2026): 5 salas, cofres para a Forma Rinoceronte._
 - [x] **3.5 Chefe Rinoceronte:** minerador com chifre-broca, investida que bate na parede e deixa tonto, salto com ondas de choque, pedras do teto com cristais do minério raro.
@@ -81,6 +81,7 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 - [ ] **Agapórnis ciborgue (em andamento, dez/2026):** chefe gigante de perseguição (ver `GAME_BRIEF.md`). Agora: visual. Depois: estilo da perseguição e lugar no mapa. 🎨
 - [ ] **Ao voltar do agapórnis (pedido do dono):** inimigos novos com identidade por área, ajustar os sons um por um e melhorar as salas com obstáculos e desafios.
 - [ ] **Bug (backlog): erro ao matar uma cuspidora invocada pela Planta-mãe** (relato do dono, dez/2026). Na luta da `room_jungle_04`, a Planta-mãe (furiosa) solta mini plantas (`JungleSpitter`); ao matar uma, o jogo deu erro. Reproduzir num teste (matar a invocada durante a luta, inclusive com semente no ar e na derrota da mãe), achar a causa e corrigir.
+  - Em 24/12, `test_jungle_mother` cobriu tiro e golpe da Forma Base, saída com projétil no ar e mortes no mesmo quadro. Nenhum erro isolado ao matar o broto. Na derrota da Rainha com projéteis no ar, o log registrou duas leituras de `boss_owner` ausente. A revisão `0e210c6` corrigiu esse caso. Manter o relato original aberto até confirmar se era o mesmo sintoma.
 - [ ] **Bug (backlog): Forma Tigre não consegue pular nas plataformas** (relato do dono, dez/2026). Investigar altura do pulo da Forma Tigre (corpo 20×54) contra as alturas das plataformas e as passarelas de mão única. 🎮
 - [x] **3.6 Forma Rinoceronte:** `heavy` + `break_blocks`, golpes e tiro próprios (depois do chefe).
 - [ ] **3.3 Área da Cidade vira da Morcega:** decidir com o dono (ideia: a cidade atual leva à Morcega).
