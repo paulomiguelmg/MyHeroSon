@@ -301,6 +301,8 @@ def write_room(room: JungleRoom) -> None:
     out.append('[ext_resource type="Script" path="res://levels/props/jungle_royale/titulo.gd" id="royale_title"]')
     if hall:
         out.append(f'[ext_resource type="Script" path="res://levels/props/jungle_royale/{hall}.gd" id="hall"]')
+        if hall == 'cofre':
+            out.append('[ext_resource type="PackedScene" path="res://levels/props/sanctuary_water.tscn" id="water"]')
         for rid, scene in {
             'dealer': 'entities/enemies/casino/dealer',
             'roulette': 'levels/props/jungle_royale/roleta',
@@ -332,6 +334,8 @@ def write_room(room: JungleRoom) -> None:
     margin = 720
     if hall:
         out += hall_nodes(room)
+        if hall == 'cofre':
+            out += ['[node name="SanctuaryWater" parent="." instance=ExtResource("water")]', '']
     else:
         out += ['[node name="Background" type="ColorRect" parent="."]', 'z_index = -10',
                 f'offset_left = {-margin}.0', f'offset_top = {-margin}.0',

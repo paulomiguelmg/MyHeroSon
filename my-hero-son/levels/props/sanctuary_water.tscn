@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/props/sanctuary_water.gd" id="water"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/sanctuary_water.wav" id="stream"]
+
+[node name="SanctuaryWater" type="AudioStreamPlayer"]
+script = ExtResource("water")
+stream = ExtResource("stream")

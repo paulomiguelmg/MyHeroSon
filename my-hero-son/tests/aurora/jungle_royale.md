@@ -107,6 +107,8 @@ Abra `res://levels/rooms/room_jungle_05.tscn` com F6. Os 5.760 px incluem uma an
 1. Atraia o primeiro Segurança para o 777 e recue antes da explosão. Repita destruindo a máquina antes do giro e contra-ataque durante a recuperação. `test_salao.tscn` exercita os dois caminhos.
 2. Use as colunas nas Barras de Ouro. Passe pelo Crupiê, procure a cura no alto do Subsolo e desvie dos pulsos do Dado. Depois do Garçom, a segunda máquina começa com 773.
 3. Deixe o Drone travar a mira na Última Guarda. Passe pela coluna e siga ao farol. Confira se a vida permanece cheia depois do retorno, se a placa não cobre o aviso e se a porta leva ao Tigre.
+4. Aproxime-se do farol devagar. A água começa depois de X 4980. Perto do farol, fique parado por dez segundos para ouvir uma volta completa da gravação. Confira se o som do farol continua claro. Ao voltar até a patrulha, a água deve sumir.
+5. Com os efeitos desligados, identifique a arena pela estátua e pelas quedas de água. Ande de X 5580 até X 5688 e recue. As duas folhas da porta acompanham Miguel. A abertura não altera a saída em X 5720. Repita com efeitos ligados. Durante a luta a água fica mais baixa e volta ao nível do jardim após a vitória. `test_salao.tscn` e `test_boss_tiger.tscn` conferem essas mudanças de volume.
 
 Para regenerar as cenas separadamente, use `python tools/build_jungle_rooms.py --jardim` ou `python tools/build_jungle_rooms.py --cofre` na raiz. Revise o diff antes de salvar alterações feitas no editor.
 

@@ -42,6 +42,9 @@ func _run() -> void:
 		await _frames(1)
 		frames += 1
 	_check(frames < INTRO_TIMEOUT_FRAMES, "o chefe sai da apresentação")
+	var water := _arena.get_node("SanctuaryWater") as SanctuaryWater
+	_check(water.playing and is_equal_approx(water.volume_linear, SanctuaryWater.DUEL_GAIN),
+		"água baixa durante a luta do Tigre")
 	_check(not contact_in_intro, "na apresentação, encostar no chefe não machuca")
 	_check(_boss.contact_hitbox.active and _boss.contact_hitbox.damage == 0,
 		"depois da apresentação o corpo fica ligado, mas encostar não machuca (dano 0)")
@@ -267,6 +270,9 @@ func _run() -> void:
 	await _check_defeat(func() -> void: _boss.spawn_quake_wave())
 	_check(GameState.is_boss_defeated(&"tiger"), "chefe marcado como derrotado")
 	_check(not is_instance_valid(_boss), "chefe some depois da morte")
+	await _frames(32)
+	_check(is_equal_approx(water.volume_linear, SanctuaryWater.GARDEN_GAIN),
+		"água volta ao nível do jardim depois da vitória")
 	_check(GameState.is_form_unlocked(load("res://data/forms/tiger_form.tres")), "Forma Tigre desbloqueada")
 
 	# 8. Troca para a Forma Tigre: ganha a escalada (e não quebra mais

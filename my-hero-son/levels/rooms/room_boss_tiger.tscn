@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://levels/props/scene_door.tscn" id="9_door"]
 [ext_resource type="Script" path="res://levels/room_entry.gd" id="40_entry"]
 [ext_resource type="PackedScene" path="res://levels/props/jungle_fireflies.tscn" id="42_flies"]
+[ext_resource type="PackedScene" path="res://levels/props/sanctuary_water.tscn" id="water"]
 
 [sub_resource type="ShaderMaterial" id="Waterfalls"]
 shader = ExtResource("8_water")
@@ -23,6 +24,8 @@ exit_door = NodePath("DoorToGiraffe")
 doors_after_victory = [NodePath("DoorToJungle")]
 fight_camera_limits = Rect2i(0, -154, 800, 450)
 open_camera_limits = Rect2i(0, -154, 800, 450)
+
+[node name="SanctuaryWater" parent="." instance=ExtResource("water")]
 
 [node name="Vista" type="CanvasLayer" parent="."]
 layer = -5

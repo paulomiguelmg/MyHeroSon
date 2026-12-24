@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://levels/props/jungle_royale/titulo.gd" id="royale_title"]
 [ext_resource type="Script" path="res://levels/props/jungle_royale/cofre.gd" id="hall"]
+[ext_resource type="PackedScene" path="res://levels/props/sanctuary_water.tscn" id="water"]
 [ext_resource type="PackedScene" path="res://entities/enemies/casino/dealer.tscn" id="dealer"]
 [ext_resource type="PackedScene" path="res://entities/enemies/casino/guard.tscn" id="guard"]
 [ext_resource type="PackedScene" path="res://entities/enemies/casino/die.tscn" id="die"]
@@ -27,6 +28,8 @@ z_index = -5
 script = ExtResource("hall")
 steps = PackedVector2Array(0, 272, 800, 208, 864, 272, 1264, 208, 1424, 272, 1936, 336, 2336, 272, 2576, 208, 3024, 272, 3264, 336, 3680, 272, 3776, 208, 4176, 272, 4432, 208, 4496, 272, 4816, 208, 4880, 272)
 ledges = PackedVector3Array(1040, 208, 112, 1568, 208, 112, 2016, 272, 112, 2160, 208, 112, 2352, 144, 112, 2656, 144, 160, 3360, 272, 112, 3504, 208, 112, 3680, 144, 112, 4288, 208, 96, 4576, 208, 128)
+
+[node name="SanctuaryWater" parent="." instance=ExtResource("water")]
 
 [node name="Ground" type="TileMapLayer" parent="."]
 self_modulate = Color(1, 1, 1, 0)

@@ -167,7 +167,7 @@ Os intervalos abaixo são propostas de distribuição dentro das dimensões atua
 - **Entrada** — Porta circular aberta à força, barras douradas e raízes entre os dentes da trava. Corredor livre para retornar ao Jardim.
 - **Defesa** — Um Segurança protege uma máquina. O jogador pode passar pelas costas durante a arrancada, atacar após a freada ou usar o 777. O Segurança continua vencível se a máquina for destruída cedo.
 - **Vigilância** — Um Drone patrulha o trecho seguinte. Só iniciar a marcação quando existir uma cobertura útil dentro da tela. Se o espaço for insuficiente, alternar o Drone e o Segurança, sem empilhá-los.
-- **Chegada** — A última patrulha termina antes do farol `gate`. A antecâmara começa em X 4864 e mantém a porta a 856 px do início desse trecho, em X 5720. Daqui se vê a lua pela comporta. O som de água ainda está planejado.
+- **Chegada** — A última patrulha termina antes do farol `gate`. A antecâmara começa em X 4864 e mantém a porta a 856 px do início desse trecho, em X 5720. Pela comporta, a lua ilumina a estátua e as cascatas da arena. A água começa depois da patrulha, ganha volume perto do farol e fica baixa durante o duelo. As folhas da porta se afastam quando Miguel chega perto.
 
 ### Final · Santuário do Tigre
 
@@ -498,6 +498,8 @@ Se uma entrega precisar ser desfeita, identificar o commit correto em `git log -
 **Onde paramos** — O Santuário está no Git com as plataformas mais altas e estreitas. A lateral escondida foi fechada. Miguel consegue usar parede e dash aéreo para mudar de nível. A velocidade do Tigre continua como na revisão de partida. O vídeo dessa validação ficou fora do Git. Para reproduzir a luta, abrir a arena com F6 e consultar o [roteiro Aurora](../my-hero-son/tests/aurora/README.md#chefe-tigre).
 
 **Campanha na Dev** — As cinco salas estão jogáveis. O [roteiro Aurora](../my-hero-son/tests/aurora/jungle_royale.md) detalha o percurso e os testes. Próxima avaliação com Paulo, da entrada até o Santuário, para ajustar a dificuldade e o ritmo.
+
+**24/12/2026 · Dev a partir de 9602406 · Passagem do Cofre** — O lago plano e as setas deram lugar à vista da arena, ao reflexo animado e à porta de latão que se abre por aproximação. A janela foi conferida em 1280 × 720 e 1024 × 768. A gravação de água veio do Sound, com edição local para repetição. Sem uso de Tripo ou Higgsfield. As travessias automáticas por sala com inimigos ativos confirmaram acesso ao Jardim e ao Tigre. Avaliar a dificuldade ao jogar a sequência completa antes de alterar a velocidade do chefe.
 
 | Marco | Estado ao escrever o plano | Evidência ou próxima decisão |
 |---|---|---|

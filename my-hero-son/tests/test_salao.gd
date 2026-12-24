@@ -231,6 +231,7 @@ func _lure(scene: PackedScene, machine: NodePath, security: NodePath, at: Vector
 
 func _gate() -> void:
 	await _open(VAULT)
+	var water := room.get_node("SanctuaryWater") as SanctuaryWater
 	_move(4560,272)
 	var drone := room.get_node("DroneCofre")
 	for i in 300:
@@ -238,10 +239,24 @@ func _gate() -> void:
 			break
 		await _frames(1)
 	_check(drone.phase == drone.Phase.LOCK, "última patrulha trava a mira no corredor")
+	_check(not water.playing, "a água não cobre a mira do Drone")
+	_move(5215,272)
+	await _frames(36)
+	var approach := water.volume_linear
+	_check(water.playing and water.bus == Audio.SFX_BUS and approach > 0.0
+		and (water.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD,
+		"cascatas entram gradualmente no canal de efeitos e repetem")
 	_move(5544,272)
 	await _frames(180)
 	_check(drone.phase == drone.Phase.SEARCH and hero.get_health().current_health == 16
 		and room.get_respawn_arrival().entry_id == &"gate", "farol do Cofre fora da patrulha")
+	_check(water.volume_linear > approach, "água mais próxima no farol")
+	_move(5698,272)
+	await _frames(32)
+	_check(water.volume_linear < approach, "água recua ao entrar pela porta")
+	_move(4950,272)
+	await _frames(36)
+	_check(not water.playing, "voltar ao Cofre interrompe a água")
 	await _close()
 
 func _checkpoint() -> void:

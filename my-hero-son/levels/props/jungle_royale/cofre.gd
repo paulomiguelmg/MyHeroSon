@@ -1,11 +1,14 @@
 extends "res://levels/props/jungle_royale/salao.gd"
 
+const SANCTUARY := preload("res://assets/backgrounds/tiger_sanctuary.png")
 const VAULT_WIDTH := 5760
 const INK := Color("0c1425")
 const COPPER := Color("a96639")
 const IVORY := Color("ffe4a0")
 const BRASS := Color("d79a48")
 const COLUMNS := [48,680,1216,1544,1952,2352,2584,3024,3328,3704,4184,4432,4816,5224,5670]
+
+@onready var _hero: Player = $"../Player"
 
 func _draw() -> void:
 	var lens := get_viewport().get_camera_2d()
@@ -43,7 +46,7 @@ func _draw() -> void:
 				box(x-25,-14,50,4,BRASS)
 				box(x-24,-7,48,4,COPPER)
 	for plate in [[345,85,"COFRE"],[1000,75,"BARRAS DE OURO"],[2024,129,"SUBSOLO"],
-			[3380,135,"TESOURO"],[4040,71,"RESERVA"],[4690,79,"ÚLTIMA GUARDA"],[5330,127,"SANTUÁRIO"]]:
+			[3380,135,"TESOURO"],[4040,71,"RESERVA"],[4690,79,"ÚLTIMA GUARDA"],[5010,86,"SANTUÁRIO"]]:
 		if _near(plate[0],160):
 			_plaque(plate[0],plate[1],plate[2])
 	for i in steps.size():
@@ -151,35 +154,84 @@ func _bullion(x: int,y: int) -> void:
 			Vector2(x+side*33,y),Vector2(x-side*7,y)],Color("ecf3fd0d"))
 
 func _sanctuary() -> void:
-	box(5224,0,536,280,Color("102b43"))
-	aura(5490,134,188,169,Color("6ad3d4"),0.9)
-	draw_circle(Vector2(5490,144),49,Color("ffe8ad"))
-	for i in 23:
-		var x := 5224+i*23
-		var h := 32 + (i*37)%53
-		draw_rect(Rect2(x,232-h,24,h),Color("0e2733"))
-		if i%3 == 0:
-			line(x+9,232-h,x+9,217-h,INK,2)
+	# A mesma estátua da arena, vista de longe através da comporta.
+	var drift := clampf((VAULT_WIDTH - 320.0 - _center.x) * 0.07, 0.0, 27.0)
+	var vista := Rect2(5196 + drift, 52, 504, 284)
+	box(5224, 0, 536, 272, INK)
+	var scale_factor := SANCTUARY.get_size().x / vista.size.x
+	var window := Rect2(5244, 52, 407, 182)
+	var crop := Rect2((window.position - vista.position) * scale_factor, window.size * scale_factor)
+	draw_texture_rect_region(SANCTUARY, window, crop, Color("ceecf5"))
+	# Moldura de latão. Deixa os olhos, a lua e as quedas d'água livres.
+	for h: int in [25, 38, 50]:
+		box(5224, h, 536, 4, COPPER)
+		box(5224, h, 536, 1, IVORY)
+	for x: int in [5245, 5649]:
+		var side := 1 if x == 5245 else -1
+		for span: int in [50, 38, 26]:
+			var a := Vector2(x, 54 + span)
+			var b := Vector2(x + span * side, 54)
+			draw_line(a, b, INK, 8, true)
+			draw_line(a, b, BRASS, 2, true)
+		art("vine", x - 24, 34, 50, 104, Color("76ae87"), side < 0)
+		art("vine", x + side * 24 - 12, 39, 24, 48, Color("93ba82"))
+	for ratio: float in [0.266, 0.730]:
+		var fall_x := vista.position.x + vista.size.x * ratio
+		for i in 9:
+			var y := 176.0 + fposmod(t * 68.0 + i * 17.0, 53.0)
+			var opacity := sin(PI * (y - 176.0) / 53.0)
+			box(fall_x + (i * 5) % 9 - 4, y, 0.9, 6, Color(0.77, 0.97, 1.0, opacity * 0.36))
+		aura(fall_x, 232, 38, 12, Color("69deed"), 0.6)
+	# Reflexo quebrado em faixas. As ondas acabam na borda do piso sólido.
+	box(5245, 234, 405, 38, Color("082c3e"))
+	for j in 19:
+		var wave := sin(t * 2.3 + j * 2.1) * (1.0 + j * 0.27)
+		var source := Rect2(49 - drift + wave, 181 - j * 3, 405, 2)
+		source = Rect2(source.position * scale_factor, source.size * scale_factor)
+		draw_texture_rect_region(SANCTUARY, Rect2(5245, 234 + j * 2, 405, 2), source, Color("72ccdc92"))
+		var shimmer := 5579 + drift + sin(t * 1.6 + j * 3.7) * 14
+		box(shimmer, 235 + j * 2, 9 + j % 3 * 4, 0.8, Color("90eae35c"))
+	for x: int in [5282, 5615]:
+		_leaf(x - 47, 188, 94, 84)
+		for i in 5:
+			var sx := x + cos(t * 0.65 + i * 4) * 37
+			var sy := 167 + sin(t * 0.8 + i * 5) * 24
+			draw_circle(Vector2(sx, sy), 1, Color(1, 0.9, 0.52, 0.5 + 0.4 * sin(i + t * 2)))
+	_sanctuary_door()
+
+
+func _sanctuary_door() -> void:
+	# A fresta abre quando Miguel se aproxima. A saída física continua em X 5720.
+	const CENTER := 5720
+	var open := smoothstep(5580, 5688, _hero.position.x)
+	var gap := roundi(open * 20)
+	box(5690, 0, 70, 272, INK)
+	for h: int in [25, 38, 50, 123, 131]:
+		box(5690, h, 70, 4, COPPER)
+		box(5690, h, 70, 1, IVORY)
+	diamond(CENTER, 91, 22, BRASS)
+	diamond(CENTER, 91, 19, Color("082a34"))
+	diamond(CENTER, 91, 12, gold)
+	diamond(CENTER, 91, 9, Color("831c34"))
+	draw_texture_rect_region(SANCTUARY, Rect2(5698, 146, 44, 126),
+		Rect2(117, 245, 161, 465), Color("9ed2e1"))
+	for side: int in [-1, 1]:
+		var edge := CENTER + side * gap
+		var left := edge if side == 1 else CENTER - 23
+		var width := 23 - gap
+		box(left, 146, width, 126, Color("10333c"))
+		box(edge - 1, 146, 2, 126, BRASS)
 		for j in 3:
-			box(x+4+j*5,237-h,2,3,Color("5d9484"))
-	for r in [183,189,201]:
-		draw_arc(Vector2(5484,258),r,PI,TAU,96,INK,6,true)
-		draw_arc(Vector2(5484,258),r,PI,TAU,96,gold,1.5,true)
-	for i in 7:
-		art("canopy",5170+i*90,175+sin(i*2.1)*19,187,102,Color("3d837d"))
-	for j in 11:
-		box(5230,234+j*4,512,4,Color("1c5160"))
-		var px := 5422+fposmod(j*37+sin(t*2+j)*19,128)
-		box(px,235+j*4,24+j%3*14,1,Color("97e3d2"))
-	for x in [5300,5616]:
-		_leaf(x-48,190,96,82)
-		art("vine",x-9,42,31,78,Color("76ae87"))
-	box(5692,119,68,153,INK)
-	for x in [5694,5701,5740,5747]:
-		box(x,121,3,151,BRASS)
-		box(x,121,1,151,IVORY)
-	diamond(5720,166,14,gold)
-	diamond(5720,166,10,Color("7e233b"))
-	for j in 3:
-		var x := 5712+j*8
-		draw_polyline([Vector2(x,223),Vector2(x+7,230),Vector2(x,237)],mint,2,true)
+			var inset := 4 + j * 5
+			if width > inset + 1:
+				box(edge + side * inset, 151 + j * 7, 1, 111 - j * 14, COPPER)
+		var post := CENTER + side * 26
+		box(post - 3, 139, 6, 133, COPPER)
+		box(post - 1, 139, 2, 133, IVORY)
+		for y: int in [146, 261]:
+			diamond(post, y, 6, BRASS)
+			diamond(post, y, 3, INK)
+	box(5693, 138, 54, 6, BRASS)
+	box(5693, 138, 54, 1, IVORY)
+	if gap > 0:
+		aura(CENTER, 264, gap * 1.3, 7, mint, 0.65 * open)
