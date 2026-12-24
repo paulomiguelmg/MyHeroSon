@@ -87,7 +87,7 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 - [x] **3.6 Forma Rinoceronte:** `heavy` + `break_blocks`, golpes e tiro próprios (depois do chefe).
 - [ ] **3.3 Área da Cidade vira da Morcega:** decidir com o dono (ideia: a cidade atual leva à Morcega).
 - [x] **QG dos pais** — Acesso pela pausa, treino livre e desafio de 15 segundos, ajustes do Buster e viagem a áreas visitadas.
-- [ ] **Apoio de campo** — Mensagens dos pais e envio de reforços durante as missões.
+- [x] **Apoio de campo** — Ao sair pelo mapa, a mãe orienta Miguel pelo rádio e o pai reserva uma cápsula de cura para uma emergência fora das arenas. Avaliar a dificuldade com Paulo.
 - Áreas e chefes: Águia, Rinoceronte, Morcego. Área final e chefe vilão.
 - Rival (mini-chefe recorrente).
 - Mapa, menus, salvar e carregar.

@@ -40,6 +40,12 @@ func _ready() -> void:
 		var arrival: RoomArrival = GameState.take_arrival(scene_file_path)
 		if arrival:
 			_place_player(arrival)
+			if arrival.hq_kit_available and not self is BossArena and has_node("Hud"):
+				player.hq_kit_available = true
+				var radio := (load("res://levels/hq/field_support.tscn") as PackedScene).instantiate() as FieldSupport
+				$Hud.add_child(radio)
+				$Hud.move_child(radio, 0)
+				radio.start(player, scene_file_path if arrival.from_hq else "")
 	GameState.mark_room_visited(scene_file_path)
 	EventBus.room_entered.emit(scene_file_path)
 	_set_camera_limits(get_start_camera_limits())

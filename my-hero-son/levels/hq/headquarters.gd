@@ -71,7 +71,7 @@ func _open_station() -> void:
 		_destinations.append(RoomArrival.to_entry(path, route[2]))
 		choices.append(route[0])
 	choices.append("Desafio de precisão|Treino   /   15 s")
-	_panel.present("Mapa de missões", "Visite uma região para liberar a viagem até ela.", choices)
+	_panel.present("Mapa de missões", "Apoio do QG  ·  Uma entrega de cura por saída.", choices)
 
 
 func _select(index: int) -> void:
@@ -86,6 +86,8 @@ func _select(index: int) -> void:
 		return
 	var arrival := _destinations[index]
 	arrival.form_id = player.form.id
+	arrival.from_hq = true
+	arrival.hq_kit_available = true
 	RoomTransition.go(get_tree(), arrival)
 
 

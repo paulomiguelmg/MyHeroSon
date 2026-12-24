@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/hq/field_support.gd" id="radio"]
+[ext_resource type="Texture2D" path="res://levels/hq/pais_miguel.png" id="parents"]
+
+[sub_resource type="StyleBoxFlat" id="frame"]
+bg_color = Color(0.025, 0.07, 0.135, 0.96)
+border_width_left = 2
+border_width_bottom = 1
+border_color = Color(0.36, 0.83, 0.96, 1)
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+content_margin_left = 4
+content_margin_right = 12
+content_margin_top = 2
+content_margin_bottom = 2
+shadow_color = Color(0, 0, 0, 0.28)
+shadow_size = 3
+
+[sub_resource type="AtlasTexture" id="portrait"]
+resource_local_to_scene = true
+atlas = ExtResource("parents")
+region = Rect2(627, 0, 627, 724)
+
+[node name="FieldSupport" type="PanelContainer"]
+visible = false
+mouse_filter = 2
+theme_override_styles/panel = SubResource("frame")
+script = ExtResource("radio")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="Portrait" type="TextureRect" parent="Row"]
+custom_minimum_size = Vector2(42, 48)
+layout_mode = 2
+mouse_filter = 2
+texture_filter = 4
+texture = SubResource("portrait")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Sender" type="Label" parent="Row/Text"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.44, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 11
+
+[node name="Line" type="Label" parent="Row/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14

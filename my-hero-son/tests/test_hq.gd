@@ -120,6 +120,7 @@ func _ready() -> void:
 	await _frames(10)
 	room.queue_free()
 	await _frames(5)
+	await _check_field_support()
 	for id in Audio.get_sound_ids():
 		Audio.stop(id)
 	OS.delay_msec(350)
@@ -127,6 +128,68 @@ func _ready() -> void:
 	GameState.delete_save()
 	print("RESULTADO: ", "TUDO PASSOU" if _failures == 0 else "FALHOU")
 	get_tree().quit(0 if _failures == 0 else 1)
+
+
+func _check_field_support() -> void:
+	GameState.reset()
+	for route: Array in Headquarters.ROUTES:
+		var path := "res://levels/rooms/room_%s_01.tscn" % route[1]
+		var arrival := RoomArrival.to_entry(path, route[2])
+		arrival.from_hq = true
+		arrival.hq_kit_available = true
+		var area := _open_area(arrival)
+		await _frames(32)
+		var radio: FieldSupport = area.get_node("Hud/FieldSupport")
+		_check(radio.visible and radio._sender.text.contains("MÃE"), "orientação " + path)
+		_check(radio._line.text == FieldSupport.BRIEFINGS[path.get_file().get_basename()], "dica da região")
+		_check(get_viewport().get_visible_rect().encloses(radio.get_rect()), "rádio dentro da tela")
+		_check(area.player.hq_kit_available and not area.has_node("HealthDrop"), "reserva com vida cheia")
+		area.queue_free()
+		await _frames(2)
+
+	var start := RoomArrival.to_entry(CITY, &"start")
+	start.hq_kit_available = true
+	var city := _open_area(start)
+	var hero := city.player
+	var hp := hero.get_health()
+	hp.set_current(6)
+	await _frames(30)
+	_check(not city.get_node("Hud/FieldSupport").visible, "porta sem repetir a orientação")
+	_check(RoomArrival.from_player(hero, CASINO, &"from_city_06").hq_kit_available, "porta mantém a reserva")
+	_check(not city.get_respawn_arrival().hq_kit_available, "recomeçar não recarrega a entrega")
+	get_tree().paused = true
+	hp.set_current(5)
+	await _frames(10)
+	_check(hero.hq_kit_available and not city.has_node("HealthDrop"), "não entrega durante a pausa")
+	get_tree().paused = false
+	await _frames(36)
+	var drop := city.get_node_or_null("HealthDrop") as HealthDrop
+	_check(drop != null and drop.is_landed() and hp.current_health == 5, "cura pousa sem curar à distância")
+	_check(city.get_node("Hud/FieldSupport")._sender.text.contains("PAI"), "pai confirma o envio")
+	if drop:
+		hero.position.x = drop.position.x
+		await _frames(5)
+		_check(hp.current_health == 9 and not city.has_node("HealthDrop"), "recolher cura quatro pontos")
+	hp.set_current(4)
+	await _frames(45)
+	_check(not city.has_node("HealthDrop") and not hero.hq_kit_available, "sem segunda entrega")
+	_check(not RoomArrival.from_player(hero, CASINO, &"from_city_06").hq_kit_available, "porta não recarrega")
+	city.queue_free()
+	await _frames(2)
+	var boss := RoomArrival.to_entry("res://levels/rooms/room_boss_tiger.tscn", &"start")
+	boss.hq_kit_available = true
+	var arena := _open_area(boss)
+	_check(not arena.player.hq_kit_available and not arena.has_node("Hud/FieldSupport"), "arena sem apoio")
+	arena.queue_free()
+	await _frames(3)
+
+
+func _open_area(arrival: RoomArrival) -> Room:
+	GameState.pending_arrival = arrival
+	var area := (load(arrival.scene_path) as PackedScene).instantiate() as Room
+	area.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(area)
+	return area
 
 
 func _check_activity(father: HQScientist, mother: HQScientist, dog: HQNinjaDog) -> void:

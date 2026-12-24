@@ -143,6 +143,8 @@ var form: FormData
 ## 1 = olhando para a direita, -1 = para a esquerda.
 var facing: int = 1
 var air_dashes_left: int = 0
+## Uma entrega do QG por saída pelo mapa. Não persiste no save nem na morte.
+var hq_kit_available := false
 ## Verdadeiro durante um dash-jump: no ar, anda na velocidade do dash.
 var is_dash_jumping: bool = false
 ## Ainda pode dar rasante neste pulo (volta ao tocar o chão).

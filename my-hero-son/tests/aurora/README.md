@@ -23,6 +23,12 @@ Use F6 em `res://levels/rooms/room_city_02.tscn`. Encoste no primeiro Vigia ante
 
 O teste `res://tests/test_enemy_walker.tscn` confere o toque pelas costas, a prioridade do golpe simultâneo e a estocada. Os testes da Mina e da Central verificam contato de 2 PV na escavadeira e 1 PV no porquinho, além das janelas de recuperação. Com 1 s de invencibilidade compartilhada, um toque anterior ao ataque protege o herói até esse prazo acabar.
 
+## Apoio dos pais
+
+No QG, aperte ↑ junto à mãe e escolha **Cidade / Avenida**. A mãe deve orientar Miguel uma vez, sem interromper seus movimentos. Entre em outra sala antes de receber a entrega e confira se a dica não se repete. Ao ficar com 5 PV ou menos de 16, pouse num trecho plano. O pai avisa pelo rádio e a cápsula verde cai perto de Miguel. A vida só deve subir quando ele tocar nela. A cápsula dura oito segundos e recupera quatro pontos.
+
+Volte a perder vida. O pai só pode enviar outra cápsula depois de uma nova partida pelo mapa. Confira também a pausa, a morte e a entrada na arena do Tigre. O teste `res://tests/test_hq.tscn` cobre os seis destinos iniciais do mapa e a entrega na Cidade.
+
 ## Corrida
 
 O ciclo de 32 poses cobre 64,8 px (2,4 unidades do modelo × 27 px). A 135 px/s, dura 0,48 s. A fase segue a distância horizontal percorrida após a colisão e continua ao alternar entre corrida e tiro. Ao encostar em uma parede, as pernas e o som dos passos param.

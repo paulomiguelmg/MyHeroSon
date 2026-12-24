@@ -20,6 +20,9 @@ var velocity: Vector2 = Vector2.ZERO
 var air_dashes_left: int = -1
 ## Estava num dash-jump (no ar, continua na velocidade do dash).
 var is_dash_jumping: bool = false
+## A orientação vale só na partida. A entrega acompanha Miguel pelas portas.
+var from_hq := false
+var hq_kit_available := false
 
 
 ## Chegada simples numa entrada, com vida cheia e a Forma inicial.
@@ -38,4 +41,5 @@ static func from_player(player: Player, scene: String, entry: StringName) -> Roo
 	arrival.velocity = player.velocity
 	arrival.air_dashes_left = player.air_dashes_left
 	arrival.is_dash_jumping = player.is_dash_jumping
+	arrival.hq_kit_available = player.hq_kit_available
 	return arrival
