@@ -7,7 +7,11 @@
 [ext_resource type="Script" path="res://levels/room_entry.gd" id="entry"]
 [ext_resource type="Script" path="res://levels/hq/training_target.gd" id="target"]
 [ext_resource type="Script" path="res://levels/hq/station_panel.gd" id="panel"]
-[ext_resource type="Texture2D" path="res://levels/hq/pais_miguel.png" id="parents"]
+[ext_resource type="Texture2D" path="res://levels/hq/pai_oficina.png" id="father"]
+[ext_resource type="Texture2D" path="res://levels/hq/mae_comando.png" id="mother"]
+[ext_resource type="Texture2D" path="res://levels/hq/cao_ninja.png" id="dog"]
+[ext_resource type="Script" path="res://levels/hq/scientist.gd" id="scientist"]
+[ext_resource type="Script" path="res://levels/hq/ninja_dog.gd" id="companion"]
 
 [sub_resource type="RectangleShape2D" id="slab"]
 size = Vector2(704, 32)
@@ -17,6 +21,17 @@ size = Vector2(32, 360)
 
 [sub_resource type="RectangleShape2D" id="pad"]
 size = Vector2(36, 72)
+
+[sub_resource type="Gradient" id="shade"]
+colors = PackedColorArray(0.025, 0.04, 0.11, 0.58, 0.025, 0.04, 0.11, 0)
+
+[sub_resource type="GradientTexture2D" id="contact"]
+gradient = SubResource("shade")
+width = 128
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [node name="Headquarters" type="Node2D"]
 script = ExtResource("hq")
@@ -28,22 +43,56 @@ texture = ExtResource("art")
 centered = false
 scale = Vector2(0.382775, 0.382979)
 
-[node name="Father" type="Sprite2D" parent="."]
+[node name="Father" type="Sprite2D" parent="." node_paths=PackedStringArray("hero")]
 texture_filter = 4
 position = Vector2(67, 259)
-scale = Vector2(0.084, 0.084)
-texture = ExtResource("parents")
-hframes = 2
-offset = Vector2(0, -604)
+scale = Vector2(0.176, 0.176)
+texture = ExtResource("father")
+centered = false
+hframes = 4
+vframes = 2
+offset = Vector2(-186, -593)
+script = ExtResource("scientist")
+hero = NodePath("../Player")
 
-[node name="Mother" type="Sprite2D" parent="."]
+[node name="Shadow" type="Sprite2D" parent="Father"]
+show_behind_parent = true
+scale = Vector2(2.1, 1.6)
+texture = SubResource("contact")
+
+[node name="Mother" type="Sprite2D" parent="." node_paths=PackedStringArray("hero")]
 texture_filter = 4
 position = Vector2(381, 259)
-scale = Vector2(0.081, 0.081)
-texture = ExtResource("parents")
-hframes = 2
-frame = 1
-offset = Vector2(0, -604)
+scale = Vector2(0.165, 0.165)
+texture = ExtResource("mother")
+centered = false
+hframes = 4
+vframes = 2
+offset = Vector2(-175, -608)
+script = ExtResource("scientist")
+station = 1
+hero = NodePath("../Player")
+
+[node name="Shadow" type="Sprite2D" parent="Mother"]
+show_behind_parent = true
+scale = Vector2(2, 1.6)
+texture = SubResource("contact")
+
+[node name="NinjaDog" type="Sprite2D" parent="." node_paths=PackedStringArray("hero")]
+texture_filter = 4
+position = Vector2(328, 267)
+scale = Vector2(0.126, 0.126)
+texture = ExtResource("dog")
+offset = Vector2(0, -148)
+hframes = 4
+vframes = 3
+script = ExtResource("companion")
+hero = NodePath("../Player")
+
+[node name="Shadow" type="Sprite2D" parent="NinjaDog"]
+show_behind_parent = true
+scale = Vector2(2.3, 1.9)
+texture = SubResource("contact")
 
 [node name="Structure" type="StaticBody2D" parent="."]
 collision_mask = 0

@@ -18,6 +18,8 @@ func _ready() -> void:
 	GameState.new_game(CITY)
 	GameState.set_checkpoint(CITY, &"middle", &"base")
 	var room := HQ.instantiate() as Headquarters
+	# Só o executor do teste continua processando durante a pausa.
+	room.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(room)
 	await _frames(12)
 	var panel: StationPanel = room.get_node("Stations")
@@ -26,15 +28,25 @@ func _ready() -> void:
 	var gun: BusterComponent = room.get_node("Player/Buster")
 	_check(room.player.is_on_floor(), "piso")
 	_check(GameState.is_checkpoint(CITY, &"middle"), "a entrada preserva o farol")
+	var father: HQScientist = room.get_node("Father")
+	var mother: HQScientist = room.get_node("Mother")
+	var dog: HQNinjaDog = room.get_node("NinjaDog")
+	await _check_activity(father, mother, dog)
+	var poses := [father.frame, mother.frame, dog.frame, dog.position]
 	pause.open()
-	await _frames(3)
+	await _frames(45)
+	_check(poses == [father.frame, mother.frame, dog.frame, dog.position], "pausa congela a família")
 	var pause_panel: Control = pause.get_node("Center/Panel")
 	print("Pause ", pause_panel.size)
 	_check(pause_panel.size.y <= 360, "pausa cabe na tela")
 	await _press(&"pause")
 	await _frames(12)
+	room.player.position.x = dog.position.x
+	await _frames(54)
+	_check(absf(dog.position.x - room.player.position.x) > 35.0, "cão abre espaço para Miguel")
 	room.player.position.x = 97
-	await _frames(5)
+	await _frames(42)
+	_check(father.frame == 0, "pai para o ajuste para receber Miguel")
 	_check(panel.prompt.visible, "bancada ao alcance")
 	await _press(&"move_up")
 	_check(panel.overlay.visible and get_tree().paused, "abrir oficina")
@@ -59,11 +71,13 @@ func _ready() -> void:
 	_check(target.hits > 1 and target.damage > 1, "golpe real")
 	var best := target.best
 	await _frames(158)
+	_check(dog.position.x <= HQNinjaDog.RIGHT_LIMIT and dog.position.x > 430.0, "cão acompanha sem ocupar o alvo")
 	await _press(&"shoot")
 	await _frames(15)
 	_check(target.hits == 1 and target.best == best, "reinício da sequência e recorde")
 	room.player.position.x = 305
-	await _frames(5)
+	await _frames(42)
+	_check(mother.frame == 0, "mãe baixa o tablet para receber Miguel")
 	await _press(&"move_up")
 	_check(panel.overlay.visible and room._destinations.size() == 2, "mapa não libera áreas inéditas")
 	await _press(&"pause")
@@ -113,6 +127,25 @@ func _ready() -> void:
 	GameState.delete_save()
 	print("RESULTADO: ", "TUDO PASSOU" if _failures == 0 else "FALHOU")
 	get_tree().quit(0 if _failures == 0 else 1)
+
+
+func _check_activity(father: HQScientist, mother: HQScientist, dog: HQNinjaDog) -> void:
+	var workshop := {}
+	var comms := {}
+	var companion := {}
+	var crossed := false
+	var greeted := false
+	for i in 450:
+		workshop[father.frame] = true
+		comms[mother.frame] = true
+		companion[dog.frame] = true
+		if dog.state == HQNinjaDog.DogState.GREET and dog.frame == 2:
+			greeted = true
+		if dog.position.x < dog.hero.position.x:
+			crossed = true
+		await get_tree().physics_frame
+	_check(workshop.size() == 8 and comms.size() == 8, "ciclos completos da oficina e do mapa")
+	_check(companion.size() == 12 and crossed and greeted, "cão corre, dá a pata e troca de lado")
 
 
 func _check(ok: bool, caption: String) -> void:

@@ -8,6 +8,8 @@ A Forma Base usa os sprites do Aurora em toda a campanha. A Rua 01 e a Avenida d
 
 Na Cidade, aperte Esc e escolha **Ir ao QG**. Para abrir a sala isolada, use F6 em `res://levels/rooms/room_hq.tscn`. A visita ao QG preserva o último farol. O mapa leva à entrada de cada região já visitada ou ao checkpoint da campanha.
 
+Espere oito segundos junto à entrada. O pai deve examinar a ferramenta e ajustar os óculos. A mãe consulta o tablet e toca o comunicador. O cão ninja corre até Miguel, dá a pata e muda de lado. Atravesse a sala até o alvo e volte. Confira se os pais interrompem o trabalho ao receber Miguel, se as botas ficam firmes no piso e se o cão acompanha a corrida sem bloquear o treino. Esc deve congelar os três até a retomada.
+
 1. Vá para a esquerda e aperte ↑ ao lado do pai. Escolha **Carga rápida**. Na Forma Base, a carga máxima deve ficar pronta em 0,90 s e o limite deve cair de três para dois tiros simples. **Rajada** permite quatro, com carga de 1,50 s. **Padrão** restaura três e 1,20 s. As outras armas conservam os próprios dados.
 2. Ataque o alvo da direita com J e K. O mostrador deve somar o dano dos dois ataques. Depois de 2,5 s sem acertos, o próximo ataque abre uma sequência nova e mantém o recorde da visita.
 3. Aperte ↑ junto à mesa holográfica da mãe e selecione **Desafio de precisão**. O primeiro acerto inicia a contagem de 15 segundos. O objetivo é causar 20 de dano. Esc deve fechar o mapa sem abrir a pausa ao mesmo tempo.
