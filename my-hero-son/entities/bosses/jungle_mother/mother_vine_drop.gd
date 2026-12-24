@@ -2,7 +2,7 @@ class_name MotherVineDrop
 extends Node2D
 
 ## Cipó do alto da Planta-mãe. A origem é o ponto do chão onde ele cai.
-## Primeiro uma marca pulsa no chão (aviso, `warn_time`); depois o cipó
+## Primeiro caem folhas do teto (aviso, `warn_time`); depois o cipó
 ## desce do teto (`height` px acima) até o chão, fica um instante e sobe.
 ## Machuca em todo o comprimento enquanto desce e enquanto está embaixo.
 
@@ -12,9 +12,6 @@ enum Phase { WARN, DROP, HOLD, RETRACT, DONE }
 const HIT_WIDTH: float = 12.0
 ## Altura (px) do desenho do corpo do cipó (vira largura, porque ele é girado).
 const BODY_THICKNESS: float = 12.0
-## Pulsar da marca de aviso (rad/s) e alfa mínimo.
-const WARN_PULSE_SPEED: float = 18.0
-const WARN_MIN_ALPHA: float = 0.35
 
 @export var height: float = 240.0
 @export var warn_time: float = 0.9
@@ -29,7 +26,6 @@ var _shape: RectangleShape2D = RectangleShape2D.new()
 
 @onready var hitbox: HitboxComponent = $Hitbox
 @onready var _hit_shape: CollisionShape2D = $Hitbox/CollisionShape2D
-@onready var _marker: Sprite2D = $Marker
 @onready var _vine: Node2D = $Vine
 @onready var _body: Sprite2D = $Vine/Body
 @onready var _tip: Sprite2D = $Vine/Tip
@@ -47,7 +43,7 @@ func _physics_process(delta: float) -> void:
 	match _phase:
 		Phase.WARN:
 			_timer -= delta
-			_marker.modulate.a = lerpf(WARN_MIN_ALPHA, 1.0, (sin(_timer * WARN_PULSE_SPEED) + 1.0) * 0.5)
+			queue_redraw()
 			if _timer <= 0.0:
 				_phase = Phase.DROP
 				hitbox.active = true
@@ -56,7 +52,6 @@ func _physics_process(delta: float) -> void:
 			if _extent >= height:
 				_phase = Phase.HOLD
 				_timer = hold_time
-				_marker.visible = false
 		Phase.HOLD:
 			_timer -= delta
 			if _timer <= 0.0:
@@ -68,6 +63,23 @@ func _physics_process(delta: float) -> void:
 				_phase = Phase.DONE
 				queue_free()
 	_update()
+
+
+func _draw() -> void:
+	if not is_warning():
+		return
+	var f := 1.0 - _timer / warn_time
+	for i in 8:
+		var fall := (f - i * 0.086) * 1.58
+		if fall < 0 or fall > 1:
+			continue
+		var a := i * 2.4 + fall * TAU
+		draw_set_transform(Vector2(9*sin(a),height*(fall-1.0)),a)
+		var color := Color("ffbf5f") if i%3 == 0 else Color("82d072")
+		draw_colored_polygon([Vector2(-5,0),Vector2(0,-3),Vector2(6,0),Vector2(0,3)],color)
+		draw_line(Vector2(-6,0),Vector2(3,0),Color("355334"))
+	draw_set_transform(Vector2(0,-height+f*19),PI/2)
+	draw_texture_rect(_tip.texture,Rect2(-18,-10,20,20),false)
 
 
 ## Ainda avisando (o cipó não caiu).

@@ -2,7 +2,7 @@
 arena (room_city_06) e a arena do Tigre: room_jungle_02 a 05. A 01 é editada no Godot e entra apenas no mapa ASCII. Também
 escreve os enfeites de selva da arena do Tigre (levels/props/jungle_arena_decor.tscn).
 
-Uso: python tools/build_jungle_rooms.py [--ascii | --salao | --vip]
+Uso: python tools/build_jungle_rooms.py [--ascii | --salao | --vip | --jardim]
 
 Igual ao tools/build_area_rooms.py (de onde vêm RoomDef, foot e as regras
 de geometria), mas com o TileSet da selva (jungle_tileset.tres) e quatro
@@ -324,7 +324,7 @@ def write_room(room: JungleRoom) -> None:
                 '[sub_resource type="GradientTexture2D" id="GradientTexture2D_shade"]',
                 'gradient = SubResource("Gradient_shade")', 'width = 8', 'height = 64',
                 'fill_to = Vector2(0, 1)', '']
-    top = -112 if hall else 0
+    top = -112 if hall in ('salao', 'vip') else 0
     root = ''.join(part.capitalize() for part in room.name.split('_'))
     out += [f'[node name="{root}" type="Node2D"]',
             'script = ExtResource("room")',
@@ -516,8 +516,9 @@ def jungle_04() -> JungleRoom:
     dela (Forma Tigre); hoje só tem cogumelos, um lugar pronto para um
     prêmio futuro."""
     r = JungleRoom('room_jungle_04', 72, 23, 'Jardim Imperial')
-    r.street_y = 17 * TS
-    r.shade_y = r.street_y + 24
+    r.backdrop = 'jardim'
+    r.steps = [(0, 17)]
+    r.shelves = [(9, 13, 13), (*MOTHER_BRANCH, 13)]
     r.earth(0, 17, 71, 22)                # chão da clareira
     r.bark(0, 0, 2, 10)                   # árvore da esquerda (acima da saída)
     r.bark(69, 0, 71, 10)                 # árvore da direita
@@ -526,9 +527,8 @@ def jungle_04() -> JungleRoom:
     # parede lisa pendurada na saliência (96 px; por baixo passa o herói):
     # do galho ao lado, só a escalada sobe
     r.smooth('SmoothWall', 8, 7, 1, 6)
-    r.branch(9, 13, 13)                   # galho baixo da esquerda
-    # galho no meio da luta: dele o tiro reto acerta o núcleo da Planta-mãe
-    r.branch(MOTHER_BRANCH[0], MOTHER_BRANCH[1], 13)
+    for start, end, row in r.shelves:
+        r.branch(start, end, row)
     r.start = foot(4, 17)
     r.entry('EntryFromJungle03', 'from_jungle_03', foot(4, 17), air=True)
     r.entry('EntryFromJungle05', 'from_jungle_05', foot(67, 17), facing=-1, air=True)
@@ -538,20 +538,6 @@ def jungle_04() -> JungleRoom:
     r.place('drone', 'DroneClareira', 318, 104, floor_y=272.0, patrol_radius=60.0,
             watch_zone='Rect2(232, 32, 184, 256)')
     mother_subboss(r)
-    r.tree(18 * TS, 17 * TS)
-    r.sprite('mushrooms', 4 * TS, 7 * TS)
-    r.sprite('mushrooms', 6 * TS, 7 * TS)
-    r.sprite('fern', 9 * TS, 17 * TS)
-    r.sprite('roots', 20 * TS, 17 * TS)
-    r.sprite('car', 36 * TS, 17 * TS)
-    r.sprite('roots', 49 * TS, 17 * TS, True)
-    r.sprite('fern', 66 * TS, 17 * TS, True)
-    for x, top, length, v in ((5 * TS, 24, 64, 0), (11 * TS, 24, 136, 1), (20 * TS, 24, 88, 2),
-                              (29 * TS, 24, 56, 0), (38 * TS, 24, 104, 1), (47 * TS, 24, 72, 2),
-                              (56 * TS, 24, 128, 0), (62 * TS, 24, 64, 1), (66 * TS, 24, 96, 2)):
-        r.vine(x, top, length, v)
-    r.foliage(6 * TS, 17 * TS)
-    r.foliage(67 * TS, 17 * TS, True)
     return r
 
 
@@ -668,6 +654,9 @@ def arena_decor() -> None:
 
 
 if __name__ == '__main__':
+    if '--jardim' in sys.argv:
+        write_room(jungle_04())
+        sys.exit(0)
     if '--vip' in sys.argv:
         write_room(jungle_03())
         sys.exit(0)

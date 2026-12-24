@@ -17,7 +17,6 @@ var _amount: float = 0.0
 var _tween: Tween
 
 @onready var _collision: CollisionShape2D = $CollisionShape2D
-@onready var _sprite: Sprite2D = $Sprite
 
 
 func _ready() -> void:
@@ -61,7 +60,26 @@ func _animate(goal: float) -> void:
 
 func _set_amount(value: float) -> void:
 	_amount = value
-	var shown: float = maxf(roundf(height * value), 1.0)
-	# o desenho cresce de baixo para cima (a ponta de cima aparece primeiro)
-	_sprite.region_rect = Rect2(0.0, height - shown, WIDTH + 8.0, shown)
-	_sprite.position.y = -shown
+	queue_redraw()
+
+
+func _draw() -> void:
+	var length := roundi(height * _amount)
+	if length < 2:
+		return
+	draw_rect(Rect2(-5,-length,10,length),Color("092029"))
+	for side: int in [-1,1]:
+		var stem := PackedVector2Array()
+		for y in range(0,length+1,2):
+			var x := side*(3.0+sin(y*0.14)*5.8)
+			stem.append(Vector2(x,-y))
+		draw_polyline(stem,Color("081b23"),9,true)
+		draw_polyline(stem,Color("146053"),6,true)
+		draw_polyline(stem,Color("5fa672"),2,true)
+		for y in range(10,length,45):
+			var p := Vector2(side*8,y*-1)
+			draw_colored_polygon([p+Vector2(0,4),p+Vector2(side*9,-9),p+Vector2(-side*2,-5)],Color("ffbd69"))
+	for y in range(32,length,45):
+		draw_circle(Vector2(0,-y),6,Color("824f27"))
+		draw_circle(Vector2(0,-y),4.5,Color("f6ce77"))
+		draw_circle(Vector2(0,-y),3,Color("b41e41"))

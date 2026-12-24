@@ -12,10 +12,6 @@ extends Boss
 
 enum Pose { CLOSED, ATTACK, OPEN }
 
-## Quadros da faixa jungle_mother.png.
-const FRAME_CLOSED: int = 0
-const FRAME_ATTACK: int = 2
-const FRAME_OPEN: int = 3
 ## Cor do brilho de aviso (a mesma do núcleo).
 const GLINT_COLOR: Color = Color(1.0, 0.62, 0.3)
 ## Cor das folhas/faíscas quando uma cuspidora nasce.
@@ -124,7 +120,7 @@ var _summoned_once: bool = false
 @onready var shell: HurtboxComponent = $Shell
 @onready var contact_hitbox: HitboxComponent = $ContactHitbox
 @onready var _visual: Node2D = $Visual
-@onready var _sprite: Sprite2D = $Visual/Sprite
+@onready var _sprite: Node2D = $Visual/Sprite
 @onready var _glow: Sprite2D = $Visual/Glow
 @onready var _glow_base: Vector2 = _glow.position
 @onready var _state_machine: StateMachine = $StateMachine
@@ -174,7 +170,6 @@ func set_facing(direction: int) -> void:
 
 func set_pose(pose: Pose) -> void:
 	_pose = pose
-	_apply_frame()
 
 
 ## Núcleo exposto (leva dano) ou fechado (escudo, faísca).
@@ -359,16 +354,6 @@ func _update_plant_motion(delta: float) -> void:
 	var weight: float = 1.0 - exp(-MOTION_RESPONSE * delta)
 	_sprite.scale = _sprite.scale.lerp(desired, weight)
 	_glow.position = _glow_base * _sprite.scale
-
-
-func _apply_frame() -> void:
-	match _pose:
-		Pose.CLOSED:
-			_sprite.frame = FRAME_CLOSED
-		Pose.ATTACK:
-			_sprite.frame = FRAME_ATTACK
-		Pose.OPEN:
-			_sprite.frame = FRAME_OPEN
 
 
 func _on_hit_blocked(hitbox: HitboxComponent) -> void:

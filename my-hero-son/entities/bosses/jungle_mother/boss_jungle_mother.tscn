@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://entities/bosses/jungle_mother/boss_jungle_mother.gd" id="1_boss"]
 [ext_resource type="PackedScene" path="res://entities/bosses/jungle_mother/mother_vine_sweep.tscn" id="2_sweep"]
 [ext_resource type="PackedScene" path="res://entities/bosses/jungle_mother/mother_vine_drop.tscn" id="3_drop"]
-[ext_resource type="PackedScene" path="res://entities/enemies/jungle_spitter/spitter_seed.tscn" id="4_seed"]
-[ext_resource type="PackedScene" path="res://entities/enemies/jungle_spitter/jungle_spitter.tscn" id="5_spitter"]
+[ext_resource type="PackedScene" path="res://entities/bosses/jungle_mother/carta.tscn" id="4_seed"]
+[ext_resource type="PackedScene" path="res://entities/bosses/jungle_mother/broto.tscn" id="5_spitter"]
 [ext_resource type="PackedScene" path="res://entities/effects/hit_spark.tscn" id="6_spark"]
 [ext_resource type="Script" path="res://components/health_component.gd" id="7_health"]
 [ext_resource type="Script" path="res://components/hurtbox_component.gd" id="8_hurtbox"]
@@ -18,7 +18,7 @@
 [ext_resource type="Script" path="res://entities/bosses/jungle_mother/states/summon.gd" id="16_summon"]
 [ext_resource type="Script" path="res://entities/bosses/jungle_mother/states/open.gd" id="17_open"]
 [ext_resource type="Script" path="res://entities/bosses/jungle_mother/states/dead.gd" id="18_dead"]
-[ext_resource type="Texture2D" path="res://assets/sprites/jungle_mother/jungle_mother.png" id="19_body"]
+[ext_resource type="Script" path="res://entities/bosses/jungle_mother/rainha.gd" id="19_body"]
 [ext_resource type="Texture2D" path="res://assets/sprites/jungle_mother/jungle_mother_glow.png" id="20_glow"]
 
 [sub_resource type="RectangleShape2D" id="Shape_body"]
@@ -46,7 +46,7 @@ seed_scene = ExtResource("4_seed")
 spitter_scene = ExtResource("5_spitter")
 block_spark_scene = ExtResource("6_spark")
 boss_id = &"jungle_mother"
-display_name = "PLANTA-MAE"
+display_name = "RAINHA DE COPAS"
 defeat_area = Rect2(-48, -116, 96, 108)
 defeat_final_radius = 44.0
 
@@ -56,14 +56,14 @@ shape = SubResource("Shape_body")
 
 [node name="Visual" type="Node2D" parent="."]
 
-[node name="Sprite" type="Sprite2D" parent="Visual"]
-texture = ExtResource("19_body")
-centered = false
-offset = Vector2(-64, -128)
-hframes = 5
+[node name="Sprite" type="Node2D" parent="Visual"]
+
+[node name="Rainha" type="Node2D" parent="Visual/Sprite"]
+script = ExtResource("19_body")
 
 [node name="Glow" type="Sprite2D" parent="Visual"]
 visible = false
+modulate = Color(1, 0.36, 0.45, 0.45)
 material = SubResource("Material_add")
 position = Vector2(-5, -78)
 texture = ExtResource("20_glow")

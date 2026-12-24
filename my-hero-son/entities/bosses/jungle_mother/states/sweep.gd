@@ -1,6 +1,6 @@
 extends BossMotherState
 
-## Cipó rasteiro: treme com brilho no núcleo (aviso) e solta um cipó que
+## Cipó rasteiro: ergue as peças do piso e solta um cipó que
 ## varre o chão para a frente. A ponta espinhosa machuca; pule por cima.
 ## Quando o cipó termina, ela abre.
 
@@ -14,7 +14,6 @@ func enter(_previous_state: StringName, _data: Dictionary) -> void:
 	_sweep = null
 	_spawned = false
 	boss.telegraph(_timer)
-	boss.spawn_glint(boss.sweep_origin + Vector2(0.0, -6.0), BossJungleMother.GLINT_COLOR)
 
 
 func physics_update(delta: float) -> void:

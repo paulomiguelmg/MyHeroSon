@@ -6,7 +6,7 @@ extends Node
 ## - a luta começa ao entrar no meio da clareira (paredes de cipós fecham);
 ## - fechada ela não leva dano; abre depois do ataque e aí leva;
 ## - o cipó rasteiro machuca quem está no chão e não pega quem pula;
-## - os cipós do alto caem onde a marca avisou;
+## - os cipós do alto caem na coluna onde caíram as folhas;
 ## - a chuva de sementes solta de 3 a 5 sementes;
 ## - furiosa, invoca cuspidoras com limite de vivas;
 ## - morrer na luta volta ao farol `clearing` (fora da luta);
@@ -66,6 +66,45 @@ func _run() -> void:
 	await _close()
 	await _test_return()
 	await _test_simultaneous_death()
+	await _test_weapon_and_exit(&"shoot", 94.0)
+	await _test_weapon_and_exit(&"melee", 32.0)
+
+
+func _test_weapon_and_exit(action: StringName, distance: float) -> void:
+	GameState.reset()
+	await _open()
+	_player.get_health().invulnerable = true
+	# Deixa livres os pontos de broto em X 624 e 774.
+	await _place(Vector2(540, FLOOR_Y))
+	await _wait_state(BossMotherState.IDLE, INTRO_TIMEOUT)
+	_boss.health.set_current(_boss.health.max_health / 2)
+	_boss.summon_spitters()
+	var flower := _find_spitter()
+	if not is_instance_valid(flower):
+		_check(false, "invocada ausente para %s" % action)
+		await _close()
+		return
+	var point := flower.global_position
+	await _place(point - Vector2(distance, 0))
+	flower.health.set_current(1)
+	for frame in 150:
+		if flower.is_open():
+			break
+		await get_tree().physics_frame
+	Input.action_press(action)
+	await _physics_frames(14)
+	Input.action_release(action)
+	await _physics_frames(20)
+	_check(not is_instance_valid(flower), "invocada derrotada com %s da Forma Base" % action)
+	var other := _find_spitter()
+	if is_instance_valid(other):
+		var shot := _launch_spitter_seed(other)
+		_check(is_instance_valid(shot) and not shot.is_burst(), "projétil no ar ao sair")
+		await _close()
+		_check(not is_instance_valid(shot), "remoção do projétil com a sala")
+	else:
+		_check(false, "faltou a segunda invocada para testar a saída")
+		await _close()
 
 
 func _test_start() -> void:
@@ -154,7 +193,7 @@ func _test_drop() -> void:
 	var on_hero: bool = false
 	for drop: MotherVineDrop in drops:
 		marked.append(drop.global_position.x)
-		_check(drop.is_warning(), "cada cipó começa com a marca no chão")
+		_check(drop.is_warning(), "cada cipó começa com a queda das folhas")
 		on_hero = on_hero or absf(drop.global_position.x - _player.global_position.x) < 1.0
 	_check(on_hero, "um cipó é marcado em cima do herói")
 	var fell_on_mark: bool = true
@@ -282,6 +321,7 @@ func _test_respawn() -> void:
 
 
 func _test_victory() -> void:
+	GameState.autosave_enabled = true
 	_player.get_health().invulnerable = true
 	_machine.transition_to(BossMotherState.IDLE)
 	_boss.summon_spitters()
@@ -310,6 +350,8 @@ func _test_victory() -> void:
 
 
 func _test_return() -> void:
+	GameState.reset()
+	_check(GameState.load_game() and GameState.has_flag(FLAG), "save da Rainha persiste após recarregar")
 	await _open()
 	await _physics_frames(2)
 	_check(not is_instance_valid(_boss) or _boss.is_queued_for_deletion(), "voltando, a Planta-mãe não está mais lá")
