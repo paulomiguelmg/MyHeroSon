@@ -226,8 +226,8 @@ func _landmarks() -> void:
 				var px: int = x+(i*8-6)*direction
 				draw_polyline([Vector2(px,y-45),Vector2(px+6*direction,y-39),Vector2(px,y-33)],mint,2,true)
 
-func _wheel(x: int, y: int, r: int) -> void:
-	draw_set_transform(Vector2(x,y), t*0.19)
+func _wheel(x: int, y: int, r: int, angle_rad := t*0.19) -> void:
+	draw_set_transform(Vector2(x,y), angle_rad)
 	for ring in [[1.0,"110f21"],[0.97,"c38a49"],[0.92,"52302b"],[0.88,"f7dc99"],[0.85,"153830"]]:
 		draw_circle(Vector2.ZERO, r*float(ring[0]), Color(ring[1]))
 	for i in 32:

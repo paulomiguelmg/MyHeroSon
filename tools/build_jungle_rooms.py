@@ -2,7 +2,7 @@
 arena (room_city_06) e a arena do Tigre: room_jungle_02 a 05. A 01 é editada no Godot e entra apenas no mapa ASCII. Também
 escreve os enfeites de selva da arena do Tigre (levels/props/jungle_arena_decor.tscn).
 
-Uso: python tools/build_jungle_rooms.py [--ascii | --salao]
+Uso: python tools/build_jungle_rooms.py [--ascii | --salao | --vip]
 
 Igual ao tools/build_area_rooms.py (de onde vêm RoomDef, foot e as regras
 de geometria), mas com o TileSet da selva (jungle_tileset.tres) e quatro
@@ -76,6 +76,12 @@ class JungleRoom(RoomDef):
         for y in range(-1, self.h + 1):
             self.cells.setdefault((-1, y), EARTH)
             self.cells.setdefault((self.w, y), EARTH)
+
+    def place(self, kind, name, x, y, **values):
+        lines = [f'[node name="{name}" parent="." instance=ExtResource("{kind}")]',
+                 f'position = Vector2({x}, {y})']
+        lines.extend(f'{key} = {value}' for key, value in values.items())
+        self.add('\n'.join(lines))
 
     # -- enfeites ------------------------------------------------------------
     def spitter(self, name: str, pos: tuple) -> None:
@@ -261,7 +267,7 @@ def fireflies_node(room: JungleRoom) -> list:
 def write_room(room: JungleRoom) -> None:
     if room.name == "room_jungle_01":
         raise ValueError("Sala manual do Jungle Royale")
-    hall = room.name == 'room_jungle_02'
+    hall = getattr(room, 'backdrop', '')
     room.border()
     ground = {}
     for (x, y), kind in room.cells.items():
@@ -293,13 +299,17 @@ def write_room(room: JungleRoom) -> None:
     out = ['[gd_scene format=3]', '']
     out.append('[ext_resource type="Script" path="res://levels/props/jungle_royale/titulo.gd" id="royale_title"]')
     if hall:
-        out.append('[ext_resource type="Script" path="res://levels/props/jungle_royale/salao.gd" id="hall"]')
+        out.append(f'[ext_resource type="Script" path="res://levels/props/jungle_royale/{hall}.gd" id="hall"]')
         for rid, scene in {
+            'dealer': 'entities/enemies/casino/dealer', 'drone': 'entities/enemies/casino/drone',
+            'roulette': 'levels/props/jungle_royale/roleta',
             'guard': 'entities/enemies/casino/guard', 'die': 'entities/enemies/casino/die',
             'jackpot': 'entities/enemies/casino/jackpot', 'drop': 'levels/props/jungle_royale/cura',
             'waiter': 'entities/enemies/casino_waiter/garcom',
             'flower': 'entities/enemies/fortune_flower/flor', 'sign': 'levels/props/jungle_royale/letreiro',
         }.items():
+            if f'ExtResource("{rid}")' not in body:
+                continue
             out.append(f'[ext_resource type="PackedScene" path="res://{scene}.tscn" id="{rid}"]')
         used -= {'fireflies', 'bg_far', 'bg_mid'}
     for t, p, rid in EXT:
@@ -392,6 +402,20 @@ def jungle_01() -> JungleRoom:
     return r
 
 
+def casino_floor(r: JungleRoom) -> None:
+    r.backdrop = {'room_jungle_02': 'salao', 'room_jungle_03': 'vip'}[r.name]
+    for i, (x, y) in enumerate(r.steps):
+        end = r.steps[i + 1][0] if i + 1 < len(r.steps) else r.w
+        # Câmara vedada por baixo, com a face vertical inteira nas mudanças de cota.
+        r.fill(x, y, end - 1, y + 2)
+        if i:
+            last = r.steps[i - 1][1]
+            edge = x if last > y else x - 1
+            r.fill(edge, min(last, y), edge, max(last, y))
+    for x, end, y in r.shelves:
+        r.branch(x, end, y)
+
+
 def jungle_02() -> JungleRoom:
     """Salão de Apostas. Cada par marca o início e a altura de um patamar em tiles."""
     r = JungleRoom('room_jungle_02', 540, 50, 'Salão de Apostas')
@@ -405,16 +429,7 @@ def jungle_02() -> JungleRoom:
                  (308, 316, 23), (319, 329, 19), (332, 338, 23),
                  (348, 354, 23), (358, 365, 19), (367, 373, 15),
                  (443, 448, 15), (450, 457, 11), (460, 466, 7)]
-    for i, (x, y) in enumerate(r.steps):
-        end = r.steps[i + 1][0] if i + 1 < len(r.steps) else r.w
-        # Câmara vedada por baixo, com a face vertical inteira nas mudanças de cota.
-        r.fill(x, y, end - 1, y + 2)
-        if i:
-            last = r.steps[i - 1][1]
-            edge = x if last > y else x - 1
-            r.fill(edge, min(last, y), edge, max(last, y))
-    for x, end, y in r.shelves:
-        r.branch(x, end, y)
+    casino_floor(r)
     r.start = foot(4, 43)
     r.entry('EntryFromJungle01', 'from_jungle_01', r.start, air=True)
     r.entry('EntryFromJungle03', 'from_jungle_03', foot(536, 10), facing=-1, air=True)
@@ -422,29 +437,23 @@ def jungle_02() -> JungleRoom:
     r.edge_door('ExitTop', 'right', 0, 9, 'room_jungle_03', 'from_jungle_02')
     r.checkpoint('Checkpoint', foot(270, 27), 'hollow')
 
-    def place(kind, name, x, y, **values):
-        lines = [f'[node name="{name}" parent="." instance=ExtResource("{kind}")]',
-                 f'position = Vector2({x}, {y})']
-        lines.extend(f'{key} = {value}' for key, value in values.items())
-        r.add('\n'.join(lines))
-
-    place('jackpot', 'JackpotEscola', 492, 688, sequence='PackedInt32Array(253, 777)')
-    place('waiter', 'GarcomMesas', 1216, 688, lane='Vector2(900, 1480)')
-    place('sign', 'Letreiro', 1680, 624)
-    place('jackpot', 'JackpotGaleria', 2320, 560, sequence='PackedInt32Array(774, 777)')
-    place('guard', 'SegurancaGaleria', 2472, 560, bounds='Vector2(2112, 2704)')
-    place('flower', 'FlorRoleta', 3112, 432, sight_range=226.0)
-    place('waiter', 'GarcomRoleta', 3240, 624, lane='Vector2(3008, 3328)', reach=144.0)
-    place('drop', 'CuraMezanino', 1240, 552)
-    place('drop', 'CuraLustre', 3808, 360)
-    place('guard', 'SegurancaCais', 4824, 432, bounds='Vector2(4592, 5016)')
-    place('jackpot', 'JackpotFosso', 5200, 496, sequence='PackedInt32Array(572, 773, 777)')
-    place('waiter', 'GarcomVaranda', 5816, 368, lane='Vector2(5680, 6000)', reach=145.0)
-    place('drop', 'CuraJardim', 5920, 232, alcove='true')
-    place('die', 'DadoMecanico', 6552, 304, bounds='Vector2(6224, 6936)')
-    place('drop', 'CuraCoroa', 7416, 104)
-    place('jackpot', 'JackpotFinal', 7984, 160, sequence='PackedInt32Array(777)')
-    place('guard', 'SegurancaVIP', 8152, 160, bounds='Vector2(7832, 8344)')
+    r.place('jackpot', 'JackpotEscola', 492, 688, sequence='PackedInt32Array(253, 777)')
+    r.place('waiter', 'GarcomMesas', 1216, 688, lane='Vector2(900, 1480)')
+    r.place('sign', 'Letreiro', 1680, 624)
+    r.place('jackpot', 'JackpotGaleria', 2320, 560, sequence='PackedInt32Array(774, 777)')
+    r.place('guard', 'SegurancaGaleria', 2472, 560, bounds='Vector2(2112, 2704)')
+    r.place('flower', 'FlorRoleta', 3112, 432, sight_range=226.0)
+    r.place('waiter', 'GarcomRoleta', 3240, 624, lane='Vector2(3008, 3328)', reach=144.0)
+    r.place('drop', 'CuraMezanino', 1240, 552)
+    r.place('drop', 'CuraLustre', 3808, 360)
+    r.place('guard', 'SegurancaCais', 4824, 432, bounds='Vector2(4592, 5016)')
+    r.place('jackpot', 'JackpotFosso', 5200, 496, sequence='PackedInt32Array(572, 773, 777)')
+    r.place('waiter', 'GarcomVaranda', 5816, 368, lane='Vector2(5680, 6000)', reach=145.0)
+    r.place('drop', 'CuraJardim', 5920, 232, alcove='true')
+    r.place('die', 'DadoMecanico', 6552, 304, bounds='Vector2(6224, 6936)')
+    r.place('drop', 'CuraCoroa', 7416, 104)
+    r.place('jackpot', 'JackpotFinal', 7984, 160, sequence='PackedInt32Array(777)')
+    r.place('guard', 'SegurancaVIP', 8152, 160, bounds='Vector2(7832, 8344)')
     return r
 
 
@@ -458,65 +467,35 @@ def hall_nodes(room: JungleRoom) -> list[str]:
 
 
 def jungle_03() -> JungleRoom:
-    """Copas: caminho pelos galhos no alto, de tronco em tronco. Quem cai vai
-    para o chão da floresta e sobe de volta por galhos pendurados nos
-    troncos. No fim, desce para a direita."""
-    r = JungleRoom('room_jungle_03', 100, 30, 'Sala VIP')
-    r.street_y = 26 * TS
-    r.shade_y = r.street_y + 24
-    r.fill(0, 10, 12, 29)                 # ruína onde se chega (alto)
-    r.earth(13, 26, 84, 29)               # chão da floresta
-    r.fill(81, 23, 84, 25)                # entulho (degrau para a direita)
-    r.earth(85, 20, 99, 29)               # chão da saída
-    # troncos, com o caminho de galhos por cima
-    for x0, top, walk in ((18, 11, (13, 26)), (35, 11, (31, 42)), (51, 13, (47, 58)), (67, 11, (63, 74))):
-        r.bark(x0, top, x0 + 2, 25)
-        r.branch(walk[0], walk[1], top - 1)
-    r.branch(78, 84, 14)                  # descida
-    r.branch(86, 89, 17)                  # degrau de volta
-    # galhos pendurados nos troncos: quem cai sobe por eles
-    # (mão única: pula-se reto através deles, de 48 a 64 px por vez)
-    for rungs in (((14, 16, 22), (13, 15, 18), (14, 16, 14)),
-                  ((31, 33, 22), (32, 34, 18), (31, 33, 14)),
-                  ((47, 49, 23), (48, 50, 19), (47, 49, 16)),
-                  ((63, 65, 22), (64, 66, 18), (63, 65, 14))):
-        for a, b, y in rungs:
-            r.branch(a, b, y)
+    """Sala VIP. Ilhas fixas de cada lado do poço e duas saídas do piso inferior."""
+    r = JungleRoom('room_jungle_03', 360, 44, 'Sala VIP')
+    r.steps = [(0, 10), (59, 13), (95, 17), (125, 14), (148, 37), (184, 14),
+               (216, 18), (246, 20), (272, 16), (276, 20), (306, 16), (310, 20)]
+    r.shelves = [(69, 76, 9), (79, 85, 5), (88, 94, 9), (106, 112, 13),
+                 (148, 156, 14), (175, 183, 14), (202, 209, 10),
+                 (218, 224, 14), (228, 233, 10), (236, 243, 14),
+                 (315, 320, 16), (323, 329, 12)]
+    for row in (18, 22, 26, 30, 33):
+        r.shelves.extend([(148, 152, row), (179, 183, row)])
+    casino_floor(r)
     r.start = foot(4, 10)
-    r.entry('EntryFromJungle02', 'from_jungle_02', foot(4, 10), air=True)
-    r.entry('EntryFromJungle04', 'from_jungle_04', foot(95, 20), facing=-1, air=True)
+    r.entry('EntryFromJungle02', 'from_jungle_02', r.start, air=True)
+    r.entry('EntryFromJungle04', 'from_jungle_04', foot(355, 20), facing=-1, air=True)
     r.edge_door('ExitLeft', 'left', 4, 9, 'room_jungle_02', 'from_jungle_03')
     r.edge_door('ExitRight', 'right', 14, 19, 'room_jungle_04', 'from_jungle_03')
-    r.soldier('SoldierWalker1', foot(38, 10))
-    r.turret('Turret1', foot(56, 12))
-    r.soldier('SoldierWalker2', foot(70, 10), 1)
-    r.soldier('SoldierWalker3', foot(44, 26))
-    r.soldier('SoldierWalker4', foot(93, 20))
-    r.spitter('JungleSpitter1', foot(56, 26))   # chão da floresta, cospe nos galhos
-    r.tree(27 * TS, 26 * TS, True)
-    r.tree(60 * TS, 26 * TS)
-    for x0 in (19, 36, 52, 68):           # copas no alto, acima dos troncos
-        r.canopy(x0 * TS + 8, 7 * TS, x0 % 2 == 0)
-    r.sprite('sign', 9 * TS, 10 * TS)
-    r.sprite('rubble', 6 * TS, 10 * TS, True)
-    r.sprite('fern', 25 * TS, 26 * TS)
-    r.sprite('roots', 42 * TS, 26 * TS)
-    r.sprite('mushrooms', 46 * TS, 26 * TS)
-    r.sprite('fern', 60 * TS, 26 * TS, True)
-    r.sprite('roots', 76 * TS, 26 * TS, True)
-    r.sprite('mushrooms', 83 * TS, 23 * TS)
-    r.sprite('fern', 91 * TS, 20 * TS)
-    for x, top, length, v in ((15 * TS, 10 * TS + 8, 56, 0), (24 * TS, 10 * TS + 8, 88, 1),
-                              (33 * TS, 10 * TS + 8, 72, 2), (41 * TS, 10 * TS + 8, 104, 0),
-                              (49 * TS, 12 * TS + 8, 64, 1), (57 * TS, 12 * TS + 8, 96, 2),
-                              (65 * TS, 10 * TS + 8, 56, 0), (73 * TS, 10 * TS + 8, 112, 1),
-                              (80 * TS, 14 * TS + 8, 48, 2), (29 * TS, -8, 104, 2),
-                              (45 * TS, -8, 120, 1), (61 * TS, -8, 96, 0), (77 * TS, -8, 120, 2)):
-        r.vine(x, top, length, v)
-    r.foliage(22 * TS, 26 * TS)
-    r.foliage(48 * TS, 26 * TS, True)
-    r.foliage(78 * TS, 26 * TS)
+    r.place('dealer', 'Crupie', 584, 160)
+    r.place('waiter', 'GarcomVIP', 1344, 208, lane='Vector2(1024, 1456)')
+    r.place('drop', 'CuraCamarote', 1312, 72, alcove='true')
+    r.place('jackpot', 'JackpotVIP', 1808, 272, sequence='PackedInt32Array(777)')
+    r.place('roulette', 'Roleta', 2656, 344)
+    r.place('flower', 'FlorFosso', 2656, 592, sight_range=174.0)
+    r.place('drop', 'CuraRoleta', 3288, 152)
+    r.place('dealer', 'CrupieVaranda', 3824, 288)
+    r.place('drone', 'Drone', 4656, 190, floor_y=320.0)
+    r.place('drop', 'CuraSaida', 5216, 184)
+    r.place('guard', 'SegurancaJardim', 5400, 320, bounds='Vector2(5056, 5512)')
     return r
+
 
 
 def jungle_04() -> JungleRoom:
@@ -677,6 +656,9 @@ def arena_decor() -> None:
 
 
 if __name__ == '__main__':
+    if '--vip' in sys.argv:
+        write_room(jungle_03())
+        sys.exit(0)
     if '--salao' in sys.argv:
         write_room(jungle_02())
         sys.exit(0)

@@ -196,10 +196,10 @@ func _test_clearing() -> void:
 func _test_one_way_branch() -> void:
 	await _open(JUNGLE_03, true)
 	var ground: TileMapLayer = _room.get_node("Ground") as TileMapLayer
-	_check(ground.get_cell_atlas_coords(Vector2i(15, 22)).y == BRANCH_ATLAS_ROW, "03: degrau de galho no tronco")
-	await _place(Vector2(240, 416))
-	await _hop(240.0)
-	_check_floor(352.0, "03: atravessa o galho por baixo e fica em pé nele")
+	_check(ground.get_cell_atlas_coords(Vector2i(150, 33)).y == BRANCH_ATLAS_ROW, "03: apoio no fosso")
+	await _place(Vector2(2408, 592))
+	await _hop(2408.0)
+	_check_floor(528.0, "03: atravessa o apoio por baixo e fica em pé nele")
 	await _close()
 
 
@@ -296,27 +296,33 @@ func _test_routes() -> void:
 	_check_floor(560.0, "02: passa por cima do garçom")
 	await _close()
 
-	# 03: copas, ida pelos galhos e volta subindo da saída.
+	# 03: testar o caminho inferior nos dois sentidos, mesmo sem usar a roleta.
 	await _open(JUNGLE_03, true)
-	await _place(Vector2(72, 160))
-	await _run_to(1560.0)
-	_check_at(1560.0, 320.0, "03: atravessa as copas e desce até a saída")
-	await _place(Vector2(1408, 320))
-	await _hop(1408.0)
-	_check_floor(272.0, "03: volta: sobe no degrau de galho")
-	await _run_to(1384.0, false)
-	await _hop(1330.0)
-	_check_floor(224.0, "03: volta: sobe no galho da descida")
-	await _run_to(1256.0, false)
-	await _hop(1180.0)
-	_check_floor(160.0, "03: volta: sobe nas copas")
-	await _run_to(72.0)
-	_check_at(72.0, 160.0, "03: volta pelas copas até a entrada")
-	# quem cai no chão da floresta sobe pelos galhos do tronco
-	await _place(Vector2(240, 416))
-	for target: Array in [[240.0, 352.0], [224.0, 288.0], [240.0, 224.0], [240.0, 160.0]]:
-		await _hop(target[0])
-	_check_floor(160.0, "03: do chão da floresta, sobe de volta às copas")
+	await _place(Vector2(72,160))
+	await _run_to(1850,false)
+	_check_at(1850,272,"03: passa pela mesa e pela descida")
+	await _run_to(2470,false)
+	_check_at(2470,224,"03: ilha de espera à esquerda")
+	await _place(Vector2(2904,592))
+	for y in [528,480,416,352,288,224]:
+		await _hop(2904)
+		_check_floor(y,"03: recupera a queda à direita")
+	await _run_to(4240,false)
+	_check_at(4240,320,"03: saída da varanda")
+	await _run_to(5712,false)
+	_check_at(5712,320,"03: passa pelas colunas até o Jardim Imperial")
+	await _run_to(3970,false)
+	_check_at(3970,320,"03: volta pelas colunas")
+	await _run_to(2850,false)
+	_check_at(2850,224,"03: ilha de espera à direita")
+	await _place(Vector2(2408,592))
+	for y in [528,480,416,352,288,224]:
+		await _hop(2408)
+		_check_floor(y,"03: recupera a queda à esquerda")
+	await _run_to(1000,false)
+	_check_at(1000,208,"03: volta pela mesa")
+	await _run_to(72,false)
+	_check_at(72,160,"03: volta ao Salão")
 	await _close()
 
 	# 04: clareira (com a Planta-mãe já vencida; a luta tem teste próprio).
