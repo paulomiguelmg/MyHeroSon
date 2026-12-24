@@ -36,6 +36,8 @@ Na prévia, faça a pergunta por um canal assíncrono quando disponível. Contin
 
 ## Desafio em todas as telas jogáveis
 
+Para alterar uma sala existente, use o plano e os controles já definidos. Aplique diretamente a [revisão de sinais e recuperação](references/playtest.md#sinais-e-recuperação). Essa verificação é local e independe de um serviço de criação de jogos.
+
 Cada tela precisa de uma intenção de jogo. Ao criar ou revisar uma sala, descreva qual decisão o jogador toma, o sinal que permite antecipá-la e o que acontece se errar. Aplique o [teste de desafio da sala](references/playtest.md#desafio-da-sala) antes do acabamento. Para travessias, meça o alcance com a Forma disponível naquela visita. Para combate, demonstre uma resposta possível. Dê espaço para recuperar o controle entre ameaças. Registre a função dos trechos de descanso, salvamento e orientação.
 
 Reveja o desenho se uma ação repetida anular todos os desafios previstos, se a rota exigir um poder ainda indisponível ou se a falha depender de uma ameaça invisível. Antes de publicar, valide a ida, o retorno previsto, um erro intencional e uma tentativa bem-sucedida no Godot. Separe as medições do teste com jogadores.
