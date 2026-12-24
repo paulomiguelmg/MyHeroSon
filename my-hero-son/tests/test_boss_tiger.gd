@@ -164,9 +164,14 @@ func _run() -> void:
 	await _frames(rise_frames)
 	_check(_pose() == BossTiger.POSE_STOMP_HOLD, "pisão: segura no alto tremendo (%s)" % _pose())
 	_check(_count_glints() > 0, "pisão: brilho de aviso nas garras erguidas")
+	var motion := _boss.get_node("Visual/Armor/Motion") as Node2D
+	_check(motion.visible and motion.wrist.y < motion.shoulder.y - 60.
+		and (motion.wrist + motion.reach).y < motion.shoulder.y - 60.,
+		"pisão: eleva as duas mãos acima dos ombros")
 	_check(_quakes().is_empty(), "pisão: a onda só sai depois do aviso")
 	await _frames(int((_boss.stomp_telegraph_time + _boss.stomp_slam_time) * 60.0) + 3 - rise_frames)
 	var quakes: Array = _quakes()
+	_check_impact(motion)
 	_check(quakes.size() == 1, "pisão: solta uma onda (%d)" % quakes.size())
 	if quakes.size() > 0:
 		_check((quakes[0] as TigerQuake).direction == -1, "pisão: a onda vai na direção do herói")
@@ -186,8 +191,10 @@ func _run() -> void:
 		var count: int = _quakes().size()
 		if count >= 1 and first_wave_frame < 0:
 			first_wave_frame = f
+			_check_impact(motion)
 		if count >= 2 and second_wave_frame < 0:
 			second_wave_frame = f
+			_check_impact(motion)
 	_check(second_wave_frame > 0, "pisão furioso: dois pisões (duas ondas)")
 	var jump: float = _player.get_form_component().get_current_form().jump_velocity
 	var air_time: float = 2.0 * jump / _player.get_form_component().get_current_form().gravity
@@ -330,3 +337,13 @@ func _check(condition: bool, description: String) -> void:
 	else:
 		_failures += 1
 		print("FALHOU: ", description)
+
+
+func _check_impact(motion: Node2D) -> void:
+	# Ponta da lâmina relativa ao pivô da manopla na célula 0.
+	var tip := _boss.to_local(motion.to_global(motion.wrist + Vector2(52, 19).rotated(motion.claw_angle)))
+	# A vibração pós-impacto desloca todo o desenho em até dois pixels.
+	tip -= _boss.shake_target.position
+	_check(motion.visible and absf(tip.y) < 1.
+		and absf(tip.x * _boss.facing - _boss.stomp_wave_offset_x) < 2.,
+		"pisão: a onda nasce nas garras ao tocar o chão " + str(tip))

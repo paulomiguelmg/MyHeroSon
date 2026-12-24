@@ -47,6 +47,12 @@ func _fight(attack: StringName, side: int, evade: bool) -> void:
 	await get_tree().physics_frame
 	var hp := hero.get_health().current_health
 	var hp_boss := tiger.health.current_health
+	if attack == &"Crossing":
+		var bar := arena.get_node("Hud/BossBar") as Control
+		var safe := preload("res://ui/tablet_layout.gd").safe_rect(get_viewport())
+		_check(bar.visible and safe.encloses(bar.get_rect())
+			and absf(bar.get_rect().end.x - safe.end.x + 8.) < 1.
+			and bar.get_rect().end.y <= safe.position.y + 15., "Tigre no topo direito, fora do apoio")
 	var label := "%s %d %s" % [attack, side, "esquiva" if evade else "alvo parado"]
 	var back := &"move_left" if side < 0 else &"move_right"
 	var first_mark := -1
@@ -62,7 +68,14 @@ func _fight(attack: StringName, side: int, evade: bool) -> void:
 	var max_slip := 0.0
 	var planted := {}
 	var skin: Sprite2D = tiger.armor.skin
+	var motion := tiger.get_node("Visual/Armor/Motion") as Node2D
 	var last_paw := Vector2.ZERO
+	var wall_error := 0.
+	var catches := 0
+	var coiled := false
+	var extended := false
+	var palm_first := false
+	var support := false
 	var wall_jump := 0.
 	var crossed := false
 	var landed := false
@@ -79,12 +92,31 @@ func _fight(attack: StringName, side: int, evade: bool) -> void:
 		# Desconta a translação, mas conserva o espelhamento visto pelo jogador.
 		var turn: bool = tiger.braced and (walls.is_empty() or walls.back() != tiger.facing)
 		var frame := skin.frame
-		var paw := _point(skin, Vector2(195, 224))
+		# Mede os pontos da arte desenhada, inclusive o espelhamento na chegada.
+		var paw := tiger.to_local(motion.to_global(motion.ankle + Vector2(0, 13).rotated(motion.foot_angle)))
+		if motion.visible and motion.palm and not motion.incoming and not motion.releasing:
+			var hand := tiger.to_local(motion.to_global(motion.wrist + Vector2(-13, -12)))
+			if not tiger.braced and absf(hand.x) > 30.:
+				palm_first = true
+			if tiger.braced:
+				wall_error = maxf(wall_error, absf(hand.x * tiger.facing + 28.))
+				support = true
+				coiled = coiled or motion.hip.x < 4.
+		if tiger.braced:
+			wall_error = maxf(wall_error, absf(paw.x * tiger.facing + 28.))
+			extended = extended or (motion.palm and motion.hip.y < -65. and motion.shoulder.x > 47.)
+		elif support:
+			if coiled and extended and palm_first:
+				catches += 1
+			support = false
+			coiled = false
+			extended = false
+			palm_first = false
 		if turn:
 			wall_jump = maxf(wall_jump, paw.distance_to(last_paw))
 		last_paw = paw
 		if first_mark >= 0 and tiger.is_on_floor() and tiger.get_pose() == &"leap":
-			landed = frame == 11 and absf(_point(skin, Vector2(180, 229)).y) < 1.
+			landed = motion.visible and not skin.visible and absf(motion.wrist.y + 26.) < 1.
 		if attack == &"Burst" and tiger.aiming and tiger.warning:
 			gun_ready = gun_ready or tiger.armor.barrel >= .95
 		if attack == &"Barrage":
@@ -172,7 +204,9 @@ func _fight(attack: StringName, side: int, evade: bool) -> void:
 	match attack:
 		&"Crossing":
 			_check(landed, label + " pouso nas quatro patas")
-			_check(wall_jump < 12., label + " deslocamento das patas na virada %.2f px" % wall_jump)
+			_check(catches == 3, label + " palma antes dos pés, compressão e extensão (%d/3)" % catches)
+			_check(wall_error < 1., label + " erro do apoio na parede %.2f px" % wall_error)
+			_check(wall_jump < 1., label + " deslocamento das patas na virada %.2f px" % wall_jump)
 			_check(
 				walls == [side, -side, side] and first_mark > 0,
 				label + " cruza entre três apoios " + str(walls)

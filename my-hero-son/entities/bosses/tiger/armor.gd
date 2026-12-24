@@ -9,9 +9,7 @@ const CUTS := [[22, 23, 24, 25, 26, 27, 28], [31, 32, 33, 34, 35, 36, 37],
 const DROP := [17, 16, 15, 14, 13]
 const RISE := [11, 12, 13, 14, 15, 16, 17]
 const OPEN := [17, 18, 19, 20, 21, 22]
-const HOLD := [22, 21, 20, 21]
 const CLOSE := [28, 29, 30, 17]
-const LAND := [22, 19, 18, 16, 15, 13, 11]
 const FLOOR_RUN := [221, 221, 224, 223, 223, 221, 224, 224, 224, 222, 221]
 const CENTER := Vector2(224, 126)
 
@@ -21,47 +19,50 @@ const CENTER := Vector2(224, 126)
 @onready var shadow: Sprite2D = $Shadow
 @onready var machine: StateMachine = $"../../StateMachine"
 @onready var combo: Barrage = $"../../StateMachine/Barrage"
+@onready var motion := $Motion
 
-var tuck := 0.0
 var flare := 0.0
 var barrel := 0.0
 var _travel := 0.0
 var _time := 0.0
-var _push_off := 0.0
-var _floor_probe := KinematicCollision2D.new()
 var _angle := 0.0
 var _shift := Vector2.ZERO
-var _reverse := false
 
 
 func advance(delta: float) -> void:
 	_time += delta
 	flare = move_toward(flare, 0., delta * 9.)
 	barrel = move_toward(barrel, float(boss.aiming), delta * 6.)
-	_push_off = 1. if boss.braced else move_toward(_push_off, 0., delta / .116)
 	_angle = 0.
 	_shift = Vector2.ZERO
-	_reverse = false
 	if clock.animation != BossTiger.POSE_RUN:
 		_travel = 0.
+	# O salto de reposicionamento usa a mesma pose, mas não tem aviso de dano.
+	skin.self_modulate = Color(1.12, .91, .86) if boss.is_enraged() else Color.WHITE
+	if boss.warning and clock.animation in [BossTiger.POSE_DROP, BossTiger.POSE_CROUCH]:
+		skin.self_modulate *= Color(1.4, 1.22, 1.05)
+	motion.animate(boss, machine.current_state, delta)
+	skin.visible = not motion.visible
+	motion.self_modulate = skin.self_modulate
+	if skin.visible:
+		_update_sprite()
+	shadow.visible = boss.is_on_floor() and not boss.braced
+	shadow.scale.x = 2.35 if boss.is_on_all_fours() else 1.65
+	queue_redraw()
+
+
+func _update_sprite() -> void:
 	var frame := _pose()
 	var anchor := _anchor(frame)
 	# A segunda garra foi desenhada da direita para a esquerda no atlas.
 	# Inverte só a célula durante a passagem pela pose frontal.
-	skin.flip_h = _reverse or (frame >= 33 and frame <= 39)
+	skin.flip_h = frame >= 33 and frame <= 39
 	var offset := CENTER - anchor
 	if skin.flip_h:
 		offset.x = -offset.x
 	skin.frame = frame
 	skin.rotation = _angle
 	skin.position = _shift + (offset * skin.scale).rotated(_angle)
-	# O salto de reposicionamento usa a mesma pose, mas não tem aviso de dano.
-	skin.self_modulate = Color(1.12, .91, .86) if boss.is_enraged() else Color.WHITE
-	if boss.warning and clock.animation in [BossTiger.POSE_DROP, BossTiger.POSE_CROUCH]:
-		skin.self_modulate *= Color(1.4, 1.22, 1.05)
-	shadow.visible = boss.is_on_floor() and not boss.braced
-	shadow.scale.x = 2.35 if boss.is_on_all_fours() else 1.65
-	queue_redraw()
 
 
 func _anchor(frame: int) -> Vector2:
@@ -98,8 +99,6 @@ func _pose() -> int:
 				return _sample([56, 57, 57, 57, 57, 57, 57, 42, 16, 17], u)
 	var phase := (clock.frame + clock.frame_progress) / clock.sprite_frames.get_frame_count(clock.animation)
 	match clock.animation:
-		BossTiger.POSE_LEAP:
-			return _flight()
 		BossTiger.POSE_CROUCH:
 			_shift.x = clock.position.x
 			return _sample([11, 12, 13, 14, 13, 12], fposmod(_time * 2., 1.))
@@ -109,12 +108,8 @@ func _pose() -> int:
 			return _sample([42, 41, 16, 17], phase)
 		BossTiger.POSE_STAND_UP, BossTiger.POSE_RECOVER:
 			return _sample(RISE, phase)
-		BossTiger.POSE_STOMP_RISE, BossTiger.POSE_CLAW_WINDUP:
+		BossTiger.POSE_CLAW_WINDUP:
 			return _sample(OPEN, phase)
-		BossTiger.POSE_STOMP_HOLD:
-			return _sample(HOLD, phase)
-		BossTiger.POSE_STOMP_SLAM:
-			return _sample(LAND, phase)
 		BossTiger.POSE_CLAW_STRIKE:
 			return _sample(CUTS[0], phase)
 		BossTiger.POSE_CLAW_RECOVER:
@@ -134,40 +129,6 @@ func _gallop() -> int:
 		_shift.x = (.5 - fposmod(_travel, step) / step) * step
 		_shift.x += ((frame - 3) % 3 - 1) * (35. * skin.scale.x - step)
 	return frame
-
-
-func _flight() -> int:
-	if boss.is_on_floor():
-		return 11
-	var v := boss.velocity
-	var heading := clampf(atan2(v.y, maxf(200., absf(v.x))), -.48, .6)
-	if boss.braced or tuck > 0. or _push_off > 0.:
-		# Pivô no peito. A pose já olha para a próxima parede no último
-		# instante da aproximação. A inversão do pai não move o apoio.
-		var fold := maxf(tuck, _push_off)
-		_reverse = not boss.braced and tuck >= .52
-		var side := -1. if _reverse else 1.
-		var weight := smoothstep(0., .84, fold)
-		_angle = lerpf(heading, PI * .5, weight) * side
-		var chest := Vector2(0, -41)
-		var wall_x := 41. - boss.all_fours_body_size.x * .5
-		_shift = Vector2(side * wall_x * weight, lerpf(-52., -36., weight)) - chest.rotated(_angle)
-		if fold > .33:
-			return 7
-		if fold > .08:
-			return 8
-		return 9
-	# Nas últimas alturas do mergulho, recolhe as patas sem atravessar o piso.
-	var landing := 0.
-	if v.y > 0. and boss.test_move(boss.global_transform, Vector2.DOWN * 62., _floor_probe):
-		landing = 1. - smoothstep(0., 62., _floor_probe.get_travel().y)
-	_angle = heading * (1. - landing)
-	_shift.y = -12. * (1. - landing)
-	if landing > .72:
-		return 11
-	if landing > .32:
-		return 3
-	return 2 if v.y > 180. else 0
 
 
 ## Posições medidas nas manoplas da pose aberta e na transição do galope.

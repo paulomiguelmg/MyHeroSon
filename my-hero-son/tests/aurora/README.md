@@ -174,7 +174,7 @@ Em F6, corra pela viga antes do farol e observe a mira à esquerda. Manter o rit
 
 ## Chefe Tigre
 
-No Godot 4.8, abra `res://levels/rooms/room_boss_tiger.tscn` e use F6. O editor e a campanha mostram o mesmo Tigre V3 em `Visual/Armor/Tiger`. O atlas `entities/bosses/tiger/tigre.webp` contém o galope, a abertura dos braços e o combo. As demais ações reaproveitam essas poses, com ajustes de inclinação e apoio. O canhão retrátil usa a arte de `ferro.svg`. A Forma Tigre de Miguel é independente.
+No Godot 4.8, abra `res://levels/rooms/room_boss_tiger.tscn` e use F6. O editor e a campanha mostram o mesmo Tigre V3 em `Visual/Armor/Tiger`. O atlas `entities/bosses/tiger/tigre.webp` contém o galope, a abertura dos braços e o combo. Nas ações `Crossing`, `Pounce` e `Stomp`, `Visual/Armor/Motion` substitui o sprite inteiro por poses próprias, animadas com a mesma arte. O canhão retrátil usa a arte de `ferro.svg`. A Forma Tigre de Miguel é independente.
 
 | Sinal | Ataque | Resposta na Forma Base |
 | --- | --- | --- |
@@ -184,6 +184,10 @@ No Godot 4.8, abra `res://levels/rooms/room_boss_tiger.tscn` e use F6. O editor 
 | Salto para ganhar distância, sem aviso de ataque | Troca de lado quando encurralado. | Aproveite a aterrissagem para se posicionar. O pisão e a investida contra a parede continuam possíveis. |
 
 O roteiro automatizado verifica os três novos ataques nos dois sentidos, o dano parado, as esquivas, o contra-ataque ao bote, o apoio das patas e a volta à guarda. O teste anterior cobre o pisão, a investida, o atordoamento, a derrota e a recompensa.
+
+Na parede, compare a chegada da palma, o fechamento do cotovelo, a flexão das pernas e a extensão do braço de apoio antes da saída. Em `ab5fdc8`, a célula 7 do galope ficava parada enquanto o Tigre se segurava. O teste agora mede o apoio da palma e do pé na parede com tolerância de 1 px nas três chegadas de cada sequência. Durante o deslizamento, o movimento vertical é intencional. Confira se a barra laranja permanece no alto à direita e deixa as duas paredes livres. Repita em 4∶3 com `-- --ipad` e veja se a pausa fica separada da barra verde.
+
+No pisão, confira se os dois punhos ficam acima dos ombros, se as garras chegam ao piso quando a onda nasce e se o segundo pisão em fúria parte da postura baixa. O teste desconta o tremor visual aleatório do impacto. No salto livre, acompanhe o recolhimento dos joelhos, a extensão em voo e a aterrissagem pelas patas dianteiras.
 
 Para avaliar o galope, inicie `Barrage` com o Tigre em (105, 240) e Miguel parado em (535, 240). O ciclo de 11 quadros acompanha 151 px de deslocamento. O teste mede o deslizamento entre trocas de quadro durante cada apoio e verifica a inversão na parede e o pouso. Confira também a saída da parede em câmera lenta e a antecipação mais clara antes de um salto com dano.
 

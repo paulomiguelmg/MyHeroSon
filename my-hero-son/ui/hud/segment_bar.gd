@@ -1,7 +1,12 @@
 class_name SegmentBar
 extends Control
 
-## Barra de vida vertical em "gomos", desenhada de baixo para cima.
+## Barra de vida em gomos. Na horizontal, a vida se esvazia pela direita.
+
+var horizontal := false:
+	set(v):
+		horizontal = v
+		_resize()
 
 @export var max_value: int = 16:
 	set(v):
@@ -26,15 +31,19 @@ func _ready() -> void:
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), border_color, false, 1.0)
 	for i: int in max_value:
-		var y: float = size.y - 2.0 - (i + 1) * (segment_height + segment_gap) + segment_gap
+		var offset := 2.0 + i * (segment_height + segment_gap)
 		var color: Color = fill_color if i < value else empty_color
-		draw_rect(Rect2(2.0, y, segment_width, segment_height), color)
+		if horizontal:
+			draw_rect(Rect2(offset, 2.0, segment_height, segment_width), color)
+		else:
+			draw_rect(Rect2(2.0, size.y - offset - segment_height, segment_width, segment_height), color)
 
 
 func _resize() -> void:
-	custom_minimum_size = Vector2(
+	var extent := Vector2(
 		segment_width + 4.0,
 		max_value * (segment_height + segment_gap) - segment_gap + 4.0
 	)
+	custom_minimum_size = Vector2(extent.y, extent.x) if horizontal else extent
 	size = custom_minimum_size
 	queue_redraw()
