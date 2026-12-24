@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/hq/headquarters.gd" id="hq"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/qg_laboratorio.png" id="art"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="hero"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
+[ext_resource type="Script" path="res://levels/room_entry.gd" id="entry"]
+[ext_resource type="Script" path="res://levels/hq/training_target.gd" id="target"]
+[ext_resource type="Script" path="res://levels/hq/station_panel.gd" id="panel"]
+[ext_resource type="Texture2D" path="res://levels/hq/pais_miguel.png" id="parents"]
+
+[sub_resource type="RectangleShape2D" id="slab"]
+size = Vector2(704, 32)
+
+[sub_resource type="RectangleShape2D" id="side"]
+size = Vector2(32, 360)
+
+[sub_resource type="RectangleShape2D" id="pad"]
+size = Vector2(36, 72)
+
+[node name="Headquarters" type="Node2D"]
+script = ExtResource("hq")
+camera_limits = Rect2i(0, 0, 640, 360)
+
+[node name="Lab" type="Sprite2D" parent="."]
+texture_filter = 2
+texture = ExtResource("art")
+centered = false
+scale = Vector2(0.382775, 0.382979)
+
+[node name="Father" type="Sprite2D" parent="."]
+texture_filter = 4
+position = Vector2(67, 259)
+scale = Vector2(0.084, 0.084)
+texture = ExtResource("parents")
+hframes = 2
+offset = Vector2(0, -604)
+
+[node name="Mother" type="Sprite2D" parent="."]
+texture_filter = 4
+position = Vector2(381, 259)
+scale = Vector2(0.081, 0.081)
+texture = ExtResource("parents")
+hframes = 2
+frame = 1
+offset = Vector2(0, -604)
+
+[node name="Structure" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Floor" type="CollisionShape2D" parent="Structure"]
+position = Vector2(320, 280)
+shape = SubResource("slab")
+
+[node name="Ceiling" type="CollisionShape2D" parent="Structure"]
+position = Vector2(320, -16)
+shape = SubResource("slab")
+
+[node name="Left" type="CollisionShape2D" parent="Structure"]
+position = Vector2(-16, 180)
+shape = SubResource("side")
+
+[node name="Right" type="CollisionShape2D" parent="Structure"]
+position = Vector2(656, 180)
+shape = SubResource("side")
+
+[node name="Entry" type="Marker2D" parent="."]
+position = Vector2(209, 264)
+script = ExtResource("entry")
+
+[node name="Target" type="Area2D" parent="."]
+position = Vector2(561, 228)
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("target")
+
+[node name="Shape" type="CollisionShape2D" parent="Target"]
+shape = SubResource("pad")
+
+[node name="Player" parent="." instance=ExtResource("hero")]
+position = Vector2(209, 264)
+
+[node name="Hud" parent="." instance=ExtResource("hud")]
+controls_hint_time = 0.0
+controls_hint_fade = 0.0
+
+[node name="Stations" type="CanvasLayer" parent="."]
+layer = 5
+script = ExtResource("panel")
+
+[node name="Prompt" type="Button" parent="Stations"]
+focus_mode = 0
+offset_right = 202.0
+offset_bottom = 30.0
+theme_override_font_sizes/font_size = 13
+
+[node name="Overlay" type="ColorRect" parent="Stations"]
+visible = false
+process_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.01, 0.03, 0.07, 0.8)
+
+[node name="Center" type="CenterContainer" parent="Stations/Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0

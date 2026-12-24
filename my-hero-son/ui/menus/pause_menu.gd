@@ -24,6 +24,7 @@ const CONTROLS: Array[Array] = [
 ]
 ## Linha do especial na lista: o texto muda com a Forma atual.
 const SPECIAL_ROW: String = "Especial"
+const HQ_PATH: String = "res://levels/rooms/room_hq.tscn"
 const HEADER_COLOR: Color = Color(1, 0.55, 0.45)
 const ACTION_COLOR: Color = Color(0.72, 0.74, 0.88)
 ## Sons de abrir e fechar a pausa.
@@ -47,6 +48,7 @@ const MUSIC_VOLUME_TEXT: String = "MUSICA   < %d >"
 @onready var _menu: MenuList = $Center/Panel/Content/Menu
 @onready var _continue_button: Button = $Center/Panel/Content/Menu/Continue
 @onready var _restart_button: Button = $Center/Panel/Content/Menu/Restart
+@onready var _hq_button: Button = $Center/Panel/Content/Menu/Headquarters
 @onready var _sfx_button: Button = $Center/Panel/Content/Menu/SfxVolume
 @onready var _music_button: Button = $Center/Panel/Content/Menu/MusicVolume
 @onready var _title_button: Button = $Center/Panel/Content/Menu/Title
@@ -62,6 +64,7 @@ func _ready() -> void:
 	get_tree().paused = false
 	_continue_button.pressed.connect(close)
 	_restart_button.pressed.connect(_on_restart_pressed)
+	_hq_button.pressed.connect(_on_hq_pressed)
 	_title_button.pressed.connect(_on_title_pressed)
 	_sfx_button.pressed.connect(_step_volume.bind(Audio.SFX_BUS, 1, true))
 	_music_button.pressed.connect(_step_volume.bind(Audio.MUSIC_BUS, 1, true))
@@ -103,6 +106,8 @@ func is_open() -> bool:
 func open() -> void:
 	if visible:
 		return
+	var room: Room = get_tree().current_scene as Room
+	_hq_button.visible = room != null and room.scene_file_path != HQ_PATH
 	visible = true
 	get_tree().paused = true
 	_menu.focus_first()
@@ -129,6 +134,15 @@ func _on_restart_pressed() -> void:
 	if room and RoomTransition.go(get_tree(), room.get_respawn_arrival()):
 		return
 	get_tree().reload_current_scene()
+
+
+func _on_hq_pressed() -> void:
+	var room: Room = get_tree().current_scene as Room
+	if room == null or not is_instance_valid(room.player) or RoomTransition.is_active():
+		return
+	var arrival := RoomArrival.to_entry(HQ_PATH, &"start")
+	arrival.form_id = room.player.form.id
+	RoomTransition.go(get_tree(), arrival)
 
 
 func _on_title_pressed() -> void:

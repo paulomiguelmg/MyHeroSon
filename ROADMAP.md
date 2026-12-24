@@ -72,7 +72,7 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
   - Validar na [arena do Tigre](my-hero-son/levels/rooms/room_boss_tiger.tscn) nos dois sentidos, em velocidade normal e lenta. Conferir apoio das patas e alinhamento das garras com a área de dano. Demonstrar que Miguel na Forma Base consegue perceber o aviso, esquivar e contra-atacar.
 - [ ] **Macaco ninja animado (backlog):** hoje o chefe usa só a pose base (`ninja_monkey_base.png`); animar balanço, kunai, mergulho e derrota. 🎨
 - [ ] **Prêmio dos 5 reféns e da dupla (decisão do dono):** o `GameState` já grava `police_all_rescued`; falta decidir o que ele dá, e o que a vitória da dupla libera (habilidade em vez de Forma?).
-- [ ] **Personagens da história (backlog):** o pai cientista (o 1º teste na PixelLab saiu velho demais; refazer mais jovem e marcante) e a **mãe do Miguel** (pedido do dono). Como e onde ela aparece é decisão do dono (a história diz que ela morreu no atentado). 🎨
+- [x] **Pais de Miguel** — Casal de cientistas no QG com avatares e retratos na bancada e no mapa de missões.
 - [ ] **Moto do Miguel (backlog, guardada):** arte base pronta (`reference/vehicles/bike/gen/bike_final.png`: opção C fiel à foto de exemplo, preta com faixas vermelha/azul/amarela e canhão laser na rabeta). Falta o dono decidir o uso (cena de chegada, fase de moto ou transporte) e depois animar (rodas, Miguel montado, tiro). 🎨
 - [ ] **Mapa (backlog):** tela de mapa na pausa, revelado sala a sala conforme o herói visita (`GameState` já guarda as salas visitadas), com faróis, portas de chefe e a sala atual marcados; talvez um minimapa no canto da HUD. 🎨
 - [ ] **Chegada do Miguel (backlog):** animação de entrada no começo do jogo, ao voltar de um farol (morte/checkpoint) e ao entrar numa arena (ex.: o pai o envia pelo farol e ele se materializa em energia vermelha; desenho original, sem copiar outros jogos). Arte de cada Forma ou efeito comum por cima. 🎨
@@ -85,7 +85,8 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 - [ ] **Bug (backlog): Forma Tigre não consegue pular nas plataformas** (relato do dono, dez/2026). Investigar altura do pulo da Forma Tigre (corpo 20×54) contra as alturas das plataformas e as passarelas de mão única. 🎮
 - [x] **3.6 Forma Rinoceronte:** `heavy` + `break_blocks`, golpes e tiro próprios (depois do chefe).
 - [ ] **3.3 Área da Cidade vira da Morcega:** decidir com o dono (ideia: a cidade atual leva à Morcega).
-- Laboratório do pai (base: save, conversas, upgrades).
+- [x] **QG dos pais** — Acesso pela pausa, treino livre e desafio de 15 segundos, ajustes do Buster e viagem a áreas visitadas.
+- [ ] **Apoio de campo** — Mensagens dos pais e envio de reforços durante as missões.
 - Áreas e chefes: Águia, Rinoceronte, Morcego. Área final e chefe vilão.
 - Rival (mini-chefe recorrente).
 - Mapa, menus, salvar e carregar.

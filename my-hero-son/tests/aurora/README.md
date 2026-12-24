@@ -4,6 +4,17 @@ Abra `my-hero-son/project.godot` no Godot 4.8 e pressione F5. Pule a abertura e 
 
 A Forma Base usa os sprites do Aurora em toda a campanha. A Rua 01 e a Avenida das Torres compartilham o céu, a chuva e os reflexos. O combo terrestre usa os recursos `data/attacks/aurora_slash_*.tres`. A versão jogável anterior está na branch `backup/miguel-pre-aurora` (1252d6c).
 
+## QG da família
+
+Na Cidade, aperte Esc e escolha **Ir ao QG**. Para abrir a sala isolada, use F6 em `res://levels/rooms/room_hq.tscn`. A visita ao QG preserva o último farol. O mapa leva à entrada de cada região já visitada ou ao checkpoint da campanha.
+
+1. Vá para a esquerda e aperte ↑ ao lado do pai. Escolha **Carga rápida**. Na Forma Base, a carga máxima deve ficar pronta em 0,90 s e o limite deve cair de três para dois tiros simples. **Rajada** permite quatro, com carga de 1,50 s. **Padrão** restaura três e 1,20 s. As outras armas conservam os próprios dados.
+2. Ataque o alvo da direita com J e K. O mostrador deve somar o dano dos dois ataques. Depois de 2,5 s sem acertos, o próximo ataque abre uma sequência nova e mantém o recorde da visita.
+3. Aperte ↑ junto à mesa holográfica da mãe e selecione **Desafio de precisão**. O primeiro acerto inicia a contagem de 15 segundos. O objetivo é causar 20 de dano. Esc deve fechar o mapa sem abrir a pausa ao mesmo tempo.
+4. Retome a campanha pelo mapa. Confira o farol, a Forma e o módulo escolhido. Ao iniciar uma partida nova, mudar o módulo antes do primeiro salvamento deve preservar o arquivo da partida anterior.
+
+O teste `res://tests/test_hq.tscn` usa um arquivo próprio para validar a migração de saves, as estações, a pontuação e os destinos. Para a conferência visual, use o tamanho de jogo de 640 × 360. As duas figuras devem ficar inteiras no chão e os retratos nos painéis devem manter o ruivo escuro da mãe e os cabelos grisalhos do pai.
+
 ## Contato com inimigos
 
 Use F6 em `res://levels/rooms/room_city_02.tscn`. Encoste no primeiro Vigia antes da investida. A barra deve passar de 16 para 15 PV com recuo de cerca de 9 px. Em uma nova tentativa, pare a 62 px dele e espere o soco. O golpe tira 2 PV e lança Miguel. Aproxime-se na recuperação para contra-atacar sem dano de contato. A torre só machuca com o tiro. Na Sala 03, atravesse a patrulha de um Falcão e compare com o mergulho.

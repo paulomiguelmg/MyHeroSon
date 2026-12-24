@@ -94,6 +94,20 @@ func _ready() -> void:
 	_default_data.shot_damage = shot_damage
 	_default_data.shot_size = shot_size
 	_default_data.shot_speed = shot_speed
+	refresh_equipment()
+
+
+## Só a instância do Buster padrão muda. As armas próprias das Formas ficam intactas.
+func refresh_equipment() -> void:
+	_default_data.max_small_shots = max_small_shots
+	_default_data.charge_level_2_time = charge_level_2_time
+	match GameState.buster_mode:
+		GameState.BusterMode.QUICK_CHARGE:
+			_default_data.max_small_shots = maxi(1, max_small_shots - 1)
+			_default_data.charge_level_2_time *= 0.75
+		GameState.BusterMode.BURST:
+			_default_data.max_small_shots += 1
+			_default_data.charge_level_2_time *= 1.25
 
 
 func _physics_process(delta: float) -> void:

@@ -4,22 +4,22 @@
 > Itens marcados com ❓ ainda dependem de uma decisão do dono. O resto já foi decidido (dez/2026).
 
 ## 1. Em uma frase
-Um metroidvania 2D em pixel art em que um menino reconstruído como robô pelo pai cientista enfrenta chefes animais e ganha as Formas deles para buscar justiça pela família.
+Um metroidvania 2D em que Miguel, reconstruído pelos pais cientistas, enfrenta chefes animais e ganha as Formas deles para buscar justiça pela família.
 
 ## 2. História (base)
-- Um cientista perde a esposa e o filho num atentado.
-- Ele reconstrói o filho como um **robô ciborgue**. O filho é o herói jogável.
-- Pai e filho partem atrás dos responsáveis.
+- Os pais de Miguel são um casal de cientistas. Depois do atentado, os dois reconstroem o filho como um **robô ciborgue**.
+- Miguel é o herói jogável. Os pais o ajudam a enfrentar os responsáveis a partir do QG.
+- A história se passa em outro mundo. A cidade tecnológica tem torres, vias suspensas e um planeta com anéis no céu.
 - **Vilão: uma organização terrorista** que lucra com exércitos privados, drogas sintéticas e jogos de azar. Os soldados robôs e os chefes animais (híbridos de máquina) são produtos dela. ❓ Nome da organização e do líder (o chefe final).
 - **Rival: rival que vira aliado.** Outro menino meio ciborgue, criado pela organização. Enfrenta o Miguel como mini-chefe recorrente e, no fim, muda de lado. Espelho do Miguel: o que ele seria sem o pai.
-- **Pai: base + upgrades.** O laboratório do pai é a base: conversas, save e upgrades (vida, armas). É onde o pilar pai e filho vive no jogo.
+- **Família e QG.** Do laboratório, os pais enviam informações e reforços ao Miguel e melhoram os equipamentos dele. A mãe tem cabelos cacheados em ruivo escuro, com reflexos acobreados. A referência visual é `my-hero-son/levels/hq/pais_miguel.png`.
 - **Tom: sério e dramático.** Perda, vingança contra justiça, o que restou de humano no Miguel. Sem violência gráfica: a carga vem da história, não do sangue (pixel art, robôs).
 
 ## 3. Pilares (o que nunca pode faltar)
 1. **Controles precisos e rápidos:** correr, pular, dash e parede no estilo dos clássicos de ação.
 2. **Transformações:** cada chefe derrotado vira uma Forma com visual, física e habilidades próprias.
 3. **Exploração:** um mundo conectado em que as Formas abrem caminhos novos.
-4. **Coração:** a relação pai e filho. O jogo é uma homenagem.
+4. **Coração:** a relação de Miguel com os pais. O jogo é uma homenagem.
 
 ## 4. Herói
 - **Nome: Miguel Zane** (era Max até dez/2026). No texto do jogo e nos documentos: "Miguel".

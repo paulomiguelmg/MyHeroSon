@@ -18,7 +18,7 @@ Fonte da verdade do projeto: arquitetura, padrões de GDScript e regras de traba
 
 Jogo 2D de ação e plataforma em pixel art retrô, com estrutura de **metroidvania**. O protagonista, **Miguel Zane**, é inspirado no filho do autor. Resumo abaixo; detalhes e decisões em `design/GAME_BRIEF.md`.
 
-**História:** um cientista perde a esposa e o filho em um atentado. Com tudo o que sabe, reconstrói o filho como um robô, e os dois partem para fazer justiça contra quem destruiu a família. (O conceito em `reference/rival/`, o menino meio ciborgue, combina com essa premissa.)
+**História** — Os pais de Miguel são dois cientistas que o reconstruíram após um atentado. Os dois o apoiam do QG com informações, reforços e melhorias de equipamento. A história acontece em outro mundo, numa cidade tecnológica.
 
 **Protótipo anterior:** a branch `prototipo-toque` no GitHub guarda uma versão antiga e pequena do jogo (fase em texto, inimigo andador, torre que mira, tiro com limite de 3, barra de vida, parallax, controles de toque). Serve como **referência de design**, não de código: a arquitetura dela não segue este guia.
 

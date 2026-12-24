@@ -11,7 +11,8 @@ extends Node
 ## Na versão web o `user://` vira o IndexedDB do navegador (nada especial).
 
 ## Versão do formato do save. Aumente ao mudar o formato (e trate as antigas).
-const SAVE_VERSION: int = 1
+const SAVE_VERSION: int = 2
+enum BusterMode { STANDARD, QUICK_CHARGE, BURST }
 const DEFAULT_SAVE_PATH: String = "user://save.json"
 ## Entrada da primeira sala num jogo novo.
 const START_ENTRY: StringName = &"start"
@@ -36,6 +37,10 @@ var hero_form_id: StringName = &""
 ## Vida máxima extra do herói (soma das cápsulas de energia coletadas).
 ## A Room aplica no herói ao abrir a sala.
 var max_health_bonus: int = 0
+## Ajuste reversível da oficina, só para o canhão da Forma Base.
+var buster_mode: BusterMode = BusterMode.STANDARD
+## Um novo jogo só pode substituir a partida anterior depois do primeiro save.
+var _has_session_save: bool = false
 ## Chegada pendente: a próxima sala põe o herói aqui (RoomTransition preenche,
 ## a Room consome no _ready).
 var pending_arrival: RoomArrival
@@ -195,6 +200,12 @@ func autosave() -> void:
 		save_game()
 
 
+func equip_buster(mode: BusterMode) -> void:
+	buster_mode = mode
+	if _has_session_save:
+		autosave()
+
+
 ## Grava o progresso em `save_path`. Retorna true se deu certo.
 func save_game() -> bool:
 	var data: Dictionary = {
@@ -207,12 +218,14 @@ func save_game() -> bool:
 		"visited_rooms": _visited_rooms.duplicate(),
 		"flags": _to_strings(_flags),
 		"max_health_bonus": max_health_bonus,
+		"buster_mode": buster_mode,
 	}
 	var file: FileAccess = FileAccess.open(save_path, FileAccess.WRITE)
 	if file == null:
 		push_warning("GameState: não deu para salvar em %s (erro %d)." % [save_path, FileAccess.get_open_error()])
 		return false
 	file.store_string(JSON.stringify(data, "\t"))
+	_has_session_save = true
 	return true
 
 
@@ -240,10 +253,17 @@ func load_game() -> bool:
 	# Campos novos (saves antigos não têm: ficam no padrão).
 	_flags = _to_string_names(data.get("flags", []))
 	max_health_bonus = int(data.get("max_health_bonus", 0))
+	var mode: int = int(data.get("buster_mode", 0))
+	_has_session_save = true
+	if mode in BusterMode.values():
+		buster_mode = mode as BusterMode
+	else:
+		buster_mode = BusterMode.STANDARD
 	return true
 
 
 func delete_save() -> void:
+	_has_session_save = false
 	if has_save():
 		DirAccess.remove_absolute(save_path)
 
@@ -256,6 +276,8 @@ func reset() -> void:
 	_visited_rooms.clear()
 	_flags.clear()
 	max_health_bonus = 0
+	buster_mode = BusterMode.STANDARD
+	_has_session_save = false
 	checkpoint_scene = ""
 	checkpoint_entry = &""
 	hero_form_id = &""
