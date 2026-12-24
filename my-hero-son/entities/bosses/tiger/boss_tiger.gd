@@ -117,7 +117,7 @@ const DUST_COLOR: Color = Color(0.7, 0.68, 0.75)
 ## Onde a onda nasce (px à frente da origem, nas mãos da pose do pisão).
 @export var stomp_wave_offset_x: float = 36.0
 ## Onde brilha o aviso (nas garras erguidas da pose `stomp_rise`).
-@export var stomp_glint_point: Vector2 = Vector2(22, -138)
+@export var stomp_glint_point: Vector2 = Vector2(53, -78)
 @export var stomp_shake_strength: float = 4.0
 @export var stomp_shake_time: float = 0.3
 

@@ -9,7 +9,9 @@ const CUTS := [[22, 23, 24, 25, 26, 27, 28], [31, 32, 33, 34, 35, 36, 37],
 const DROP := [17, 16, 15, 14, 13]
 const RISE := [11, 12, 13, 14, 15, 16, 17]
 const OPEN := [17, 18, 19, 20, 21, 22]
+const HOLD := [22, 21, 20, 21]
 const CLOSE := [28, 29, 30, 17]
+const LAND := [22, 19, 18, 16, 15, 13, 11]
 const FLOOR_RUN := [221, 221, 224, 223, 223, 221, 224, 224, 224, 222, 221]
 const CENTER := Vector2(224, 126)
 
@@ -108,8 +110,12 @@ func _pose() -> int:
 			return _sample([42, 41, 16, 17], phase)
 		BossTiger.POSE_STAND_UP, BossTiger.POSE_RECOVER:
 			return _sample(RISE, phase)
-		BossTiger.POSE_CLAW_WINDUP:
+		BossTiger.POSE_STOMP_RISE, BossTiger.POSE_CLAW_WINDUP:
 			return _sample(OPEN, phase)
+		BossTiger.POSE_STOMP_HOLD:
+			return _sample(HOLD, phase)
+		BossTiger.POSE_STOMP_SLAM:
+			return _sample(LAND, phase)
 		BossTiger.POSE_CLAW_STRIKE:
 			return _sample(CUTS[0], phase)
 		BossTiger.POSE_CLAW_RECOVER:

@@ -1,5 +1,5 @@
 extends Node2D
-## Poses exclusivas dos saltos e do pisão. Coordenadas em texels do Tigre V3,
+## Poses exclusivas dos saltos. Coordenadas em texels do Tigre V3,
 ## com a origem nos pés. O pai já espelha a direção de combate.
 const ATLAS := preload("res://entities/bosses/tiger/tigre.webp")
 const FAR := Color(0.70, 0.73, 0.80)

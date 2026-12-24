@@ -3,7 +3,6 @@ extends "res://entities/bosses/tiger/feline.gd"
 ## do tronco para que a carga e o impulso não arrastem as patas.
 const Crossing := preload("res://entities/bosses/tiger/states/crossing.gd")
 const Pounce := preload("res://entities/bosses/tiger/states/pounce.gd")
-const Stomp := preload("res://entities/bosses/tiger/states/stomp.gd")
 
 # Quadril, linha dos ombros, punho, tornozelo, deslocamento da outra mão e pé,
 # ângulos (garra, pé, olhar), curva da cauda, direção da cabeça e perfil.
@@ -58,36 +57,6 @@ const MARK := [
 	Vector2(110, 84), Vector2(0, -30), Vector3(0, 90, 16), Vector3(67, 35, 122), 1.0, 0.75
 ]
 
-# Pisão. As patas traseiras ficam plantadas até a recuperação.
-const PULL := [
-	Vector2(0, -75), Vector2(20, -137), Vector2(-8, -81), Vector2(-34, -12),
-	Vector2(107, 1), Vector2(68, -10), Vector3(14, 0, 4), Vector3(164, 151, 221), 1.0, 1.0
-]
-const REAR := [
-	Vector2(2, -99), Vector2(1, -167), Vector2(-86, -139), Vector2(-34, -12),
-	Vector2(173, -26), Vector2(68, -10), Vector3(-78, 0, -12), Vector3(147, 175, 147), 1.0, 1.0
-]
-const HIGH := [
-	Vector2(5, -103), Vector2(-6, -173), Vector2(-50, -244), Vector2(-34, -12),
-	Vector2(92, 6), Vector2(68, -10), Vector3(-76, 0, -8), Vector3(158, 126, 196), 1.0, 1.0
-]
-const SWING := [
-	Vector2(9, -95), Vector2(36, -157), Vector2(97, -195), Vector2(-34, -12),
-	Vector2(29, 3), Vector2(68, -10), Vector3(-28, 0, 13), Vector3(162, 170, 182), 1.0, 0.88
-]
-const SLAM := [
-	Vector2(4, -81), Vector2(56, -119), Vector2(108, -99), Vector2(-34, -12),
-	Vector2(21, -12), Vector2(68, -10), Vector3(46, 0, 19), Vector3(178, 183, 178), 1.0, 0.72
-]
-const HIT := [
-	Vector2(-4, -77), Vector2(43, -79), Vector2(67, -55), Vector2(-34, -12),
-	Vector2(24, -6), Vector2(68, -10), Vector3(64, 0, 22), Vector3(191, 234, 188), 1.0, 0.6
-]
-const LOW := [
-	Vector2(-11, -53), Vector2(34, -68), Vector2(67, -55), Vector2(-34, -12),
-	Vector2(24, -6), Vector2(68, -10), Vector3(64, 0, 17), Vector3(188, 247, 306), 1.0, 0.62
-]
-
 var _flight_time := 0.0
 var _floor_probe := KinematicCollision2D.new()
 
@@ -119,7 +88,7 @@ func _far_angle(pose: Array) -> float:
 
 
 func animate(boss: BossTiger, state: Node, delta: float) -> void:
-	visible = state is Crossing or state is Stomp or state is Pounce
+	visible = state is Crossing or state is Pounce
 	if not visible:
 		return
 	scale.x = scale.y
@@ -129,9 +98,7 @@ func animate(boss: BossTiger, state: Node, delta: float) -> void:
 	load_arm = 0.0
 	palm = false
 	palm_angle = 0.0
-	if state is Stomp:
-		_stomp(state)
-	elif state is Crossing:
+	if state is Crossing:
 		_cross(state)
 	else:
 		_jump(boss, delta)
@@ -245,31 +212,3 @@ func _recover(u: float) -> void:
 		_between(TOUCH, LOAD, smoothstep(0.0, 0.25, u))
 	else:
 		_between(LOAD, READY, smoothstep(0.25, 1.0, u))
-
-
-func _stomp(move: Stomp) -> void:
-	var u := move.progress()
-	match move.phase:
-		Stomp.Phase.RISE:
-			if u < 0.2:
-				_between(LOW if move.repeat else READY, PULL, smoothstep(0.0, 0.2, u))
-			elif u < 0.44:
-				_between(PULL, REAR, smoothstep(0.2, 0.44, u))
-			else:
-				_between(REAR, HIGH, smoothstep(0.44, Stomp.RISE_FRACTION, u))
-				wrist.y += 2.0 * sin(u * 38.0)
-				tail.z += 31.0 * sin(u * PI)
-		Stomp.Phase.SLAM:
-			if u < 0.52:
-				_between(HIGH, SWING, (u / 0.52) ** 2)
-			elif u < 0.78:
-				_between(SWING, SLAM, (u - 0.52) / 0.26)
-			else:
-				_between(SLAM, HIT, (u - 0.78) / 0.22)
-		Stomp.Phase.FOLLOWUP, Stomp.Phase.RECOVER:
-			if move.phase == Stomp.Phase.FOLLOWUP or u < 0.32:
-				_between(HIT, LOW, smoothstep(0.0, 0.2, u))
-			elif u < 0.66:
-				_between(LOW, PULL, smoothstep(0.32, 0.66, u))
-			else:
-				_between(PULL, READY, smoothstep(0.66, 1.0, u))
