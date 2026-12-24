@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://biaom6yvncwm7"
-path="res://.godot/imported/canhao.png-9414e9edbc17dd8d5044d5f916fdc244.ctex"
+uid="uid://vgybcylawnv"
+path="res://.godot/imported/apoio.png-8b42ad9cc352967f8d62208aa75bb8aa.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://tests/tigre_solar/canhao.png"
-dest_files=["res://.godot/imported/canhao.png-9414e9edbc17dd8d5044d5f916fdc244.ctex"]
+source_file="res://entities/player/tigre_solar/apoio.png"
+dest_files=["res://.godot/imported/apoio.png-8b42ad9cc352967f8d62208aa75bb8aa.ctex"]
 
 [params]
 

@@ -4,9 +4,9 @@ extends Node
 ##   godot --headless --path my-hero-son res://tests/test_tiger_melee.tscn
 ## Confere: combo de 3 com pose própria (claw_1, claw_2, claw_3) e animação
 ## do tamanho do golpe, dano de cada golpe, ritmo (nem rápido demais, nem
-## arrastado), alcance maior que o das garras antigas (um alvo a 70 px só o
+## arrastado), alcance maior que o das garras antigas (um alvo a 82 px só o
 ## X final alcança; nada de dano onde não há garra), troca de Forma
-## cancelando o combo e a cambalhota no ar (acerta na frente e atrás).
+## cancelando o combo e o corte em X à frente do herói no ar.
 
 const PLAYER_SCENE: PackedScene = preload("res://entities/player/player.tscn")
 const TIGER_PATH: String = "res://data/forms/tiger_form.tres"
@@ -20,10 +20,8 @@ const ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"jump", &"dash
 ## Camada `enemy_hurtbox` (7): onde o golpe do herói procura alvos.
 const ENEMY_HURTBOX_LAYER: int = 64
 ## Alvo de teste: a esta distância dos pés do herói, na altura do peito.
-const TARGET_DISTANCE: float = 70.0
+const TARGET_DISTANCE: float = 82.0
 const TARGET_SIZE: Vector2 = Vector2(8, 60)
-## Alcance das garras antigas (curtas), em px dos pés.
-const OLD_REACH: float = 44.0
 ## Ritmo aceito para o combo inteiro emendado (s): antes era ~0,7 s.
 const COMBO_TIME_RANGE: Vector2 = Vector2(0.9, 1.6)
 
@@ -50,6 +48,11 @@ func _ready() -> void:
 	_base_form = _player.form
 	_tiger = load(TIGER_PATH) as FormData
 	await _run()
+	# O mixer de áudio encerra os efeitos em tempo real mesmo com --fixed-fps.
+	for id in Audio.get_sound_ids():
+		Audio.stop(id)
+	OS.delay_msec(200)
+	await get_tree().process_frame
 	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
 	get_tree().quit(1 if _failures > 0 else 0)
 
@@ -68,21 +71,22 @@ func _run() -> void:
 		var length: float = frames.get_frame_count(name) / frames.get_animation_speed(name)
 		_check(absf(length - attack.duration) < 0.02,
 			"a animação %s dura o golpe inteiro (%.2f s x %.2f s)" % [name, length, attack.duration])
-		_check(attack.startup_time >= (0.12 if attack != _tiger.melee_air_attack else 0.0),
+		_check(attack.startup_time >= 6.0 / 60.0,
 			"%s tem preparação legível (%.2f s)" % [name, attack.startup_time])
 
 	# 2. Combo emendado: pose e dano de cada golpe; o X final bate mais.
 	var start_frame: int = Engine.get_physics_frames()
+	await _tap(&"melee")
 	for step: int in _tiger.melee_combo.size():
 		var attack: MeleeAttackData = _tiger.melee_combo[step]
-		await _tap(&"melee")
+		for tick in 30:
+			if _melee.get_combo_index() == step and _melee.hitbox.active:
+				break
+			await _frames(1)
 		_check(_sprite.animation == attack.animation,
 			"golpe %d usa a pose %s (%s)" % [step + 1, attack.animation, _sprite.animation])
-		await _frames(ceili(attack.startup_time * 60.0))
 		_check(_melee.hitbox.active and _melee.hitbox.damage == attack.damage,
 			"golpe %d tira %d de vida" % [step + 1, attack.damage])
-		# Aperta o próximo um pouco antes do fim do corte (fica guardado).
-		await _frames(int(attack.active_time * 60.0) - 3)
 	while _melee.is_swinging():
 		await _frames(1)
 	var combo_time: float = (Engine.get_physics_frames() - start_frame) / 60.0
@@ -90,27 +94,21 @@ func _run() -> void:
 		"o combo inteiro leva %.2f s (entre %.1f e %.1f)" % [combo_time, COMBO_TIME_RANGE.x, COMBO_TIME_RANGE.y])
 	var final_hit: MeleeAttackData = _tiger.melee_combo[2]
 	_check(final_hit.damage > _tiger.melee_combo[0].damage, "o X final tira mais vida")
-	_check(final_hit.step_speed > _tiger.melee_combo[0].step_speed, "o X final avança")
+	_check(final_hit.step_speed > 0.0 and _player.position.x > 238.0, "o combo avança até a finalização")
 	await _frames(30)
 
 	# 3. Garras longas: alcance maior que as antigas. A área de dano segue as
-	#    garras (os golpes 1 e 2 cortam perto do corpo e não chegam a 70 px;
+	#    garras (os golpes 1 e 2 cortam perto do corpo e não chegam a 82 px;
 	#    o X com o avanço chega).
-	var reach: float = _max_reach(_tiger.melee_combo)
-	_check(reach > OLD_REACH + 10.0, "as garras alcançam mais que antes (%.0f x %.0f px)" % [reach, OLD_REACH])
 	var target_health: HealthComponent = await _spawn_target()
 	await _tap(&"melee")
-	await _frames(25)
+	while _melee.is_swinging() and _melee.get_combo_index() < 2:
+		await _frames(1)
 	_check(target_health.current_health == target_health.max_health,
-		"o 1º golpe não acerta o alvo a %.0f px (sem dano onde não há garra)" % TARGET_DISTANCE)
-	var expected: int = target_health.max_health
-	for step: int in range(1, _tiger.melee_combo.size()):
-		await _tap(&"melee")
-		await _frames(25)
-	expected -= final_hit.damage
-	await _frames(30)
-	_check(target_health.current_health <= expected,
-		"o X final alcança o alvo a %.0f px (vida %d)" % [TARGET_DISTANCE, target_health.current_health])
+		"os cortes iniciais não acertam o alvo a %.0f px" % TARGET_DISTANCE)
+	await _frames(52)
+	_check(target_health.current_health == target_health.max_health - final_hit.damage,
+		"o passo final alcança o alvo a %.0f px uma única vez" % TARGET_DISTANCE)
 	await _frames(30)
 
 	# 4. Trocar de Forma no meio do combo cancela o golpe.
@@ -126,37 +124,25 @@ func _run() -> void:
 	_check(_forms.switch_to(_tiger), "volta para a Forma Tigre")
 	await _frames(20)
 
-	# 5. No ar: cambalhota com a garra (acerta na frente e atrás).
+	# 5. No ar: corte em X à frente do corpo.
 	await _place(Vector2(200, FLOOR_Y))
 	await _tap(&"jump")
 	await _frames(4)
 	await _tap(&"melee")
-	_check(_sprite.animation == &"claw_air", "no ar usa a cambalhota (%s)" % _sprite.animation)
+	_check(_sprite.animation == &"claw_air", "no ar usa o corte em X (%s)" % _sprite.animation)
 	var air: MeleeAttackData = _tiger.melee_air_attack
 	var min_x: float = INF
 	var max_x: float = -INF
-	for i: int in int(air.active_time * 60.0):
+	for i: int in ceili((air.startup_time + air.active_time) * 60.0):
 		await _frames(1)
 		if _melee.hitbox.active:
 			min_x = minf(min_x, _melee.hitbox.position.x)
 			max_x = maxf(max_x, _melee.hitbox.position.x)
-	_check(_melee.hitbox.damage == air.damage, "a cambalhota tira %d de vida" % air.damage)
-	_check(min_x < -20.0 and max_x > 20.0,
-		"a cambalhota passa na frente e atrás do herói (x de %.0f a %.0f)" % [min_x, max_x])
+	_check(_melee.hitbox.damage == air.damage, "o X tira %d de vida" % air.damage)
+	_check(min_x >= 32.0 and max_x >= 40.0 and max_x + air.hitbox_size.x / 2.0 >= 64.0,
+		"o X acompanha as garras à frente do herói (x de %.0f a %.0f)" % [min_x, max_x])
 	await _wait_ground()
 	await _frames(20)
-
-
-## Alcance para a frente (px dos pés) da área de dano de um combo.
-func _max_reach(combo: Array[MeleeAttackData]) -> float:
-	var reach: float = 0.0
-	for attack: MeleeAttackData in combo:
-		var points: PackedVector2Array = attack.hitbox_path
-		if points.is_empty():
-			points = PackedVector2Array([attack.hitbox_offset])
-		for point: Vector2 in points:
-			reach = maxf(reach, point.x + attack.hitbox_size.x / 2.0)
-	return reach
 
 
 ## Alvo parado (vida + hurtbox) na frente do herói, sem invencibilidade.

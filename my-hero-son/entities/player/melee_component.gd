@@ -276,6 +276,8 @@ func _end_cut() -> void:
 func _finish_attack() -> void:
 	_end_cut()
 	var was_last: bool = not _is_ground_attack or _combo_index + 1 >= get_combo().size()
+	if not was_last and _attack.auto_chain:
+		_buffer_timer = input_buffer_time
 	_set_saber(false)
 	_attack = null
 	_time = 0.0

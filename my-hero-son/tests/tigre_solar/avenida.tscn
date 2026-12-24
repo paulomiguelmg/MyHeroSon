@@ -2,10 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://levels/rooms/room_city_02.tscn" id="1_room"]
 [ext_resource type="Script" path="res://tests/tigre_solar/avenida.gd" id="2_test"]
-[ext_resource type="Script" path="res://tests/tigre_solar/canhao.gd" id="3_cannon"]
-[ext_resource type="Script" path="res://tests/tigre_solar/cortes.gd" id="4_slash"]
 [ext_resource type="Script" path="res://tests/tigre_solar/parede.gd" id="5_wall"]
-
 [ext_resource type="FontFile" path="res://assets/fonts/silkscreen.ttf" id="6_font"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
@@ -19,7 +16,7 @@ camera_limits = Rect2i(0, 0, 1536, 368)
 position = Vector2(376, 272)
 
 [node name="Buster" parent="Player" index="9"]
-script = ExtResource("3_cannon")
+compare_mounts = true
 
 [node name="Turret1" parent="." index="12"]
 sector = Vector2(108, 315)
@@ -41,10 +38,6 @@ script = ExtResource("5_wall")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Parede"]
 shape = SubResource("RectangleShape2D_wall")
-
-[node name="Cortes" type="Node2D" parent="Player"]
-z_index = 2
-script = ExtResource("4_slash")
 
 [node name="Treino" type="CanvasLayer" parent="."]
 

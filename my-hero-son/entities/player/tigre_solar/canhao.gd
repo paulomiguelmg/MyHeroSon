@@ -1,7 +1,7 @@
 extends BusterComponent
-## Variante local da Avenida. A Forma antiga continua usando o Buster original.
-const BARREL := preload("res://tests/tigre_solar/canhao.png")
-const TRACK := preload("res://tests/tigre_solar/coluna.gd")
+## O Tigre Solar articula a arma sobre o ombro. As demais Formas usam o Buster padrão.
+const BARREL := preload("res://entities/player/tigre_solar/canhao.png")
+const TRACK := preload("res://entities/player/tigre_solar/coluna.gd")
 # Tempos a partir da soltura. O atlas preserva a compressão após o tiro.
 const DROP_TIME := 6.0 / 60.0
 const GRIP_TIME := 2.0 / 60.0
@@ -18,6 +18,7 @@ const REACH := 28.25
 const SLIDE_TIME := 0.21
 const PAWS := [-22.0, -5.0, 10.0, 22.0]
 
+@export var compare_mounts := false
 var elevated := false
 var solar_active := false
 var deploy := 0.0
@@ -47,7 +48,7 @@ func _ready() -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not solar_active or _charging or pending >= 0 or bracing or melee.is_swinging():
+	if not compare_mounts or not solar_active or _charging or pending >= 0 or bracing or melee.is_swinging():
 		return
 	if event.is_pressed() and not event.is_echo() and event.keycode in [KEY_1, KEY_2]:
 		elevated = event.keycode == KEY_2
@@ -57,10 +58,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _on_form(form: FormData) -> void:
+	var next_solar := form.id == &"tiger" and form.sprite_frames != null and form.sprite_frames.has_animation(&"brace")
+	if not solar_active and not next_solar:
+		return
 	_reset()
 	show_behind_parent = false
 	modulate.a = 1.0
-	solar_active = form.sprite_frames != null and form.sprite_frames.has_animation(&"brace")
+	solar_active = next_solar
 	_cooldown = 0.0
 	queue_redraw()
 

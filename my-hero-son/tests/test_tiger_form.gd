@@ -2,10 +2,8 @@ extends Node
 
 ## Teste automático da Forma Tigre (roda sem tela):
 ##   godot --headless --path my-hero-son res://tests/test_tiger_form.tscn
-## Tiro ("garra arremessada"): sai o risco de garras (não o canhão), na pose
-## de tiro própria (parado, correndo, no ar, na parede), da mão; limite na
-## tela e espera entre tiros; o carregado (X de garras) atravessa inimigos e
-## o normal não.
+## Tiro pelo canhão articulado durante a locomoção. O tiro curto para
+## no primeiro alvo e o Rugido Solar atravessa após o apoio no chão.
 ## Escalada (segurando o especial na parede): para de deslizar, cima sobe,
 ## baixo desce, soltar volta ao wall-slide, pular dá wall-jump, no topo sobe
 ## na borda; a Forma Base não escala; parede lisa não segura sem garras.
@@ -15,7 +13,7 @@ const WALKER_SCENE: PackedScene = preload("res://entities/enemies/soldier_walker
 const SMOOTH_WALL_SCENE: PackedScene = preload("res://levels/props/smooth_wall.tscn")
 const BASE_FORM: FormData = preload("res://data/forms/base_form.tres")
 const TIGER_FORM: FormData = preload("res://data/forms/tiger_form.tres")
-const CLAW_SHOT_PATH: String = "res://entities/projectiles/claw_shot.tscn"
+const CLAW_SHOT_PATH: String = "res://entities/player/tigre_solar/rugido.tscn"
 const FLOOR_Y: float = 300.0
 ## Parede comum para escalar: face em x = 600, do chão até y = 100 (topo
 ## com chão em cima, para subir na borda).
@@ -53,6 +51,11 @@ func _ready() -> void:
 	await _run()
 	for action: StringName in ACTIONS:
 		Input.action_release(action)
+	# O mixer de áudio encerra os efeitos em tempo real mesmo com --fixed-fps.
+	for id in Audio.get_sound_ids():
+		Audio.stop(id)
+	OS.delay_msec(200)
+	await get_tree().process_frame
 	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
 	get_tree().quit(1 if _failures > 0 else 0)
 
@@ -85,18 +88,20 @@ func _test_base_form_no_climb() -> void:
 func _test_shot() -> void:
 	var data: BusterData = TIGER_FORM.buster
 	_check(data != null and data.shot_scene.resource_path == CLAW_SHOT_PATH,
-		"a Forma Tigre tem tiro próprio (garra arremessada)")
+		"a Forma Tigre tem o canhão Solar")
 	await _place(Vector2(100, FLOOR_Y))
 	await _tap(&"shoot")
+	_check(_find_shot() == null, "o canhão espera o giro antes do primeiro tiro")
+	await _frames(9)
 	var shot: Projectile = _find_shot()
-	_check(shot != null and shot.scene_file_path == CLAW_SHOT_PATH, "sai o risco de garras, não o canhão")
-	_check(_sprite.animation == &"shoot", "pose de tiro parado (%s)" % _sprite.animation)
+	_check(shot != null and shot.scene_file_path == CLAW_SHOT_PATH, "sai o projétil Solar")
+	_check(_sprite.animation == &"idle", "pose de tiro parado (%s)" % _sprite.animation)
 	if shot:
 		var visual: AnimatedSprite2D = shot.get_node("Visual") as AnimatedSprite2D
 		_check(visual.animation == &"small", "o tiro normal é o risco de 3 garras")
-		var muzzle: Vector2 = TIGER_FORM.muzzle_offsets[&"shoot"]
-		_check(shot.global_position.distance_to(Vector2(100, FLOOR_Y) + muzzle) < 8.0,
-			"a garra sai da mão (%s)" % shot.global_position)
+		var muzzle := Vector2(22.0, -46.1)
+		_check(shot.global_position.distance_to(Vector2(100, FLOOR_Y) + muzzle) < 9.0,
+			"a garra sai do ombro (%s)" % shot.global_position)
 		_check(not shot.pierce, "o tiro normal não atravessa")
 	# Espera entre tiros e limite na tela.
 	await _tap(&"shoot")
@@ -114,7 +119,7 @@ func _test_shot() -> void:
 	var hp_first: int = first.health.current_health
 	var hp_second: int = second.health.current_health
 	await _tap(&"shoot")
-	await _frames(20)
+	await _frames(28)
 	_check(first.health.current_health == hp_first - data.shot_damage[0], "a garra tira %d de vida" % data.shot_damage[0])
 	_check(second.health.current_health == hp_second, "o tiro normal para no primeiro inimigo")
 	first.queue_free()
@@ -124,19 +129,17 @@ func _test_shot() -> void:
 func _test_charged_shot() -> void:
 	var data: BusterData = TIGER_FORM.buster
 	await _place(Vector2(100, FLOOR_Y))
-	var first: SoldierWalker = _spawn_walker(200.0)
-	var second: SoldierWalker = _spawn_walker(240.0)
+	# Os soldados avançam 120 px durante os 3 s de carga.
+	var first: SoldierWalker = _spawn_walker(320.0)
+	var second: SoldierWalker = _spawn_walker(360.0)
 	await _frames(2)
 	var hp_first: int = first.health.current_health
 	var hp_second: int = second.health.current_health
 	Input.action_press(&"shoot")
 	await _frames(roundi(data.charge_level_2_time * 60.0) + 5)
-	# o tiro normal do aperto já saiu; some com ele para contar só o carregado
-	for node: Node in get_children():
-		if node is Projectile:
-			node.queue_free()
+	_check(_find_shot() == null, "segurar J não desperdiça tiro normal")
 	Input.action_release(&"shoot")
-	await _frames(1)
+	await _frames(8)
 	var shot: Projectile = _find_shot()
 	_check(shot != null and (shot.get_node("Visual") as AnimatedSprite2D).animation == &"large",
 		"carga máxima: X grande de garras")
@@ -154,16 +157,17 @@ func _test_charged_shot() -> void:
 ## Poses de tiro: correndo, no ar e na parede (todas as que a Forma usa).
 func _test_shoot_poses() -> void:
 	var frames: SpriteFrames = TIGER_FORM.sprite_frames
-	for animation: StringName in [&"shoot", &"shoot_run", &"shoot_air", &"shoot_wall", &"wall_climb"]:
+	var gun: BusterComponent = _player.get_node("Buster")
+	for animation: StringName in [&"idle", &"run", &"jump", &"fall", &"wall_slide", &"wall_climb", &"brace"]:
 		_check(frames.has_animation(animation), "a Forma Tigre tem a animação %s" % animation)
-	for animation: StringName in TIGER_FORM.muzzle_offsets:
-		_check(frames.has_animation(animation), "boca do tiro de %s tem pose" % animation)
+	# O canhão acompanha o corpo sem substituir a animação de locomoção.
 	# correndo
 	await _place(Vector2(100, FLOOR_Y))
 	Input.action_press(&"move_right")
 	await _frames(6)
 	await _tap(&"shoot")
-	_check(_sprite.animation == &"shoot_run", "pose de tiro correndo (%s)" % _sprite.animation)
+	await _frames(9)
+	_check(_sprite.animation == &"run" and _find_shot() != null and gun.get_muzzle_position().x > 15, "pose de tiro correndo (%s)" % _sprite.animation)
 	Input.action_release(&"move_right")
 	# no ar
 	await _place(Vector2(100, FLOOR_Y))
@@ -171,7 +175,8 @@ func _test_shoot_poses() -> void:
 	await _frames(8)
 	await _frames(roundi(TIGER_FORM.buster.fire_cooldown * 60.0))
 	await _tap(&"shoot")
-	_check(_sprite.animation == &"shoot_air", "pose de tiro no ar (%s)" % _sprite.animation)
+	await _frames(9)
+	_check(_sprite.animation in [&"jump", &"fall"] and _find_shot() != null, "pose de tiro no ar (%s)" % _sprite.animation)
 	Input.action_release(&"jump")
 	# na parede (atira assim que começa a deslizar)
 	await _place(Vector2(WALL_X - 30.0, FLOOR_Y))
@@ -183,7 +188,8 @@ func _test_shoot_poses() -> void:
 			break
 	Input.action_release(&"jump")
 	await _tap(&"shoot")
-	_check(_sprite.animation == &"shoot_wall", "pose de tiro na parede (%s)" % _sprite.animation)
+	await _frames(9)
+	_check(_sprite.animation == &"wall_slide" and gun.get_muzzle_position().x < -15, "pose de tiro na parede (%s)" % _sprite.animation)
 	var shot: Projectile = _find_shot()
 	_check(shot != null and shot.direction == -1, "na parede, a garra vai para longe dela")
 	await _release_and_land()
@@ -205,7 +211,7 @@ func _test_climb() -> void:
 	await _frames(20)
 	Input.action_release(&"move_up")
 	var y1: float = _player.global_position.y
-	_check(y1 < y0 - 20.0, "cima sobe (%.0f -> %.0f)" % [y0, y1])
+	_check(absf(y0 - y1 - TIGER_FORM.climb_speed / 3.0) < 1.0, "cima sobe (%.0f -> %.0f)" % [y0, y1])
 	Input.action_press(&"move_down")
 	await _frames(12)
 	Input.action_release(&"move_down")
@@ -311,7 +317,7 @@ func _place(position: Vector2) -> void:
 	_player.global_position = position
 	_player.velocity = Vector2.ZERO
 	_player.set_facing(1)
-	await _frames(30)
+	await _frames(64)
 
 
 func _tap(action: StringName) -> void:

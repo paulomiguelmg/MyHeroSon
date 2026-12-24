@@ -1,8 +1,13 @@
 # Tigre Solar na Avenida das Torres
 
 No Godot 4.8, abra `res://tests/tigre_solar/avenida.tscn` e pressione **F6**.
-O ensaio herda a Avenida sem alterar os recursos da campanha. As saídas
-ficam fechadas. As duas primeiras torres deixam livre o espaço entre
+O ensaio carrega a mesma Forma Tigre Solar da campanha. As saídas ficam
+fechadas. A arte e o canhão ficam em `entities/player/tigre_solar/`.
+Na Avenida da campanha, use **C** a partir da Forma Base. Nas arenas com
+bloqueio, o chefe Tigre continua liberando a transformação ao ser derrotado.
+O identificador `tiger` mantém os desbloqueios dos saves anteriores.
+A comparação por teclas e a parede de treino são exclusivas do ensaio.
+As duas primeiras torres deixam livre o espaço entre
 x = 315 e x = 592. Miguel começa em x = 376, fora do alcance do Vigia
 (x = 464). Há espaço atrás dele para sentir o recuo do canhão.
 
@@ -25,7 +30,7 @@ x = 315 e x = 592. Miguel começa em x = 376, fora do alcance do Vigia
   o impulso horizontal dura 0,18 s e recua 24, 42 ou 72 unidades conforme
   a carga. O pouso e as paredes interrompem o recuo. A posição inicial
   fica perto da torre, que limita a distância do tiro mais forte.
-- **R** reinicia a sala. **T** alterna entre o Solar e o Tigre da campanha
+- **R** reinicia a sala. **T** alterna entre o Solar e o Tigre anterior
   em pé e fora do ataque.
 
 ## Garras
@@ -55,7 +60,7 @@ o salto para ver o X longe do chão. **R** volta ao primeiro Vigia.
 Compare os dois Tigres na posição inicial com a janela em 1280 × 720.
 Na primeira versão o Solar parecia magro e o capacete pequeno. Na versão
 aprovada o corpo mede cerca de 126 pixels em guarda, contra 122 do Tigre
-original e 116 do Vigia. Confira também se as solas continuam no chão,
+anterior e 116 do Vigia. Confira também se as solas continuam no chão,
 se o capacete deixa as garras visíveis e se as duas mãos descem juntas.
 
 A folha transparente `solar.png` traz 180 quadros de 256 × 176 renderizados

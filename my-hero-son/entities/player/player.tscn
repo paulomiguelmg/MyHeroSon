@@ -17,7 +17,8 @@
 [ext_resource type="Script" path="res://components/health_component.gd" id="15_health"]
 [ext_resource type="Script" path="res://components/hurtbox_component.gd" id="16_hurtbox"]
 [ext_resource type="Script" path="res://components/hitbox_component.gd" id="17_hitbox"]
-[ext_resource type="Script" path="res://entities/player/buster_component.gd" id="18_buster"]
+[ext_resource type="Script" path="res://entities/player/tigre_solar/canhao.gd" id="18_buster"]
+[ext_resource type="Script" path="res://entities/player/tigre_solar/cortes.gd" id="cortes_solar"]
 [ext_resource type="Script" path="res://entities/player/melee_component.gd" id="19_melee"]
 [ext_resource type="PackedScene" path="res://entities/projectiles/buster_shot.tscn" id="20_shot"]
 [ext_resource type="PackedScene" path="res://entities/effects/muzzle_flash.tscn" id="21_flash"]
@@ -202,3 +203,7 @@ script = ExtResource("33_movement_fx")
 
 [node name="Sfx" type="Node" parent="."]
 script = ExtResource("39_sfx")
+
+[node name="CortesSolar" type="Node2D" parent="."]
+z_index = 2
+script = ExtResource("cortes_solar")

@@ -1,11 +1,12 @@
 extends Node
 ## Confere a escala aprovada, o combo, o apoio e o recuo nas duas direções.
 const AVENIDA := preload("res://tests/tigre_solar/avenida.tscn")
-const TIGRE := preload("res://data/forms/tiger_form.tres")
+const TIGRE := preload("res://tests/tigre_solar/tigre_anterior.tres")
 var failures := 0
 
 
 func _ready() -> void:
+	await _campaign()
 	for direction in [1, -1]:
 		await _fight(direction)
 		await _shoot(direction, false)
@@ -23,6 +24,45 @@ func _ready() -> void:
 	await get_tree().process_frame
 	print("RESULTADO: ", "TUDO PASSOU" if failures == 0 else "FALHOU")
 	get_tree().quit(int(failures > 0))
+
+
+func _campaign() -> void:
+	# Um save da Forma anterior deve retomar com o Solar na sala de campanha.
+	var original_path := GameState.save_path
+	GameState.save_path = "user://test_solar_legacy_save.json"
+	GameState.reset()
+	GameState.unlock_form(TIGRE)
+	GameState.checkpoint_scene = "res://levels/rooms/room_city_02.tscn"
+	GameState.checkpoint_entry = &"from_city_01"
+	GameState.hero_form_id = TIGRE.id
+	_check(GameState.save_game(), "grava o checkpoint com a Forma antiga")
+	GameState.reset()
+	var path := GameState.continue_game()
+	if path != "res://levels/rooms/room_city_02.tscn":
+		_check(false, "restaura a Avenida da campanha")
+	else:
+		var room := (load(path) as PackedScene).instantiate() as Room
+		add_child(room)
+		await _ticks(8)
+		var hero := room.player
+		var solar: FormData = preload("res://data/forms/tiger_form.tres")
+		var gun := hero.get_node("Buster") as BusterComponent
+		_check(hero.form == solar and GameState.is_form_unlocked(solar)
+				and hero.form.sprite_frames.has_animation(&"brace"), "Continuar preserva o Tigre e equipa o Solar")
+		Input.action_press("form_prev")
+		await _ticks(2)
+		Input.action_release("form_prev")
+		_check(hero.form == hero.get_form_component().forms[0] and gun.get_data() != solar.buster,
+				"voltar à Forma Base devolve o canhão padrão")
+		Input.action_press("form_next")
+		await _ticks(2)
+		Input.action_release("form_next")
+		_check(hero.form == solar and gun.get_data() == solar.buster,
+				"o ciclo normal equipa o Tigre Solar na campanha")
+		room.queue_free()
+		await get_tree().process_frame
+	GameState.reset()
+	GameState.save_path = original_path
 
 
 func _fight(direction: int) -> void:

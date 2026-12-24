@@ -70,6 +70,8 @@ extends Resource
 ## não atira, não troca de Forma nem encadeia outro golpe. Só tomar dano
 ## cancela. Serve para golpes pesados com recuperação longa.
 @export var locks_hero: bool = false
+## No fim deste golpe de chão, inicia o próximo sem exigir outro toque.
+@export var auto_chain: bool = false
 @export_group("Tempo (s)")
 ## Preparação antes de causar dano.
 @export var startup_time: float = 0.033

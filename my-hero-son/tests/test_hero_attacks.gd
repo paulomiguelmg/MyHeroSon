@@ -35,6 +35,11 @@ func _ready() -> void:
 	await _frames(10)
 	await _check_stride()
 	await _run()
+	# O mixer de áudio encerra os efeitos em tempo real mesmo com --fixed-fps.
+	for id in Audio.get_sound_ids():
+		Audio.stop(id)
+	OS.delay_msec(200)
+	await get_tree().process_frame
 	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
 	get_tree().quit(1 if _failures > 0 else 0)
 
@@ -305,24 +310,30 @@ func _run() -> void:
 	_check(forms.switch_to(tiger), "troca para a Forma Tigre")
 	await _frames(4)
 	_check(melee.get_combo() == tiger.melee_combo, "na Forma Tigre o combo é o das garras")
+	# Um só toque aciona os três ataques. Cada troca precisa ocorrer uma vez.
 	var claw_animations: Array[StringName] = []
-	for attack: MeleeAttackData in tiger.melee_combo:
-		claw_animations.append(attack.animation)
-	for step: int in claw_animations.size():
-		await _tap(&"melee")
-		_check(_sprite.animation == claw_animations[step],
-			"garra %d usa %s (%s)" % [step + 1, claw_animations[step], _sprite.animation])
+	var record := func(clip: StringName, _duration: float) -> void: claw_animations.append(clip)
+	melee.swung.connect(record)
+	await _tap(&"melee")
+	for step: int in tiger.melee_combo.size():
 		var claw: MeleeAttackData = tiger.melee_combo[step]
-		await _frames(int(claw.startup_time * 60.0) + 2)
-		_check(melee.hitbox.damage == claw.damage, "garra %d tira %d de vida" % [step + 1, claw.damage])
-		await _frames(int(claw.active_time * 60.0))
+		for tick in 36:
+			if melee.get_combo_index() == step and melee.hitbox.active:
+				break
+			await _frames(1)
+		_check(_sprite.animation == claw.animation,
+			"garra %d usa %s (%s)" % [step + 1, claw.animation, _sprite.animation])
+		_check(melee.hitbox.active and melee.hitbox.damage == claw.damage,
+			"garra %d tira %d de vida" % [step + 1, claw.damage])
 	await _frames(40)
+	melee.swung.disconnect(record)
+	_check(claw_animations == [&"claw_1", &"claw_2", &"claw_3"], "um toque, três ataques na ordem")
 	await _tap(&"jump")
 	await _frames(4)
 	await _tap(&"melee")
 	await _frames(ceili(tiger.melee_air_attack.startup_time * 60.0) + 1)
 	_check(melee.is_swinging() and melee.hitbox.damage == tiger.melee_air_attack.damage,
-		"no ar a Forma Tigre gira com as garras")
+		"no ar a Forma Tigre cruza as garras em X")
 	await _wait_ground()
 	await _frames(20)
 	_check(forms.switch_to(form), "volta para a Forma base")

@@ -1,45 +1,129 @@
 [gd_resource type="Resource" script_class="FormData" format=3]
 
-[ext_resource type="Script" path="res://resources/form_data.gd" id="1_form"]
-[ext_resource type="SpriteFrames" path="res://data/forms/tiger_frames.tres" id="2_frames"]
-[ext_resource type="Script" path="res://resources/melee_attack_data.gd" id="3_attack"]
-[ext_resource type="Resource" path="res://data/attacks/claw_1.tres" id="4_claw_1"]
-[ext_resource type="Resource" path="res://data/attacks/claw_2.tres" id="5_claw_2"]
-[ext_resource type="Resource" path="res://data/attacks/claw_3.tres" id="6_claw_3"]
-[ext_resource type="Resource" path="res://data/attacks/claw_air.tres" id="7_claw_air"]
-[ext_resource type="Resource" path="res://data/weapons/claw_throw.tres" id="8_throw"]
+[ext_resource type="PackedScene" path="res://entities/effects/claw_flash.tscn" id="1_pri78"]
+[ext_resource type="Script" path="res://resources/buster_data.gd" id="2_w62eh"]
+[ext_resource type="PackedScene" path="res://entities/player/tigre_solar/rugido.tscn" id="3_fbnkl"]
+[ext_resource type="Script" path="res://resources/melee_attack_data.gd" id="4_erqxo"]
+[ext_resource type="Script" path="res://resources/form_data.gd" id="5_76t2k"]
+[ext_resource type="SpriteFrames" path="res://data/forms/tiger_solar_frames.tres" id="6_f6jgx"]
+
+[sub_resource type="Resource" id="Resource_5a54d"]
+script = ExtResource("2_w62eh")
+shot_scene = ExtResource("3_fbnkl")
+muzzle_flash_scene = ExtResource("1_pri78")
+fire_cooldown = 0.12
+charge_level_1_time = 0.5
+charge_level_2_time = 3.0
+charge_colors = Array[Color]([Color(1, 0.55, 0.12, 1), Color(1, 0.72, 0.22, 1), Color(1, 0.96, 0.84, 1)])
+shot_damage = Array[int]([1, 2, 9])
+shot_size = Array[Vector2]([Vector2(12, 20), Vector2(22, 22), Vector2(48, 44)])
+shot_speed = Array[float]([340.0, 360.0, 540.0])
+pierce_level = 1
+shot_sounds = Array[StringName]([&"claw_shot_small", &"claw_shot_medium", &"claw_shot_large"])
+
+[sub_resource type="Resource" id="Resource_1a38v"]
+script = ExtResource("4_erqxo")
+animation = &"claw_air"
+damage = 3
+swing_sound = &"claw_swing"
+hit_sound = &"claw_hit"
+hitbox_size = Vector2(48, 54)
+hitbox_offset = Vector2(28, -40)
+hitbox_path = PackedVector2Array(33, -43, 41, -32, 40, -24)
+hit_shake = Vector2(3.2, 0.12)
+knockback = Vector2(220, -96)
+hit_stop = 0.065
+startup_time = 0.11666666666666667
+active_time = 0.15
+duration = 0.4
+combo_window = 0.22
+step_speed = 0.0
+step_time = 0.0
+
+[sub_resource type="Resource" id="Resource_08kpt"]
+script = ExtResource("4_erqxo")
+animation = &"claw_1"
+damage = 1
+swing_sound = &"claw_swing"
+hit_sound = &"claw_hit"
+hitbox_size = Vector2(22, 22)
+hitbox_offset = Vector2(28, -40)
+hitbox_path = PackedVector2Array(16, -43, 28, -37, 33, -29, 33, -21, 30, -17)
+hit_shake = Vector2(1.6, 0.08)
+knockback = Vector2(68, 0)
+hit_stop = 0.055
+locks_hero = true
+auto_chain = true
+startup_time = 0.19285714285714287
+active_time = 0.07142857142857142
+duration = 0.3
+combo_window = 0.22
+step_speed = 245.0
+step_time = 0.16
+
+[sub_resource type="Resource" id="Resource_rjneu"]
+script = ExtResource("4_erqxo")
+animation = &"claw_2"
+swing_sound = &"claw_swing"
+hit_sound = &"claw_hit"
+hitbox_size = Vector2(26, 24)
+hitbox_offset = Vector2(28, -40)
+hitbox_path = PackedVector2Array(25, -16, 34, -25, 34, -37, 29, -48, 22, -57)
+hit_shake = Vector2(2.2, 0.1)
+knockback = Vector2(84, -52)
+hit_stop = 0.045
+locks_hero = true
+auto_chain = true
+startup_time = 0.10714285714285714
+active_time = 0.08571428571428572
+duration = 0.2857142857142857
+combo_window = 0.22
+step_speed = 108.0
+step_time = 0.12
+
+[sub_resource type="Resource" id="Resource_ejocn"]
+script = ExtResource("4_erqxo")
+animation = &"claw_3"
+damage = 4
+swing_sound = &"claw_swing"
+hit_sound = &"claw_hit"
+hitbox_size = Vector2(28, 25)
+hitbox_offset = Vector2(30, -34)
+hitbox_path = PackedVector2Array(27, -41, 30, -36, 30, -31, 28, -22, 24, -18, 21, -14)
+hit_shake = Vector2(4, 0.16)
+knockback = Vector2(355, -150)
+hit_stop = 0.09
+startup_time = 0.2916666666666667
+active_time = 0.08333333333333333
+duration = 0.7
+combo_window = 0.0
+step_speed = 150.0
+step_time = 0.15
 
 [resource]
-script = ExtResource("1_form")
+script = ExtResource("5_76t2k")
 id = &"tiger"
-display_name = "Tigre"
-sprite_frames = ExtResource("2_frames")
+display_name = "Tigre Solar"
+sprite_frames = ExtResource("6_f6jgx")
+sprite_density = 2
 placeholder_color = Color(0.95, 0.55, 0.15, 1)
 trail_color = Color(1, 0.69, 0.19, 0.8)
-muzzle_offsets = Dictionary[StringName, Vector2]({
-&"shoot": Vector2(30, -29),
-&"shoot_air": Vector2(34, -39),
-&"shoot_run": Vector2(41, -36),
-&"shoot_wall": Vector2(40, -34)
-})
 body_size = Vector2(20, 54)
 hurtbox_size = Vector2(18, 50)
 run_speed = 180.0
+run_cycle_distance = 92.4
 jump_velocity = 420.0
 gravity = 1500.0
 max_fall_speed = 560.0
-jump_cut_multiplier = 0.3
 dash_speed = 345.0
 dash_duration = 0.4
 max_air_dashes = 0
-can_wall_jump = true
 wall_slide_speed = 160.0
 wall_jump_velocity = Vector2(240, 420)
-wall_jump_lock_time = 0.12
-buster = ExtResource("8_throw")
-melee_combo = Array[ExtResource("3_attack")]([ExtResource("4_claw_1"), ExtResource("5_claw_2"), ExtResource("6_claw_3")])
-melee_air_attack = ExtResource("7_claw_air")
-climb_speed = 90.0
-climb_down_speed = 150.0
+melee_combo = Array[ExtResource("4_erqxo")]([SubResource("Resource_08kpt"), SubResource("Resource_rjneu"), SubResource("Resource_ejocn")])
+melee_air_attack = SubResource("Resource_1a38v")
+buster = SubResource("Resource_5a54d")
+climb_speed = 58.0
+climb_down_speed = 87.0
 abilities = Array[StringName]([&"wall_climb"])
 special_hint = "Escalar (na parede)"
