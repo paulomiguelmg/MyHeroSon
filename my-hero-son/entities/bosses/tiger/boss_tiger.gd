@@ -4,7 +4,7 @@ extends Boss
 ## Chefe Tigre. Este script é o "corpo": física, visual e atalhos.
 ## As decisões ficam nos estados (pasta states/), como no Player.
 ##
-## A armadura articula as placas a partir das poses e do deslocamento real.
+## A arte usa poses inteiras do atlas V3 e o deslocamento real.
 ## O relógio das poses continua sendo o AnimatedSprite2D.
 
 const MUZZLE := Vector2(79, -43)
@@ -71,9 +71,9 @@ const DUST_COLOR: Color = Color(0.7, 0.68, 0.75)
 @export var dash_damage: int = 3
 ## Segurança: tempo máximo (s) correndo.
 @export var dash_max_time: float = 3.0
-## Distância (px) que o corpo anda em um ciclo da corrida (8 quadros).
+## Distância (px) que o corpo anda em um ciclo da corrida (11 quadros).
 ## A animação acelera junto com a velocidade para as patas não deslizarem.
-@export var run_stride: float = 144.0
+@export var run_stride: float = 151.0
 ## Uma nuvem de poeira a cada tantos px de escorregão.
 @export var skid_dust_spacing: float = 20.0
 ## Tempo (s) tonto depois de bater na parede.
@@ -82,7 +82,7 @@ const DUST_COLOR: Color = Color(0.7, 0.68, 0.75)
 ## Balanço (px) e ritmo (s) do corpo tonto, e estrelinhas sobre a cabeça.
 @export var stun_wobble_distance: float = 2.0
 @export var stun_wobble_period: float = 0.3
-@export var stun_star_point: Vector2 = Vector2(20, -80)
+@export var stun_star_point: Vector2 = Vector2(37, -72)
 
 @export_group("Salto")
 @export var pounce_telegraph_time: float = 0.35
@@ -117,7 +117,7 @@ const DUST_COLOR: Color = Color(0.7, 0.68, 0.75)
 ## Onde a onda nasce (px à frente da origem, nas mãos da pose do pisão).
 @export var stomp_wave_offset_x: float = 36.0
 ## Onde brilha o aviso (nas garras erguidas da pose `stomp_rise`).
-@export var stomp_glint_point: Vector2 = Vector2(4, -146)
+@export var stomp_glint_point: Vector2 = Vector2(53, -78)
 @export var stomp_shake_strength: float = 4.0
 @export var stomp_shake_time: float = 0.3
 
@@ -140,9 +140,6 @@ var warning := false
 var aiming := false
 var marked := false
 var mark := Vector2.ZERO
-var cut_hand := 1
-var cut_progress := -1.0
-var cross_cut := false
 var _on_all_fours: bool = false
 ## Animação que entra quando a atual acabar (vazio = nenhuma).
 var _queued_pose: StringName = &""
@@ -189,7 +186,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _claw_tip() -> Vector2:
-	return to_world_point(armor.wrists[1] + Vector2.from_angle(armor.claws[1]) * 28.)
+	return to_world_point(armor.claw_tip())
 
 
 func warn_claw() -> void:
@@ -203,10 +200,7 @@ func warn_claw() -> void:
 func _align_claws() -> void:
 	if not claw_hitbox.active:
 		return
-	var reach: Vector2 = armor.wrists[cut_hand] + Vector2.from_angle(armor.claws[cut_hand]) * 18.
-	if cross_cut:
-		reach = armor.chest + Vector2(54, 17)
-	claw_hitbox.position = Vector2(clampf(reach.x, 25.0, 58.0) * facing, minf(reach.y, -29.0))
+	claw_hitbox.position = armor.strike_center() * Vector2(facing, 1)
 
 
 func _draw() -> void:
@@ -229,7 +223,7 @@ func set_facing(direction: int) -> void:
 	claw_hitbox.position.x = absf(claw_hitbox.position.x) * direction
 
 
-## Brilho localizado sem esconder as silhuetas.
+## Ativa os avisos visuais da pose atual.
 func set_telegraph(on: bool) -> void:
 	warning = on
 

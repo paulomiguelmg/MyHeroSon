@@ -26,6 +26,17 @@
 
 [ext_resource type="Script" path="res://entities/bosses/tiger/states/burst.gd" id="Burst"]
 
+[ext_resource type="Texture2D" path="res://entities/bosses/tiger/tigre.webp" id="skin"]
+
+[sub_resource type="Gradient" id="ground"]
+colors = PackedColorArray(0.02, 0.04, 0.06, 0.67, 0.02, 0.04, 0.06, 0)
+
+[sub_resource type="GradientTexture2D" id="shadow"]
+gradient = SubResource("ground")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
 [sub_resource type="RectangleShape2D" id="Shape_body"]
 size = Vector2(40, 100)
 
@@ -58,13 +69,30 @@ shape = SubResource("Shape_body")
 z_index = -1
 
 [node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
+visible = false
 position = Vector2(0, -80)
 sprite_frames = ExtResource("17_frames")
 animation = &"idle"
 autoplay = "idle"
 
 [node name="Armor" type="Node2D" parent="Visual"]
+texture_filter = 2
 script = ExtResource("18_armor")
+
+[node name="Shadow" type="Sprite2D" parent="Visual/Armor"]
+show_behind_parent = true
+position = Vector2(0, -1)
+scale = Vector2(1.65, 0.18)
+texture = SubResource("shadow")
+
+[node name="Tiger" type="Sprite2D" parent="Visual/Armor"]
+show_behind_parent = true
+position = Vector2(12.75, -55.08)
+scale = Vector2(0.51, 0.51)
+texture = ExtResource("skin")
+hframes = 8
+vframes = 8
+frame = 17
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("4_health")

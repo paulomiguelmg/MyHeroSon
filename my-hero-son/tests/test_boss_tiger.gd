@@ -14,12 +14,21 @@ var _boss: BossTiger
 
 
 func _ready() -> void:
+	GameState.save_path = "user://test_boss_tiger_%d.save" % OS.get_process_id()
 	GameState.reset()
 	_arena = ARENA_SCENE.instantiate() as BossArena
 	add_child(_arena)
 	_player = _arena.player
 	_boss = _arena.boss
 	await _run()
+	_arena.queue_free()
+	await get_tree().process_frame
+	if FileAccess.file_exists(GameState.save_path):
+		DirAccess.remove_absolute(GameState.save_path)
+	for id in Audio.get_sound_ids():
+		Audio.stop(id)
+	OS.delay_msec(240)
+	await get_tree().process_frame
 	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
 	get_tree().quit(1 if _failures > 0 else 0)
 

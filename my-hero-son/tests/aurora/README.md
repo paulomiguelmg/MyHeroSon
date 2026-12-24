@@ -174,7 +174,7 @@ Em F6, corra pela viga antes do farol e observe a mira à esquerda. Manter o rit
 
 ## Chefe Tigre
 
-No Godot 4.8, abra `res://levels/rooms/room_boss_tiger.tscn` e use F6. O editor mostra o sprite de referência. Em execução, o Tigre usa a armadura articulada de `entities/bosses/tiger/ferro.svg`. O avanço real por quadro controla a passada. Os joelhos e cotovelos seguem as patas, e a cauda acompanha a inclinação do corpo. A Forma Tigre de Miguel é independente.
+No Godot 4.8, abra `res://levels/rooms/room_boss_tiger.tscn` e use F6. O editor e a campanha mostram o mesmo Tigre V3 em `Visual/Armor/Tiger`. O atlas `entities/bosses/tiger/tigre.webp` contém o galope, a abertura dos braços e o combo. As demais ações reaproveitam essas poses, com ajustes de inclinação e apoio. O canhão retrátil usa a arte de `ferro.svg`. A Forma Tigre de Miguel é independente.
 
 | Sinal | Ataque | Resposta na Forma Base |
 | --- | --- | --- |
@@ -185,9 +185,9 @@ No Godot 4.8, abra `res://levels/rooms/room_boss_tiger.tscn` e use F6. O editor 
 
 O roteiro automatizado verifica os três novos ataques nos dois sentidos, o dano parado, as esquivas, o contra-ataque ao bote, o apoio das patas e a volta à guarda. O teste anterior cobre o pisão, a investida, o atordoamento, a derrota e a recompensa.
 
-Para avaliar o galope, inicie `Barrage` com o Tigre em (105, 240) e Miguel parado em (535, 240). Compare a extensão máxima horizontal entre os apoios dianteiros e traseiros, o recolhimento sob o corpo e a abertura dos punhos antes do primeiro golpe. Em `51e265b`, a distância máxima entre as patas era 76 px e a abertura dos punhos chegava a 30 px. A 60 Hz, verifique as duas fases de suspensão, a garupa subindo antes do peito e o cotovelo conduzindo a garra. Confira também o sentido oposto em fúria. O alcance lateral da preparação é visual. Somente o corte na frente causa dano.
+Para avaliar o galope, inicie `Barrage` com o Tigre em (105, 240) e Miguel parado em (535, 240). O ciclo de 11 quadros acompanha 151 px de deslocamento. O teste mede o deslizamento entre trocas de quadro durante cada apoio e verifica a inversão na parede e o pouso. Confira também a saída da parede em câmera lenta e a antecipação mais clara antes de um salto com dano.
 
-Na revisão de movimento, compare os quadros imediatamente antes e depois da inversão na parede, do pouso e da entrada do X. Em `0b45a02`, o deslocamento de uma pata dianteira na inversão chegava a 119 px em um quadro a 60 Hz. Meça em relação à origem do chefe, mantendo o sinal da direção na tela. O teste limita essa variação a 12 px na virada e 23 px durante os cortes. Confira também se as quatro patas chegam ao piso, se os rastros seguem as garras e se as mãos trocam de altura no X. A captura em câmera lenta permite identificar partes ocultas pela parede ou pelo piso que o teste de posição não detecta.
+Para avaliar as garras, confira as células 26, 35 e 52 do atlas nos dois sentidos. O teste compara um ponto de cada lâmina com a área de dano ativa. A segunda garra inverte o desenho durante o corte. O X fecha na direção assumida no aviso, mesmo se Miguel saltar para trás do Tigre. A luz residual atrás do corpo não causa dano.
 
 ```powershell
 godot --headless --fixed-fps 60 --path my-hero-son res://tests/test_tiger_hunt.tscn

@@ -26,7 +26,6 @@ func physics_update(delta: float) -> void:
 	match _phase:
 		Phase.TELEGRAPH:
 			boss.velocity.x = 0.0
-			boss.armor.anticipation = .4 * (1. - smoothstep(0., .11, _timer))
 			if _timer <= 0.0:
 				_phase = Phase.SWING
 				_timer = boss.claw_active_time
@@ -48,6 +47,5 @@ func physics_update(delta: float) -> void:
 
 
 func exit() -> void:
-	boss.armor.anticipation = 0.
 	boss.set_telegraph(false)
 	boss.set_claw_active(false)
