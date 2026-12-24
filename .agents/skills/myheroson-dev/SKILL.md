@@ -7,6 +7,12 @@ description: Orienta o desenvolvimento do MyHeroSon em Godot. Use ao planejar, i
 
 Leia as regras do [projeto](../../../AGENTS.md). Use o menor ciclo que consiga demonstrar o resultado.
 
+## Janelas de teste no PC de Paulo
+
+- Paulo usa o monitor principal para jogar. Execute testes e importações com `--headless` e mantenha os auxiliares em segundo plano. Não feche, minimize ou reposicione o jogo dele.
+- Para uma prévia gráfica, abra diretamente em modo janela no monitor secundário. No Windows, obtenha os argumentos com `$janela = & ./.agents/skills/myheroson-dev/scripts/janela.ps1` na raiz e passe `@janela` ao Godot. Descubra a posição a cada execução. A tela secundária pode estar à esquerda, com X negativo.
+- Mesmo no outro monitor, abrir uma janela pode tirar o foco de um jogo em tela cheia. Se Paulo estiver jogando, adie as prévias visíveis até ele pedir para abrir. Se faltar o segundo monitor, mantenha os testes sem janela. A preferência vale para as ferramentas de desenvolvimento, sem mudar a tela padrão do jogo distribuído.
+
 ## Quando Paulo escolher uma ferramenta
 
 O serviço pedido faz parte da entrega. Resolva também menções como “nele” pelo contexto. Antes de gerar, confirme a ferramenta na conversa atual e a autorização aplicável. Se o serviço estiver indisponível, pare a geração, explique o bloqueio e indique como retomar. Só troque de serviço, conta, formato ou etapa com autorização explícita. Isso vale mesmo para uma prévia gratuita. Aprovar uma imagem não autoriza outra geração.
