@@ -40,13 +40,19 @@ func _fight(attack: StringName, side: int, evade: bool) -> void:
 		await get_tree().physics_frame
 		if machine.current_state.name == &"Idle":
 			break
-	tiger.position = Vector2(320 - side * 145, 240)
-	hero.position = Vector2(320 + side * 145, 240)
+	tiger.position = Vector2(400 - side * 145, 240)
+	hero.position = Vector2(400 + side * 145, 240)
 	hero.set_facing(-side)
 	tiger.set_facing(side)
 	await get_tree().physics_frame
 	var hp := hero.get_health().current_health
 	var hp_boss := tiger.health.current_health
+	if attack == &"Crossing":
+		var bar := arena.get_node("Hud/BossBar") as Control
+		var safe := preload("res://ui/tablet_layout.gd").safe_rect(get_viewport())
+		_check(bar.visible and safe.encloses(bar.get_rect())
+			and absf(bar.get_rect().end.x - safe.end.x + 8.) < 1.
+			and bar.get_rect().end.y <= safe.position.y + 15., "Tigre no topo direito, fora do apoio")
 	var label := "%s %d %s" % [attack, side, "esquiva" if evade else "alvo parado"]
 	var back := &"move_left" if side < 0 else &"move_right"
 	var first_mark := -1
@@ -61,58 +67,74 @@ func _fight(attack: StringName, side: int, evade: bool) -> void:
 	var anchors: Array[Vector2] = []
 	var max_slip := 0.0
 	var planted := {}
-	var last_wrists: Array[Vector2] = []
+	var skin: Sprite2D = tiger.armor.skin
+	var motion := tiger.get_node("Visual/Armor/Motion") as Node2D
+	var last_paw := Vector2.ZERO
+	var wall_error := 0.
+	var catches := 0
+	var coiled := false
+	var extended := false
+	var palm_first := false
+	var support := false
 	var wall_jump := 0.
-	var combo_jump := 0.
-	var tip_error := 0.
-	var sampled_tips := 0
 	var crossed := false
 	var landed := false
-	var extension := 0.
-	var gathered := false
-	var opening := 0.
-	var wide_cuts := [false, false]
-	var suspensions := 0
-	var elbow_jump := 0.
-	var last_elbows: Array[Vector2] = []
+	var gallop := {}
+	var open_arms := false
+	var impact := [false, false, false]
+	var forward := true
+	var gun_ready := false
+	_check(skin.is_visible_in_tree() and not tiger.get_node("Visual/Sprite").visible,
+		label + " exibe apenas o corpo V3")
 	machine.transition_to(attack)
 	for tick in 310:
 		await get_tree().physics_frame
 		# Desconta a translação, mas conserva o espelhamento visto pelo jogador.
 		var turn: bool = tiger.braced and (walls.is_empty() or walls.back() != tiger.facing)
-		if tiger.warning and attack == &"Barrage" and cuts == 0:
-			opening = maxf(opening, tiger.armor.wrists[0].x - tiger.armor.wrists[1].x)
-		if tiger.cross_cut and tiger.cut_progress > .8:
-			var far: Vector2 = tiger.armor.wrists[0]
-			var near: Vector2 = tiger.armor.wrists[1]
-			crossed = crossed or (far.y > near.y + 25. and minf(far.x, near.x) > 40.)
+		var frame := skin.frame
+		# Mede os pontos da arte desenhada, inclusive o espelhamento na chegada.
+		var paw := tiger.to_local(motion.to_global(motion.ankle + Vector2(0, 13).rotated(motion.foot_angle)))
+		if motion.visible and motion.palm and not motion.incoming and not motion.releasing:
+			var hand := tiger.to_local(motion.to_global(motion.wrist + Vector2(-13, -12)))
+			if not tiger.braced and absf(hand.x) > 30.:
+				palm_first = true
+			if tiger.braced:
+				wall_error = maxf(wall_error, absf(hand.x * tiger.facing + 28.))
+				support = true
+				coiled = coiled or motion.hip.x < 4.
+		if tiger.braced:
+			wall_error = maxf(wall_error, absf(paw.x * tiger.facing + 28.))
+			extended = extended or (motion.palm and motion.hip.y < -65. and motion.shoulder.x > 47.)
+		elif support:
+			if coiled and extended and palm_first:
+				catches += 1
+			support = false
+			coiled = false
+			extended = false
+			palm_first = false
+		if turn:
+			wall_jump = maxf(wall_jump, paw.distance_to(last_paw))
+		last_paw = paw
 		if first_mark >= 0 and tiger.is_on_floor() and tiger.get_pose() == &"leap":
-			landed = true
-			for paw in tiger.armor.wrists + tiger.armor.feet:
-				landed = landed and absf(paw.y + 9.) < 1.
-		for i in 2:
-			var wrist: Vector2 = tiger.armor.wrists[i] * Vector2(tiger.facing, 1)
-			if last_wrists.size() <= i:
-				last_wrists.append(wrist)
-			var jump := wrist.distance_to(last_wrists[i])
-			last_wrists[i] = wrist
-			var elbow: Vector2 = tiger.armor.elbow_position(i)
-			if last_elbows.size() <= i:
-				last_elbows.append(elbow)
-			if attack == &"Barrage" and tiger.cut_progress >= 0.:
-				if not tiger.cross_cut and tiger.cut_hand == i and tiger.cut_progress < .05:
-					wide_cuts[i] = tiger.armor.wrists[i].x < tiger.armor.chest.x - 20.
-				elbow_jump = maxf(elbow_jump, elbow.distance_to(last_elbows[i]))
-			last_elbows[i] = elbow
-			if turn:
-				wall_jump = maxf(wall_jump, jump)
-			if attack == &"Barrage" and tiger.cut_progress >= 0.:
-				combo_jump = maxf(combo_jump, jump)
-				var path: PackedVector2Array = tiger.armor.trails[i]
-				if path.size() >= 2:
-					var tip: Vector2 = tiger.armor.wrists[i] + Vector2.from_angle(tiger.armor.claws[i]) * 32.
-					tip_error = maxf(tip_error, path[-1].distance_to(tip))
-					sampled_tips += 1
+			landed = motion.visible and not skin.visible and absf(motion.wrist.y + 26.) < 1.
+		if attack == &"Burst" and tiger.aiming and tiger.warning:
+			gun_ready = gun_ready or tiger.armor.barrel >= .95
+		if attack == &"Barrage":
+			if tiger.warning and frame == 22:
+				open_arms = _point(skin, Vector2(310, 60)).distance_to(
+					_point(skin, Vector2(96, 45))) > 95.
+			if tiger.claw_hitbox.active:
+				forward = forward and tiger.claw_hitbox.position.x * side > 0.
+				# Pontos medidos na lâmina de cada garrada e no centro luminoso do X.
+				if frame in [26, 35, 52]:
+					var index := [26, 35, 52].find(frame)
+					var point: Vector2 = [Vector2(343, 158), Vector2(100, 130), Vector2(364, 107)][index]
+					var hit := _point(skin, point)
+					var rect: RectangleShape2D = tiger.claw_hitbox.get_node("CollisionShape2D").shape
+					impact[index] = hit.x * side > 0. and Rect2(
+						tiger.claw_hitbox.position - rect.size / 2., rect.size).has_point(hit)
+					if frame == 52:
+						crossed = not skin.flip_h and tiger.claw_hitbox.damage == 3
 		if tiger.marked and first_mark == -1:
 			first_mark = tick
 			anchor = tiger.mark.x
@@ -128,22 +150,19 @@ func _fight(attack: StringName, side: int, evade: bool) -> void:
 		previous = tiger.claw_hitbox.active
 		low = low or (tiger.is_on_all_fours() and tiger.get_pose() == &"run")
 		if tiger.get_pose() == &"run":
-			var paws: Array = tiger.armor.feet + tiger.armor.wrists
-			var span := maxf(paws[2].x, paws[3].x) - minf(paws[0].x, paws[1].x)
-			if paws.all(func(p: Vector2) -> bool: return p.y < -10.):
-				suspensions += 1
-				extension = maxf(extension, span)
-				gathered = gathered or span < 16.
-			for i in paws.size():
-				var foot: Vector2 = paws[i]
-				if absf(foot.y + 9.) < .001:
-					var x := tiger.position.x + foot.x * tiger.facing
-					if planted.has(i):
-						max_slip = maxf(max_slip, absf(planted[i] - x))
-						contacts += 1
-					planted[i] = x
-				else:
-					planted.erase(i)
+			gallop[frame] = true
+			# Fase de apoio dianteiro (3–5) e traseiro (6–8). Mede em mundo,
+			# inclusive entre as trocas de células do atlas.
+			if frame >= 3 and frame <= 8:
+				var group := 0 if frame < 6 else 1
+				var px: float = [300., 265., 230., 220., 185., 150.][frame - 3]
+				var x := tiger.position.x + _point(skin, Vector2(px, 222)).x
+				if planted.has(group):
+					max_slip = maxf(max_slip, absf(planted[group] - x))
+					contacts += 1
+				planted[group] = x
+			else:
+				planted.clear()
 		pulses = maxi(pulses, get_tree().get_nodes_in_group(Boss.PROJECTILE_GROUP).size())
 		if evade:
 			match attack:
@@ -185,7 +204,9 @@ func _fight(attack: StringName, side: int, evade: bool) -> void:
 	match attack:
 		&"Crossing":
 			_check(landed, label + " pouso nas quatro patas")
-			_check(wall_jump < 12., label + " deslocamento das patas na virada %.2f px" % wall_jump)
+			_check(catches == 3, label + " palma antes dos pés, compressão e extensão (%d/3)" % catches)
+			_check(wall_error < 1., label + " erro do apoio na parede %.2f px" % wall_error)
+			_check(wall_jump < 1., label + " deslocamento das patas na virada %.2f px" % wall_jump)
 			_check(
 				walls == [side, -side, side] and first_mark > 0,
 				label + " cruza entre três apoios " + str(walls)
@@ -193,7 +214,7 @@ func _fight(attack: StringName, side: int, evade: bool) -> void:
 			if anchors.size() == 3:
 				_check(
 					(
-						absf(absf(anchors[0].x - anchors[1].x) - 552.) < .5
+						absf(absf(anchors[0].x - anchors[1].x) - 696.) < .5
 						and absf(anchors[0].x - anchors[2].x) < 1.
 						and anchors[0].y - anchors[2].y > 100.
 					),
@@ -202,28 +223,29 @@ func _fight(attack: StringName, side: int, evade: bool) -> void:
 			if evade:
 				_check(tiger.health.current_health < hp_boss, label + " permite contra-ataque")
 		&"Burst":
-			_check(pulses == 3 and not tiger.aiming, label + " três disparos e arma recolhida")
+			_check(gun_ready and pulses == 3 and not tiger.aiming, label + " três disparos e arma recolhida")
 		&"Barrage":
-			_check(
-				suspensions >= 3 and extension > 105. and gathered,
-				label + " alterna extensão e recolhimento no ar (%.1f px)" % extension
-			)
-			_check(opening > 70., label + " abre os braços antes do corte (%.1f px)" % opening)
-			_check(wide_cuts == [true, true], label + " arma cada garra por fora do tronco")
-			_check(elbow_jump < 21., label + " giro do cotovelo (%.1f px)" % elbow_jump)
-			_check(crossed, label + " cruza as duas garras à frente")
-			_check(combo_jump < 23., label + " deslocamento das garras no combo %.2f px" % combo_jump)
-			_check(sampled_tips > 30 and tip_error < 1., label + " rastro na ponta das garras")
-			_check(
-				low and contacts > 0 and max_slip < 0.1 and cuts == 3,
-				label + " corre em quatro patas e corta três vezes"
-			)
+			_check(gallop.size() == 11 and gallop.has(0) and gallop.has(7),
+				label + " galope completo, da extensão ao recolhimento")
+			_check(open_arms, label + " abre os braços")
+			_check(crossed and forward, label + " X à frente, sem dano pelas costas")
+			_check(impact == [true, true, true], label + " área cobre as três lâminas " + str(impact))
+			_check(low and contacts > 0 and max_slip < .1 and cuts == 3,
+				label + " apoio das patas (%.2f px) e três cortes" % max_slip)
 	var lost := hp - hero.get_health().current_health
 	var expected := tiger.pounce_damage if attack == &"Crossing" else 2
 	_check(lost == 0 if evade else lost == expected, label + " dano %d" % lost)
 	arena.queue_free()
 	await get_tree().process_frame
 	await get_tree().physics_frame
+
+
+## Transforma texels da célula visível em coordenadas locais do chefe.
+func _point(skin: Sprite2D, pixel: Vector2) -> Vector2:
+	var offset := pixel - skin.get_rect().size * .5
+	if skin.flip_h:
+		offset.x = -offset.x
+	return tiger.to_local(skin.to_global(offset))
 
 
 func _release() -> void:

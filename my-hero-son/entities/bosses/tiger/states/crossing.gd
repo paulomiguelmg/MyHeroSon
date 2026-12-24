@@ -2,18 +2,37 @@ extends BossTigerState
 
 ## Primeiro ganha a parede próxima. Cruza em diagonal, escorrega na outra
 ## parede e cruza de volta por cima. O bote final trava a mira antes de sair.
+## Percurso original entre apoios em pixels. O vão maior conserva a velocidade horizontal.
+const BASE_SPAN := 552.0
+
 enum Step { COIL, APPROACH, GRIP, CROSS, SLIDE, AIM, DIVE, REST }
 var step := Step.COIL
 var crossings := 0
 var _time := 0.0
 var _start := Vector2.ZERO
 var _goal := Vector2.ZERO
-var _span := 0.0
+var _duration := 1.
 var _arc := 0.0
 var _floor := 0.0
 var _left := 0.0
 var _right := 0.0
 var _wall := 1
+
+
+func elapsed() -> float:
+	return _time if step in [Step.APPROACH, Step.CROSS, Step.SLIDE, Step.DIVE] else _duration - _time
+
+
+func progress() -> float:
+	return clampf(elapsed() / _duration, 0., 1.)
+
+
+func distance_left() -> float:
+	return _goal.x - boss.global_position.x
+
+
+func remaining() -> float:
+	return _duration - elapsed()
 
 
 func enter(_previous_state: StringName, _data: Dictionary) -> void:
@@ -29,6 +48,7 @@ func enter(_previous_state: StringName, _data: Dictionary) -> void:
 	crossings = 0
 	step = Step.COIL
 	_time = .27
+	_duration = _time
 	boss.velocity = Vector2.ZERO
 	boss.set_facing(_wall)
 	boss.play_pose(BossTiger.POSE_DROP, BossTiger.POSE_CROUCH, _time)
@@ -39,10 +59,9 @@ func _flight(next: Step, point: Vector2, seconds: float, rise: float) -> void:
 	_start = boss.global_position
 	_goal = point
 	_time = 0.
-	_span = seconds
+	_duration = seconds
 	_arc = rise
 	boss.braced = false
-	boss.armor.tuck = 0.
 	boss.set_pose(BossTiger.POSE_LEAP)
 	boss.set_facing(int(signf(point.x - _start.x)))
 	boss.set_telegraph(false)
@@ -56,22 +75,20 @@ func _grip(duration: float) -> void:
 	boss.set_facing(-_wall)
 	boss.braced = true
 	_time = duration
+	_duration = duration
 	boss.spawn_sparks(
-		boss.to_world_point(Vector2(-28, -32)), Vector2(-_wall, -.4), BossTiger.SPARK_COLOR, 7
+		boss.to_world_point(Vector2(-28, -78)), Vector2(-_wall, -.4), BossTiger.SPARK_COLOR, 7
 	)
 
 
 func physics_update(delta: float) -> void:
 	if step in [Step.APPROACH, Step.CROSS, Step.SLIDE, Step.DIVE]:
 		# move_and_slide aplica o último passo antes da troca de apoio.
-		if _time >= _span:
+		if _time >= _duration:
 			_arrive()
 			return
-		_time = minf(_time + delta, _span)
-		var u := _time / _span
-		if step == Step.APPROACH or step == Step.CROSS:
-			# Recolhe as patas antes de inverter o apoio, ainda em voo.
-			boss.armor.tuck = 1. - smoothstep(.015, .16, _span - _time)
+		_time = minf(_time + delta, _duration)
+		var u := _time / _duration
 		if step == Step.SLIDE:
 			u = u * u
 		var point := _start.lerp(_goal, u) - Vector2(0, 4. * _arc * u * (1. - u))
@@ -92,7 +109,7 @@ func physics_update(delta: float) -> void:
 			_flight(
 				Step.CROSS,
 				Vector2(_left if _wall < 0 else _right, _floor - 207),
-				.49 if boss.is_enraged() else .57,
+				(.49 if boss.is_enraged() else .57) * (_right - _left) / BASE_SPAN,
 				19.
 			)
 		Step.AIM:
@@ -127,11 +144,11 @@ func _arrive() -> void:
 			boss.set_body_attack(0)
 			boss.land_impact()
 			_time = .52
+			_duration = _time
 			boss.play_pose(BossTiger.POSE_RECOVER, BossTiger.POSE_IDLE, _time)
 
 
 func exit() -> void:
-	boss.armor.tuck = 0.
 	boss.marked = false
 	boss.braced = false
 	boss.set_body_attack(0)

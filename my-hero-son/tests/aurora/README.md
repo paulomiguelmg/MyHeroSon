@@ -174,20 +174,28 @@ Em F6, corra pela viga antes do farol e observe a mira à esquerda. Manter o rit
 
 ## Chefe Tigre
 
-No Godot 4.8, abra `res://levels/rooms/room_boss_tiger.tscn` e use F6. O editor mostra o sprite de referência. Em execução, o Tigre usa a armadura articulada de `entities/bosses/tiger/ferro.svg`. O avanço real por quadro controla a passada. Os joelhos e cotovelos seguem as patas, e a cauda acompanha a inclinação do corpo. A Forma Tigre de Miguel é independente.
+O Santuário tem 752 px livres entre as paredes. As duas laterais têm 128 px de largura e ficam 162 px acima do piso. A plataforma central tem 136 px de largura e fica a 80 px do chão. São 82 px de desnível, 120 px de vão entre os apoios e 60 px livres junto a cada parede.
+
+Na Forma Base, pule contra a parede e salte dela para a lateral alta. Corra até a ponta interna e pule para o centro. Para alcançar o outro lado, use o dash aéreo perto do ápice do salto. Se cair, volte ao centro com um pulo completo a partir do piso. Repita nos dois sentidos e desça pelo vão junto à parede. O teste `test_boss_tiger` cobre a travessia nos dois sentidos. Durante a luta, evite ficar na lateral quando o Tigre preparar a diagonal na parede oposta. O bote pode acertar Miguel mesmo no alto. As plataformas usam a camada 9 para manter a pista do chefe livre. A porta da Torre fica na própria parede direita. Verifique a investida até a parede com a saída fechada e, depois da vitória, atravesse nos dois sentidos.
+
+No Godot 4.8, abra `res://levels/rooms/room_boss_tiger.tscn` e use F6. O editor e a campanha mostram o mesmo Tigre V3 em `Visual/Armor/Tiger`. O atlas `entities/bosses/tiger/tigre.webp` contém o galope, a abertura dos braços e o combo. Nas ações `Crossing` e `Pounce`, `Visual/Armor/Motion` substitui o sprite inteiro por poses próprias, animadas com a mesma arte. O canhão retrátil usa a arte de `ferro.svg`. A Forma Tigre de Miguel é independente.
 
 | Sinal | Ataque | Resposta na Forma Base |
 | --- | --- | --- |
-| O Tigre se prende à parede e troca de altura | Duas diagonais de 552 px entre apoios. A linha âmbar marca o bote final por 0,48 s. | Fique abaixo dos saltos. Saia do ponto marcado com o dash. Atire durante os 0,52 s de recuperação. |
+| O Tigre se prende à parede e troca de altura | Duas diagonais de 696 px entre apoios. A linha âmbar marca o bote final por 0,48 s. | Fique abaixo dos saltos. Saia do ponto marcado com o dash. Atire durante os 0,52 s de recuperação. |
 | O canhão se abre e projeta uma linha horizontal | Três pulsos de 2 PV a 390 px/s na mesma altura. | Pule a primeira bala e mantenha o salto para passar sobre a terceira. |
 | Galopa, freia e abre os braços | Varredura lateral, corte ascendente com a outra garra e X. O primeiro contato com os cortes tira 2 PV e o fechamento tira 3 PV. A invencibilidade impede somar os três acertos. | No aviso, salte em direção ao Tigre e use o dash aéreo para cruzar. Ele mantém a direção e abre a guarda por 0,65 s. |
 | Salto para ganhar distância, sem aviso de ataque | Troca de lado quando encurralado. | Aproveite a aterrissagem para se posicionar. O pisão e a investida contra a parede continuam possíveis. |
 
 O roteiro automatizado verifica os três novos ataques nos dois sentidos, o dano parado, as esquivas, o contra-ataque ao bote, o apoio das patas e a volta à guarda. O teste anterior cobre o pisão, a investida, o atordoamento, a derrota e a recompensa.
 
-Para avaliar o galope, inicie `Barrage` com o Tigre em (105, 240) e Miguel parado em (535, 240). Compare a extensão máxima horizontal entre os apoios dianteiros e traseiros, o recolhimento sob o corpo e a abertura dos punhos antes do primeiro golpe. Em `51e265b`, a distância máxima entre as patas era 76 px e a abertura dos punhos chegava a 30 px. A 60 Hz, verifique as duas fases de suspensão, a garupa subindo antes do peito e o cotovelo conduzindo a garra. Confira também o sentido oposto em fúria. O alcance lateral da preparação é visual. Somente o corte na frente causa dano.
+Na parede, compare a chegada da palma, o fechamento do cotovelo, a flexão das pernas e a extensão do braço de apoio antes da saída. Em `ab5fdc8`, a célula 7 do galope ficava parada enquanto o Tigre se segurava. O teste agora mede o apoio da palma e do pé na parede com tolerância de 1 px nas três chegadas de cada sequência. Durante o deslizamento, o movimento vertical é intencional. Confira se a barra laranja permanece no alto à direita e deixa as duas paredes livres. Repita em 4∶3 com `-- --ipad` e veja se a pausa fica separada da barra verde.
 
-Na revisão de movimento, compare os quadros imediatamente antes e depois da inversão na parede, do pouso e da entrada do X. Em `0b45a02`, o deslocamento de uma pata dianteira na inversão chegava a 119 px em um quadro a 60 Hz. Meça em relação à origem do chefe, mantendo o sinal da direção na tela. O teste limita essa variação a 12 px na virada e 23 px durante os cortes. Confira também se as quatro patas chegam ao piso, se os rastros seguem as garras e se as mãos trocam de altura no X. A captura em câmera lenta permite identificar partes ocultas pela parede ou pelo piso que o teste de posição não detecta.
+O pisão normal e o duplo usam os quadros de corpo inteiro de `ab5fdc8`. Confira a abertura dos braços, a pausa com brilho nas garras e o impacto no chão. A pose de impacto é a célula 11 do atlas. No salto livre, acompanhe o recolhimento dos joelhos, a extensão em voo e a aterrissagem pelas patas dianteiras.
+
+Para avaliar o galope, inicie `Barrage` com o Tigre em (105, 240) e Miguel parado em (535, 240). O ciclo de 11 quadros acompanha 151 px de deslocamento. O teste mede o deslizamento entre trocas de quadro durante cada apoio e verifica a inversão na parede e o pouso. Confira também a saída da parede em câmera lenta e a antecipação mais clara antes de um salto com dano.
+
+Para avaliar as garras, confira as células 26, 35 e 52 do atlas nos dois sentidos. O teste compara um ponto de cada lâmina com a área de dano ativa. A segunda garra inverte o desenho durante o corte. O X fecha na direção assumida no aviso, mesmo se Miguel saltar para trás do Tigre. A luz residual atrás do corpo não causa dano.
 
 ```powershell
 godot --headless --fixed-fps 60 --path my-hero-son res://tests/test_tiger_hunt.tscn

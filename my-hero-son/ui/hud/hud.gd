@@ -15,6 +15,8 @@ const KEYCAP_BG: Color = Color(0.2, 0.2, 0.34, 0.95)
 const KEYCAP_BORDER: Color = Color(0.55, 0.58, 0.8)
 const HINT_TEXT_COLOR: Color = Color(0.75, 0.77, 0.9)
 
+## Em arenas com ataques pelas paredes, reserve as duas laterais para o combate.
+@export var clear_walls := false
 ## Tempo (s) que uma mensagem fica na tela.
 @export var message_time: float = 3.5
 ## Tempo (s) que o aviso de controles fica na tela antes de sumir.
@@ -45,10 +47,14 @@ var _boss_slots: Dictionary = {}
 func _ready() -> void:
 	if TABLET.enabled():
 		_controls_hint.hide()
-		get_viewport().size_changed.connect(_fit_tablet)
-		_fit_tablet()
 	else:
 		_setup_controls_hint()
+	if clear_walls:
+		_player_bar.horizontal = true
+		_boss_bar.horizontal = true
+	if TABLET.enabled() or clear_walls:
+		get_viewport().size_changed.connect(_fit_bars)
+		_fit_bars()
 	_pause_menu.toggled.connect(_on_pause_toggled)
 	_touch_controls.touch_mode_changed.connect(_on_touch_mode_changed)
 	_hide_boss_slot(0)
@@ -134,6 +140,8 @@ func _on_boss_fight_started(boss_id: StringName, display_name: String, max_healt
 	name_label.text = display_name
 	bar.max_value = max_health
 	bar.value = max_health
+	if clear_walls:
+		_fit_bars()
 	bar.visible = true
 	name_label.visible = true
 
@@ -175,8 +183,13 @@ func _on_form_unlocked(form: FormData) -> void:
 	show_message("FORMA %s OBTIDA!\nC / Q: trocar de Forma" % form.display_name.to_upper())
 
 
-func _fit_tablet() -> void:
+func _fit_bars() -> void:
 	var safe := TABLET.safe_rect(get_viewport())
+	if clear_walls:
+		_player_bar.position = safe.position + Vector2(68 if TABLET.enabled() else 8, 4)
+		_boss_bar.position = Vector2(safe.end.x - 8 - _boss_bar.size.x, safe.position.y + 4)
+		_boss_name.position = _boss_bar.position - Vector2(_boss_name.size.x + 5, 0)
+		return
 	_player_bar.position = safe.position + Vector2(8, 32)
 	_boss_name.position = Vector2(safe.end.x - 80, safe.position.y + 16)
 	_boss_name_2.position = Vector2(safe.end.x - 80, safe.position.y + 84)

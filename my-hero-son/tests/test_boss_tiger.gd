@@ -14,12 +14,21 @@ var _boss: BossTiger
 
 
 func _ready() -> void:
+	GameState.save_path = "user://test_boss_tiger_%d.save" % OS.get_process_id()
 	GameState.reset()
 	_arena = ARENA_SCENE.instantiate() as BossArena
 	add_child(_arena)
 	_player = _arena.player
 	_boss = _arena.boss
 	await _run()
+	_arena.queue_free()
+	await get_tree().process_frame
+	if FileAccess.file_exists(GameState.save_path):
+		DirAccess.remove_absolute(GameState.save_path)
+	for id in Audio.get_sound_ids():
+		Audio.stop(id)
+	OS.delay_msec(240)
+	await get_tree().process_frame
 	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
 	get_tree().quit(1 if _failures > 0 else 0)
 
@@ -42,6 +51,8 @@ func _run() -> void:
 	_boss.set_physics_process(false)
 	_boss.global_position = Vector2(300, 240)
 	_boss.contact_hitbox.active = false
+
+	await _check_platforms()
 
 	# 2. Tiro normal acerta o chefe.
 	_place_player(Vector2(200, 240), 1)
@@ -155,9 +166,11 @@ func _run() -> void:
 	await _frames(rise_frames)
 	_check(_pose() == BossTiger.POSE_STOMP_HOLD, "pisão: segura no alto tremendo (%s)" % _pose())
 	_check(_count_glints() > 0, "pisão: brilho de aviso nas garras erguidas")
+	_check_stomp_sprite([20, 21, 22], "aviso")
 	_check(_quakes().is_empty(), "pisão: a onda só sai depois do aviso")
 	await _frames(int((_boss.stomp_telegraph_time + _boss.stomp_slam_time) * 60.0) + 3 - rise_frames)
 	var quakes: Array = _quakes()
+	_check_stomp_sprite([11], "impacto")
 	_check(quakes.size() == 1, "pisão: solta uma onda (%d)" % quakes.size())
 	if quakes.size() > 0:
 		_check((quakes[0] as TigerQuake).direction == -1, "pisão: a onda vai na direção do herói")
@@ -177,8 +190,10 @@ func _run() -> void:
 		var count: int = _quakes().size()
 		if count >= 1 and first_wave_frame < 0:
 			first_wave_frame = f
+			_check_stomp_sprite([11], "impacto")
 		if count >= 2 and second_wave_frame < 0:
 			second_wave_frame = f
+			_check_stomp_sprite([11], "impacto")
 	_check(second_wave_frame > 0, "pisão furioso: dois pisões (duas ondas)")
 	var jump: float = _player.get_form_component().get_current_form().jump_velocity
 	var air_time: float = 2.0 * jump / _player.get_form_component().get_current_form().gravity
@@ -227,6 +242,24 @@ func _run() -> void:
 	_check(stunned, "investida: bate na parede e fica tonto")
 	_check(not flipped, "tonto: não fica virando de lado")
 	await _frames(90)
+
+	# Antes, a investida de quatro patas entrava no corredor fora da câmera.
+	_place_player(Vector2(712, 240), -1)
+	_boss.global_position = Vector2(570, 240)
+	var wall_x := 0.0
+	machine.transition_to(&"Dash")
+	for tick in 120:
+		await _frames(1)
+		if _boss.is_on_wall() and _boss.get_wall_normal().x < -.99:
+			wall_x = _boss.position.x
+		if machine.current_state.name == &"Stunned":
+			break
+	_check(machine.current_state.name == &"Stunned" and absf(wall_x - 748.) < 1.,
+		"investida: o Tigre bate na parede direita da arena (x = %.1f)" % wall_x)
+	await _frames(120)
+	_check(machine.current_state.name == &"Idle", "o Tigre volta à luta depois de bater à direita")
+	_place_player(Vector2(620, 240), 1)
+	await _frames(2)
 	_player.get_health().invulnerable = false
 	_boss.health.current_health = _boss.health.max_health
 
@@ -246,6 +279,56 @@ func _run() -> void:
 	await _hold(&"dash", 15)
 	await _frames(10)
 	_check(_player.global_position.x > 660.0, "o caminho até a porta da Girafa está livre")
+
+
+func _check_platforms() -> void:
+	var camera: Camera2D = _player.get_node("Camera2D")
+	var view_width := _arena.get_viewport_rect().size.x / camera.zoom.x
+	_check(absf(view_width - 800.) < 1. and camera.limit_right == 800,
+		"a câmera mostra as duas paredes durante o combate")
+	# Suba pela parede, atravesse os três apoios e desça pelo vão oposto.
+	for side in [-1, 1]:
+		var inward := &"move_right" if side == -1 else &"move_left"
+		var outward := &"move_left" if side == -1 else &"move_right"
+		_place_player(Vector2(400 + side * 312, 240), side)
+		await _frames(3)
+		Input.action_press(outward)
+		await _frames(5)
+		await _hold(&"jump", 23)
+		await _frames(3)
+		Input.action_press(&"jump")
+		await _frames(2)
+		Input.action_release(outward)
+		Input.action_press(inward)
+		await _frames(30)
+		Input.action_release(&"jump")
+		await _frames(12)
+		_check(_player.is_on_floor() and absf(_player.position.y - 78.) < 1.,
+			"Forma Base sobe pela parede até a plataforma alta %d" % side)
+		await _frames(28)
+		await _hold(&"jump", 62)
+		_check(_player.is_on_floor() and absf(_player.position.y - 160.) < 1.,
+			"Forma Base desce ao centro pelo lado %d sem dash" % side)
+		# Cruze o vão com dash aéreo perto do ápice do salto.
+		await _frames(29)
+		Input.action_press(&"jump")
+		await _frames(22)
+		await _hold(&"dash", 15)
+		Input.action_release(&"jump")
+		await _frames(26)
+		_check(_player.is_on_floor() and absf(_player.position.y - 78.) < 1.
+			and (_player.position.x - 400.) * side < -188.,
+			"Forma Base usa o dash aéreo do centro à lateral oposta %d" % -side)
+		await _frames(49)
+		Input.action_release(inward)
+		await _frames(36)
+		_check(_player.is_on_floor() and absf(_player.position.y - 240.) < 1.
+			and (_player.position.x - 400.) * side < -316.,
+			"há espaço para descer entre o apoio e a parede %d" % -side)
+	_place_player(Vector2(710, 240), 1)
+	await _hold(&"move_right", 40)
+	_check(absf(_player.position.x - 769.) < 2. and not _arena.exit_door.active,
+		"Miguel alcança a mesma parede direita com a porta fechada")
 
 
 ## Quantos brilhos de aviso (BossGlint) estão na cena agora.
@@ -321,3 +404,10 @@ func _check(condition: bool, description: String) -> void:
 	else:
 		_failures += 1
 		print("FALHOU: ", description)
+
+
+func _check_stomp_sprite(frames: Array, phase: String) -> void:
+	var skin: Sprite2D = _boss.get_node("Visual/Armor/Tiger")
+	var motion: Node2D = _boss.get_node("Visual/Armor/Motion")
+	_check(skin.is_visible_in_tree() and not motion.visible and skin.frame in frames,
+		"pisão: pose V3 de %s (quadro %d)" % [phase, skin.frame])
