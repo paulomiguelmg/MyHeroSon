@@ -331,6 +331,8 @@ func _test_victory() -> void:
 	if is_instance_valid(spitter):
 		shot = _launch_spitter_seed(spitter)
 	_check(is_instance_valid(shot) and not shot.is_burst(), "vitória começa com semente no ar")
+	_check(is_instance_valid(shot) and shot.is_in_group(Boss.PROJECTILE_GROUP)
+		and not shot.has_meta(Boss.PROJECTILE_OWNER_META), "a invocada lança um projétil do grupo sem dono direto")
 	_boss.health.set_current(1)
 	_boss.health.take_damage(1, _boss.global_position)
 	await _physics_frames(3)

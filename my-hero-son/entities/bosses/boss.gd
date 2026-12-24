@@ -282,7 +282,9 @@ func add_projectile(projectile: Node2D) -> void:
 ## como as sementes das cuspidoras da Planta-mãe). Os de outro chefe ficam.
 func clear_projectiles() -> void:
 	for projectile: Node in get_tree().get_nodes_in_group(PROJECTILE_GROUP):
-		var owner_boss: Variant = projectile.get_meta(PROJECTILE_OWNER_META, null)
+		var owner_boss: Variant = null
+		if projectile.has_meta(PROJECTILE_OWNER_META):
+			owner_boss = projectile.get_meta(PROJECTILE_OWNER_META)
 		if owner_boss == null or not is_instance_valid(owner_boss) or owner_boss == self:
 			projectile.queue_free()
 
