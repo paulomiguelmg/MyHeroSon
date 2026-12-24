@@ -1,0 +1,508 @@
+# Jungle Royale Casino
+## Plano de produção da área do Tigre · MyHeroSon
+
+**Campanha Aurora em 2D · Godot 4.8 estável · Compatibility · branch `Dev`**
+
+**Ponto de partida conferido** — [`fde52ce`](https://github.com/paulomiguelmg/MyHeroSon/commit/fde52ce13248b6a804800ed8227ca22503e47961).
+
+**Estado** — Direção criativa escolhida por Paulo. O cassino ainda está em planejamento. O Santuário do Tigre já é jogável. Nenhuma tarefa da Tripo faz parte desta entrega de documentação.
+
+> **Primeira entrega jogável** — Abrir a fachada na Sala 01, entender para onde ir, desviar de uma bandeja na ida e na volta, atravessar um letreiro que despenca e chegar à recepção. Mostrar o percurso no Godot antes de produzir as outras quatro salas em escala.
+
+**Para continuar em outro computador**, vá direto ao [roteiro do Codex e da Tripo](#codex-no-pc) e ao [registro de continuidade](#continuidade). Para começar sem gastar créditos, monte o primeiro encontro com os recursos locais.
+
+### Índice
+
+1. [Ideia e decisões](#direcao)
+2. [Mapa da campanha](#mapa)
+3. [Arte, movimento e som](#arte)
+4. [Percurso sala por sala](#salas)
+5. [Inimigos e regras do 777](#elenco)
+6. [A Flor da Fortuna e a Rainha de Copas](#jardim)
+7. [Implementação no Godot](#godot)
+8. [Codex no PC e Tripo Studio](#codex-no-pc)
+9. [Ordem de produção](#producao)
+10. [Validação e entrega](#qa)
+11. [Registro de continuidade](#continuidade)
+
+<a id="direcao"></a>
+## 1. O cassino continua aberto
+
+O cassino do Tigre era um jardim tropical de luxo no alto da cidade. Depois do atentado, o teto de vidro se rompeu, a irrigação ficou ligada e as plantas tomaram as mesas. Os funcionários robóticos continuam recebendo clientes. Para eles, Miguel é um intruso.
+
+O jogador percebe isso antes de ler qualquer diálogo. Um garçom desvia de uma cadeira caída, faz uma reverência e serve uma bandeja vazia. O visor muda de expressão quando detecta Miguel. A bandeja volta como um bumerangue. Ao fundo, os rolos de uma máquina continuam girando, embora o salão esteja vazio.
+
+**Nome de fachada** — JUNGLE ROYALE, com CASINO em corpo menor. Uma cabeça de tigre dourada, três riscos de garra e uma coroa de folhas formam o emblema. O nome curto cabe em placas e evita repetir o nome do chefe. Guardar a estátua monumental para o fim. A entrada anuncia quem manda ali, o Santuário revela a escala do domínio dele.
+
+| Decisão | O que a equipe deve fazer |
+|---|---|
+| Direção escolhida | Adaptar as cinco salas da Selva ao cassino tomado pela vegetação. Preservar o percurso até o Tigre e a ligação com a Torre. |
+| Ideias centrais de Paulo | Caça-níqueis vivos que explodem ao tirar 777 e garçons robóticos com bandejas que voltam. Plantas fazem parte da decoração desde a entrada. |
+| Identidade do elenco | Adicionar Crupiê, Dado Mecânico, Segurança e Drone. Reinterpretar as duas plantas existentes. |
+| Hipóteses de protótipo | Quantidade de inimigos, larguras de obstáculos novos, tempos, dano e frequência do 777. Os números propostos abaixo são pontos de partida para teste. |
+| Preservar nesta etapa | Miguel, controles, física, habilidades, salvamentos, recompensa do Tigre, velocidade e animações do chefe, câmera e plataformas do Santuário. |
+| Fora do primeiro ciclo | Converter a campanha para 3D, refazer a cidade inteira, acelerar o Tigre, criar moeda, apostas ou uma loja. As fichas são objetos do combate. |
+
+**Pergunta para cada trecho** — O que Miguel pode observar, qual ação resolve o perigo e onde ele recupera o controle se errar? Se a resposta for sempre segurar a direita e atirar, falta uma decisão. Se a resposta exigir conhecer uma armadilha invisível, falta um aviso.
+
+<a id="mapa"></a>
+## 2. Mapa da campanha
+
+```text
+Cidade 06 ⇄ 01 Fachada e recepção ⇄ 02 Salão de apostas ↑ ⇄ 03 Salão VIP
+                                                             ⇅
+Torre 01 ⇄ Santuário do Tigre ⇄ 05 Cofre ⇄ 04 Jardim imperial
+                                                └─ saliência da Forma Tigre na revisita
+```
+
+O trajeto é bidirecional. Na primeira passagem, Miguel chega ao Tigre com a Forma Base. A escalada especial só entra no percurso opcional de retorno. Manter os nomes de arquivo e as chaves usadas pelo save. Os nomes de cassino aparecem na arte, no mapa e na interface quando aplicável.
+
+### Inventário conferido na revisão de partida
+
+As medidas vêm dos limites de câmera das cenas. As posições são coordenadas locais em pixels, com Y crescendo para baixo. Os números da última coluna descrevem o jogo atual e ajudam a estimar substituições.
+
+| Cena atual | Área | Entrada pela esquerda → chegada da direita | Conteúdo atual |
+|---|---:|---|---|
+| [01](../my-hero-son/levels/rooms/room_jungle_01.tscn) | 1440 × 368 | (72, 272) → (1384, 272) | 4 soldados, 2 torres, 1 cuspidora |
+| [02](../my-hero-son/levels/rooms/room_jungle_02.tscn) | 640 × 768 | (72, 688) → (568, 160) | 2 soldados, 1 torre, 1 cuspidora. Farol `hollow` em (360, 320) |
+| [03](../my-hero-son/levels/rooms/room_jungle_03.tscn) | 1600 × 480 | (72, 160) → (1528, 320) | 4 soldados, 1 torre, 1 cuspidora |
+| [04](../my-hero-son/levels/rooms/room_jungle_04.tscn) | 1152 × 368 | (72, 272) → (1080, 272) | Planta-mãe, dois portões de cipós e farol `clearing` em (200, 272) |
+| [05](../my-hero-son/levels/rooms/room_jungle_05.tscn) | 896 × 368 | (72, 272) → (776, 272) | 2 soldados, 1 torre, 1 cuspidora. Farol `gate` em (680, 272) |
+| [Santuário](../my-hero-son/levels/rooms/room_boss_tiger.tscn) | 800 × 450 | (88, 240) → (712, 240) | Tigre V3, três apoios, saídas para a Selva e a Torre após a vitória |
+
+Há **12 soldados, 5 torres e 4 cuspidoras fixas** nas cinco salas. Começar trocando encontros, sem somar automaticamente o elenco novo aos 21 inimigos existentes. As plantas invocadas no Jardim ficam fora dessa conta.
+
+**Portas e retornos que precisam sobreviver**
+
+- Cidade 06 ↔ 01 usa `from_city_06` na recepção e `from_jungle_01` na cidade.
+- Entre salas consecutivas, preservar `from_jungle_XX` com o número da sala de origem, inclusive na volta e nas bordas de passagem aérea.
+- A porta em (856, 272) da 05 leva a `start` na arena. Voltar à 05 usa `from_tiger`. A Torre recebe `from_tiger` e devolve o herói em `from_giraffe` na arena.
+- Reabrir um save antigo no meio da rota deve manter Forma, vida, farol, subchefe vencida e portas já liberadas. Verificar o retorno sem colocar o herói dentro de uma área de transição.
+
+<a id="arte"></a>
+## 3. Arte, movimento e som
+
+### Referência que já está no Git
+
+![Pintura do Santuário com tigre de pedra, cachoeiras e cidade ao luar](../my-hero-son/assets/backgrounds/tiger_sanctuary.png)
+
+*Pintura de fundo da arena existente. Serve como guia de luz, contraste e vegetação. A fachada e os salões terão composições próprias.*
+
+| Elemento | Aplicação na fase | Verificação no jogo |
+|---|---|---|
+| Mármore preto e azul-petróleo | Bases dos balcões, pilares e degraus. Veios com pouco contraste. | Uma emenda decorativa não pode parecer um buraco. |
+| Dourado envelhecido | Emblemas, bordas de máquinas e ornamentos do Tigre. Reservar o dourado mais forte para ações importantes. | Comparar o brilho do aviso com o da decoração no mesmo quadro. |
+| Esmeralda e turquesa | Copas, névoa e reflexos das cascatas. Filete claro nas superfícies onde Miguel pode pousar. | A borda iluminada coincide com a colisão dos pés até as pontas. |
+| Vinho e veludo | Tapete de recepção, cortinas e forro das mesas. | Manter os disparos vermelhos e o reator do Miguel visíveis. |
+| Neon e âmbar | Neon de fundo suave. Três pulsos, mudança de forma e movimento para avisos de combate. | Conferir em tons de cinza e sem áudio. Um aviso continua legível sem distinguir cores. |
+| Vegetação | Palmeiras em vasos na 01, raízes por baixo das máquinas na 02, copa rompendo o vidro na 03, domínio total na 04, raízes entrando no cofre na 05. | Folhas de primeiro plano não escondem pés, projéteis, saídas ou o núcleo da Rainha. |
+
+**Composição da primeira tela** — Na parte superior, letreiro cortado por um cipó e o tigre dourado. No meio, vidro quebrado, balcão e uma cascata interna. Na faixa de combate, piso nítido e espaço escuro atrás dos personagens. A lua da cidade aparece através do átrio. Na volta do cassino, reconhecer a rua pelo vidro antes de alcançar a porta.
+
+**Camadas propostas** — Cidade distante quase imóvel, arquitetura do salão em paralaxe lenta, máquinas decorativas menos saturadas, pista de combate no espaço do mundo e poucos reflexos na frente. Em câmera vertical, desenhar o poço inteiro da 02. Evitar esticar uma pintura horizontal. Os objetos perigosos ficam alinhados às colisões, fora do efeito de paralaxe.
+
+**Animação** — Na escala final de 640 × 360, reconhecer um garçom pela bandeja, o Crupiê pelo leque e o Segurança pelo escudo. Fixar pivôs nos pés e comparar os dois sentidos. Conferir preparação, contato, retorno e pose de repouso. No garçom, seguir ombro, cotovelo, punho e aro da bandeja quadro a quadro. O objeto deixa a mão uma vez e volta à palma aberta. Nunca desenhar duas bandejas na mesma ação.
+
+**Som planejado** — Diferenciar o clique seco dos rolos, o assobio da bandeja voltando, o estalo das cartas e o aviso grave do 777. Reduzir a ambiência quando houver uma contagem de perigo. Reutilizar recursos locais adequados quando disponíveis. Evitar sobrepor jingles de várias máquinas. O jogador precisa resolver todos os encontros com o som desligado.
+
+<a id="salas"></a>
+## 4. Percurso sala por sala
+
+Os intervalos abaixo são propostas de distribuição dentro das dimensões atuais. Conferir piso, altura livre, câmera e pontos de chegada no editor antes de posicionar objetos. O primeiro protótipo pode usar uma cena isolada que instancie uma cópia da 01 sem alterar a campanha.
+
+### 01 · Fachada e recepção
+
+**Objetivo** — Ensinar que os objetos de um cassino abandonado ainda funcionam. Fazer o jogador olhar para trás depois de evitar o primeiro arremesso.
+
+| Faixa X proposta | Cena e ação | Falha e recuperação |
+|---|---|---|
+| 0–220 | Calçada molhada, porta da cidade e entrada iluminada. Mostrar o emblema e um garçom ao fundo. | A chegada nos dois sentidos permite parar, virar e ler a sala. |
+| 220–510 | Um garçom substitui o primeiro soldado, hoje em X 328. Ele apresenta a bandeja e trava a mira. | Quem pular cedo pode ser pego pela volta. Deixar piso livre para a segunda esquiva. |
+| 510–810 | A fixação de uma letra se rompe. Poeira, balanço e sombra anunciam onde ela vai cair. | Sair da sombra ou esperar. A peça pousada libera um caminho de retorno por cima ou ao lado. |
+| 810–1120 | Recepção com dois níveis. A Flor da Fortuna abre a boca num vaso acima do balcão. | A ficha em arco pressiona quem espera embaixo. Saltar para atingir a boca ou cruzar no intervalo. |
+| 1120–1320 | Segundo garçom com distância diferente. Uma vitrine mostra uma máquina girando em segurança. | Testar primeiro sem a Flor ativa. Não permitir uma bandeja invisível na chegada da 02. |
+| 1320–1440 | Corredor para o salão. A iluminação muda para verde. | Área de orientação sem dano e sem queda sobre a saída. |
+
+**Primeiro corte jogável** — Entregar o trecho de 0 a 810 com o restante atravessável. Preservar o regresso pela fachada. A máquina da vitrine só demonstra os rolos. O primeiro 777 perigoso acontece na sala seguinte.
+
+**Critério de aprovação** — Assistindo à cena sem instrução, Paulo consegue apontar a parte do letreiro que cai e prever a volta da bandeja. Gravar uma esquiva completa e um erro seguido de recuperação. Conferir se o efeito de impacto não encobre o próximo apoio.
+
+### 02 · Salão de apostas
+
+**Objetivo** — Subir entre mezaninos usando as máquinas como ameaça e oportunidade. A diferença de altura entre as entradas é 528 px.
+
+1. **Piso inferior** — Uma máquina isolada em frente a uma coluna larga. Primeiro giro ensina as moedas. Segundo giro demonstra a contagem do 777 com espaço para recuar. Não trancar a rota esperando um sorteio.
+2. **Mezanino** — Duas fileiras de rolos ao fundo. Uma máquina ativa e um Segurança em uma pista visível. Atrair o escudo para a área da explosão ou ultrapassar o Segurança quando ele recuperar o equilíbrio.
+3. **Farol** — Manter `hollow` em uma área tranquila. Ao renascer, nenhuma máquina pode estar no último instante da contagem.
+4. **Saída alta** — Apresentar o Dado Mecânico sozinho. A sombra no patamar anuncia o quique. Reservar um apoio para esperar a sequência e uma rota de descida para quem voltar da 03.
+
+**Falha e retorno** — Errar um salto leva a um patamar inferior conhecido. Repetir a subida sem depender da presença de uma máquina já destruída. Um 777 fora da tela não deve acertar Miguel de surpresa.
+
+### 03 · Salão VIP
+
+**Objetivo** — Alternar corrida, salto curto e dash aéreo. A chegada é alta, a saída fica embaixo e há espaço para recuperar uma queda.
+
+- **Entrada** — Um Crupiê numa mesa longa mostra uma salva baixa. A segunda demonstra a alta. Ensinar a diferença de postura antes de acrescentar um obstáculo móvel.
+- **Centro** — Uma roleta gigante move setores de apoio. Marcas gravadas no aro mostram o sentido de rotação. O jogador pode esperar em uma ilha fixa, pegar carona ou cortar caminho pelo ar. Usar colisão apenas nos setores desenhados como sólidos.
+- **Piso inferior** — Quem perde o apoio cai perto de uma mesa quebrada. Uma rota curta de parede oferece retorno. Testar primeiro o poço sem inimigo e só depois colocar a Flor no fundo.
+- **Saída** — Um Drone varre a sala entre lustres. Esconder-se atrás de uma coluna ou passar antes da mira fechar. Suspender a salva do Crupiê se as duas ameaças eliminarem a última saída.
+
+**Critério** — Completar a ida e a volta em pelo menos três posições iniciais da roleta. Sem prender o herói no teto, empurrá-lo para dentro das mesas ou exigir um salto cego.
+
+### 04 · Jardim imperial
+
+**Objetivo** — Revelar que a vegetação cresce a partir do sistema de irrigação do próprio cassino. A coroa do logotipo reaparece como parte da Rainha de Copas.
+
+- A chegada em X 72 oferece uma pausa. Preservar o farol `clearing`, a parede lisa e o acesso opcional acima do galho.
+- A luta conserva o piso em Y 272, a janela de 640 × 368 iniciando em X 400, os portões em X 424 e 1016 e a Planta-mãe em X 944.
+- As raízes fecham a área depois que Miguel entra. Não bloquear a rota durante a chegada, a derrota da Rainha ou o retorno com a sala vencida.
+- O colapso da coroa apaga a irrigação. Um veio de luz desce até a porta do cofre. Conservar a vitória no save. Ver [combate da Rainha](#jardim).
+
+**Revisita** — A Forma Base continua sem alcançar a saliência exclusiva. Com a Forma Tigre, escalar a partir do apoio próximo de (156, 208) e chegar a Y 112. Não criar um atalho involuntário com um vaso alto ou uma plataforma nova.
+
+### 05 · Cofre
+
+**Objetivo** — Combinar o que já foi ensinado em uma sala curta e dar um respiro antes do chefe.
+
+- **Entrada** — Porta circular aberta à força, barras douradas e raízes entre os dentes da trava. Corredor livre para retornar ao Jardim.
+- **Defesa** — Um Segurança protege uma máquina. O jogador pode passar pelas costas durante a arrancada, atacar após a freada ou usar o 777. O Segurança continua vencível se a máquina for destruída cedo.
+- **Vigilância** — Um Drone patrulha o trecho seguinte. Só iniciar a marcação quando existir uma cobertura útil dentro da tela. Se o espaço for insuficiente, alternar o Drone e o Segurança, sem empilhá-los.
+- **Chegada** — Antes do farol `gate`, encerrar projéteis e contagens que poderiam alcançar o ponto de retorno. Daqui se vê a lua pela comporta e se ouve a água do Santuário. A porta em X 856 continua funcionando nos dois sentidos previstos.
+
+### Final · Santuário do Tigre
+
+A sala já construída é a saída do cofre para um jardim suspenso. Repetir a forma dos olhos da estátua no emblema das salas anteriores. Evitar letreiros publicitários sobre o rosto de pedra.
+
+Manter a área útil de 752 px entre paredes. Os apoios laterais têm 128 px de largura a 162 px do chão. O central tem 136 px a 80 px do chão. A Forma Base chega às laterais por salto de parede ou salto com dash aéreo a partir do centro. Conservar os vãos laterais de 60 px e o chão fechado até a parede direita. O Tigre continua usando as paredes e a pista inferior. Aceleração do chefe será avaliada separadamente.
+
+<a id="elenco"></a>
+## 5. Elenco e combate
+
+### Valores iniciais para o protótipo
+
+Todos os valores desta tabela são propostas. Medir no Godot com a Forma Base antes de fixar números. O aviso vai do primeiro sinal inequívoco até a liberação do ataque. O tempo de voo vem depois.
+
+| Inimigo | PV propostos | Ataque e dano em PV | Aviso inicial | Resposta que deve funcionar |
+|---|---:|---|---:|---|
+| Garçom robótico | 4 | Bandeja, 1 por lançamento | 0,55 s | Saltar na ida e observar a volta ou se aproximar para contra-atacar |
+| Jackpot | 6 | Moeda, 1. Explosão, 3 | 0,6 s para moedas. 1,2 s após o terceiro 7 | Recuar, trocar de nível ou levar outro inimigo ao raio |
+| Crupiê | 5 | Cartas, 1 por salva | 0,65 s | Saltar a linha baixa ou correr sob a alta |
+| Dado Mecânico | 4 | Queda, 2. Pulso, 1 | 0,6 s | Sair da sombra e contar os pontos da face |
+| Segurança | 8 | Investida de escudo, 2 | 0,8 s | Cruzar por cima, punir a freada ou atrair ao 777 |
+| Drone | 3 | Disparo travado, 1 | 0,75 s | Quebrar a linha de visão ou mudar de direção depois da marcação |
+
+Preservar a regra de contato específica de cada inimigo. Para os novos, começar com o corpo neutro e ativar dano em ataques identificáveis. Uma bandeja ou salva não desconta vários PV no mesmo contato por causa de múltiplas formas de colisão. Não alterar globalmente o dano dos inimigos existentes.
+
+### Garçom robótico · primeiro inimigo a produzir
+
+**Aparência** — Robô alto de cintura estreita, fraque verde-escuro com vivo dourado, gravata vinho, visor âmbar e luvas claras. Bandeja oval de metal polido com filete turquesa. A mão livre leva um pano dobrado. A pose de serviço deve ser reconhecível de perfil mesmo sem textura.
+
+**Ciclo para animar**
+
+1. Patrulha curta entre mesas. Desacelera antes de virar e mantém a bandeja nivelada.
+2. Para com os dois pés apoiados. Faz meia reverência e puxa a bandeja atrás do ombro. A borda acende e o visor fixa a altura do alvo.
+3. O tronco gira, o cotovelo estende, a palma abre e o objeto se desprende do ponto real de lançamento.
+4. A bandeja sai quase horizontal, desacelera no limite e retorna em arco. Marcar a curva com rastro curto. Na primeira sala, testar alcance de 190 px, ida de 0,65 s e volta de 0,85 s. Não corrigir a trajetória continuamente para perseguir Miguel.
+5. O garçom acompanha o retorno com a mão aberta. Os dedos fecham no contato. Há 0,7 s de recuperação antes de decidir o próximo ataque.
+
+**Casos que quebram a ilusão** — Se o garçom cair antes da volta, a bandeja perde o ataque e cai como sucata. Se tocar uma coluna sólida, antecipar a curva sem atravessar a parede. Se o jogador trocar de lado, completar o gesto sem espelhar o corpo no meio do arremesso. Definir um identificador por lançamento e limitar a uma bandeja ativa por garçom.
+
+**Teste visual obrigatório** — Comparar os dois sentidos na preparação, no último quadro preso à mão, no primeiro quadro em voo e na captura. Distância entre palma e ponto de pega no contato de até 1 px lógico como meta. Conferir também a imagem em movimento, pois o número sozinho não revela pulso invertido ou dedos atravessando o aro.
+
+### Jackpot · caça-níquel monstro
+
+**Aparência** — Gabinete baixo e pesado, pés mecânicos, boca no coletor de moedas, três rolos grandes, alavanca lateral e uma raiz prendendo a base. Uma máquina decorativa tem visor apagado e base fechada. A ativa se inclina e acompanha Miguel com os rolos.
+
+**Regra principal** — Ao fechar **7 · 7 · 7**, a máquina trava, anuncia o raio e explode. O objetivo é ensinar o jogador a usar o perigo a seu favor.
+
+| Estado | O que se vê | Regra proposta |
+|---|---|---|
+| Espera | Alavanca solta, luz baixa | Começar com Miguel na região do encontro e a máquina visível. |
+| Giro | A alavanca desce. Os rolos param da esquerda para a direita. | Definir o resultado uma única vez. Os rolos exibem o mesmo resultado usado pela lógica. |
+| Combinação comum | Coletor se abre. | Soltar três moedas espaçadas, com intervalo inicial de 0,18 s. Recuperar por 1 s. |
+| Dois setes | A máquina balança e pausa antes de revelar o último símbolo. | Se o terceiro não for 7, resolver como tiro comum. O aviso de explosão só aparece com três setes. |
+| 777 armado | Travamento dos três rolos, aro no chão, três pulsos em 1,2 s | Interromper moedas, fixar o centro e mostrar toda a área perigosa. Golpear o gabinete não antecipa o dano. |
+| Explosão | O aro se fecha. A carcaça abre de dentro para fora. | Aplicar dano uma única vez aos alvos elegíveis, depois apagar a área de dano. |
+| Sucata | Peças escuras, fumaça curta | Sem dano residual ou bloqueio da passagem. Não reaparecer enquanto a mesma visita estiver ativa. |
+
+**Previsibilidade e justiça**
+
+- Sala 02, primeiro encontro de ensino — programar um giro comum seguido de 777 se a máquina sobreviver. Se Miguel a destruir cedo, o caminho continua aberto.
+- Encontros seguintes — testar uma sequência limitada com um 777 até o quarto giro, se o combate durar. Variar a ordem com uma semente reproduzível. Evitar dois avisos finais simultâneos no mesmo patamar. Não associar a mecânica a dinheiro, prêmio ou aposta do jogador.
+- Começar com raio de 88 px e contagem de 1,2 s. A Forma Base corre a 135 px/s. Em 1,2 s percorre até 162 px em pista livre. Reservando 0,35 s para reação restam cerca de 115 px. Isso dá margem nominal para sair, mas paredes, corpo e aceleração exigem teste real. Se um canto impedir a fuga, deslocar a máquina ou aumentar o aviso.
+- Definir se o tamanho da vítima entra na conta e desenhar o limite com a mesma regra da colisão. Um piso ou coluna sólida entre centro e alvo protege quem está atrás. Partículas podem atravessar o limite sem causar dano.
+- Proposta de dano amigável — 5 PV em inimigos comuns. No Segurança, quebrar a guarda e expor o corpo por 1 s. Evitar dano em chefes, portas, faróis e colecionáveis.
+- Se houver outra máquina no raio, ela gira e exibe 777 antes de iniciar **sua própria contagem completa**. No primeiro teste permitir apenas uma propagação. Não encurtar uma contagem em curso, rearmar sucata ou permitir ciclos entre A e B.
+- Não iniciar giros com a máquina fora da câmera. Se Miguel sair durante a contagem, nenhum dano sem aviso legível pode alcançá-lo. Na transição de sala, cancelar ações pendentes do encontro. Pausar congela rolos, pulsos e dano juntos.
+
+**Experimento** — Gravar o mesmo encontro de duas maneiras. Na primeira, Miguel elimina a máquina cedo e enfrenta o Segurança. Na segunda, atrai o Segurança ao aro e sai antes da explosão. Comparar tempo, dano sofrido e clareza da causa. Manter as duas rotas viáveis.
+
+### Crupiê · controle de altura
+
+Casaca vinho, máscara de losango e dedos mecânicos que abrem um leque. Quando segura as cartas junto à mesa, lança rente ao chão. Quando ergue o braço, dispara na altura de um salto. A primeira carta indica a linha que as seguintes vão ocupar. Testar três cartas por salva com um corredor livre. Nunca exigir agachar sem que esse comando exista. Ao recolher o baralho, deixar 0,8 s para o contra-ataque. Não combinar a primeira demonstração com um patamar em movimento.
+
+### Dado Mecânico · controle de pouso
+
+Cubo de marfim com quinas de bronze e pontos luminosos. Antes de saltar, comprime a suspensão. Durante o voo, trava a posição de chegada e exibe a sombra no piso. Ao pousar, a face voltada à câmera determina o número de pulsos. Introduzir faces de 1 a 3. Habilitar 4 a 6 apenas se o intervalo entre pulsos ainda permitir atravessar. O cubo repousa entre sequências e deixa uma lateral exposta. A rotação visual não deve mudar a área de colisão a cada quadro.
+
+### Segurança · quebra de guarda
+
+Tronco pesado e ficha gigante usada como escudo. Bloqueia pela frente somente quando o escudo está na posição de defesa. Antes da investida, finca o pé traseiro e inclina o corpo. Avança em linha reta, freia e oferece as costas. Fazer o escudo bater no batente, sem atravessar a parede. Um recuo bem executado precisa dar tempo para Miguel passar. Testar com o Jackpot removido para provar que a explosão é opcional.
+
+### Drone de vigilância · domínio do espaço aéreo
+
+Pequeno robô com lente de segurança e hélices protegidas por dois aros. O cone de busca é informativo e não machuca. A mira fecha sobre a última posição vista, acende uma linha fina e dispara uma vez. Colunas interrompem a detecção antes de travar. Depois do travamento o tiro não persegue o herói. O Drone precisa baixar periodicamente até uma faixa alcançável pela Forma Base. Testar se a mira se distingue de cachoeiras, cabos e reflexos.
+
+<a id="jardim"></a>
+## 6. Transformação das plantas
+
+### Flor da Fortuna
+
+A [cuspidora atual](../my-hero-son/entities/enemies/jungle_spitter/jungle_spitter.gd) já ensina a esperar uma abertura. Conservar esse comportamento na primeira revisão e mudar a apresentação. O vaso de mármore permanece fixo. Pétalas com formas de naipes escondem dentes de ouro. A língua empurra uma ficha grossa pelo centro da boca.
+
+| Elemento existente | Nova leitura | Limite de integração |
+|---|---|---|
+| Boca fechada | Botão de flor com brasão | Escudo ativo. Um acerto bloqueado produz faísca. |
+| Abertura | Pétalas afastam, núcleo acende | Manter o aviso atual de 0,4 s e a direção do tiro. |
+| Semente em arco | Ficha explosiva com borda serrilhada | Manter trajetória e dano inicial de 2 PV. Diferenciar da moeda reta do Jackpot. |
+| Após cuspir | Núcleo exposto e caule recuando | Manter 0,7 s aberta depois do disparo e 4 PV de vida no primeiro teste. |
+
+Conferir as quatro instâncias fixas e a versão menor invocada pela Rainha. A arte reduzida ainda precisa mostrar quando é possível acertar a boca.
+
+### Rainha de Copas
+
+Adaptar a [Planta-mãe](../my-hero-son/entities/bosses/jungle_mother/boss_jungle_mother.gd) sem romper a persistência. Conservar `boss_id = jungle_mother`, a marca `subboss_jungle_mother` e a lógica do [encontro](../my-hero-son/levels/subboss_encounter.gd). O nome visível pode mudar independentemente desses identificadores.
+
+**Entrada** — Sob um lustre caído, raízes levantam uma mesa de cartas. O tampo se abre como uma flor e revela um núcleo em forma de coração. A coroa acompanha a cabeça até a derrota. Mostrar claramente a diferença entre pétalas blindadas e núcleo vulnerável.
+
+| Ação | Sinal | Resposta | Base atual a preservar no primeiro passe |
+|---|---|---|---|
+| Varredura rasteira | Uma raiz levanta as peças do piso em sequência | Saltar o cipó e se aproximar durante o recuo | 0,7 s de aviso e 2 PV de dano |
+| Cipós verticais | Folhas e pequenos naipes caem dos pontos marcados | Sair das marcas sem correr para o golpe seguinte | 0,9 s de aviso, 2 quedas e 2 PV de dano por ataque |
+| Chuva de cartas | A coroa se abre em leque | Ler os arcos e ocupar a faixa vazia | Preservar o padrão de 3 a 5 sementes e o aviso de 0,5 s |
+| Fúria | Vasos laterais racham antes das flores surgirem | Eliminar uma boca aberta ou priorizar o núcleo | Limite atual de 2 cuspidoras invocadas |
+| Recuperação | A coroa se separa do coração | Avançar, atirar ou golpear | 24 PV de vida da subchefe e janela de abertura de 1,6 s |
+
+**Risco já registrado no projeto** — O [roadmap](../ROADMAP.md) registra um erro relatado ao matar uma cuspidora invocada. Antes de trocar a arte, tentar reproduzir a falha na versão de partida. Testar morte por tiro, golpe, morte da última flor no mesmo quadro da Rainha e saída da sala com projétil no ar. Registrar o erro se ocorrer. Manter a investigação separada da mudança visual e só marcar a correção com evidência.
+
+<a id="godot"></a>
+## 7. Implementação em Godot 4.8
+
+### Fontes que governam a área
+
+- [Regras do repositório](../AGENTS.md), [arquitetura](../CLAUDE.md), [visão do jogo](GAME_BRIEF.md) e [skill do projeto](../.agents/skills/myheroson-dev/SKILL.md).
+- [Forma Base](../my-hero-son/data/forms/base_form.tres) — corrida 135 px/s, impulso 480 px/s, gravidade 1350 px/s², dash 315 px/s por 0,45 s e um dash aéreo. O salto simples idealizado sobe cerca de 85 px. Medir no jogo os limites reais e deixar folga para antecipação.
+- [Gerador das salas](../tools/build_jungle_rooms.py) — produz as cinco cenas da Selva. Antes de regenerar, conferir diferenças entre o script e as cenas atuais. Rodar primeiro numa cópia de trabalho descartável. Evitar perder arte manual, entradas ou ajustes feitos depois da geração.
+- [Dano](../my-hero-son/components/hitbox_component.gd), [recebimento de dano](../my-hero-son/components/hurtbox_component.gd) e [vida](../my-hero-son/components/health_component.gd) — reutilizar a infraestrutura de combate. Não introduzir outra barra de vida ou um segundo sistema global.
+- [Sala](../my-hero-son/levels/room.gd), [portas](../my-hero-son/levels/props/scene_door.gd) e [arena](../my-hero-son/levels/tiger_arena.gd) — preservar entrada, câmera, retorno, pausa e adaptação ao tablet.
+
+### Organização proposta para recursos novos
+
+```text
+my-hero-son/
+  assets/backgrounds/jungle_royale/     pinturas e camadas de cenário
+  assets/sprites/jungle_royale/         atlas finais com transparência
+  levels/props/jungle_royale/           letreiro, roleta, iluminação, vasos
+  entities/enemies/casino_waiter/       garçom, bandeja e testes de ancoragem
+  entities/enemies/casino_jackpot/      rolos, moedas, aviso de explosão
+  entities/enemies/casino_dealer/       crupiê e cartas
+  tests/                               cenas de regressão e leitura dos encontros
+```
+
+Esses caminhos são uma proposta. Criar pastas conforme a necessidade. Manter as cenas oficiais em `levels/rooms/room_jungle_01.tscn` a `room_jungle_05.tscn`. Antes de trocar um recurso compartilhado, localizar todas as instâncias. Um soldado usado na cidade não deve virar garçom no resto da campanha.
+
+### Contratos de comportamento
+
+1. **Separar arte e colisão.** Raiz nos pés, corpo estável, desenho em um filho visual, pontos de saída definidos na pose. A animação de respirar não desloca o piso nem estica a área de dano.
+2. **Temporalidade.** Avançar estados de ataque com física e tempos em segundos. Separar a liberação do projétil do efeito de brilho. Pausa e retomada preservam o instante do lançamento.
+3. **Propriedade.** Uma bandeja sai do garçom para o mundo e continua em coordenadas globais quando ele vira. Guardar o vínculo necessário para o retorno. Invalidar referências ao morrer ou mudar de sala.
+4. **777.** Usar a mesma origem e o mesmo raio para aviso, consulta e teste. Remover duplicatas por entidade atingida. Separar dano em Miguel, dano amigável e ativação de gabinete vizinho. Fixar a ordem de resolução durante os testes.
+5. **Leitura.** Impedir que efeitos atrasem o comando, que a câmera esconda o ataque ou que elementos decorativos recebam colisão sem motivo.
+6. **Escopo.** Se a adaptação de uma sala exigir mexer em física, controles ou save, registrar o impedimento e testar uma alternativa local antes de alterar regras compartilhadas.
+
+<a id="codex-no-pc"></a>
+## 8. Continuar no Codex do PC com a Tripo Studio
+
+### 8.1 Abrir o repositório certo
+
+No computador que tem o MCP, abrir o clone da campanha em uma conversa **Local** do Codex. No PowerShell, dentro da pasta do repositório, conferir o estado antes de atualizar.
+
+```powershell
+Set-Location (git rev-parse --show-toplevel)
+git status -sb
+git remote -v
+git branch --show-current
+```
+
+O remoto esperado é `paulomiguelmg/MyHeroSon`. Se houver edição local, examinar o diff antes de mudar de branch ou integrar arquivos. Com a árvore limpa, atualizar a `Dev`.
+
+```powershell
+git switch Dev
+git pull --ff-only origin Dev
+git log -1 --oneline
+Get-Content .\design\JUNGLE_ROYALE.md -Encoding UTF8 -TotalCount 12
+```
+
+Se o clone trouxer somente outra branch, buscar a referência com `git fetch origin Dev:refs/remotes/origin/Dev` e usar `git switch --track origin/Dev` apenas se não existir uma `Dev` local. Não descartar arquivos de importação ou do projeto para forçar um pull. Abrir `my-hero-son/project.godot` no Godot 4.8. O laboratório do Mirante é um projeto separado.
+
+### 8.2 Primeira mensagem para colar na conversa local
+
+> Estou retomando o MyHeroSon na Dev. Leia AGENTS.md, a skill myheroson-dev, o roteiro de Tripo da skill e design/JUNGLE_ROYALE.md, especialmente o registro de continuidade. Confira o Git e abra a Sala 01 e o Santuário para entender o padrão visual e a escala. Vamos começar pela fachada e pelo garçom. Verifique se o MCP local da Tripo Studio está disponível e autenticado com uma operação de leitura sem cobrança. Informe o saldo somente se o serviço expuser essa consulta. Prepare a primeira amostra e informe o custo e o que falta autorizar antes de gerar. Não envie arquivos privados, não consuma créditos e não troque de provedor sem minha autorização. Enquanto isso, avance no protótipo local da recepção e no teste de ida e volta da bandeja sem alterar a campanha publicada. Preserve a velocidade do Tigre, a arena, a main e os backups.
+
+### 8.3 Verificar o MCP sem gastar
+
+1. Consultar as ferramentas da conversa local. Procurar o servidor pelo nome cadastrado, por exemplo `tripo_ai`. O catálogo visível indica descoberta das ferramentas. Confirmar a conta com uma leitura autenticada gratuita documentada, se disponível.
+2. Se a CLI estiver instalada, `codex mcp list` mostra os servidores. Se for preciso renovar OAuth, usar `codex mcp login tripo_ai` substituindo pelo nome exato. Concluir no navegador do próprio PC. O servidor oficial é `https://msapi.tripo3d.ai/mcp`. Deixar vazio o campo de variável de ambiente de Bearer no fluxo OAuth.
+3. Se a consulta de saldo não existir, registrar **saldo desconhecido**. A quantidade de ferramentas conectadas e os tokens do catálogo não dizem quantos créditos restam.
+4. Se o login falhar, registrar a etapa e continuar o trabalho local que independe dele. Não pedir senha, chave, link de callback ou QR no chat. Não guardar credenciais, dados de conta ou links temporários no Git.
+5. Seguir o [roteiro local de Tripo](../.agents/skills/myheroson-dev/references/tripo.md). A configuração da nuvem e a do Windows podem ser diferentes. O repositório transfere o contexto de produção entre conversas. A sessão OAuth permanece no cliente autenticado.
+
+### 8.4 Qual ativo vale uma geração
+
+**Recomendação inicial** — Usar a Tripo para testar um **garçom robótico de perfil**, caso Paulo autorize. A silhueta é nova e a bandeja exige uma articulação convincente. O resultado permite avaliar se um modelo 3D melhora a consistência dos movimentos na experiência 2D. Se o objetivo do primeiro teste for apenas cenário, escolher em vez dele uma máquina Jackpot estática. Realizar uma única amostra inicial.
+
+| Ativo | Caminho recomendado | Decisão após o teste |
+|---|---|---|
+| Garçom | Corpo em 3D, mãos separadas e bandeja independente. Renderizar poses para 2D. | Só avançar se a captura e a soltura forem legíveis nos dois sentidos. |
+| Jackpot | Gabinete com janelas vazias e alavanca legível. Desenhar os rolos e o 777 no Godot. | Reaproveitar o gabinete e variar estado, iluminação e dano. |
+| Letreiro e logotipo | Arte local em camadas com texto controlado. | Evitar letras inventadas, invertidas ou deformadas pela geração. |
+| Rainha e Flor | Partir da função e da escala da planta que já existe. | Só gastar numa nova malha se as vistas necessárias justificarem. |
+| Fundo e vegetação | Pintura 2D, elementos repetíveis e iluminação no Godot. | Manter o foco em profundidade e contraste. Uma malha por folha aumentaria trabalho sem ganho demonstrado. |
+
+### 8.5 Briefing da primeira malha
+
+**Objetivo da amostra** — Julgar proporções e clareza da pose de serviço. O primeiro trabalho não inclui automaticamente textura paga, rig, animação, vistas adicionais ou novas gerações.
+
+**Descrição pronta para adaptar à operação disponível**
+
+> Robô garçom original de um cassino tropical art déco abandonado. Silhueta esguia, pés estáveis e mãos grandes o suficiente para leitura lateral. Cabeça metálica compacta com visor âmbar, fraque verde-esmeralda escuro, gravata vinho e filetes de latão. Ombros, cotovelos e punhos claramente separados. Braços levemente afastados do corpo, mão de serviço aberta, palma voltada para cima, dedos separados, sem bandeja fundida à malha. A outra mão fica livre. Proporções consistentes da frente até as costas. Personagem inteiro, sem cenário, sem pedestal, sem texto e sem adereços soltos. Preparado para silhueta de jogo de plataforma visto de lado.
+
+Se a operação usar uma imagem, enviar somente a referência específica autorizada por Paulo. A pintura do Santuário dá o tom do projeto e não representa o corpo do garçom. Para imagem destinada a sprite, solicitar transparência quando suportada ou fundo sólido contrastante, verificar o canal alfa real e inspecionar as bordas. Para uma malha, verificar a ausência de cenário incorporado à geometria.
+
+### 8.6 Da malha ao jogo
+
+1. Conferir o que a ferramenta realmente entrega. Caso haja exportação GLB, abrir o arquivo em uma cena de inspeção local. Se faltar rig, avaliar a pose sem apresentar o modelo como animado.
+2. Inspecionar frente, costas e perfis. Reprovar dedos fundidos, palma atravessada, desnível entre botas, ombros invertidos, peças flutuando ou bandeja colada ao braço.
+3. Produzir a bandeja separadamente com origem no ponto de pega. Usar duas marcações na mão e no objeto para comparar alinhamento no lançamento e na captura.
+4. Testar três poses locais antes de um ciclo completo. Servir, lançar e receber. Fixar distância da câmera ortográfica, iluminação, referência de altura e linha dos pés. Comparar com Miguel em escala de jogo.
+5. Se a malha ajudar, exportar os quadros com fundo transparente, mesma caixa por ação e pivô consistente. Conferir sobre fundo claro e escuro. Montar o atlas e testar o movimento no Godot com a bandeja como projétil independente.
+6. Se o teste falhar, classificar a causa entre conceito, malha, articulação, câmera ou importação. Corrigir localmente o que for possível antes de gastar em outra tentativa.
+7. Manter no Git somente arquivos úteis à produção e à reprodução do resultado. Não incluir vídeos, tentativas descartadas, caches, downloads temporários ou modelos redundantes. Documentar a origem e os direitos de uso dos recursos adotados.
+
+### 8.7 Controle de custo
+
+| Campo | Registro inicial |
+|---|---|
+| Serviço escolhido para o teste 3D | Tripo Studio via MCP do computador de Paulo |
+| Conta e saldo | A confirmar na sessão local. Sem consulta de conta nesta entrega. |
+| Teto autorizado por este documento | 0 créditos. Registrar uma autorização posterior antes de qualquer operação paga. |
+| Arquivos liberados para envio por este documento | Nenhum |
+| Gerações do cassino nesta entrega | 0 |
+| Estimativa e cobrança real | Registrar separadamente por operação. Se o serviço não fornecer preço, dizer que é desconhecido. |
+
+Em caso de demora, consultar a tarefa existente antes de tentar outra. Guardar o identificador privado no histórico local da tarefa. No resumo de produção, registrar serviço, ativo, número de tentativas, gasto confirmado ou desconhecido, decisão e arquivo aproveitado. Não publicar dados privados da conta.
+
+<a id="producao"></a>
+## 9. Ordem de produção e critérios de passagem
+
+Cada etapa termina com algo observável. Não é necessário esperar opinião para executar testes independentes. Quando uma escolha visual ainda estiver em discussão, evitar replicá-la em cinco salas antes de resolver o ponto.
+
+| Ordem | Entrega | Prova para avançar |
+|---:|---|---|
+| 0 | Captura de referência da 01 atual e do Santuário, inventário de entradas e regressões | Registrar commit, resolução, rota e estado do save. Abrir a cena correta no PC. |
+| 1 | Composição da fachada e recepção, até X 810 | Reconhecer cassino, rota e perigo sem texto explicativo. Comparar com a escala da arena. |
+| 2 | Um garçom com bandeja funcional | Ver o objeto sair, retornar e ser recebido nos dois sentidos. Mostrar dano e esquiva sem dano. |
+| 3 | Letreiro, Flor e travessia completa da 01 | Ida, queda evitada, erro recuperável, retorno e porta da 02 funcionando. |
+| 4 | Jackpot isolado e Segurança | Forçar giro comum, quase 777 e 777. Vencer o Segurança com e sem explosão. |
+| 5 | Mezaninos da 02 e Dado | Subida e descida completas na Forma Base, farol seguro, rolos fora da tela sem dano surpresa. |
+| 6 | Crupiê, roleta e Drone na 03 | Distinguir altura das cartas, recuperar uma queda e cruzar em fases diferentes da roleta. |
+| 7 | Rainha de Copas e invocações na 04 | Verificar o erro conhecido, vencer, reentrar, carregar o save e testar a saliência nas duas Formas. |
+| 8 | Cofre e transição para o Santuário | Combate justo, farol antes do chefe, ida e retorno pela Torre depois da vitória. |
+| 9 | Passagem completa e ajuste de dificuldade | Vídeo curto por encontro crítico, testes de regressão e revisão de Paulo. Só então avaliar a velocidade do Tigre como ajuste independente. |
+
+**Primeira sessão recomendada** — Confirmar acesso local e obter as capturas do passo 0. Produzir o enquadramento do primeiro trecho. Provar o lançamento da bandeja, mesmo com um recurso de teste isolado. O objetivo é responder se o jogador entende a ida e a volta antes de investir em todos os movimentos.
+
+<a id="qa"></a>
+## 10. Validação e entrega
+
+### Matriz mínima de jogo
+
+| Caso | Ação | Resultado esperado |
+|---|---|---|
+| JR-01 | Entrar pela Cidade 06 e voltar pela porta | Posição correta, vida e Forma mantidas. Sem retorno automático nem dano na entrada. |
+| JR-02 | Desviar na ida da bandeja e permanecer parado na volta | A bandeja ainda representa perigo. Repetir desviando nos dois trechos sem dano. |
+| JR-03 | Derrotar o garçom com a bandeja no ar ou no quadro da captura | Sem projétil órfão, dano tardio, duplicação ou erro de referência. |
+| JR-04 | Atravessar, recuar e passar pelo letreiro já caído | Não fechar a rota nem reativar dano sem novo aviso. |
+| JR-05 | Forçar combinações comum, 77X e 777 | Só três setes disparam a contagem. Testar dentro, fora e atrás de obstáculo. |
+| JR-06 | Armar dois gabinetes próximos de Miguel e do Segurança | Uma aplicação por vítima por explosão, segunda contagem completa, sem ciclo infinito. |
+| JR-07 | Destruir o primeiro gabinete sem deixá-lo girar | Acessar o piso superior e vencer o encontro sem depender do resultado. |
+| JR-08 | Morrer, pausar ou sair da sala durante uma contagem | Pausa congela o ataque. Retorno pelo farol não herda temporizador perigoso. |
+| JR-09 | Pular a salva baixa e atravessar sob a alta | Ambas evitáveis com os controles atuais. Testar de ambos os lados. |
+| JR-10 | Errar um apoio da roleta e retornar pelo caminho inferior | Nenhum esmagamento involuntário, travamento ou queda obrigatória fora da câmera. |
+| JR-11 | Interromper a visão do Drone e sair depois da mira fechada | A cobertura funciona. O tiro já confirmado mantém sua direção. |
+| JR-12 | Atirar na Flor fechada, aberta e durante o fechamento | Escudo, faísca e dano combinam com a pose. Conferir a versão invocada. |
+| JR-13 | Vencer a Rainha, sair e carregar o save | Sem raízes bloqueando, invocações antigas ou segunda recompensa. |
+| JR-14 | Voltar à 04 antes e depois de conquistar a Forma Tigre | Saliência exclusiva preservada. Campanha principal possível na Base. |
+| JR-15 | Entrar na arena, saltar nas duas direções, provocar investida à direita e vencer | Duas paredes visíveis, contato na parede, portas e recompensa corretos. |
+| JR-16 | Repetir os encontros em 16∶9 e na simulação 4∶3, também sem áudio | HUD, botões, avisos e posições de pouso permanecem visíveis. Identificar a simulação como tal. |
+
+### Como executar no Windows
+
+Com o Godot 4.8 no PATH como `godot`, executar a partir da raiz. Se o executável tiver outro nome, usar o caminho do binário de console com o operador `&` do PowerShell.
+
+```powershell
+godot --version
+godot --headless --path my-hero-son --import
+godot --path my-hero-son res://levels/rooms/room_jungle_01.tscn
+godot --path my-hero-son --windowed --resolution 1024x768 res://levels/rooms/room_jungle_01.tscn -- --ipad
+```
+
+Também é possível abrir a cena da sala no editor e pressionar **F6**. Para testes com morte, faróis e vitória, isolar o save de QA do progresso pessoal. Conferir a configuração antes de gravar.
+
+**Testes que já existem na revisão inicial**
+
+```powershell
+$testes = @(
+    'test_jungle_area', 'test_jungle_spitter', 'test_jungle_mother',
+    'test_rooms', 'test_boss_tiger', 'test_tiger_hunt', 'test_tower_area'
+)
+foreach ($teste in $testes) {
+    godot --headless --path my-hero-son "res://tests/$teste.tscn"
+    if ($LASTEXITCODE -ne 0) { throw "Falha em $teste" }
+}
+```
+
+Para a suíte completa, usar **Git Bash** na raiz com Godot 4.8 no PATH e executar `bash tools/run_tests.sh`. Se o comando `bash` do PowerShell chamar um WSL incompleto, abrir o Git Bash instalado com o Git para Windows. O teste sem janela cobre lógica. Conferir visualmente a cena renderizada antes de declarar aprovação gráfica.
+
+**Testes a criar com as respectivas entregas** — Incluir cenas de teste para a bandeja, o ciclo do Jackpot, a explosão em cadeia, os padrões do Crupiê e a roleta. Seguir a convenção `tests/test_*.tscn` usada pela suíte. A tabela JR descreve casos planejados, não resultados já obtidos.
+
+### Evidência útil para decidir
+
+- Registrar versão, cena, resolução, Forma, entrada, sequência de comandos e semente quando aplicável. Comparar o mesmo enquadramento antes e depois.
+- Gravar uma tentativa com erro e outra bem-sucedida. Para o garçom, incluir o voo inteiro, o retorno e o próximo comando de Miguel. Para o 777, manter a máquina, a vítima e a saída no mesmo quadro.
+- Em teste técnico, repetir cada rota nos dois sentidos. Em teste com pessoas, anotar tentativas, mortes por ameaça, dano por trecho, tempo de travessia e qual aviso foi entendido sem ajuda. Relatar o tamanho da amostra. Evitar inferir diversão a partir de testes automáticos.
+- Se o jogador só entender a volta da bandeja depois de receber dano, revisar a antecipação e o rastro antes de reduzir a dificuldade. Se todos ficarem em um ponto onde nenhum ataque chega, corrigir a geometria ou a sequência de ataques antes de elevar PV.
+- Rotular **Teste N · em andamento**, **Prévia N · para avaliação** ou **Versão validada no Godot**. Entregar um link direto para o arquivo de prévia e uma imagem alternativa. Manter vídeos e capturas de revisão fora do Git.
+
+### Publicação e recuperação
+
+Trabalhar na `Dev` conforme a preferência de Paulo. Conferir `git status -sb`, `git diff --check` e os arquivos selecionados. Separar documentação, recursos e mudanças de combate em commits identificáveis. Conferir o hash remoto depois do envio. Preservar `main`, `backup/miguel-original` e `reference/hero/backups/miguel-original-2026-12-16/`.
+
+Se uma entrega precisar ser desfeita, identificar o commit correto em `git log --oneline` e usar `git revert HASH_DO_COMMIT` na Dev limpa. Para várias mudanças dependentes, reverter da mais recente para a mais antiga. Reimportar, repetir os testes das portas e abrir as cenas afetadas antes de publicar a reversão. Não reescrever o histórico compartilhado.
+
+<a id="continuidade"></a>
+## 11. Registro de continuidade
+
+**Onde paramos** — O Santuário está no Git com as plataformas mais altas e estreitas. A lateral escondida foi fechada. Miguel consegue usar parede e dash aéreo para mudar de nível. A velocidade do Tigre continua como na revisão de partida. O vídeo dessa validação ficou fora do Git. Para reproduzir a luta, abrir a arena com F6 e consultar o [roteiro Aurora](../my-hero-son/tests/aurora/README.md#chefe-tigre).
+
+**Próximo trabalho** — Cena 01, do letreiro à primeira bandeja. Usar a [Sala 01](../my-hero-son/levels/rooms/room_jungle_01.tscn) para medir a escala. Preparar o enquadramento da fachada e testar o garçom isoladamente. Confirmar a conta Tripo no PC antes de propor uma operação paga.
+
+| Marco | Estado ao escrever o plano | Evidência ou próxima decisão |
+|---|---|---|
+| Arena de referência | Integrada | [`ecd22fc`](https://github.com/paulomiguelmg/MyHeroSon/commit/ecd22fca0d9f9a0b1c374f790c294308936a809d) e [`fde52ce`](https://github.com/paulomiguelmg/MyHeroSon/commit/fde52ce13248b6a804800ed8227ca22503e47961) |
+| Conceito Jungle Royale | Escolhido | Produzir uma prévia da entrada antes de estender a arte às demais salas. |
+| Tripo no PC | A verificar na conversa local | Disponibilidade, autenticação, preço, referência e autorização da amostra. |
+| Salas 01–05 do cassino | Planejadas | As cenas da Selva continuam sendo a versão jogável. |
+| Aceleração do chefe | Pendente e separada | Medir primeiro o desafio com a nova rota e o chefe atual. |
+
+Ao encerrar cada sessão, acrescentar uma linha com data, revisão, sala, decisão, evidência observada, custo confirmado, pendência e próximo passo. Quem assumir a próxima sessão deve conseguir continuar lendo este arquivo e o histórico da Dev, mesmo sem acesso à conversa original.
