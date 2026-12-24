@@ -35,13 +35,7 @@ func _ready() -> void:
 	await _frames(10)
 	await _check_stride()
 	await _run()
-	# O mixer de áudio encerra os efeitos em tempo real mesmo com --fixed-fps.
-	for id in Audio.get_sound_ids():
-		Audio.stop(id)
-	OS.delay_msec(200)
-	await get_tree().process_frame
-	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
-	get_tree().quit(1 if _failures > 0 else 0)
+	TestExit.finish(get_tree(), _failures)
 
 
 ## Mede a pose e a sola da arte importada. Uma animação no FPS correto

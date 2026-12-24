@@ -29,14 +29,10 @@ func _ready() -> void:
 	await _guard()
 	await _interceptor()
 	room.queue_free()
-	for id in Audio.get_sound_ids():
-		Audio.stop(id)
-	await _frames(24)
-	OS.delay_msec(200)
+	await _frames(2)
 	if FileAccess.file_exists(GameState.save_path):
 		DirAccess.remove_absolute(GameState.save_path)
-	print("RESULTADO: ", "TUDO PASSOU" if failures == 0 else "FALHOU")
-	get_tree().quit(int(failures > 0))
+	TestExit.finish(get_tree(), failures)
 
 
 func _street() -> void:

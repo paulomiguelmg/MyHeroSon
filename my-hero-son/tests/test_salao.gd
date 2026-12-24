@@ -31,8 +31,7 @@ func _ready() -> void:
 	GameState.delete_save()
 	GameState.reset()
 	GameState.save_path = GameState.DEFAULT_SAVE_PATH
-	print("RESULTADO: ", "TUDO PASSOU" if failures == 0 else "%d FALHAS" % failures)
-	get_tree().quit(0 if failures == 0 else 1)
+	TestExit.finish(get_tree(), failures)
 
 func _open(scene: PackedScene = HALL) -> void:
 	room = scene.instantiate()

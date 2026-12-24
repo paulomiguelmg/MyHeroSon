@@ -44,17 +44,14 @@ func _ready() -> void:
 	GameState.reset()
 	await _new_arena()
 	await _run()
-	# solta a arena e os sons que ainda tocam (sem vazar nada ao sair)
+	# solta a arena antes de restaurar o save
 	if is_instance_valid(_arena):
 		_arena.queue_free()
-	for id: StringName in Audio.get_sound_ids():
-		Audio.stop(id)
 	await _frames(2)
 	GameState.reset()
 	GameState.delete_save()
 	GameState.save_path = GameState.DEFAULT_SAVE_PATH
-	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
-	get_tree().quit(1 if _failures > 0 else 0)
+	TestExit.finish(get_tree(), _failures)
 
 
 func _run() -> void:

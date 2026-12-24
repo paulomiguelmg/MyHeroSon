@@ -43,8 +43,7 @@ func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
 	await _frames(5)
 	await _run()
-	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
-	get_tree().quit(1 if _failures > 0 else 0)
+	TestExit.finish(get_tree(), _failures)
 
 
 func _run() -> void:

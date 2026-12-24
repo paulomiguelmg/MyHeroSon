@@ -29,8 +29,7 @@ func _ready() -> void:
 	_arena.queue_free()
 	await _frames(2)
 	_run_second_fight()
-	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
-	get_tree().quit(1 if _failures > 0 else 0)
+	TestExit.finish(get_tree(), _failures)
 
 
 ## Monta uma arena mínima no código: herói, porta e dois chefes falsos.

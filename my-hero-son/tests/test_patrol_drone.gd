@@ -44,8 +44,7 @@ func _ready() -> void:
 	add_child(_drone)
 	await _frames(5)
 	await _run()
-	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
-	get_tree().quit(1 if _failures > 0 else 0)
+	TestExit.finish(get_tree(), _failures)
 
 
 func _run() -> void:

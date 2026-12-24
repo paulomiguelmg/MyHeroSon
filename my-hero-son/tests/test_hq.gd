@@ -121,13 +121,8 @@ func _ready() -> void:
 	room.queue_free()
 	await _frames(5)
 	await _check_field_support()
-	for id in Audio.get_sound_ids():
-		Audio.stop(id)
-	OS.delay_msec(350)
-	await _frames(5)
 	GameState.delete_save()
-	print("RESULTADO: ", "TUDO PASSOU" if _failures == 0 else "FALHOU")
-	get_tree().quit(0 if _failures == 0 else 1)
+	TestExit.finish(get_tree(), _failures)
 
 
 func _check_field_support() -> void:

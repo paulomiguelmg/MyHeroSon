@@ -45,8 +45,7 @@ func _ready() -> void:
 	_base_form = _player.form
 	_giraffe = load(GIRAFFE_PATH) as FormData
 	await _run()
-	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
-	get_tree().quit(1 if _failures > 0 else 0)
+	TestExit.finish(get_tree(), _failures)
 
 
 func _run() -> void:

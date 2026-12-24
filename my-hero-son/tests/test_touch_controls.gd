@@ -149,8 +149,7 @@ func _ready() -> void:
 
 	room.queue_free()
 	await _frames(2)
-	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
-	get_tree().quit(1 if _failures > 0 else 0)
+	TestExit.finish(get_tree(), _failures)
 
 
 func _button(action: StringName) -> TouchButton:

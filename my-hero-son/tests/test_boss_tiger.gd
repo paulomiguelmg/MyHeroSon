@@ -25,12 +25,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	if FileAccess.file_exists(GameState.save_path):
 		DirAccess.remove_absolute(GameState.save_path)
-	for id in Audio.get_sound_ids():
-		Audio.stop(id)
-	OS.delay_msec(240)
-	await get_tree().process_frame
-	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
-	get_tree().quit(1 if _failures > 0 else 0)
+	TestExit.finish(get_tree(), _failures)
 
 
 func _run() -> void:

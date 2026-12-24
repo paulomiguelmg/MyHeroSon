@@ -22,8 +22,7 @@ func _ready() -> void:
 	GameState.delete_save()
 	GameState.reset()
 	GameState.save_path = GameState.DEFAULT_SAVE_PATH
-	print("RESULTADO: ", "TUDO PASSOU" if not errors else "%d FALHAS" % errors)
-	get_tree().quit(1 if errors else 0)
+	TestExit.finish(get_tree(), errors)
 
 
 func _open(x: int) -> void:

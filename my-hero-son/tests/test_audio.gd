@@ -52,8 +52,13 @@ func _ready() -> void:
 	Audio.settings_path = Audio.DEFAULT_SETTINGS_PATH
 	Audio.reload_settings()
 	get_tree().paused = false
-	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
-	get_tree().quit(1 if _failures > 0 else 0)
+	# Regressão: o executor precisa liberar vozes ativas mesmo no último quadro.
+	Audio.play(&"jump")
+	Audio.play(&"hit_enemy", Vector2.ZERO)
+	Audio.start_loop(&"charge_loop", self)
+	_check(Audio.get_voice_count(&"jump") > 0 and Audio.is_loop_playing(&"charge_loop", self),
+			"saída com efeito e loop em andamento")
+	TestExit.finish(get_tree(), _failures)
 
 
 ## Sons pedidos pelos golpes (data/attacks), armas (data/weapons) e passos

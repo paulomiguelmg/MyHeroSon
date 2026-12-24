@@ -38,8 +38,7 @@ func _ready() -> void:
 	_player = _arena.player
 	_boss = _arena.boss as BossEagle
 	await _run()
-	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
-	get_tree().quit(1 if _failures > 0 else 0)
+	TestExit.finish(get_tree(), _failures)
 
 
 func _run() -> void:

@@ -14,14 +14,9 @@ func _ready() -> void:
 				if lane == "RampCrossing" and route == Route.REFUGE:
 					continue
 				await _cross(route, direction, lane)
-	for id in Audio.get_sound_ids():
-		Audio.stop(id)
-	OS.delay_msec(240)
-	await get_tree().process_frame
 	if FileAccess.file_exists(GameState.save_path):
 		DirAccess.remove_absolute(GameState.save_path)
-	print("RESULTADO: ", "TUDO PASSOU" if failures == 0 else "FALHOU")
-	get_tree().quit(int(failures > 0))
+	TestExit.finish(get_tree(), failures)
 
 
 func _cross(route: Route, direction: int, lane_id: String) -> void:

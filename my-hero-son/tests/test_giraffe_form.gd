@@ -38,8 +38,7 @@ func _ready() -> void:
 	_camera = _player.get_node("Camera2D") as Camera2D
 	await _frames(10)
 	await _run()
-	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
-	get_tree().quit(1 if _failures > 0 else 0)
+	TestExit.finish(get_tree(), _failures)
 
 
 func _run() -> void:

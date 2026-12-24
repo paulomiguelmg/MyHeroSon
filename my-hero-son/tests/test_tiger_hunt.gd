@@ -18,12 +18,7 @@ func _ready() -> void:
 	_release()
 	if FileAccess.file_exists(GameState.save_path):
 		DirAccess.remove_absolute(GameState.save_path)
-	for id in Audio.get_sound_ids():
-		Audio.stop(id)
-	OS.delay_msec(240)
-	await get_tree().process_frame
-	print("RESULTADO: ", "TUDO PASSOU" if failures == 0 else "FALHOU")
-	get_tree().quit(int(failures > 0))
+	TestExit.finish(get_tree(), failures)
 
 
 func _fight(attack: StringName, side: int, evade: bool) -> void:

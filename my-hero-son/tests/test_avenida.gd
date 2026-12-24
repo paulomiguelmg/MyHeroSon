@@ -46,14 +46,9 @@ func _ready() -> void:
 		await _frames(32)
 		_check(health.current_health == health.max_health - 2,"vigia %d acerta uma vez" % (i+1))
 		await _close()
-	for id in Audio.get_sound_ids():
-		Audio.stop(id)
-	OS.delay_msec(240)
-	await get_tree().process_frame
 	if FileAccess.file_exists(GameState.save_path):
 		DirAccess.remove_absolute(GameState.save_path)
-	print("RESULTADO: ", "TUDO PASSOU" if _failures == 0 else "FALHOU")
-	get_tree().quit(int(_failures > 0))
+	TestExit.finish(get_tree(), _failures)
 
 
 func _open() -> void:

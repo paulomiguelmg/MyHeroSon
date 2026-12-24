@@ -21,16 +21,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	await _test_title()
 	await _test_pause()
-	# Com passo fixo, o mixer continua no relógio real. Libere as vozes antes de sair.
-	Audio.stop_music(0.)
-	for id in Audio.get_sound_ids():
-		Audio.stop(id)
-	await _frames(3)
-	OS.delay_msec(250)
-	await _frames(2)
 	get_tree().paused = false
-	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
-	get_tree().quit(1 if _failures > 0 else 0)
+	TestExit.finish(get_tree(), _failures)
 
 
 func _test_title() -> void:

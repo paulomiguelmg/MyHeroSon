@@ -66,12 +66,7 @@ func _ready() -> void:
 	GameState.delete_save()
 	GameState.reset()
 	GameState.save_path = GameState.DEFAULT_SAVE_PATH
-	for id in Audio.get_sound_ids():
-		Audio.stop(id)
-	OS.delay_msec(240)
-	await get_tree().process_frame
-	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
-	get_tree().quit(1 if _failures > 0 else 0)
+	TestExit.finish(get_tree(), _failures)
 
 
 func _run() -> void:

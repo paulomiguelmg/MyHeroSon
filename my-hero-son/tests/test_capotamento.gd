@@ -11,12 +11,7 @@ func _ready() -> void:
 	for direction in [1,-1]:
 		for route in Route.values():
 			await _cross(direction,route)
-	for id in Audio.get_sound_ids():
-		Audio.stop(id)
-	OS.delay_msec(240)
-	await get_tree().process_frame
-	print("RESULTADO: ", "TUDO PASSOU" if failures == 0 else "FALHOU")
-	get_tree().quit(int(failures > 0))
+	TestExit.finish(get_tree(), failures)
 
 
 func _cross(direction: int, route: Route) -> void:

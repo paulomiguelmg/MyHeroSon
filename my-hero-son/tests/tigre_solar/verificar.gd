@@ -16,14 +16,7 @@ func _ready() -> void:
 	await _climb()
 	await _wall_recoil()
 	await _interrupt()
-	for id in Audio.get_sound_ids():
-		Audio.stop(id)
-	# O mixer de áudio usa tempo real, mesmo com --fixed-fps.
-	await get_tree().create_timer(0.25).timeout
-	OS.delay_msec(200)
-	await get_tree().process_frame
-	print("RESULTADO: ", "TUDO PASSOU" if failures == 0 else "FALHOU")
-	get_tree().quit(int(failures > 0))
+	TestExit.finish(get_tree(), failures)
 
 
 func _campaign() -> void:

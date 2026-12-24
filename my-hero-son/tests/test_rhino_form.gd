@@ -55,8 +55,7 @@ func _ready() -> void:
 	EventBus.screen_shake_requested.connect(func(_s: float, _d: float) -> void: _shakes += 1)
 	await _frames(10)
 	await _run()
-	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
-	get_tree().quit(1 if _failures > 0 else 0)
+	TestExit.finish(get_tree(), _failures)
 
 
 func _run() -> void:

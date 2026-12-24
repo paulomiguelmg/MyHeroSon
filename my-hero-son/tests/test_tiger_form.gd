@@ -51,13 +51,7 @@ func _ready() -> void:
 	await _run()
 	for action: StringName in ACTIONS:
 		Input.action_release(action)
-	# O mixer de áudio encerra os efeitos em tempo real mesmo com --fixed-fps.
-	for id in Audio.get_sound_ids():
-		Audio.stop(id)
-	OS.delay_msec(200)
-	await get_tree().process_frame
-	print("RESULTADO: %s" % ("TUDO PASSOU" if _failures == 0 else "%d FALHA(S)" % _failures))
-	get_tree().quit(1 if _failures > 0 else 0)
+	TestExit.finish(get_tree(), _failures)
 
 
 func _run() -> void:

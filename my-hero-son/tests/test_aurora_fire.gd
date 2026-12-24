@@ -44,17 +44,11 @@ func _ready() -> void:
 	_check(hero.position.x < 5726 and hero.is_on_floor(), "volta sem prender o pé na caixa")
 	await _stand(240,350)
 	_check(health.current_health==health.max_health-1, "contato com fogo tira um ponto")
-	for id in Audio.get_sound_ids():
-		Audio.stop(id)
 	room.queue_free()
-	await get_tree().create_timer(.25).timeout
-	# Liberar as vozes também em execução com --fixed-fps.
-	OS.delay_msec(200)
 	await get_tree().process_frame
 	if FileAccess.file_exists(GameState.save_path):
 		DirAccess.remove_absolute(GameState.save_path)
-	print("RESULTADO: ", "TUDO PASSOU" if failures==0 else "FALHOU")
-	get_tree().quit(int(failures>0))
+	TestExit.finish(get_tree(), failures)
 
 func _crater() -> void:
 	var crater = room.get_node("Crater")
