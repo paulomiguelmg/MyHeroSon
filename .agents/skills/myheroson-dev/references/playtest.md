@@ -36,6 +36,7 @@ Use uma linha por trecho jogável. Registre a visita inicial e os atalhos de ret
 
 ### Sinais e recuperação
 
+- **Perigos do cenário.** Paulo prefere sinais naturais antes de uma queda. Na ponte, surgem pequenas rachaduras e se solta poeira. No letreiro do Jungle Royale, cede uma fixação e a placa balança. Preserve esses detalhes e deixe o jogador observá-los. Evite setas, marcações no chão e brilho de alerta nesses objetos.
 - **Sem depender de cor ou áudio.** Confira o encontro sem som e em escala de cinza. O aviso precisa mudar silhueta, posição ou ritmo. Diferencie o perigo da decoração e evite flashes rápidos. Em texto funcional pequeno, procure contraste de pelo menos 4,5 para 1 sobre o fundo real.
 - **Erro recuperável.** Provoque o primeiro impacto e registre onde o jogador volta a comandar o herói. Com a habilidade mínima, demonstre uma saída segura antes da próxima ameaça. Confira se pausar e retomar durante o aviso preserva o tempo de reação.
 - **Próximo apoio.** Observe o quadro de maior sobreposição entre efeito, personagem e cenário. A borda onde se pode pousar e a direção de saída devem continuar legíveis na ida e na volta. No tablet, inclua o HUD e os controles na verificação.
