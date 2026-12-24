@@ -286,24 +286,45 @@ func _check_platforms() -> void:
 	var view_width := _arena.get_viewport_rect().size.x / camera.zoom.x
 	_check(absf(view_width - 800.) < 1. and camera.limit_right == 800,
 		"a câmera mostra as duas paredes durante o combate")
+	# Suba pela parede, atravesse os três apoios e desça pelo vão oposto.
 	for side in [-1, 1]:
-		var direction := &"move_right" if side == -1 else &"move_left"
-		_place_player(Vector2(400 + side * 126, 240), -side)
+		var inward := &"move_right" if side == -1 else &"move_left"
+		var outward := &"move_left" if side == -1 else &"move_right"
+		_place_player(Vector2(400 + side * 312, 240), side)
 		await _frames(3)
-		await _hold(&"jump", 42)
-		_check(_player.is_on_floor() and absf(_player.position.y - 172.) < 1.,
-			"Forma Base atravessa e pousa na plataforma lateral %d" % side)
+		Input.action_press(outward)
+		await _frames(5)
+		await _hold(&"jump", 23)
 		await _frames(3)
-		Input.action_press(direction)
-		await _hold(&"jump", 42)
-		Input.action_release(direction)
-		_check(_player.is_on_floor() and absf(_player.position.y - 108.) < 1.,
-			"Forma Base chega ao centro pelo lado %d sem dash" % side)
-		# Descer a partir da borda, sem um salto extra.
-		await _hold(direction, 72)
+		Input.action_press(&"jump")
+		await _frames(2)
+		Input.action_release(outward)
+		Input.action_press(inward)
+		await _frames(30)
+		Input.action_release(&"jump")
 		await _frames(12)
-		_check(_player.is_on_floor() and absf(_player.position.y - 172.) < 1.,
-			"Forma Base cai no apoio oposto ao sair pela borda %d (%s)" % [side, _player.position])
+		_check(_player.is_on_floor() and absf(_player.position.y - 78.) < 1.,
+			"Forma Base sobe pela parede até a plataforma alta %d" % side)
+		await _frames(28)
+		await _hold(&"jump", 62)
+		_check(_player.is_on_floor() and absf(_player.position.y - 160.) < 1.,
+			"Forma Base desce ao centro pelo lado %d sem dash" % side)
+		# Cruze o vão com dash aéreo perto do ápice do salto.
+		await _frames(29)
+		Input.action_press(&"jump")
+		await _frames(22)
+		await _hold(&"dash", 15)
+		Input.action_release(&"jump")
+		await _frames(26)
+		_check(_player.is_on_floor() and absf(_player.position.y - 78.) < 1.
+			and (_player.position.x - 400.) * side < -188.,
+			"Forma Base usa o dash aéreo do centro à lateral oposta %d" % -side)
+		await _frames(49)
+		Input.action_release(inward)
+		await _frames(36)
+		_check(_player.is_on_floor() and absf(_player.position.y - 240.) < 1.
+			and (_player.position.x - 400.) * side < -316.,
+			"há espaço para descer entre o apoio e a parede %d" % -side)
 	_place_player(Vector2(710, 240), 1)
 	await _hold(&"move_right", 40)
 	_check(absf(_player.position.x - 769.) < 2. and not _arena.exit_door.active,

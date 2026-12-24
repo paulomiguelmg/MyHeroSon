@@ -56,7 +56,7 @@ collision_layer = 256
 collision_mask = 0
 script = ExtResource("2_layout")
 one_way = true
-blocks = Array[Rect2]([Rect2(174, 172, 122, 10), Rect2(338, 108, 124, 10), Rect2(504, 172, 122, 10)])
+blocks = Array[Rect2]([Rect2(84, 78, 128, 10), Rect2(332, 160, 136, 10), Rect2(588, 78, 128, 10)])
 
 [node name="ExitHint" type="Node2D" parent="."]
 

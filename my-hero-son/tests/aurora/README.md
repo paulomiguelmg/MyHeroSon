@@ -174,7 +174,9 @@ Em F6, corra pela viga antes do farol e observe a mira à esquerda. Manter o rit
 
 ## Chefe Tigre
 
-O Santuário tem 752 px livres entre as paredes. Suba por baixo de um dos apoios laterais e salte da ponta interna para o central. A Forma Base faz o percurso dos dois lados sem dash. No alto, a onda do pisão passa por baixo, mas as diagonais do Tigre alcançam Miguel. As plataformas usam a camada 9 para manter a pista do chefe livre. A porta da Torre fica na própria parede direita. Verifique a investida até a parede com a saída fechada e, depois da vitória, atravesse nos dois sentidos.
+O Santuário tem 752 px livres entre as paredes. As duas laterais têm 128 px de largura e ficam 162 px acima do piso. A plataforma central tem 136 px de largura e fica a 80 px do chão. São 82 px de desnível, 120 px de vão entre os apoios e 60 px livres junto a cada parede.
+
+Na Forma Base, pule contra a parede e salte dela para a lateral alta. Corra até a ponta interna e pule para o centro. Para alcançar o outro lado, use o dash aéreo perto do ápice do salto. Se cair, volte ao centro com um pulo completo a partir do piso. Repita nos dois sentidos e desça pelo vão junto à parede. O teste `test_boss_tiger` cobre a travessia nos dois sentidos. Durante a luta, evite ficar na lateral quando o Tigre preparar a diagonal na parede oposta. O bote pode acertar Miguel mesmo no alto. As plataformas usam a camada 9 para manter a pista do chefe livre. A porta da Torre fica na própria parede direita. Verifique a investida até a parede com a saída fechada e, depois da vitória, atravesse nos dois sentidos.
 
 No Godot 4.8, abra `res://levels/rooms/room_boss_tiger.tscn` e use F6. O editor e a campanha mostram o mesmo Tigre V3 em `Visual/Armor/Tiger`. O atlas `entities/bosses/tiger/tigre.webp` contém o galope, a abertura dos braços e o combo. Nas ações `Crossing` e `Pounce`, `Visual/Armor/Motion` substitui o sprite inteiro por poses próprias, animadas com a mesma arte. O canhão retrátil usa a arte de `ferro.svg`. A Forma Tigre de Miguel é independente.
 
