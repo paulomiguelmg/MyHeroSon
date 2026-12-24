@@ -4,6 +4,9 @@
 [ext_resource type="Script" path="res://components/health_component.gd" id="hp"]
 [ext_resource type="Script" path="res://components/hurtbox_component.gd" id="hurt"]
 
+[sub_resource type="RectangleShape2D" id="solid"]
+size = Vector2(54, 70)
+
 [sub_resource type="RectangleShape2D" id="shape"]
 size = Vector2(56, 70)
 
@@ -24,3 +27,11 @@ health = NodePath("../HealthComponent")
 
 [node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
 shape = SubResource("shape")
+
+[node name="Barrier" type="StaticBody2D" parent="."]
+collision_layer = 256
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Barrier"]
+position = Vector2(0, -35)
+shape = SubResource("solid")

@@ -14,11 +14,16 @@ var sent := 0
 var facing := -1
 var chained := false
 var font := SystemFont.new()
+@onready var _barrier: StaticBody2D = $Barrier
 
 func _ready() -> void:
 	super._ready()
 	font.font_names = PackedStringArray(["Georgia"])
 	font.font_weight = 800
+
+func _die() -> void:
+	_barrier.collision_layer = 0
+	super._die()
 
 func _change(next: Roll) -> void:
 	state = next
@@ -78,6 +83,7 @@ func _inside(target: Vector2) -> bool:
 
 func _explode() -> void:
 	_change(Roll.SCRAP)
+	_barrier.collision_layer = 0
 	hurt.set_deferred("monitorable", false)
 	if in_view() and _inside(hero.global_position - Vector2(0, 28)):
 		strike(3)

@@ -167,6 +167,7 @@ Os intervalos abaixo são propostas de distribuição dentro das dimensões atua
 - **Entrada** — Porta circular aberta à força, barras douradas e raízes entre os dentes da trava. Corredor livre para retornar ao Jardim.
 - **Defesa** — Um Segurança protege uma máquina. O jogador pode passar pelas costas durante a arrancada, atacar após a freada ou usar o 777. O Segurança continua vencível se a máquina for destruída cedo.
 - **Vigilância** — Um Drone patrulha o trecho seguinte. Só iniciar a marcação quando existir uma cobertura útil dentro da tela. Se o espaço for insuficiente, alternar o Drone e o Segurança, sem empilhá-los.
+- **Curas** — Os desvios em Barras de Ouro e antes da comporta rendem 2 PV cada. Os apoios altos do Subsolo e do Tesouro conservam 4 PV cada. Correr pelo piso até o farol não recolhe as duas curas menores.
 - **Chegada** — A última patrulha termina antes do farol `gate`. A antecâmara começa em X 4864 e mantém a porta a 856 px do início desse trecho, em X 5720. Pela comporta, a lua ilumina a estátua e as cascatas da arena. A água começa depois da patrulha, ganha volume perto do farol e fica baixa durante o duelo. As folhas da porta se afastam quando Miguel chega perto.
 
 ### Final · Santuário do Tigre
@@ -191,7 +192,9 @@ Todos os valores desta tabela são propostas. Medir no Godot com a Forma Base an
 | Segurança | 8 | Investida de escudo, 2 | 0,8 s | Cruzar por cima, punir a freada ou atrair ao 777 |
 | Drone | 3 | Disparo travado, 1 | 0,75 s | Quebrar a linha de visão ou mudar de direção depois da marcação |
 
-Preservar a regra de contato específica de cada inimigo. Para os novos, começar com o corpo neutro e ativar dano em ataques identificáveis. Uma bandeja ou salva não desconta vários PV no mesmo contato por causa de múltiplas formas de colisão. Não alterar globalmente o dano dos inimigos existentes.
+**Contato no cassino** — Garçom, Crupiê, Drone e Flor da Fortuna tiram 1 PV. Dado e Segurança tiram 2 PV. O esbarrão dá um recuo curto de 0,12 s e preserva a trajetória vertical. Se a arma e o corpo acertarem no mesmo instante, conte apenas a arma. Aplique a invencibilidade normal de Miguel.
+
+O caça-níquel inteiro é sólido e não machuca ao toque. É possível saltar sobre ele, destruí-lo antes de armar ou recuar para esperar a explosão. A sucata libera a passagem. O Segurança bloqueia a passagem de guarda erguida. No giro, só o punho dá dano. Na recuperação, inclusive após um 777, dá para passar por ele ou contra-atacar. Os demais inimigos da campanha mantêm as regras anteriores.
 
 ### Garçom robótico · primeiro inimigo a produzir
 
@@ -498,6 +501,8 @@ Se uma entrega precisar ser desfeita, identificar o commit correto em `git log -
 **Onde paramos** — O Santuário está no Git com as plataformas mais altas e estreitas. A lateral escondida foi fechada. Miguel consegue usar parede e dash aéreo para mudar de nível. A velocidade do Tigre continua como na revisão de partida. O vídeo dessa validação ficou fora do Git. Para reproduzir a luta, abrir a arena com F6 e consultar o [roteiro Aurora](../my-hero-son/tests/aurora/README.md#chefe-tigre).
 
 **Campanha na Dev** — As cinco salas estão jogáveis. O [roteiro Aurora](../my-hero-son/tests/aurora/jungle_royale.md) detalha o percurso e os testes. Próxima avaliação com Paulo, da entrada até o Santuário, para ajustar a dificuldade e o ritmo.
+
+**24/12/2026 · Dev a partir de 599b798 · Contato** — Correndo e saltando apenas os obstáculos do cenário, Miguel atravessava o Salão com 3 PV e saía do Cofre com 16. Com contato, barreiras e curas opcionais, a mesma estratégia falhou no Salão e terminou o Cofre com 1 PV. Com tiro carregado e salto também sobre as barreiras, terminou com 8 e 14 PV, respectivamente. Cada teste começa na sala indicada com a Forma Base e 16 PV. Sem novas gerações. Confirmar a dificuldade da sequência completa com Paulo.
 
 **24/12/2026 · Dev a partir de 9602406 · Passagem do Cofre** — O lago plano e as setas deram lugar à vista da arena, ao reflexo animado e à porta de latão que se abre por aproximação. A janela foi conferida em 1280 × 720 e 1024 × 768. A gravação de água veio do Sound, com edição local para repetição. Sem uso de Tripo ou Higgsfield. As travessias automáticas por sala com inimigos ativos confirmaram acesso ao Jardim e ao Tigre. Avaliar a dificuldade ao jogar a sequência completa antes de alterar a velocidade do chefe.
 

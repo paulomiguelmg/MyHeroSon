@@ -11,6 +11,11 @@ var _next_shot := 0.0
 var _target: Player
 
 
+func _ready() -> void:
+	super._ready()
+	_contact.setup_contact(contact_damage)
+
+
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if _phase == Phase.OPEN and _remaining > 0:

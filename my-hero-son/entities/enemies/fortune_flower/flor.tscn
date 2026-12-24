@@ -8,6 +8,7 @@
 
 [node name="FlorDaFortuna" instance=ExtResource("spitter")]
 script = ExtResource("turret")
+contact_damage = 1
 fire_interval = 0.7
 warn_time = 0.36
 open_time = 0.92

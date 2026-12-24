@@ -26,13 +26,23 @@ var stride := 0.0
 var pose := 24
 var plant_time := 0.0
 var last_step := 12
+@onready var _contact: HitboxComponent = $ContactHitbox
+@onready var _barrier: StaticBody2D = $Barrier
+@onready var _solid_layer: int = _barrier.collision_layer
 
 func _ready() -> void:
 	super._ready()
 	hurt.hit_blocked.connect(func(_hit: HitboxComponent): _flash(0, position))
 
+func _die() -> void:
+	_barrier.collision_layer = 0
+	super._die()
+
 func blocks(at: Vector2) -> bool:
-	return state in [GuardState.WATCH, GuardState.WALK, GuardState.BRACE] and (at.x - global_position.x) * facing > 0
+	return _defending() and (at.x - global_position.x) * facing > 0
+
+func _defending() -> bool:
+	return state in [GuardState.WATCH, GuardState.WALK, GuardState.BRACE]
 
 func blast(_relayed: bool) -> void:
 	_change(GuardState.STUN)
@@ -43,6 +53,9 @@ func blast(_relayed: bool) -> void:
 func _change(next: GuardState) -> void:
 	state = next
 	elapsed = 0.0
+	_contact.active = _defending()
+	if not _contact.active:
+		_barrier.collision_layer = 0
 
 func _approach(delta: float) -> void:
 	if not can_start(296, 84):
@@ -86,6 +99,9 @@ func _spin() -> void:
 		_change(GuardState.STUN)
 
 func _physics_process(delta: float) -> void:
+	# Se Miguel ainda está atravessando, não remonte a barreira dentro dele.
+	if _defending() and _barrier.collision_layer == 0 and not _contact.has_overlapping_areas():
+		_barrier.collision_layer = _solid_layer
 	elapsed += delta
 	match state:
 		GuardState.WATCH, GuardState.WALK:

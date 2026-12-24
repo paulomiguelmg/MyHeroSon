@@ -112,6 +112,14 @@ Abra `res://levels/rooms/room_jungle_05.tscn` com F6. Os 5.760 px incluem uma an
 
 Para regenerar as cenas separadamente, use `python tools/build_jungle_rooms.py --jardim` ou `python tools/build_jungle_rooms.py --cofre` na raiz. Revise o diff antes de salvar alterações feitas no editor.
 
+## Contato e travessia
+
+Use `test_salao.tscn` para conferir os seis corpos com dano, o contato aéreo com o Drone, o retorno do controle e a prioridade da bandeja. O teste também verifica as duas barreiras e a coleta de cura com a Forma Base.
+
+1. No Salão, corra contra o primeiro gabinete. Ele deve deter Miguel sem tirar vida por contato. Salte, espere o ponto alto do salto e use o dash. Repita destruindo a máquina antes de armar. Em ambos os casos confira a passagem no sentido contrário.
+2. Na Galeria, encoste no Segurança durante a defesa. O contato tira 2 PV. Mesmo piscando, Miguel não atravessa a guarda. Salte sobre o soco de 3 PV ou atraia o Segurança para o raio de um 777. Passe pelas costas durante a recuperação. A barreira só pode voltar depois de Miguel sair de dentro do corpo.
+3. No Cofre, passe por baixo das curas em X 1624 e X 5032. A primeira fica 64 px acima do chão e exige um salto. Para alcançar a segunda, saia do apoio em X 4836 com salto à direita e use o dash aéreo. Cada uma recupera 2 PV.
+
 ## Patrulhas do cassino
 
 Confira os dez drones pela ordem do percurso. A Recepção tem um sobre a plataforma. O Salão de Apostas tem três, na Galeria, no Jardim de Inverno e na subida da Coroa. A Sala VIP tem três, nos Camarotes, na aproximação da roleta e na Galeria de Cristal. O Jardim Imperial tem um e o Cofre tem dois. Saia da área vigiada durante a mira no Jardim Imperial e confirme que o Drone não dispara dentro da luta da Rainha. Repita no Cofre em direção ao farol.

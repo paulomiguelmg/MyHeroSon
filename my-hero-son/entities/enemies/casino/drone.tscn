@@ -3,6 +3,10 @@
 [ext_resource type="Script" path="res://entities/enemies/casino/drone.gd" id="unit"]
 [ext_resource type="Script" path="res://components/health_component.gd" id="hp"]
 [ext_resource type="Script" path="res://components/hurtbox_component.gd" id="hurt"]
+[ext_resource type="Script" path="res://entities/enemies/casino/contact.gd" id="contact"]
+
+[sub_resource type="RectangleShape2D" id="contact_shape"]
+size = Vector2(42, 18)
 
 [sub_resource type="RectangleShape2D" id="shape"]
 size = Vector2(55, 22)
@@ -24,3 +28,13 @@ health = NodePath("../HealthComponent")
 
 [node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
 shape = SubResource("shape")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+position = Vector2(0, 0)
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("contact")
+damage = 1
+
+[node name="Shape" type="CollisionShape2D" parent="ContactHitbox"]
+shape = SubResource("contact_shape")

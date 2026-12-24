@@ -584,7 +584,7 @@ def jungle_05() -> JungleRoom:
     r.shelves = [(65, 71, 13), (98, 104, 13), (126, 132, 17),
                  (135, 141, 13), (147, 153, 9), (166, 175, 9),
                  (210, 216, 17), (219, 225, 13), (230, 236, 9),
-                 (268, 273, 13), (286, 293, 13)]
+                 (268, 273, 13), (286, 293, 13), (311, 317, 10)]
     casino_floor(r)
     r.start = foot(4, 17)
     r.entry('EntryFromJungle04', 'from_jungle_04', r.start, air=True)
@@ -596,7 +596,7 @@ def jungle_05() -> JungleRoom:
     r.place('jackpot', 'JackpotCofre', 464, 272, sequence='PackedInt32Array(777)')
     r.place('guard', 'SegurancaCofre', 632, 272, bounds='Vector2(312, 768)')
     r.place('drone', 'DroneBarras', 1056, 136, floor_y=272.0, patrol_radius=104.0)
-    r.place('drop', 'CuraBarras', 1320, 200)
+    r.place('drop', 'CuraBarras', 1624, 200, heal_amount=2)
     r.place('dealer', 'CrupieOuro', 1752, 272, balcony='true')
     r.place('flower', 'FlorSubsolo', 2216, 208, sight_range=224.0)
     r.place('drop', 'CuraReserva', 2400, 136, alcove='true')
@@ -607,7 +607,7 @@ def jungle_05() -> JungleRoom:
     r.place('guard', 'SegurancaReserva', 4096, 208, bounds='Vector2(3808, 4144)')
     r.place('drone', 'DroneCofre', 4624, 127, floor_y=272.0, patrol_radius=132.0,
             watch_zone='Rect2(4352, -16, 552, 320)')
-    r.place('drop', 'CuraPortao', 5144, 264)
+    r.place('drop', 'CuraPortao', 5032, 152, heal_amount=2)
     return r
 
 

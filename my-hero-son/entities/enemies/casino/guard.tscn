@@ -3,6 +3,13 @@
 [ext_resource type="Script" path="res://entities/enemies/casino/guard.gd" id="unit"]
 [ext_resource type="Script" path="res://components/health_component.gd" id="hp"]
 [ext_resource type="Script" path="res://entities/enemies/casino/guard_hurt.gd" id="hurt"]
+[ext_resource type="Script" path="res://entities/enemies/casino/contact.gd" id="contact"]
+
+[sub_resource type="RectangleShape2D" id="contact_shape"]
+size = Vector2(46, 62)
+
+[sub_resource type="RectangleShape2D" id="solid"]
+size = Vector2(40, 58)
 
 [sub_resource type="RectangleShape2D" id="shape"]
 size = Vector2(55, 69)
@@ -24,3 +31,21 @@ health = NodePath("../HealthComponent")
 
 [node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
 shape = SubResource("shape")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+position = Vector2(0, -31)
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("contact")
+damage = 2
+
+[node name="Shape" type="CollisionShape2D" parent="ContactHitbox"]
+shape = SubResource("contact_shape")
+
+[node name="Barrier" type="StaticBody2D" parent="."]
+collision_layer = 256
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Barrier"]
+position = Vector2(0, -29)
+shape = SubResource("solid")

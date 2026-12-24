@@ -13,6 +13,10 @@ func _ready() -> void:
 	GameState.save_path = "user://test_salao.json"
 	GameState.reset()
 	await _balcony()
+	await _body_contact()
+	await _tray_priority()
+	await _barriers()
+	await _vault_detours()
 	await _blast()
 	await _march()
 	await _jump_punch()
@@ -63,6 +67,115 @@ func _check(ok: bool, what: String) -> void:
 		failures += 1
 	print("PASSOU: " if ok else "FALHOU: ", what)
 
+func _body_contact() -> void:
+	await _open(VAULT)
+	# Congela só a IA. As áreas de dano e a física do jogador continuam ativas.
+	for unit in room.get_children():
+		if unit is CasinoUnit or unit is CasinoWaiter or unit is JungleSpitter:
+			unit.set_physics_process(false)
+	var hp := hero.get_health()
+	var damage := {"GarcomTesouro": 1, "CrupieOuro": 1, "DroneBarras": 1,
+		"FlorSubsolo": 1, "DadoCofre": 2, "SegurancaCofre": 2}
+	for unit_name: String in damage:
+		var enemy := room.get_node(NodePath(unit_name)) as Node2D
+		var guard := unit_name == "SegurancaCofre"
+		var airborne := unit_name == "DroneBarras"
+		var before := hp.current_health
+		enemy.position = Vector2(300, 180 if airborne else 272)
+		_move(272 if guard else 289, 200 if airborne else 272)
+		await _frames(6)
+		_check(before - hp.current_health == damage[unit_name] and hp.last_hit_was_contact
+			and hero.velocity.x < 0.0 and hero.is_on_floor() != airborne
+			and hero.velocity.y >= 0.0, "%s: contato com recuo curto" % unit_name)
+		await _frames(8)
+		_check(hero.get_state_name() != PlayerState.HURT and before - hp.current_health == damage[unit_name],
+			"%s: volta ao controle sem segundo dano" % unit_name)
+		_move(100, 272)
+		enemy.queue_free()
+		await _frames(52)
+	await _close()
+
+
+func _tray_priority() -> void:
+	await _open(VAULT)
+	var waiter := room.get_node("GarcomTesouro") as CasinoWaiter
+	waiter.set_physics_process(false)
+	waiter.position = Vector2(300, 272)
+	waiter.tray.position = Vector2(0, -24)
+	waiter.tray.active = true
+	_move(292, 272)
+	await _frames(5)
+	var hp := hero.get_health()
+	_check(hp.current_health == 15 and not hp.last_hit_was_contact,
+		"bandeja e corpo juntos aplicam só o golpe da bandeja")
+	await _close()
+
+
+func _barriers() -> void:
+	await _open(VAULT)
+	var box := room.get_node("JackpotCofre")
+	var guard := room.get_node("SegurancaCofre")
+	box.set_physics_process(false)
+	guard.set_physics_process(false)
+	_move(380,272)
+	Input.action_press(&"move_right")
+	await _frames(34)
+	Input.action_release(&"move_right")
+	_check(hero.position.x < 435 and hero.is_on_wall() and hero.get_health().current_health == 16,
+		"gabinete inteiro barra a corrida sem dano")
+	Input.action_press(&"jump")
+	await _frames(16)
+	Input.action_press(&"move_right")
+	Input.action_press(&"dash")
+	await _frames(20)
+	Input.action_release(&"dash")
+	Input.action_release(&"jump")
+	await _frames(10)
+	Input.action_release(&"move_right")
+	_check(hero.position.x > 500 and hero.get_health().current_health == 16,
+		"salto e dash passam sobre o gabinete (x %.1f)" % hero.position.x)
+	_move(556,272)
+	Input.action_press(&"move_right")
+	await _frames(42)
+	_check(hero.position.x < 610 and hero.get_health().current_health == 14,
+		"guarda firme barra a corrida mesmo durante a invencibilidade")
+	guard.blast(false)
+	await _frames(50)
+	Input.action_release(&"move_right")
+	_check(hero.position.x > 665 and hero.get_health().current_health == 14,
+		"777 libera o caminho e o corpo do Segurança atordoado")
+	await _close()
+
+
+func _vault_detours() -> void:
+	await _open(VAULT)
+	hero.get_health().set_current(6)
+	for key: String in ["CuraBarras", "CuraPortao"]:
+		var drop := room.get_node(NodePath(key)) as HealthDrop
+		var before := hero.get_health().current_health
+		_move(int(drop.position.x), 272)
+		await _frames(14)
+		_check(is_instance_valid(drop) and drop.is_landed() and hero.get_health().current_health == before,
+			"%s: passar por baixo não cura" % key)
+		if key == "CuraPortao":
+			_move(4836, 208)
+			await _frames(3)
+			Input.action_press(&"move_right")
+		Input.action_press(&"jump")
+		await _frames(12)
+		if key == "CuraPortao":
+			Input.action_press(&"dash")
+		await _frames(21)
+		Input.action_release(&"dash")
+		Input.action_release(&"jump")
+		await _frames(15)
+		Input.action_release(&"move_right")
+		await _frames(12)
+		_check(not is_instance_valid(drop) and hero.get_health().current_health == before + 2,
+			"%s: desvio da Base cura dois pontos (posição %s)" % [key, hero.position])
+	await _close()
+
+
 func _teaching() -> void:
 	await _open()
 	var box := room.get_node("JackpotEscola")
@@ -86,6 +199,7 @@ func _teaching() -> void:
 	await _frames(70)
 	_check(box.state == box.Roll.SCRAP and hero.get_health().current_health == 16, "recuo para fora do raio protege")
 	_check(not box.hurt.monitorable and coins == 3, "sucata inerte sem tiro extra")
+	_check(box.get_node("Barrier").collision_layer == 0, "a sucata libera a pista")
 	await _close()
 
 func _blast() -> void:
@@ -169,7 +283,9 @@ func _shield(scene: PackedScene, machine: NodePath, security: NodePath, at: Vect
 	guard.hurt.receive_hit(attack)
 	_check(guard.health.current_health == 11, "costas vulneráveis")
 	await _frames(88)
-	_check(guard.state == guard.GuardState.STUN and hero.get_health().current_health == 13, "soco giratório sem Jackpot e recuperação")
+	_check(guard.state == guard.GuardState.STUN and hero.get_health().current_health == 13,
+		"%s: soco giratório sem Jackpot e recuperação (estado %d, vida %d, x %.1f)" % [
+		security, guard.state, hero.get_health().current_health, hero.position.x])
 	attack.position = guard.position - Vector2(32,24)
 	guard.hurt.receive_hit(attack)
 	_check(guard.health.current_health == 10, "abertura depois do giro")
