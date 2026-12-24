@@ -241,27 +241,34 @@ func _test_ledge_climb() -> void:
 # ---------------------------------------------------------------------------
 func _test_routes() -> void:
 	GameState.reset()
-	# 01: avenida engolida, ida e volta (por baixo do arco da árvore).
+	# 01: recepção, ida e volta por baixo dos balcões.
 	await _open(JUNGLE_01, true)
 	await _place(Vector2(72, 272))
 	await _run_to(640.0)
-	_check_floor(208.0, "01: sobe no prédio baixo")
-	# desce do prédio sem pular (pulando, o robô iria para o galho)
+	_check_floor(208.0, "01: sobe no pedestal")
+	# desce do pedestal sem pular para o balcão
 	await _run_to(760.0, false)
 	await _run_to(1400.0)
-	_check_at(1400.0, 272.0, "01: atravessa a avenida (por baixo da árvore) até a saída")
+	_check_at(1400.0, 272.0, "01: atravessa a recepção por baixo até a saída")
 	await _run_to(1150.0)
-	# desce das raízes sem pular (pulando, o robô iria para o galho)
+	# desce do degrau sem pular para o balcão
 	await _run_to(1000.0, false)
 	await _run_to(72.0)
 	_check_at(72.0, 272.0, "01: volta até a porta do prédio da arena")
-	# galhos da árvore: pelo prédio baixo e pelas raízes altas
+	# plataformas da recepção pelos dois lados
 	await _place(Vector2(650, 208))
 	await _hop(720.0)
-	_check_floor(160.0, "01: do prédio baixo sobe no galho da esquerda")
+	_check_floor(160.0, "01: do pedestal sobe no balcão esquerdo")
 	await _place(Vector2(1080, 240))
-	await _hop(990.0)
-	_check_floor(176.0, "01: das raízes sobe no galho da direita")
+	# O apoio estreito deixa a torreta mirar para baixo. Alcance-o com dash e salto.
+	Input.action_press(&"move_left")
+	Input.action_press(&"dash")
+	await _physics_frames(2)
+	Input.action_press(&"jump")
+	await _physics_frames(22)
+	_release_all()
+	await _wait_floor()
+	_check_floor(176.0, "01: do degrau sobe no balcão direito com dash e salto")
 	await _close()
 
 	# 02: prédio tomado (galhos, laje, poço entre o tronco e a parede).
@@ -350,7 +357,7 @@ func _open(path: String, quiet: bool) -> void:
 	_player = _room.player
 	if quiet:
 		for child: Node in _room.get_children():
-			if child is SoldierWalker or child is Turret or child is JungleSpitter:
+			if child is SoldierWalker or child is Turret or child is JungleSpitter or child is CasinoWaiter:
 				child.queue_free()
 			elif child is SceneDoor:
 				(child as SceneDoor).active = false

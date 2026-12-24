@@ -1,5 +1,5 @@
 """Monta as salas da selva (cidade tomada pela selva), entre o prédio da
-arena (room_city_06) e a arena do Tigre: room_jungle_01 a 05. Também
+arena (room_city_06) e a arena do Tigre: room_jungle_02 a 05. A 01 é editada no Godot e entra apenas no mapa ASCII. Também
 escreve os enfeites de selva da arena do Tigre (levels/props/jungle_arena_decor.tscn).
 
 Uso: python tools/build_jungle_rooms.py [--ascii]
@@ -259,6 +259,8 @@ def fireflies_node(room: JungleRoom) -> list:
 
 
 def write_room(room: JungleRoom) -> None:
+    if room.name == "room_jungle_01":
+        raise ValueError("Sala manual do Jungle Royale")
     room.border()
     ground = {}
     for (x, y), kind in room.cells.items():
@@ -288,6 +290,7 @@ def write_room(room: JungleRoom) -> None:
     W = room.w * TS
     H = room.h * TS
     out = ['[gd_scene format=3]', '']
+    out.append('[ext_resource type="Script" path="res://levels/props/jungle_royale/titulo.gd" id="royale_title"]')
     for t, p, rid in EXT:
         if rid in used:
             out.append(f'[ext_resource type="{t}" path="{p}" id="{rid}"]')
@@ -333,6 +336,7 @@ def write_room(room: JungleRoom) -> None:
     for node in room.nodes:
         out += [node, '']
     out += front_nodes(room)
+    out += ['[node name="Titulo" type="CanvasLayer" parent="."]', 'script = ExtResource("royale_title")', '']
     out += ['[node name="Hud" parent="." instance=ExtResource("hud")]', '']
     path = os.path.join(ROOT, ROOMS_DIR, room.name + '.tscn')
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
@@ -355,59 +359,14 @@ def ascii_map(room: JungleRoom) -> str:
 # Salas
 # ---------------------------------------------------------------------------
 def jungle_01() -> JungleRoom:
-    """Avenida engolida: a rua da cidade vai sumindo sob a terra e as raízes.
-    Uma árvore gigante cresceu no meio da avenida (passa-se por baixo, entre
-    as raízes, ou por cima, pelos galhos). Sai correndo pela direita."""
-    r = JungleRoom('room_jungle_01', 90, 23, 'Avenida engolida')
-    r.street_y = 17 * TS
-    r.shade_y = r.street_y + 24
-    r.fill(0, 17, 34, 22)                 # asfalto/concreto velho
-    r.earth(35, 17, 89, 22)               # a selva tomou o resto
-    r.fill(12, 15, 15, 16)                # mureta rachada
-    r.earth(24, 16, 30, 16)               # monte de terra e raízes
-    r.fill(38, 13, 41, 16)                # prédio baixo (torre em cima)
-    # árvore gigante: tronco com um arco entre as raízes (passagem por baixo)
-    r.bark(50, 3, 54, 12)
-    r.bark(49, 12, 49, 12)                # raízes do arco
-    r.bark(55, 12, 55, 12)
-    r.branch(43, 49, 10)                  # galho da esquerda (sobe-se pelo prédio)
-    r.branch(55, 62, 11)                  # galho da direita (sobe-se pelas raízes)
-    r.canopy(52 * TS + 8, 3 * TS)          # copa por cima do tronco
-    r.earth(66, 15, 69, 16)               # raízes altas
-    r.earth(76, 14, 79, 16)               # pedestal de terra (torre)
+    """Geometria fixa do cassino. O letreiro móvel pertence à cena manual."""
+    r = JungleRoom('room_jungle_01', 90, 23, 'Recepção')
+    r.fill(0, 17, 89, 22)
+    r.fill(38, 13, 41, 16)
+    r.branch(43, 49, 10)
+    r.branch(57, 59, 11)
+    r.fill(66, 15, 69, 16)
     r.start = foot(4, 17)
-    r.entry('EntryFromCity06', 'from_city_06', foot(4, 17))
-    r.entry('EntryFromJungle02', 'from_jungle_02', foot(86, 17), facing=-1, air=True)
-    r.door('DoorToCity06', foot(1, 17), 'room_city_06', 'from_jungle_01')
-    r.edge_door('ExitRight', 'right', 6, 16, 'room_jungle_02', 'from_jungle_01')
-    r.turret('Turret1', foot(40, 13))
-    r.turret('Turret2', foot(78, 14))
-    r.soldier('SoldierWalker1', foot(20, 17))
-    r.soldier('SoldierWalker2', foot(46, 17))
-    r.soldier('SoldierWalker3', foot(72, 17))
-    r.soldier('SoldierWalker4', foot(59, 11), 1)
-    r.spitter('JungleSpitter1', foot(47, 10))   # no galho da esquerda
-    r.tree(9 * TS, 17 * TS)
-    r.tree(33 * TS, 17 * TS, True)
-    r.tree(70 * TS, 17 * TS)
-    r.sprite('sign', 7 * TS, 17 * TS)
-    r.sprite('car', 30 * TS, 17 * TS)
-    r.sprite('rubble', 17 * TS, 17 * TS)
-    r.sprite('fern', 23 * TS, 16 * TS)
-    r.sprite('roots', 36 * TS, 17 * TS)
-    r.sprite('mushrooms', 52 * TS, 17 * TS)
-    r.sprite('fern', 57 * TS, 17 * TS, True)
-    r.sprite('roots', 64 * TS, 17 * TS, True)
-    r.sprite('fern', 82 * TS, 17 * TS)
-    r.sprite('mushrooms', 85 * TS, 17 * TS)
-    for x, top, length, v in ((44 * TS, 10 * TS + 8, 72, 0), (47 * TS, 10 * TS + 8, 40, 1),
-                              (58 * TS, 11 * TS + 8, 56, 2), (61 * TS, 11 * TS + 8, 40, 0),
-                              (52 * TS, 3 * TS, 64, 1), (26 * TS, -8, 120, 2), (68 * TS, -8, 96, 1)):
-        r.vine(x, top, length, v)
-    r.foliage(3 * TS, 17 * TS)
-    r.foliage(33 * TS, 17 * TS, True)
-    r.foliage(64 * TS, 17 * TS)
-    r.foliage(88 * TS, 17 * TS, True)
     return r
 
 
@@ -415,7 +374,7 @@ def jungle_02() -> JungleRoom:
     """Prédio tomado: por dentro de um prédio em que uma árvore cresceu.
     Galhos em zigue-zague, um poço entre o tronco e a parede (escalada de
     parede obrigatória) e o farol `hollow` no meio. Sai no alto, à direita."""
-    r = JungleRoom('room_jungle_02', 40, 48, 'Prédio tomado')
+    r = JungleRoom('room_jungle_02', 40, 48, 'Salão de Apostas')
     r.street_y = 43 * TS
     r.backwall(0, 2, 39, 42)
     for x0, y0 in ((5, 4), (14, 26), (24, 12), (6, 30), (20, 36)):
@@ -468,7 +427,7 @@ def jungle_03() -> JungleRoom:
     """Copas: caminho pelos galhos no alto, de tronco em tronco. Quem cai vai
     para o chão da floresta e sobe de volta por galhos pendurados nos
     troncos. No fim, desce para a direita."""
-    r = JungleRoom('room_jungle_03', 100, 30, 'Copas')
+    r = JungleRoom('room_jungle_03', 100, 30, 'Sala VIP')
     r.street_y = 26 * TS
     r.shade_y = r.street_y + 24
     r.fill(0, 10, 12, 29)                 # ruína onde se chega (alto)
@@ -535,7 +494,7 @@ def jungle_04() -> JungleRoom:
     saliência que só se alcança escalando a parede lisa pendurada embaixo
     dela (Forma Tigre); hoje só tem cogumelos, um lugar pronto para um
     prêmio futuro."""
-    r = JungleRoom('room_jungle_04', 72, 23, 'Clareira')
+    r = JungleRoom('room_jungle_04', 72, 23, 'Jardim Imperial')
     r.street_y = 17 * TS
     r.shade_y = r.street_y + 24
     r.earth(0, 17, 71, 22)                # chão da clareira
@@ -607,7 +566,7 @@ def jungle_05() -> JungleRoom:
     """Portão da selva: o último trecho antes da arena. Um prédio baixo
     tomado pelas raízes (torre em cima), depois um trecho seguro com o
     farol `gate` e a porta do Tigre."""
-    r = JungleRoom('room_jungle_05', 56, 23, 'Portão da selva')
+    r = JungleRoom('room_jungle_05', 56, 23, 'Cofre')
     r.street_y = 17 * TS
     r.shade_y = r.street_y + 24
     r.earth(0, 17, 27, 22)
@@ -690,7 +649,7 @@ if __name__ == '__main__':
         if only_ascii:
             print(ascii_map(room))
             print()
-        else:
+        elif room.name != 'room_jungle_01':
             write_room(room)
             print(f'{room.name}.tscn escrita')
     if not only_ascii:

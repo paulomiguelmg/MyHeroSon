@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/enemies/jungle_spitter/spitter_seed.tscn" id="seed"]
+[ext_resource type="Script" path="res://entities/enemies/fortune_flower/ficha.gd" id="chip"]
+
+[node name="Ficha" instance=ExtResource("seed")]
+
+[node name="Visual" parent="." index="3"]
+self_modulate = Color(1, 1, 1, 0)
+
+[node name="Ficha" type="Node2D" parent="Visual"]
+script = ExtResource("chip")

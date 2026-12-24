@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/enemies/jungle_spitter/jungle_spitter.tscn" id="spitter"]
+[ext_resource type="PackedScene" path="res://entities/enemies/fortune_flower/ficha.tscn" id="chip"]
+[ext_resource type="Script" path="res://entities/enemies/fortune_flower/petalas.gd" id="petals"]
+
+[ext_resource type="Script" path="res://entities/enemies/fortune_flower/torreta.gd" id="turret"]
+
+[node name="FlorDaFortuna" instance=ExtResource("spitter")]
+script = ExtResource("turret")
+fire_interval = 0.7
+warn_time = 0.36
+open_time = 0.92
+seed_gravity = 0.0
+seed_scene = ExtResource("chip")
+mouth_offset = Vector2(6, -34)
+
+[node name="Sprite" parent="Visual" index="0"]
+self_modulate = Color(1, 1, 1, 0)
+
+[node name="Petalas" type="Node2D" parent="Visual/Sprite"]
+script = ExtResource("petals")
