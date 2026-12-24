@@ -9,9 +9,9 @@ Leia as regras do [projeto](../../../AGENTS.md). Use o menor ciclo que consiga d
 
 ## Janelas de teste no PC de Paulo
 
-- Paulo usa o monitor principal para jogar. Execute testes e importações com `--headless` e mantenha os auxiliares em segundo plano. Não feche, minimize ou reposicione o jogo dele.
-- Para uma prévia gráfica, abra diretamente em modo janela no monitor secundário. No Windows, obtenha os argumentos com `$janela = & ./.agents/skills/myheroson-dev/scripts/janela.ps1` na raiz e passe `@janela` ao Godot. Descubra a posição a cada execução. A tela secundária pode estar à esquerda, com X negativo.
-- Mesmo no outro monitor, abrir uma janela pode tirar o foco de um jogo em tela cheia. Se Paulo estiver jogando, adie as prévias visíveis até ele pedir para abrir. Se faltar o segundo monitor, mantenha os testes sem janela. A preferência vale para as ferramentas de desenvolvimento, sem mudar a tela padrão do jogo distribuído.
+- Reserve sempre o monitor principal de Paulo. Ele autorizou o uso do outro monitor mesmo enquanto joga. Abra qualquer janela de trabalho diretamente no secundário, sem passar pelo principal. Se não puder garantir a posição desde o início, não abra. Nunca feche, minimize ou reposicione o jogo dele.
+- Para prévias do Godot, use o executável sem console em modo janela. Na raiz, obtenha `$janela = & ./.agents/skills/myheroson-dev/scripts/janela.ps1` e passe `@janela` ao Godot. Descubra a posição a cada execução. Se faltar o segundo monitor, não abra. Preserve a tela padrão do jogo distribuído.
+- Respeite pedidos de não abrir a fase. Não faça capturas gráficas nesses casos. No Windows, `--wid`, um contêiner invisível ou `-WindowStyle Hidden` ainda podem tomar o foco. Para testes e importações use apenas `--headless` sem criar console (por exemplo, subprocess com `CREATE_NO_WINDOW` no Windows). Redirecione a saída para arquivos. Se houver interferência, interrompa a execução.
 
 ## Quando Paulo escolher uma ferramenta
 
