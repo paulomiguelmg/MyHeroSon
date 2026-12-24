@@ -1,6 +1,6 @@
 # Jungle Royale · Recepção
 
-Abra `res://levels/rooms/room_jungle_01.tscn` com F6 no Godot 4.8 Compatibility. A sala faz parte da campanha entre a saída de `room_city_06` e o Salão de Apostas. As salas 02 a 05 receberam títulos. O cenário e os encontros novos ficam na 01.
+Abra `res://levels/rooms/room_jungle_01.tscn` com F6 no Godot 4.8 Compatibility. A sala faz parte da campanha entre a saída de `room_city_06` e o Salão de Apostas. O Salão de Apostas também é jogável. As salas 03 a 05 receberam títulos e conservam o desenho anterior.
 
 ## Referência aprovada por Paulo
 
@@ -25,3 +25,26 @@ godot --headless --path my-hero-son --fixed-fps 60 res://tests/test_jungle_area.
 ```
 
 O primeiro teste cobre a bandeja, a queda, a pausa e a torreta. O segundo confere as portas, os checkpoints e as rotas com os inimigos removidos. Confira o ritmo com os inimigos ativos em F6.
+
+## Sala 02 · Salão de Apostas
+
+Abra `res://levels/rooms/room_jungle_02.tscn` com F6. A área tem 8.640 px de largura, seis vezes a largura da Recepção. O desnível de 528 px liga a entrada em y = 688 à saída em y = 160. O farol `hollow` fica em (4328, 432). A câmera desta sala enquadra mais do teto para mostrar o próximo patamar.
+
+O arquivo `tools/build_jungle_rooms.py` contém a geometria, os inimigos e as ligações da sala. Use `python tools/build_jungle_rooms.py --salao` para regenerar somente a 02. Confira as alterações locais antes de rodar o gerador. O cenário em `salao.gd` recebe as mesmas coordenadas das colisões. O acabamento dos mezaninos e degraus vem da Recepção.
+
+| Trecho | Decisão do jogador | O que conferir |
+| --- | --- | --- |
+| Primeiro Jackpot | Destruir ou aprender a sequência | O gabinete ativo tem coroa, marquise, lâmpadas e manivela. O primeiro giro lança três moedas. O segundo trava em 777. |
+| Mesas Reais | Subir ou enfrentar o garçom | O caminho alto permite recuperar vida. O letreiro cai sobre o patamar seguinte e permanece como apoio. |
+| Galeria dos Setes | Bloquear a investida com a explosão ou atacar pelas costas | A combinação 774 ainda dispara moedas. O 777 conta 1,2 s e atinge num raio de 88 px, medido até o peito de Miguel. Paredes protegem o jogador. |
+| Roleta Imperial | Enfrentar a flor por cima ou o garçom por baixo | Um salto perdido devolve Miguel ao piso inferior. O farol seguinte oferece descanso e retorno seguro. |
+| Ouro Verde | Passar por cima do fosso ou atravessar pela máquina | Suba pela escada de plataformas para abrir o camarote de cortinas vermelhas e achar a cura. |
+| Mesa de Dados | Sair da sombra e pular os pulsos | O Dado fixa a aterrissagem antes de saltar. A face frontal conta os pulsos restantes. |
+| Acesso VIP | Atrair o Segurança para o último 777 | Na quina do último patamar, avance com dash e pulo. Ao ver a preparação do Segurança, recue para a esquerda. A explosão interrompe a investida. |
+
+### Regressões do salão
+
+- `godot --headless --path my-hero-son res://tests/test_salao.tscn` cobre as sequências, pausa, guarda, pulsos, cura e retorno pelo farol. O teste de atração usa os comandos reais da Forma base.
+- `test_jungle_area.tscn` mede os patamares nos dois sentidos sem os inimigos. Confira também o percurso inteiro em F6, com os inimigos ativos.
+- Na revisão em 1280×720, os letreiros se sobrepunham ao HUD. A posição inicial da câmera ficou mais alta somente na 02. Confira também em 1024×768 com `-- --ipad`.
+- Na primeira prévia, Paulo pediu mais destaque para os caça-níqueis ativos. As máquinas do fundo têm visor apagado. A coroa e a marquise identificam o perigo mesmo sem cor ou som.

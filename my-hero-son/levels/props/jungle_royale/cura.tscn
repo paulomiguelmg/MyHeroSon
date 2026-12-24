@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/props/health_drop.tscn" id="drop"]
+[ext_resource type="Script" path="res://levels/props/jungle_royale/cura.gd" id="look"]
+
+[node name="Cura" instance=ExtResource("drop")]
+z_index = 0
+script = ExtResource("look")
+lifetime = 3600.0

@@ -7,7 +7,7 @@ extends Node
 ##   04 -> 05 -> Tigre, e de volta;
 ## - cada entrada fica fora das saídas da própria sala e, se não for de
 ##   borda, em cima de um tile; inimigos em pé no chão ou apoiados;
-## - os faróis: `hollow` (meio da área, no prédio tomado), `clearing`
+## - os faróis: `hollow` (meio da área, no Salão de Apostas), `clearing`
 ##   (entrada da clareira, antes da Planta-mãe) e `gate` (antes
 ##   da arena);
 ## - a clareira (04) é larga e plana (lugar da luta da Planta-mãe; os
@@ -271,36 +271,29 @@ func _test_routes() -> void:
 	_check_floor(176.0, "01: do degrau sobe no balcão direito com dash e salto")
 	await _close()
 
-	# 02: prédio tomado (galhos, laje, poço entre o tronco e a parede).
+	# 02: toda a extensão, sem reposicionar o jogador nas mudanças de altura.
 	await _open(JUNGLE_02, true)
+	_check(_room.camera_limits.size.x == 8640, "02: seis vezes a largura da Recepção")
 	await _place(Vector2(72, 688))
-	await _hop(160.0)
-	_check_floor(624.0, "02: sobe no 1º galho")
-	await _run_to(200.0)
-	await _hop(280.0)
-	_check_floor(560.0, "02: sobe no 2º galho")
-	await _run_to(330.0)
-	await _hop(400.0)
-	_check_floor(496.0, "02: sobe na laje rachada")
-	await _run_to(590.0)
-	await _wall_climb(1, 300.0)
-	await _hold_until_floor(-1)
-	_check_floor(320.0, "02: escala o poço até a laje do farol")
-	await _run_to(300.0)
-	await _hop(240.0)
-	_check_floor(256.0, "02: sobe no galho A")
-	await _run_to(200.0)
-	await _hop(150.0)
-	_check_floor(192.0, "02: sobe no galho B")
-	await _run_to(168.0)
-	await _hop(220.0)
-	_check_floor(128.0, "02: sobe no galho de cima")
-	await _run_to(600.0)
-	_check_at(600.0, 160.0, "02: chega à saída do alto")
-	await _run_to(300.0, false)
-	await _run_to(560.0, false)
-	await _run_to(60.0, false)
-	_check_at(60.0, 688.0, "02: desce de volta até a saída de baixo")
+	for point: Vector2 in [Vector2(1600,624), Vector2(2730,560), Vector2(3180,624),
+		Vector2(3600,560), Vector2(3850,496), Vector2(4328,432), Vector2(5210,496),
+		Vector2(5490,432), Vector2(5900,368), Vector2(7030,304), Vector2(7350,256),
+		Vector2(7570,208), Vector2(8590,160)]:
+		await _run_to(point.x, false)
+		_check_at(point.x, point.y, "02: avança no salão")
+	for point: Vector2 in [Vector2(7030,304), Vector2(5490,432), Vector2(4328,432),
+		Vector2(3180,624), Vector2(1740,624), Vector2(72,688)]:
+		await _run_to(point.x, false)
+		_check_at(point.x, point.y, "02: retorno à recepção")
+	await _run_to(790.0, false)
+	await _hop(870.0)
+	_check_floor(624.0, "02: acesso ao mezanino")
+	await _run_to(904.0)
+	await _hop(973.0)
+	_check_floor(560.0, "02: rota superior")
+	await _run_to(1082.0)
+	await _hop(1164.0)
+	_check_floor(560.0, "02: passa por cima do garçom")
 	await _close()
 
 	# 03: copas, ida pelos galhos e volta subindo da saída.
@@ -357,7 +350,7 @@ func _open(path: String, quiet: bool) -> void:
 	_player = _room.player
 	if quiet:
 		for child: Node in _room.get_children():
-			if child is SoldierWalker or child is Turret or child is JungleSpitter or child is CasinoWaiter:
+			if child is SoldierWalker or child is Turret or child is JungleSpitter or child is CasinoWaiter or child is CasinoUnit:
 				child.queue_free()
 			elif child is SceneDoor:
 				(child as SceneDoor).active = false

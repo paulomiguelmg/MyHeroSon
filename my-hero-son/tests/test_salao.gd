@@ -1,0 +1,196 @@
+extends Node
+
+const HALL = preload("res://levels/rooms/room_jungle_02.tscn")
+const JACKPOT = preload("res://entities/enemies/casino/jackpot.tscn")
+var room: Room
+var hero: Player
+var failures := 0
+var coins := 0
+var waves := 0
+
+func _ready() -> void:
+	GameState.save_path = "user://test_salao.json"
+	GameState.reset()
+	await _balcony()
+	await _blast()
+	await _shield()
+	await _lure()
+	await _die_pattern()
+	await _teaching()
+	await _checkpoint()
+	GameState.delete_save()
+	GameState.reset()
+	GameState.save_path = GameState.DEFAULT_SAVE_PATH
+	print("RESULTADO: ", "TUDO PASSOU" if failures == 0 else "%d FALHAS" % failures)
+	get_tree().quit(0 if failures == 0 else 1)
+
+func _open() -> void:
+	room = HALL.instantiate()
+	add_child(room)
+	hero = room.player
+	coins = 0
+	waves = 0
+	room.child_entered_tree.connect(func(child: Node):
+		if child is CasinoBolt:
+			if child.wave:
+				waves += 1
+			else:
+				coins += 1
+	)
+	await _frames(3)
+
+func _move(x: int, y: int) -> void:
+	hero.global_position = Vector2(x,y)
+	hero.velocity = Vector2.ZERO
+	(hero.get_node("Camera2D") as PlayerCamera).snap_to_player()
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+
+func _close() -> void:
+	room.queue_free()
+	await _frames(3)
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		failures += 1
+	print("PASSOU: " if ok else "FALHOU: ", what)
+
+func _teaching() -> void:
+	await _open()
+	var box := room.get_node("JackpotEscola")
+	await _frames(90)
+	_check(box.rolls == 0, "entrada segura")
+	hero.get_health().invulnerable = true
+	_move(350,688)
+	await _frames(85)
+	_check(coins == 3 and box.result == 253, "primeiro giro dispara três moedas")
+	await _frames(100)
+	_check(box.state == box.Roll.ARMED and box.result == 777, "segundo giro trava em 777")
+	var when: float = box.elapsed
+	get_tree().paused = true
+	for i in 8:
+		await get_tree().process_frame
+	get_tree().paused = false
+	_check(box.elapsed == when, "pausa congela a contagem")
+	_check(not box.health.take_damage(6, hero.position), "ataque não antecipa o estouro")
+	hero.get_health().invulnerable = false
+	_move(385,688)
+	await _frames(70)
+	_check(box.state == box.Roll.SCRAP and hero.get_health().current_health == 16, "recuo para fora do raio protege")
+	_check(not box.hurt.monitorable and coins == 3, "sucata inerte sem tiro extra")
+	await _close()
+
+func _blast() -> void:
+	await _open()
+	var box := room.get_node("JackpotGaleria")
+	var guard := room.get_node("SegurancaGaleria")
+	_move(2270,560)
+	guard.position.x = 2368
+	guard.set_physics_process(false)
+	box.sequence = PackedInt32Array([777])
+	await _frames(110)
+	var neighbor := JACKPOT.instantiate()
+	neighbor.position = Vector2(2385,560)
+	room.add_child(neighbor)
+	await _frames(26)
+	_check(hero.get_health().current_health == 13, "explosão tira exatamente três pontos")
+	_check(guard.state == guard.State.STUN, "777 quebra a guarda")
+	_check(neighbor.chained and neighbor.state == neighbor.Roll.SPIN, "gabinete vizinho inicia giro próprio")
+	await _frames(59)
+	_check(neighbor.state == neighbor.Roll.ARMED and neighbor.elapsed < 0.3, "propagação mantém contagem completa")
+	_move(4328,432)
+	await _frames(90)
+	_check(hero.get_health().current_health == 13 and neighbor.state == neighbor.Roll.SCRAP, "farol protegido e sem ciclo entre gabinetes")
+	await _close()
+
+func _shield() -> void:
+	await _open()
+	var box := room.get_node("JackpotGaleria")
+	box.health.take_damage(6, hero.position)
+	_move(2280,560)
+	await _frames(4)
+	var guard := room.get_node("SegurancaGaleria")
+	var attack := HitboxComponent.new()
+	attack.active = false
+	room.add_child(attack)
+	attack.position = guard.position - Vector2(32, 24)
+	guard.hurt.receive_hit(attack)
+	_check(guard.health.current_health == 8, "escudo bloqueia pela frente")
+	attack.position.x += 64
+	guard.hurt.receive_hit(attack)
+	_check(guard.health.current_health == 7, "costas vulneráveis")
+	await _frames(88)
+	_check(guard.state == guard.State.STUN and hero.get_health().current_health == 14, "investida sem Jackpot e freada")
+	attack.position = guard.position - Vector2(32,24)
+	guard.hurt.receive_hit(attack)
+	_check(guard.health.current_health == 6, "abertura após a freada")
+	_check(not is_instance_valid(box) and coins == 0, "destruição antecipada cancela o giro")
+	await _close()
+
+func _die_pattern() -> void:
+	await _open()
+	var die := room.get_node("DadoMecanico")
+	_move(6400,304)
+	await _frames(24)
+	var goal: Vector2 = die.landing
+	_move(6590,304)
+	await _frames(80)
+	_check(die.position == goal and hero.get_health().current_health == 16, "sombra trava o pouso e permite sair")
+	_check(waves == 2, "face 1 lança um pulso para cada lado")
+	hero.get_health().invulnerable = true
+	await _frames(205)
+	_check(waves == 6, "face 2 lança dois pulsos para cada lado")
+	await _close()
+
+func _balcony() -> void:
+	await _open()
+	hero.get_health().set_current(7)
+	_move(5880,240)
+	await _frames(28)
+	var drop := room.get_node("CuraJardim")
+	_check(drop.opening == 1.0, "camarote se abre na varanda")
+	_move(5920,240)
+	await _frames(8)
+	_check(not is_instance_valid(drop) and hero.get_health().current_health == 11, "cura opcional de quatro pontos")
+	await _close()
+# Entrada da VIP com os tempos e posições reais, usando apenas a Forma base.
+func _lure() -> void:
+	await _open()
+	_move(7736,160)
+	await _frames(5)
+	var guard := room.get_node("SegurancaVIP")
+	var box := room.get_node("JackpotFinal")
+	Input.action_press(&"move_right")
+	await _frames(14)
+	Input.action_press(&"dash")
+	await _frames(4)
+	Input.action_press(&"jump")
+	await _frames(22)
+	Input.action_release(&"jump")
+	Input.action_release(&"dash")
+	await _frames(11)
+	Input.action_release(&"move_right")
+	await _frames(17)
+	Input.action_press(&"move_left")
+	await _frames(49)
+	Input.action_release(&"move_left")
+	_check(guard.state == guard.State.RUSH and box.state == box.Roll.ARMED, "atrai o Segurança para o 777")
+	await _frames(18)
+	_check(guard.state == guard.State.STUN and absf(guard.position.x - box.position.x) < 88
+		and hero.get_health().current_health == 16, "recuo a tempo e investida interrompida na explosão")
+	await _close()
+func _checkpoint() -> void:
+	await _open()
+	_move(4328,432)
+	await _frames(10)
+	GameState.pending_arrival = room.get_respawn_arrival()
+	await _close()
+	await _open()
+	await _frames(125)
+	_check(hero.position.distance_to(Vector2(4328,432)) < 1.0 and hero.get_health().current_health == 16,
+		"retorno ao farol com vida cheia")
+	_check(room.get_node("JackpotGaleria").rolls == 0 and room.get_node("JackpotFosso").rolls == 0
+		and coins == 0, "o farol não inicia giros fora da câmera")
+	await _close()

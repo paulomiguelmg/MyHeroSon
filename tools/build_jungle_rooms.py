@@ -2,7 +2,7 @@
 arena (room_city_06) e a arena do Tigre: room_jungle_02 a 05. A 01 é editada no Godot e entra apenas no mapa ASCII. Também
 escreve os enfeites de selva da arena do Tigre (levels/props/jungle_arena_decor.tscn).
 
-Uso: python tools/build_jungle_rooms.py [--ascii]
+Uso: python tools/build_jungle_rooms.py [--ascii | --salao]
 
 Igual ao tools/build_area_rooms.py (de onde vêm RoomDef, foot e as regras
 de geometria), mas com o TileSet da selva (jungle_tileset.tres) e quatro
@@ -261,6 +261,7 @@ def fireflies_node(room: JungleRoom) -> list:
 def write_room(room: JungleRoom) -> None:
     if room.name == "room_jungle_01":
         raise ValueError("Sala manual do Jungle Royale")
+    hall = room.name == 'room_jungle_02'
     room.border()
     ground = {}
     for (x, y), kind in room.cells.items():
@@ -291,6 +292,16 @@ def write_room(room: JungleRoom) -> None:
     H = room.h * TS
     out = ['[gd_scene format=3]', '']
     out.append('[ext_resource type="Script" path="res://levels/props/jungle_royale/titulo.gd" id="royale_title"]')
+    if hall:
+        out.append('[ext_resource type="Script" path="res://levels/props/jungle_royale/salao.gd" id="hall"]')
+        for rid, scene in {
+            'guard': 'entities/enemies/casino/guard', 'die': 'entities/enemies/casino/die',
+            'jackpot': 'entities/enemies/casino/jackpot', 'drop': 'levels/props/jungle_royale/cura',
+            'waiter': 'entities/enemies/casino_waiter/garcom',
+            'flower': 'entities/enemies/fortune_flower/flor', 'sign': 'levels/props/jungle_royale/letreiro',
+        }.items():
+            out.append(f'[ext_resource type="PackedScene" path="res://{scene}.tscn" id="{rid}"]')
+        used -= {'fireflies', 'bg_far', 'bg_mid'}
     for t, p, rid in EXT:
         if rid in used:
             out.append(f'[ext_resource type="{t}" path="{p}" id="{rid}"]')
@@ -302,37 +313,48 @@ def write_room(room: JungleRoom) -> None:
                 '[sub_resource type="GradientTexture2D" id="GradientTexture2D_shade"]',
                 'gradient = SubResource("Gradient_shade")', 'width = 8', 'height = 64',
                 'fill_to = Vector2(0, 1)', '']
+    top = -112 if hall else 0
     root = ''.join(part.capitalize() for part in room.name.split('_'))
     out += [f'[node name="{root}" type="Node2D"]',
             'script = ExtResource("room")',
-            f'camera_limits = Rect2i(0, 0, {W}, {H})', '']
+            f'camera_limits = Rect2i(0, {top}, {W}, {H-top})', '']
     margin = 720
-    out += ['[node name="Background" type="ColorRect" parent="."]', 'z_index = -10',
-            f'offset_left = {-margin}.0', f'offset_top = {-margin}.0',
-            f'offset_right = {W + margin}.0', f'offset_bottom = {H + margin}.0',
-            'mouse_filter = 2', f'color = {SKY}', '']
-    out += parallax_nodes(room.street_y)
-    out += ['[node name="Underground" type="ColorRect" parent="."]', 'z_index = -6',
-            f'offset_left = {-margin}.0', f'offset_top = {room.street_y}.0',
-            f'offset_right = {W + margin}.0', f'offset_bottom = {H + margin}.0',
-            'mouse_filter = 2', f'color = {UNDERGROUND}', '']
+    if hall:
+        out += hall_nodes(room)
+    else:
+        out += ['[node name="Background" type="ColorRect" parent="."]', 'z_index = -10',
+                f'offset_left = {-margin}.0', f'offset_top = {-margin}.0',
+                f'offset_right = {W + margin}.0', f'offset_bottom = {H + margin}.0',
+                'mouse_filter = 2', f'color = {SKY}', '']
+        out += parallax_nodes(room.street_y)
+        out += ['[node name="Underground" type="ColorRect" parent="."]', 'z_index = -6',
+                f'offset_left = {-margin}.0', f'offset_top = {room.street_y}.0',
+                f'offset_right = {W + margin}.0', f'offset_bottom = {H + margin}.0',
+                'mouse_filter = 2', f'color = {UNDERGROUND}', '']
     if back:
         out += ['[node name="BackWall" type="TileMapLayer" parent="."]', 'z_index = -5',
                 f'modulate = {BACKWALL_TINT}', f'tile_map_data = PackedByteArray("{tile_data(back)}")',
                 'tile_set = ExtResource("tileset")', 'collision_enabled = false', '']
-    out += ['[node name="Decor" type="Node2D" parent="."]', '']
-    out += decor_nodes(room, 'Decor')
-    out += ['[node name="Ground" type="TileMapLayer" parent="."]',
-            f'tile_map_data = PackedByteArray("{tile_data(ground)}")',
+    if not hall:
+        out += ['[node name="Decor" type="Node2D" parent="."]', '']
+        out += decor_nodes(room, 'Decor')
+    out += ['[node name="Ground" type="TileMapLayer" parent="."]']
+    if hall:
+        out.append('self_modulate = Color(1, 1, 1, 0)')
+    out += [f'tile_map_data = PackedByteArray("{tile_data(ground)}")',
             'tile_set = ExtResource("tileset")', '']
     if room.shade_y is not None:
         out += ['[node name="GroundShade" type="Sprite2D" parent="."]',
                 f'position = Vector2(-32, {room.shade_y})',
                 f'scale = Vector2({(W + 64) // 8 + 1}, 1.25)',
                 'texture = SubResource("GradientTexture2D_shade")', 'centered = false', '']
-    out += fireflies_node(room)
+    if not hall:
+        out += fireflies_node(room)
     out += ['[node name="Player" parent="." instance=ExtResource("player")]',
             f'position = Vector2({room.start[0]}, {room.start[1]})', '']
+    if hall:
+        # Miguel passa pela frente de gabinetes, cortinas e escudos.
+        out += ['z_index = 1', '']
     for node in room.nodes:
         out += [node, '']
     out += front_nodes(room)
@@ -371,56 +393,68 @@ def jungle_01() -> JungleRoom:
 
 
 def jungle_02() -> JungleRoom:
-    """Prédio tomado: por dentro de um prédio em que uma árvore cresceu.
-    Galhos em zigue-zague, um poço entre o tronco e a parede (escalada de
-    parede obrigatória) e o farol `hollow` no meio. Sai no alto, à direita."""
-    r = JungleRoom('room_jungle_02', 40, 48, 'Salão de Apostas')
-    r.street_y = 43 * TS
-    r.backwall(0, 2, 39, 42)
-    for x0, y0 in ((5, 4), (14, 26), (24, 12), (6, 30), (20, 36)):
-        r.backwall(x0, y0, x0 + 3, y0 + 2, remove=True)   # janelas quebradas
-    r.fill(0, 0, 39, 1)                   # teto
-    r.fill(0, 2, 1, 36)                   # parede esquerda (abre embaixo: saída)
-    r.fill(38, 2, 39, 3)                  # parede direita acima da saída
-    r.fill(38, 10, 39, 42)                # parede direita
-    r.earth(0, 43, 39, 47)                # chão (terra invadiu o térreo)
-    # subida de baixo: galhos de 64 em 64 px até a laje sob o tronco
-    r.branch(7, 12, 39)
-    r.branch(15, 20, 35)
-    r.fill(23, 31, 37, 32)                # laje rachada
-    # tronco da árvore (dentro do prédio); entre ele e a parede, o poço
-    r.bark(30, 20, 32, 26)
-    r.earth(18, 20, 29, 21)               # laje do farol, coberta de terra
-    # parte de cima: galhos para a esquerda e de volta à direita
-    r.branch(12, 16, 16)
-    r.branch(6, 10, 12)
-    r.branch(12, 24, 8)
-    r.fill(27, 10, 37, 11)                # chão da saída
+    """Salão de Apostas. Cada par marca o início e a altura de um patamar em tiles."""
+    r = JungleRoom('room_jungle_02', 540, 50, 'Salão de Apostas')
+    r.steps = [(0, 43), (96, 39), (111, 35), (186, 39), (209, 35),
+               (230, 31), (245, 27), (316, 31), (335, 27), (356, 23),
+               (375, 19), (451, 16), (466, 13), (483, 10)]
+    # O corredor baixo continua sob as duas galerias. A queda nunca exige reiniciar.
+    r.shelves = [(50, 57, 39), (59, 68, 35), (72, 82, 35), (84, 91, 39),
+                 (178, 186, 31), (188, 202, 27), (205, 212, 31),
+                 (225, 231, 27), (234, 240, 23),
+                 (308, 316, 23), (319, 329, 19), (332, 338, 23),
+                 (348, 354, 23), (358, 365, 19), (367, 373, 15),
+                 (443, 448, 15), (450, 457, 11), (460, 466, 7)]
+    for i, (x, y) in enumerate(r.steps):
+        end = r.steps[i + 1][0] if i + 1 < len(r.steps) else r.w
+        # Câmara vedada por baixo, com a face vertical inteira nas mudanças de cota.
+        r.fill(x, y, end - 1, y + 2)
+        if i:
+            last = r.steps[i - 1][1]
+            edge = x if last > y else x - 1
+            r.fill(edge, min(last, y), edge, max(last, y))
+    for x, end, y in r.shelves:
+        r.branch(x, end, y)
     r.start = foot(4, 43)
-    r.entry('EntryFromJungle01', 'from_jungle_01', foot(4, 43), air=True)
-    r.entry('EntryFromJungle03', 'from_jungle_03', foot(35, 10), facing=-1, air=True)
-    r.edge_door('ExitLeft', 'left', 37, 42, 'room_jungle_01', 'from_jungle_02')
-    r.edge_door('ExitTop', 'right', 4, 9, 'room_jungle_03', 'from_jungle_02')
-    r.checkpoint('Checkpoint', foot(22, 20), 'hollow')
-    r.soldier('SoldierWalker1', foot(24, 43))
-    r.soldier('SoldierWalker2', foot(26, 31), 1)
-    r.turret('Turret1', foot(34, 10))
-    r.spitter('JungleSpitter1', foot(7, 12))    # galho da esquerda, no alto
-    r.sprite('roots', 12 * TS, 43 * TS)
-    r.sprite('fern', 33 * TS, 43 * TS)
-    r.sprite('mushrooms', 29 * TS, 43 * TS)
-    r.sprite('rubble', 35 * TS, 31 * TS, True)
-    r.sprite('fern', 19 * TS, 20 * TS)
-    r.sprite('mushrooms', 27 * TS, 20 * TS)
-    r.sprite('rubble', 31 * TS, 10 * TS)
-    r.sprite('sign', 29 * TS, 10 * TS)
-    for x, top, length, v in ((8 * TS, 32, 96, 0), (19 * TS, 32, 64, 1), (33 * TS, 64, 120, 2),
-                              (36 * TS, 64, 72, 0), (9 * TS, 39 * TS + 8, 48, 1),
-                              (18 * TS, 35 * TS + 8, 56, 2), (14 * TS, 16 * TS + 8, 40, 0),
-                              (31 * TS, 28 * TS, 40, 1)):
-        r.vine(x, top, length, v)
-    r.foliage(30 * TS, 43 * TS)
+    r.entry('EntryFromJungle01', 'from_jungle_01', r.start, air=True)
+    r.entry('EntryFromJungle03', 'from_jungle_03', foot(536, 10), facing=-1, air=True)
+    r.edge_door('ExitLeft', 'left', 32, 42, 'room_jungle_01', 'from_jungle_02')
+    r.edge_door('ExitTop', 'right', 0, 9, 'room_jungle_03', 'from_jungle_02')
+    r.checkpoint('Checkpoint', foot(270, 27), 'hollow')
+
+    def place(kind, name, x, y, **values):
+        lines = [f'[node name="{name}" parent="." instance=ExtResource("{kind}")]',
+                 f'position = Vector2({x}, {y})']
+        lines.extend(f'{key} = {value}' for key, value in values.items())
+        r.add('\n'.join(lines))
+
+    place('jackpot', 'JackpotEscola', 492, 688, sequence='PackedInt32Array(253, 777)')
+    place('waiter', 'GarcomMesas', 1216, 688, lane='Vector2(900, 1480)')
+    place('sign', 'Letreiro', 1680, 624)
+    place('jackpot', 'JackpotGaleria', 2320, 560, sequence='PackedInt32Array(774, 777)')
+    place('guard', 'SegurancaGaleria', 2472, 560, bounds='Vector2(2112, 2704)')
+    place('flower', 'FlorRoleta', 3112, 432, sight_range=226.0)
+    place('waiter', 'GarcomRoleta', 3240, 624, lane='Vector2(3008, 3328)', reach=144.0)
+    place('drop', 'CuraMezanino', 1240, 552)
+    place('drop', 'CuraLustre', 3808, 360)
+    place('guard', 'SegurancaCais', 4824, 432, bounds='Vector2(4592, 5016)')
+    place('jackpot', 'JackpotFosso', 5200, 496, sequence='PackedInt32Array(572, 773, 777)')
+    place('waiter', 'GarcomVaranda', 5816, 368, lane='Vector2(5680, 6000)', reach=145.0)
+    place('drop', 'CuraJardim', 5920, 232, alcove='true')
+    place('die', 'DadoMecanico', 6552, 304, bounds='Vector2(6224, 6936)')
+    place('drop', 'CuraCoroa', 7416, 104)
+    place('jackpot', 'JackpotFinal', 7984, 160, sequence='PackedInt32Array(777)')
+    place('guard', 'SegurancaVIP', 8152, 160, bounds='Vector2(7832, 8344)')
     return r
+
+
+def hall_nodes(room: JungleRoom) -> list[str]:
+    # Colisão e acabamento derivam das mesmas medidas.
+    steps = ', '.join(f'{x*TS}, {y*TS}' for x, y in room.steps)
+    ledges = ', '.join(f'{x*TS}, {y*TS}, {(end-x+1)*TS}' for x, end, y in room.shelves)
+    return ['[node name="Salao" type="Node2D" parent="."]', 'z_index = -5',
+            'script = ExtResource("hall")', f'steps = PackedVector2Array({steps})',
+            f'ledges = PackedVector3Array({ledges})', '']
 
 
 def jungle_03() -> JungleRoom:
@@ -643,6 +677,9 @@ def arena_decor() -> None:
 
 
 if __name__ == '__main__':
+    if '--salao' in sys.argv:
+        write_room(jungle_02())
+        sys.exit(0)
     only_ascii = '--ascii' in sys.argv
     for build in ROOMS:
         room = build()

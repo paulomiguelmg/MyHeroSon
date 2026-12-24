@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/casino/jackpot.gd" id="unit"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="hp"]
+[ext_resource type="Script" path="res://components/hurtbox_component.gd" id="hurt"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(56, 70)
+
+[node name="Jackpot" type="Node2D"]
+script = ExtResource("unit")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("hp")
+max_health = 6
+invincibility_time = 0.08
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+position = Vector2(0, -35)
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("hurt")
+health = NodePath("../HealthComponent")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("shape")
