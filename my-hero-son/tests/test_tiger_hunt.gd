@@ -40,8 +40,8 @@ func _fight(attack: StringName, side: int, evade: bool) -> void:
 		await get_tree().physics_frame
 		if machine.current_state.name == &"Idle":
 			break
-	tiger.position = Vector2(320 - side * 145, 240)
-	hero.position = Vector2(320 + side * 145, 240)
+	tiger.position = Vector2(400 - side * 145, 240)
+	hero.position = Vector2(400 + side * 145, 240)
 	hero.set_facing(-side)
 	tiger.set_facing(side)
 	await get_tree().physics_frame
@@ -214,7 +214,7 @@ func _fight(attack: StringName, side: int, evade: bool) -> void:
 			if anchors.size() == 3:
 				_check(
 					(
-						absf(absf(anchors[0].x - anchors[1].x) - 552.) < .5
+						absf(absf(anchors[0].x - anchors[1].x) - 696.) < .5
 						and absf(anchors[0].x - anchors[2].x) < 1.
 						and anchors[0].y - anchors[2].y > 100.
 					),

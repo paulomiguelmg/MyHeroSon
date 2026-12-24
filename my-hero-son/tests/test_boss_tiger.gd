@@ -52,6 +52,8 @@ func _run() -> void:
 	_boss.global_position = Vector2(300, 240)
 	_boss.contact_hitbox.active = false
 
+	await _check_platforms()
+
 	# 2. Tiro normal acerta o chefe.
 	_place_player(Vector2(200, 240), 1)
 	var before: int = _boss.health.current_health
@@ -240,6 +242,24 @@ func _run() -> void:
 	_check(stunned, "investida: bate na parede e fica tonto")
 	_check(not flipped, "tonto: não fica virando de lado")
 	await _frames(90)
+
+	# Antes, a investida de quatro patas entrava no corredor fora da câmera.
+	_place_player(Vector2(712, 240), -1)
+	_boss.global_position = Vector2(570, 240)
+	var wall_x := 0.0
+	machine.transition_to(&"Dash")
+	for tick in 120:
+		await _frames(1)
+		if _boss.is_on_wall() and _boss.get_wall_normal().x < -.99:
+			wall_x = _boss.position.x
+		if machine.current_state.name == &"Stunned":
+			break
+	_check(machine.current_state.name == &"Stunned" and absf(wall_x - 748.) < 1.,
+		"investida: o Tigre bate na parede direita da arena (x = %.1f)" % wall_x)
+	await _frames(120)
+	_check(machine.current_state.name == &"Idle", "o Tigre volta à luta depois de bater à direita")
+	_place_player(Vector2(620, 240), 1)
+	await _frames(2)
 	_player.get_health().invulnerable = false
 	_boss.health.current_health = _boss.health.max_health
 
@@ -259,6 +279,35 @@ func _run() -> void:
 	await _hold(&"dash", 15)
 	await _frames(10)
 	_check(_player.global_position.x > 660.0, "o caminho até a porta da Girafa está livre")
+
+
+func _check_platforms() -> void:
+	var camera: Camera2D = _player.get_node("Camera2D")
+	var view_width := _arena.get_viewport_rect().size.x / camera.zoom.x
+	_check(absf(view_width - 800.) < 1. and camera.limit_right == 800,
+		"a câmera mostra as duas paredes durante o combate")
+	for side in [-1, 1]:
+		var direction := &"move_right" if side == -1 else &"move_left"
+		_place_player(Vector2(400 + side * 126, 240), -side)
+		await _frames(3)
+		await _hold(&"jump", 42)
+		_check(_player.is_on_floor() and absf(_player.position.y - 172.) < 1.,
+			"Forma Base atravessa e pousa na plataforma lateral %d" % side)
+		await _frames(3)
+		Input.action_press(direction)
+		await _hold(&"jump", 42)
+		Input.action_release(direction)
+		_check(_player.is_on_floor() and absf(_player.position.y - 108.) < 1.,
+			"Forma Base chega ao centro pelo lado %d sem dash" % side)
+		# Descer a partir da borda, sem um salto extra.
+		await _hold(direction, 72)
+		await _frames(12)
+		_check(_player.is_on_floor() and absf(_player.position.y - 172.) < 1.,
+			"Forma Base cai no apoio oposto ao sair pela borda %d (%s)" % [side, _player.position])
+	_place_player(Vector2(710, 240), 1)
+	await _hold(&"move_right", 40)
+	_check(absf(_player.position.x - 769.) < 2. and not _arena.exit_door.active,
+		"Miguel alcança a mesma parede direita com a porta fechada")
 
 
 ## Quantos brilhos de aviso (BossGlint) estão na cena agora.

@@ -2,6 +2,9 @@ extends BossTigerState
 
 ## Primeiro ganha a parede próxima. Cruza em diagonal, escorrega na outra
 ## parede e cruza de volta por cima. O bote final trava a mira antes de sair.
+## Percurso original entre apoios em pixels. O vão maior conserva a velocidade horizontal.
+const BASE_SPAN := 552.0
+
 enum Step { COIL, APPROACH, GRIP, CROSS, SLIDE, AIM, DIVE, REST }
 var step := Step.COIL
 var crossings := 0
@@ -106,7 +109,7 @@ func physics_update(delta: float) -> void:
 			_flight(
 				Step.CROSS,
 				Vector2(_left if _wall < 0 else _right, _floor - 207),
-				.49 if boss.is_enraged() else .57,
+				(.49 if boss.is_enraged() else .57) * (_right - _left) / BASE_SPAN,
 				19.
 			)
 		Step.AIM:
