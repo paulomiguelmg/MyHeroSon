@@ -13,6 +13,8 @@ func _ready() -> void:
 	GameState.reset()
 	await _balcony()
 	await _blast()
+	await _march()
+	await _jump_punch()
 	await _shield()
 	await _lure()
 	await _die_pattern()
@@ -96,7 +98,7 @@ func _blast() -> void:
 	room.add_child(neighbor)
 	await _frames(26)
 	_check(hero.get_health().current_health == 13, "explosão tira exatamente três pontos")
-	_check(guard.state == guard.State.STUN, "777 quebra a guarda")
+	_check(guard.state == guard.GuardState.STUN, "777 quebra a guarda")
 	_check(neighbor.chained and neighbor.state == neighbor.Roll.SPIN, "gabinete vizinho inicia giro próprio")
 	await _frames(59)
 	_check(neighbor.state == neighbor.Roll.ARMED and neighbor.elapsed < 0.3, "propagação mantém contagem completa")
@@ -104,6 +106,47 @@ func _blast() -> void:
 	await _frames(90)
 	_check(hero.get_health().current_health == 13 and neighbor.state == neighbor.Roll.SCRAP, "farol protegido e sem ciclo entre gabinetes")
 	await _close()
+
+func _march() -> void:
+	await _open()
+	var guard := room.get_node("SegurancaCais")
+	var start: Vector2 = guard.position
+	_move(4560,432)
+	await _frames(16)
+	var first_pose: int = guard.pose
+	await _frames(30)
+	_check(guard.state == guard.GuardState.WALK and guard.pose < 24 and first_pose >= 12 and guard.pose < 12
+		and is_equal_approx(guard.position.y, start.y) and is_equal_approx(guard.position.x + 50.6, start.x),
+		"alterna os apoios e se aproxima a pé antes de carregar")
+	await _frames(60)
+	var target: float = guard.destination
+	_check(guard.state == guard.GuardState.BRACE and guard.pose >= 30 and guard.blocks(hero.position)
+		and target == guard.bounds.x and hero.get_health().current_health == 16,
+		"carrega protegido, sem dano, e trava o destino no limite do piso")
+	_move(4690,432)
+	await _frames(38)
+	_check(guard.state == guard.GuardState.SPIN and guard.destination == target and not guard.blocks(hero.position)
+		and guard.facing == -1, "o giro expõe a guarda e não persegue Miguel")
+	await _frames(18)
+	_check(guard.position.x == target and hero.get_health().current_health == 16, "pode escapar pelas costas")
+	await _close()
+
+func _jump_punch() -> void:
+	await _open()
+	_move(2690,560)
+	var guard := room.get_node("SegurancaGaleria")
+	await _frames(72)
+	_check(guard.state == guard.GuardState.BRACE and guard.facing == 1, "carrega também virado à direita")
+	Input.action_press(&"jump")
+	await _frames(25)
+	_check(guard.state == guard.GuardState.SPIN and guard.pose >= 44 and guard.pose <= 52 and not guard.struck,
+		"salto da Forma Base passa por cima da manopla")
+	Input.action_release(&"jump")
+	await _frames(28)
+	_check(guard.state == guard.GuardState.STUN and hero.get_health().current_health == 16,
+		"pouso ileso na janela de contra-ataque")
+	await _close()
+
 
 func _shield() -> void:
 	await _open()
@@ -117,15 +160,15 @@ func _shield() -> void:
 	room.add_child(attack)
 	attack.position = guard.position - Vector2(32, 24)
 	guard.hurt.receive_hit(attack)
-	_check(guard.health.current_health == 8, "escudo bloqueia pela frente")
+	_check(guard.health.current_health == 12, "escudo bloqueia pela frente")
 	attack.position.x += 64
 	guard.hurt.receive_hit(attack)
-	_check(guard.health.current_health == 7, "costas vulneráveis")
+	_check(guard.health.current_health == 11, "costas vulneráveis")
 	await _frames(88)
-	_check(guard.state == guard.State.STUN and hero.get_health().current_health == 14, "investida sem Jackpot e freada")
+	_check(guard.state == guard.GuardState.STUN and hero.get_health().current_health == 13, "soco giratório sem Jackpot e recuperação")
 	attack.position = guard.position - Vector2(32,24)
 	guard.hurt.receive_hit(attack)
-	_check(guard.health.current_health == 6, "abertura após a freada")
+	_check(guard.health.current_health == 10, "abertura depois do giro")
 	_check(not is_instance_valid(box) and coins == 0, "destruição antecipada cancela o giro")
 	await _close()
 
@@ -176,10 +219,10 @@ func _lure() -> void:
 	Input.action_press(&"move_left")
 	await _frames(49)
 	Input.action_release(&"move_left")
-	_check(guard.state == guard.State.RUSH and box.state == box.Roll.ARMED, "atrai o Segurança para o 777")
+	_check(guard.state == guard.GuardState.SPIN and box.state == box.Roll.ARMED, "atrai o Segurança para o 777")
 	await _frames(18)
-	_check(guard.state == guard.State.STUN and absf(guard.position.x - box.position.x) < 88
-		and hero.get_health().current_health == 16, "recuo a tempo e investida interrompida na explosão")
+	_check(guard.state == guard.GuardState.STUN and absf(guard.position.x - box.position.x) < 88
+		and hero.get_health().current_health == 16, "recuo a tempo e giro interrompido na explosão")
 	await _close()
 func _checkpoint() -> void:
 	await _open()

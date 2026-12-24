@@ -36,11 +36,19 @@ O arquivo `tools/build_jungle_rooms.py` contém a geometria, os inimigos e as li
 | --- | --- | --- |
 | Primeiro Jackpot | Destruir ou aprender a sequência | O gabinete ativo tem coroa, marquise, lâmpadas e manivela. O primeiro giro lança três moedas. O segundo trava em 777. |
 | Mesas Reais | Subir ou enfrentar o garçom | O caminho alto permite recuperar vida. O letreiro cai sobre o patamar seguinte e permanece como apoio. |
-| Galeria dos Setes | Bloquear a investida com a explosão ou atacar pelas costas | A combinação 774 ainda dispara moedas. O 777 conta 1,2 s e atinge num raio de 88 px, medido até o peito de Miguel. Paredes protegem o jogador. |
+| Galeria dos Setes | Interromper o soco giratório com a explosão ou atacar pelas costas | A combinação 774 ainda dispara moedas. O 777 conta 1,2 s e atinge num raio de 88 px, medido até o peito de Miguel. Paredes protegem o jogador. |
 | Roleta Imperial | Enfrentar a flor por cima ou o garçom por baixo | Um salto perdido devolve Miguel ao piso inferior. O farol seguinte oferece descanso e retorno seguro. |
 | Ouro Verde | Passar por cima do fosso ou atravessar pela máquina | Suba pela escada de plataformas para abrir o camarote de cortinas vermelhas e achar a cura. |
 | Mesa de Dados | Sair da sombra e pular os pulsos | O Dado fixa a aterrissagem antes de saltar. A face frontal conta os pulsos restantes. |
-| Acesso VIP | Atrair o Segurança para o último 777 | Na quina do último patamar, avance com dash e pulo. Ao ver a preparação do Segurança, recue para a esquerda. A explosão interrompe a investida. |
+| Acesso VIP | Atrair o Segurança para o último 777 | Na quina do último patamar, avance com dash e pulo. Ao ver a preparação do Segurança, recue para a esquerda. A explosão interrompe o giro. |
+
+### Segurança
+
+Depois do farol, pare em x = 4560 para observar duas passadas completas. O Segurança tem 12 pontos de vida. O Jackpot tem 6 e o Garçom e o Dado têm 4 cada. O escudo protege a frente enquanto ele anda e prepara o soco. As costas ficam vulneráveis.
+
+Ao entrar no alcance de 180 px, ele fixa a direção, planta os pés e puxa a manopla por 0,72 s. O soco tira 3 pontos de vida uma vez por giro. Salte quando ele terminar de torcer o tronco. Aproveite os 1,2 s de recuperação para contra-atacar.
+
+O atlas `brutamontes.png` tem 64 poses do modelo 3D do Segurança, com a mesma luz e acabamento do elenco. Os quadros 0–23 são da caminhada, 24–37 da carga, 38–54 do giro e 55–63 da recuperação. Confira a troca de apoio ao entrar no alcance a meio passo e o contato da manopla nos dois sentidos. Na primeira versão, a pose de carga cortava a passada. O teste `test_salao` também verifica se Miguel consegue saltar por cima do golpe e fugir por trás.
 
 ### Regressões do salão
 
