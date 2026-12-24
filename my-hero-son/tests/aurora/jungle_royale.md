@@ -1,6 +1,6 @@
-# Jungle Royale · Recepção
+# Jungle Royale · Recepção, Salão de Apostas e Sala VIP
 
-Abra `res://levels/rooms/room_jungle_01.tscn` com F6 no Godot 4.8 Compatibility. A sala faz parte da campanha entre a saída de `room_city_06` e o Salão de Apostas. O Salão de Apostas também é jogável. As salas 03 a 05 receberam títulos e conservam o desenho anterior.
+Abra `res://levels/rooms/room_jungle_01.tscn` com F6 no Godot 4.8 Compatibility. A Recepção liga a saída de `room_city_06` ao Salão de Apostas. A Sala VIP fica entre o Salão e o Jardim Imperial. As salas 04 e 05 receberam títulos e conservam o desenho anterior.
 
 ## Referência aprovada por Paulo
 
@@ -70,3 +70,22 @@ godot --path my-hero-son --script $render -- $saida
 - `test_jungle_area.tscn` mede os patamares nos dois sentidos sem os inimigos. Confira também o percurso inteiro em F6, com os inimigos ativos.
 - Na revisão em 1280×720, os letreiros se sobrepunham ao HUD. A posição inicial da câmera ficou mais alta somente na 02. Confira também em 1024×768 com `-- --ipad`.
 - Na primeira prévia, Paulo pediu mais destaque para os caça-níqueis ativos. As máquinas do fundo têm visor apagado. A coroa e a marquise identificam o perigo mesmo sem cor ou som.
+
+## 03 · Sala VIP
+
+Abra `res://levels/rooms/room_jungle_03.tscn` com F6 e use a Forma base. A sala tem 5.760 px de largura. Para regenerar só esta cena, execute `python tools/build_jungle_rooms.py --vip` na raiz e confira a diferença no Git.
+
+1. Pare no primeiro balcão, cerca de 170 px antes do Crupiê. Veja as cartas trocarem de mão e o leque abrir. Salte quando ele soltar as três cartas. Repita o salto na segunda mão.
+2. Ao ver o coração e a coroa, recue cerca de 75 px. Espere a salva circular percorrer metade da distância e pule. Saltar cedo demais deixa a carta diagonal alcançar Miguel na descida. Depois da rajada o Crupiê volta ao leque. Repita pela direita e confira se a letra Q continua legível.
+3. Suba ao camarote para pegar a cura e passe pelo Garçom e pelo Jackpot. Na Grande Roleta, espere na ilha fixa e salte sobre um dos seis apoios. Na volta, tente atravessar em outra fase. Deixe Miguel cair, desvie da Flor e suba pelos apoios de uma das paredes. Confira os dois lados.
+4. Na Galeria de Cristal, espere atrás da primeira coluna. Exponha Miguel e saia do lugar quando a mira fechar. O Drone deve disparar na posição marcada. Passe pelo Segurança e volte pela porta do Jardim.
+
+`test_vip.tscn` cobre o embaralhamento, a pausa, as salvas, a esquiva, o dano, a morte do Crupiê, três posições da roleta e o disparo do Drone. `test_jungle_area.tscn` verifica as duas rotas de recuperação do fosso, os desníveis e as portas.
+
+O atlas tem 12 poses. A casaca e os braços vêm da malha 3D. As cartas são desenhadas em relação às mãos em `dealer.gd`. Ao mudar o enquadramento, confira os centros das mãos nas poses 0, 5 e 11, depois as intermediárias. Para gerar uma cópia com Godot 4.8 Compatibility, use a GPU e um nome de arquivo novo.
+
+```powershell
+$render = (Resolve-Path 'reference/jungle_royale/crupie/render.gd').Path
+$saida = Join-Path $env:TEMP ("crupie-" + [guid]::NewGuid() + ".png")
+godot --path my-hero-son --script $render -- $saida
+```

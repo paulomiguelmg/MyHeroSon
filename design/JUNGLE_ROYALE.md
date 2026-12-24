@@ -138,11 +138,11 @@ Os intervalos abaixo são propostas de distribuição dentro das dimensões atua
 
 **Falha e retorno** — Errar um salto leva a um patamar inferior conhecido. Repetir a subida sem depender da presença de uma máquina já destruída. Um 777 fora da tela não deve acertar Miguel de surpresa.
 
-### 03 · Salão VIP
+### 03 · Sala VIP
 
 **Objetivo** — Alternar corrida, salto curto e dash aéreo. A chegada é alta, a saída fica embaixo e há espaço para recuperar uma queda.
 
-- **Entrada** — Um Crupiê numa mesa longa mostra uma salva baixa. A segunda demonstra a alta. Ensinar a diferença de postura antes de acrescentar um obstáculo móvel.
+- **Entrada** — O Crupiê embaralha e abre três cartas em leque. A Dama de Copas anuncia uma salva circular. Há espaço para aprender as duas esquivas antes do primeiro patamar móvel.
 - **Centro** — Uma roleta gigante move setores de apoio. Marcas gravadas no aro mostram o sentido de rotação. O jogador pode esperar em uma ilha fixa, pegar carona ou cortar caminho pelo ar. Usar colisão apenas nos setores desenhados como sólidos.
 - **Piso inferior** — Quem perde o apoio cai perto de uma mesa quebrada. Uma rota curta de parede oferece retorno. Testar primeiro o poço sem inimigo e só depois colocar a Flor no fundo.
 - **Saída** — Um Drone varre a sala entre lustres. Esconder-se atrás de uma coluna ou passar antes da mira fechar. Suspender a salva do Crupiê se as duas ameaças eliminarem a última saída.
@@ -186,7 +186,7 @@ Todos os valores desta tabela são propostas. Medir no Godot com a Forma Base an
 |---|---:|---|---:|---|
 | Garçom robótico | 4 | Bandeja, 1 por lançamento | 0,55 s | Saltar na ida e observar a volta ou se aproximar para contra-atacar |
 | Jackpot | 6 | Moeda, 1. Explosão, 3 | 0,6 s para moedas. 1,2 s após o terceiro 7 | Recuar, trocar de nível ou levar outro inimigo ao raio |
-| Crupiê | 5 | Cartas, 1 por salva | 0,65 s | Saltar a linha baixa ou correr sob a alta |
+| Crupiê | 5 | Cartas, 1 por contato | 0,96 s de embaralhamento + 0,34 s de leque ou 0,80 s de Dama | Saltar o leque. Recuar e saltar entre os raios da Dama. |
 | Dado Mecânico | 4 | Queda, 2. Pulso, 1 | 0,6 s | Sair da sombra e contar os pontos da face |
 | Segurança | 8 | Investida de escudo, 2 | 0,8 s | Cruzar por cima, punir a freada ou atrair ao 777 |
 | Drone | 3 | Disparo travado, 1 | 0,75 s | Quebrar a linha de visão ou mudar de direção depois da marcação |
@@ -237,9 +237,11 @@ Preservar a regra de contato específica de cada inimigo. Para os novos, começa
 
 **Experimento** — Gravar o mesmo encontro de duas maneiras. Na primeira, Miguel elimina a máquina cedo e enfrenta o Segurança. Na segunda, atrai o Segurança ao aro e sai antes da explosão. Comparar tempo, dano sofrido e clareza da causa. Manter as duas rotas viáveis.
 
-### Crupiê · controle de altura
+### Crupiê · leque e Dama de Copas
 
-Casaca vinho, máscara de losango e dedos mecânicos que abrem um leque. Quando segura as cartas junto à mesa, lança rente ao chão. Quando ergue o braço, dispara na altura de um salto. A primeira carta indica a linha que as seguintes vão ocupar. Testar três cartas por salva com um corredor livre. Nunca exigir agachar sem que esse comando exista. Ao recolher o baralho, deixar 0,8 s para o contra-ataque. Não combinar a primeira demonstração com um patamar em movimento.
+O Crupiê passa as cartas de uma mão para a outra em cascata. Ao abrir o leque, dispara três cartas ao mesmo tempo, uma para baixo, uma reta e uma para cima. Se puxar a Dama de Copas, levanta a carta com a coroa e o coração, sustenta a pose e lança 16 cartas em todas as direções. O chão e as paredes interceptam as cartas. Ao recolher o baralho, dá 0,8 s para o contra-ataque.
+
+Para o primeiro teste, cada Crupiê faz duas salvas comuns e uma especial em sequência. Só contam os disparos realizados. A frequência e a quantidade de cartas da Dama são ajustes de dificuldade em avaliação. A Dama é uma carta do baralho e a Rainha de Copas é a planta do Jardim Imperial.
 
 ### Dado Mecânico · controle de pouso
 
@@ -437,7 +439,7 @@ Cada etapa termina com algo observável. Não é necessário esperar opinião pa
 | JR-06 | Armar dois gabinetes próximos de Miguel e do Segurança | Uma aplicação por vítima por explosão, segunda contagem completa, sem ciclo infinito. |
 | JR-07 | Destruir o primeiro gabinete sem deixá-lo girar | Acessar o piso superior e vencer o encontro sem depender do resultado. |
 | JR-08 | Morrer, pausar ou sair da sala durante uma contagem | Pausa congela o ataque. Retorno pelo farol não herda temporizador perigoso. |
-| JR-09 | Pular a salva baixa e atravessar sob a alta | Ambas evitáveis com os controles atuais. Testar de ambos os lados. |
+| JR-09 | Saltar o leque e desviar da Dama de Copas | Observar três direções simultâneas, 16 trajetórias distintas em círculo e o retorno ao leque. Testar a inversão do ataque. |
 | JR-10 | Errar um apoio da roleta e retornar pelo caminho inferior | Nenhum esmagamento involuntário, travamento ou queda obrigatória fora da câmera. |
 | JR-11 | Interromper a visão do Drone e sair depois da mira fechada | A cobertura funciona. O tiro já confirmado mantém sua direção. |
 | JR-12 | Atirar na Flor fechada, aberta e durante o fechamento | Escudo, faísca e dano combinam com a pose. Conferir a versão invocada. |
@@ -495,7 +497,7 @@ Se uma entrega precisar ser desfeita, identificar o commit correto em `git log -
 
 **Onde paramos** — O Santuário está no Git com as plataformas mais altas e estreitas. A lateral escondida foi fechada. Miguel consegue usar parede e dash aéreo para mudar de nível. A velocidade do Tigre continua como na revisão de partida. O vídeo dessa validação ficou fora do Git. Para reproduzir a luta, abrir a arena com F6 e consultar o [roteiro Aurora](../my-hero-son/tests/aurora/README.md#chefe-tigre).
 
-**Próximo trabalho** — Cena 01, do letreiro à primeira bandeja. Usar a [Sala 01](../my-hero-son/levels/rooms/room_jungle_01.tscn) para medir a escala. Preparar o enquadramento da fachada e testar o garçom isoladamente. Confirmar a conta Tripo no PC antes de propor uma operação paga.
+**Campanha na Dev** — A Recepção, o Salão de Apostas e a Sala VIP já têm a arquitetura do cassino. O [roteiro Aurora](../my-hero-son/tests/aurora/jungle_royale.md) detalha o percurso e os testes. O próximo trecho do plano é o Jardim Imperial.
 
 | Marco | Estado ao escrever o plano | Evidência ou próxima decisão |
 |---|---|---|
@@ -506,3 +508,5 @@ Se uma entrega precisar ser desfeita, identificar o commit correto em `git log -
 | Aceleração do chefe | Pendente e separada | Medir primeiro o desafio com a nova rota e o chefe atual. |
 
 Ao encerrar cada sessão, acrescentar uma linha com data, revisão, sala, decisão, evidência observada, custo confirmado, pendência e próximo passo. Quem assumir a próxima sessão deve conseguir continuar lendo este arquivo e o histórico da Dev, mesmo sem acesso à conversa original.
+
+- **24/12/2026 · Dev · 6634858 e 59306a3 · 03 Sala VIP** — Crupiê com leque triplo e Dama de Copas em 360°, roleta e Drone. Seis travessias com inimigos, ida e volta em três ângulos iniciais da roleta. As 49 cenas passaram no Godot 4.8 em execução acelerada. Reaproveitamento das malhas locais, zero crédito novo. Avaliar em jogo a frequência de uma Dama a cada três salvas e seguir para o Jardim Imperial.
