@@ -45,6 +45,8 @@ python .agents/skills/myheroson-dev/scripts/empunhadura.py combo.png --combo --l
 
 ## Combo Aurora
 
+Na finalização, a mão esquerda precisa continuar fechada no cabo durante o impacto e a saída. Em `82ac336`, ela já soltava na descida. Confira as duas luvas nos quadros 6–19 de `slash_3`, principalmente 11–15. Compare o avanço de corpo inteiro com espaço livre e perto do alvo fixo. O último corte deve acertar nos dois casos, sem ultrapassar o alvo próximo.
+
 Referência de Paulo em `Vídeos/Captures`, gravação de `MegaMan X5 - Grizzly Slash (Zero)` de 20/12/2026 às 10-53-28. Use o trecho de **6,23 a 6,73 s**. Confirme o personagem vermelho com cabelo loiro e sabre verde. O X atirando não serve para avaliar esse movimento. A tabela abaixo descreve outra passagem da sequência, parcialmente encoberta pelo inimigo.
 
 No trecho mais limpo, compare a diagonal para baixo (6,23–6,37 s), a varredura que atravessa a cintura e sai do outro lado (6,40–6,52 s) e a retomada pelo ombro seguida do corte grande (6,53–6,73 s). No Miguel, o antebraço gira o fio para dentro. A subida até a guarda é preparação, sem dano nem rastro. A segunda mão firma o cabo antes da descida.

@@ -82,7 +82,11 @@ extends Resource
 ## Tempo extra depois do golpe para apertar e continuar o combo.
 @export var combo_window: float = 0.2
 @export_group("Passo à frente (só no chão)")
-## Velocidade (px/s) do passinho à frente no começo do golpe.
+## Velocidade máxima (px/s) do passo à frente.
 @export var step_speed: float = 90.0
 ## Quanto tempo (s) dura o passinho.
 @export var step_time: float = 0.1
+## Tempo até o impulso máximo. Zero mantém a arrancada imediata.
+@export var step_peak_time: float = 0.0
+## Interrompe uma passada longa antes que o alvo saia da frente da lâmina.
+@export var stop_at_target: bool = false

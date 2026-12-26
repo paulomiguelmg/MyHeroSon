@@ -26,8 +26,8 @@ Um metroidvania 2D em que Miguel, reconstruído pelos pais cientistas, enfrenta 
 - **Ataque: os dois.** Tiro do braço (com tiro carregado) para distância e golpe corpo a corpo para perto. Cada Forma pode trocar ou turbinar esses ataques.
   - **Canhão:** ao atirar, a mão direita se recolhe e o antebraço vira um canhão (dez/2026).
   - **Energia vermelha**, combinando com os circuitos da armadura. Carga: vermelho → laranja → branco no nível máximo.
-  - **Corpo a corpo: lâmina de energia** vermelha que sai do antebraço e corta num arco.
-  - **Combo de 3 golpes no chão** (corte descendo, corte subindo, estocada final); o Miguel para e avança um passinho a cada golpe. **No ar: giro** em volta do corpo.
+  - **Corpo a corpo na Forma Base.** Miguel saca a katana de energia das costas.
+  - **Combo de 3 golpes no chão.** Miguel corta na diagonal para baixo, gira o fio para dentro na altura da cintura e firma as duas mãos no cabo. No último golpe, dá uma passada mais longa e lança o corpo para a frente num arco descendente até o chão. No ar, gira a katana em volta do corpo.
 - Movimentos base: correr, pular (altura variável), dash (chão e ar), wall-slide, wall-jump.
 
 ## 5. Chefes e Formas

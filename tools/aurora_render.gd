@@ -1,14 +1,16 @@
 extends SceneTree
+const TRAIL_START := [5,3,7]
+
 var v=SubViewport.new()
 var m
-var poses={"idle":18,"run":32,"jump":7,"fall":7,"dash":27,"shoot":3,"shoot_run":32,"shoot_air":3,"slash_1":24,"slash_2":22,"slash_3":24,"slash_air":22,"hurt":4,"wall_slide":2,"wall_jump":5,"shoot_wall":3}
+var poses={"idle":18,"run":32,"jump":7,"fall":7,"dash":27,"shoot":3,"shoot_run":32,"shoot_air":3,"slash_1":24,"slash_2":22,"slash_3":32,"slash_air":22,"hurt":4,"wall_slide":2,"wall_jump":5,"shoot_wall":3}
 func _initialize(): call_deferred("run")
 func run():
 	# Executar no Mirante 4cc5333 com uma pasta de saída absoluta e vazia.
 	var args=OS.get_cmdline_user_args()
 	if args.size()==2 and args[1]=="--combo":
 		args.remove_at(1)
-		poses={"slash_1":24,"slash_2":22,"slash_3":24}
+		poses={"slash_1":24,"slash_2":22,"slash_3":32}
 	if args.size()!=1 or not args[0].is_absolute_path() or not DirAccess.dir_exists_absolute(args[0]) or not DirAccess.get_files_at(args[0]).is_empty():
 		push_error("Informe uma pasta absoluta vazia depois de --")
 		quit(1)
@@ -47,6 +49,9 @@ func run():
 		var opened: Mesh = body.mesh
 		var closed: Mesh
 		var closing: Mesh
+		var both: Mesh
+		var catching: Mesh
+		var extension: MeshInstance3D
 		if ground_cut:
 			closed = _glove(opened,1.)
 			closing = _glove(opened,.66)
@@ -63,6 +68,10 @@ func run():
 			# Os dedos pertencem à luva. Desativar os adornos do cabo.
 			for idx in range(6,14):
 				gear.hilt.get_child(idx).hide()
+			if anim=="slash_3":
+				both = _glove(closed,1.,true)
+				catching = _glove(closed,.56,true)
+				extension = gear._sleeve(gear.hilt,[[-.156,.04],[.0,.04]],"532b22")
 			var light := StandardMaterial3D.new()
 			light.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			light.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -77,6 +86,7 @@ func run():
 		for i in 30: m.animator.advance(1./60.,.07 if jog else 0.)
 		var shoulder_path := PackedVector2Array()
 		var cut_path := PackedVector3Array()
+		var cut_end := 16 if anim=="slash_3" else 10
 		var last_flex := 0.
 		var last_tip := Vector3.ZERO
 		for i in n:
@@ -124,21 +134,35 @@ func run():
 			if ground_cut:
 				_stance(m.combo,i)
 				# Medir antes da recuperação, inclusive no combo rápido.
-				if i <= 10:
+				if i <= cut_end:
 					var shoulder: Vector3 = m.animator.poses.RArm.origin
 					shoulder_path.append(Vector2(shoulder.x,shoulder.y)*27.)
-				if i == 10:
+				if i == cut_end:
 					# Em cada contato, medir a transferência de peso no eixo do golpe.
 					match m.combo.stage:
 						1: assert(shoulder_path[9].x-shoulder_path[5].x>20., "Faltou avançar na diagonal")
 						2: assert(shoulder_path[8].x-shoulder_path[3].x>18., "Faltou girar na varrida")
-						3: assert(shoulder_path[5].y-shoulder_path[10].y>13., "Faltou peso no golpe final")
+						3: assert(shoulder_path[7].y-shoulder_path[16].y>13., "Faltou peso no golpe final")
 				# No último quadro a mão já soltou o cabo e volta ao repouso.
 				if i<n-1:
 					_arc(m.combo.stage,i,support)
 				else:
 					m.gear._trail.mesh.clear_surfaces()
-				if _open_hand(anim,i):
+				if anim=="slash_3":
+					if i>=6 and i<=19:
+						assert(is_equal_approx(support,1.),"A segunda mão soltou durante o corte")
+					# O pomo desliza para abrir espaço para a outra luva.
+					var slide := (GRIP_GAP-.04)*support
+					for idx in [14,15]:
+						m.gear.hilt.get_child(idx).position.x = -slide
+					extension.visible = slide>.001
+					extension.scale.x = maxf(.001,slide/.156)
+					extension.position.x = -.154
+				if support>=.999:
+					body.mesh = both
+				elif support>.18:
+					body.mesh = catching
+				elif _open_hand(anim,i):
 					body.mesh = opened
 				elif (anim=="slash_1" and i==1) or i==n-2:
 					body.mesh = closing
@@ -151,12 +175,12 @@ func run():
 			if ground_cut and m.gear.blade.visible:
 				var tip=m.gear.blade.to_global(Vector3(EDGE_END,0,0))
 				assert(tip.y>0., "Ponta abaixo do chão em %s/%d" % [anim,i])
-				if i>=(3 if m.combo.stage==2 else 5) and i<=10:
+				if i >= TRAIL_START[m.combo.stage-1] and i<=cut_end:
 					cut_path.append(tip)
-				if i==10:
+				if i==cut_end:
 					_check_cut(m.combo.stage,cut_path)
 				# Medir a passada do fio antes da desaceleração.
-				if i>=(4 if m.combo.stage==2 else 6) and i<=9:
+				if i>=[6,4,8][m.combo.stage-1] and i<=[9,9,14][m.combo.stage-1]:
 					var direction: Vector3 = last_tip.direction_to(tip)
 					assert(direction.dot(-m.gear.hilt.basis.y)>.75,"O dorso conduziu o golpe em "+anim)
 				last_tip = tip
@@ -225,10 +249,12 @@ func _check_cut(stage: int, path: PackedVector3Array):
 			assert(travel.x < -35. and span.y < 22., "Faltou passar para o outro lado na altura da cintura")
 			assert(travel.z < -75. and span.x > 78., "A lâmina não cruzou o corpo")
 		3:
-			assert(travel.y < -78. and path[-1].y*27.<4., "A katana não completou a descida")
-			for i in range(1,path.size()-1):
+			# Medir do preparo atrás da cabeça até a lâmina rente ao piso.
+			assert(span.x>98. and span.y>80., "Arco final curto")
+			assert(path[0].x*27.<-22. and path[-1].x*27.>70., "Faltou extensão na finalização")
+			assert(path[-1].y*27.<5., "A katana não completou a descida")
+			for i in range(3,path.size()):
 				assert(path[i].y<path[i-1].y, "Inversão durante a descida")
-			assert(absf(path[4].x-path[2].x)*27.<22., "A descida virou um avanço")
 
 # Medir como o jogador vê. Em 3D o comprimento se mantém mesmo quando
 # a ponta vira para a câmera e o cabo parece dobrar em relação à manopla.
@@ -260,10 +286,8 @@ func _check_grip(anim: String, frame: int):
 	assert(neutral.angle_to(fore)<deg_to_rad(32.),"Flexão excessiva do punho em "+label)
 	for index in range(6,14):
 		assert(not m.gear.hilt.get_child(index).visible,"Dedos duplicados sobre o cabo em "+label)
-	if (anim=="slash_2" and frame in [10,11,12]) or (anim=="slash_3" and frame<=3):
+	if (anim=="slash_2" and frame in [10,11,12]) or (anim=="slash_3" and frame<=9):
 		assert(projected.x<0., "Faltou recolher ao ombro em "+label)
-	elif anim=="slash_3" and frame in [4,5]:
-		assert(projected.y>.87 and projected.x<0., "A guarda deve apontar para o alto em "+label)
 	else:
 		assert(projected.x>0., "Lâmina invertida em "+label)
 	var bend := Vector2(fore.x,fore.y).angle_to(Vector2(neutral.x,neutral.y))
@@ -376,21 +400,33 @@ const CUTS := [
 		[-97, 8, -51, 1, 4, 3, 5],
 		[-101, 17, -38, 17, 2, 28, 8],
 	],
-	# Recolher pelo ombro, fechar a mão de apoio e cortar de cima a baixo.
+	# A mão esquerda acompanha o pomo da guarda até a saída do golpe.
 	[
 		[-78, -16, -176, -16, -164, -60, -72],
 		[-84, -8, 147, 15, 170, -46, -56],
 		[-70, 20, 104, 29, 146, -35, -19],
-		[-39, 20, 76, 24, 134, -23, -8],
-		[-25, -30, 62, -11, 116, 1, 0],
-		[-20, -30, 54, -11, 111, 5, 0],
-		[-10, -18, 32, 4, 76, 10, 0],
-		[-10, -2, 2, 12, 31, 9, 0],
-		[-36, 3, -28, 13, 2, 9, 0],
-		[-54, 9, -42, 14, -7, 12, 0],
-		[-68, 12, -45, 14, -2, 12, 0],
-		[-78, 10, -43, 16, -2, 12, 0],
-		[-82, 9, -43, 15, -2, 10, 0],
+		[-35, 12, 71, 21, 123, -7, 0],
+		[-20, 6, 58, 10, 113, 24, 5],
+		[-10, 1, 51, 4, 119, 40, 18],
+		[-6, -4, 55, 4, 132, 42, 21],
+		[-4, -8, 59, -2, 139, 43, 22],
+		[-3, -13, 52, -9, 126, 36, 24],
+		[-2, -23, 42, -19, 104, 21, 27],
+		[4, -25, 21, -22, 71, 12, 24],
+		[7, -26, -14, -22, 38, 1, 20],
+		[0, -28, -36, -22, 15, -2, 18],
+		[-13, -29, -55, -24, 0, 2, 17],
+		[-14, -29, -65, -24, -5, 3, 17],
+		[-15, -29, -72, -24, -6, 4, 17],
+		[-17, -29, -73, -24, -6, 4, 17],
+		[-18, -29, -73, -24, -6, 4, 17],
+		[-18, -29, -73, -24, -6, 4, 17],
+		[-24, -28, -69, -22, -6, 4, 17],
+		[-35, -23, -60, -19, -7, 6, 16],
+		[-58, -14, -45, -9, -8, 12, 11],
+		[-65, -5, -44, 0, -8, 19, 10],
+		[-72, 6, -45, 9, -8, 27, 10],
+		[-82, 14, -49, 14, -9, 36, 13],
 	],
 ]
 
@@ -446,12 +482,12 @@ func _arc(stage: int, f: int, support: float):
 		Basis.from_scale(Vector3(g.blade.basis.x.length(),1.,1.)), Vector3.RIGHT*g.EMITTER)
 	var mesh: ImmediateMesh=g._trail.mesh
 	mesh.clear_surfaces()
-	var start := 3 if stage==2 else 5
+	var start: int = TRAIL_START[stage-1]
 	if f<start: return
 	var tip: Vector3 = g.hilt.position + axis*1.884
 	tips.append(Vector2(tip.x,tip.y))
 	grips.append(Vector2(g.hilt.position.x,g.hilt.position.y))
-	var finish := 11 if stage==1 else 12
+	var finish: int = [11,12,18][stage-1]
 	var power := smoothstep(start,start+2,f)*(1.-smoothstep(finish-1.6,finish+1,f))
 	if stage==2:
 		power = smoothstep(3.,5.,f)*(1.-smoothstep(10.,12.,f))
@@ -468,6 +504,8 @@ func _sample_curve(points: PackedVector2Array, time: float) -> Vector2:
 func _trail(mesh: ImmediateMesh, power: float):
 	var last := tips.size()-1
 	var lateral: bool = m.combo.stage==2
+	var span: float = [5.5,7.5,9.][m.combo.stage-1]
+	var width := .73 if m.combo.stage==3 else .62
 	var band := [.0,.08,.24,.55,.82,.94,1.]
 	var colors := [Color(.0,.54,1.,0.),Color(.0,.73,1.,.64),
 		Color(.24,.93,1.),Color(.95,1.,1.),Color(1.,1.,1.),
@@ -476,7 +514,7 @@ func _trail(mesh: ImmediateMesh, power: float):
 		mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 		for j in 65:
 			var t := j/64.
-			var time := last-t*minf(7.5 if lateral else 5.5,last)
+			var time := last-t*minf(span,last)
 			var tip := _sample_curve(tips,time)
 			var grip := _sample_curve(grips,time)
 			var taper := pow(maxf(0.,sin(PI*t)),.78)*(.98-.37*t)
@@ -488,9 +526,9 @@ func _trail(mesh: ImmediateMesh, power: float):
 					point = tip.lerp(grip,smoothstep(.34,1.,t)*.9)
 					point.y += (band[side]-.5)*.48*taper*power
 				else:
-					point = tip.lerp(grip,(.84-band[side])*.62*(taper+.18*(1.-t))*power)
+					point = tip.lerp(grip,(.84-band[side])*width*(taper+.18*(1.-t))*power)
 				var tint: Color = colors[side]
-				tint.a *= power*(1.-smoothstep(.76 if lateral else .53,1.,t))
+				tint.a *= power*(1.-smoothstep(.76 if m.combo.stage!=1 else .53,1.,t))
 				mesh.surface_set_color(tint)
 				mesh.surface_add_vertex(Vector3(point.x,point.y,-3.0))
 		mesh.surface_end()
@@ -500,15 +538,22 @@ func _open_hand(anim: String, frame: int) -> bool:
 
 # O GLB tem uma articulação para os quatro dedos. Curvar a malha da
 # luva em torno da seção do cabo somente na cópia usada no gerador.
-func _glove(source: Mesh, closure: float) -> ArrayMesh:
+func _glove(source: Mesh, closure: float, left := false) -> ArrayMesh:
 	var arrays := source.surface_get_arrays(0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
 	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
-	var palm := _palm_frame("R")
-	var rest: Vector3 = m.animator.rest.RHand
-	var finger: int = m.animator.link.RGrip
+	var palm := Basis.FLIP_X*_palm_frame("R") if left else _palm_frame("R")
+	var rest: Vector3 = m.animator.rest.LHand if left else m.animator.rest.RHand
+	# Os índices de influência da malha seguem os vínculos do Skin.
+	var skin: Skin = m.rig.get_node("Skeleton3D/Corpo").skin
+	var finger := -1
+	for index in skin.get_bind_count():
+		if skin.get_bind_name(index)==(&"LGrip" if left else &"RGrip"):
+			finger = index
+			break
+	assert(finger>=0)
 	var count := 0
 	for i in vertices.size():
 		var weight := 0.
@@ -523,7 +568,7 @@ func _glove(source: Mesh, closure: float) -> ArrayMesh:
 		var curl := Vector3(.092+.39*(p.z-.01)+radius*sin(theta),.09-radius*cos(theta),p.z)
 		var blend := smoothstep(.0,.36,t)*smoothstep(.0,.6,weight)
 		vertices[i] = rest+palm*p.lerp(curl,blend)
-		normals[i] = Basis(palm.z,theta*blend)*normals[i]
+		normals[i] = Basis(palm.z,(-theta if left else theta)*blend)*normals[i]
 		count+=1
 	assert(count>300,"Verifique a malha dos dedos do Miguel")
 	arrays[Mesh.ARRAY_VERTEX]=vertices
@@ -547,30 +592,45 @@ func _hand_socket() -> Transform3D:
 	var local := Basis(Vector3.RIGHT,PI/2.)*Basis(Vector3.BACK,1.05)
 	return Transform3D(palm*local,palm*Vector3(.097,.087,.010))
 
+# Distância entre as duas palmas ao longo do cabo, em unidades do modelo.
+const GRIP_GAP := .295
+
+func _left_socket() -> Transform3D:
+	var right := _hand_socket()
+	return Transform3D(Basis.FLIP_X*right.basis*Basis.FLIP_Z, Basis.FLIP_X*right.origin)
+
 func _support_hand(frame: Basis, support: float):
 	var a=m.animator
-	var anchor: Vector3 = m.gear.hilt.position-frame.x*.166
-	var left: Vector3 = a.poses.LHand.origin
-	var lower_left: Vector3 = a.poses.LForearm.origin
-	var center := left+(left-lower_left).normalized()*.085
-	_grip_arm(a,"L",center.lerp(anchor,support),Vector3(-.55,-1.,-.12))
-	var left_arm: Vector3 = (a.poses.LHand.origin-a.poses.LForearm.origin).normalized()
-	var hold: Basis = a.poses.LHand.basis
-	var curl: Vector3 = hold * Basis(Vector3.BACK,-1.43)*(a.rest.LGrip-a.rest.LHand)
-	var away := Vector3.FORWARD.slide(left_arm)
-	var roll := curl.slide(left_arm).signed_angle_to(away,left_arm)
-	hold=Basis(left_arm,roll*support)*hold
-	a._pose("LHand",hold)
-	a._pose("LGrip",hold*Basis(Vector3.BACK,-1.82))
+	var anchor: Vector3 = m.gear.hilt.position-frame.x*GRIP_GAP
+	var socket := _left_socket()
+	# A esquerda acompanha o giro do cabo sem deslizar na direção do fio.
+	var turn := smoothstep(.47,1.,frame.x.x)
+	var hold := frame*Basis(Vector3.RIGHT,lerpf(-.58,-1.34,turn))*socket.basis.transposed()
+	var left: Transform3D = a.poses.LHand
+	var goal := anchor-hold*socket.origin
+	_grip_arm(a,"L",left.origin.lerp(goal,support),Vector3(-.55,-1.,-.08),0.)
+	var hand: Basis = a.poses.LHand.basis.slerp(hold,support)
+	a._pose("LHand",hand)
+	a._pose("LGrip",hand*Basis(Vector3.BACK,-1.82*(1.-support)))
 	if support>=.999:
-		var hand: Vector3 = a.poses.LHand.origin
-		var forearm: Vector3 = a.poses.LForearm.origin
-		var palm := hand+(hand-forearm).normalized()*.085
+		var neutral: Vector3 = hand*(a.rest.LHand-a.rest.LForearm)
+		var fore: Vector3 = a.poses.LHand.origin-a.poses.LForearm.origin
+		assert(neutral.angle_to(fore)<deg_to_rad(32.),"Quebra no punho esquerdo")
+		var palm: Vector3 = a.poses.LHand*socket.origin
 		assert(palm.distance_to(anchor)<.001,"A mão de apoio não alcançou o cabo")
 
 # A perna da frente recebe a massa, a de trás impulsiona o golpe.
 func _stance(c, frame: int):
 	var a = m.animator
+	# Aproximar os ombros para sustentar o cabo com as duas luvas.
+	if c.stage==3:
+		var press := smoothstep(2.,6.,frame)*(1.-smoothstep(10.,15.,frame))
+		for side in ["L","R"]:
+			var joint: String = side+"Shoulder"
+			var angle: float = (-.94 if side=="L" else .76)*press
+			a._pose(joint,Basis(Vector3.UP,angle)*a.poses[joint].basis)
+			for part in ["Arm","Forearm","Hand","Grip"]:
+				a._pose(side+part,a.poses[side+part].basis)
 	var step := Vector3(.66,.16,-.149)
 	var rear := Vector3(-.39,.16,.149)
 	var boot := 0.
@@ -588,12 +648,16 @@ func _stance(c, frame: int):
 			boot = -.43*turn
 			guard = .34*turn
 		3:
-			var land := smoothstep(1.,7.,frame)
-			step.x = lerpf(.46,.79,land)
-			step.y += .31*sin(PI*land)
-			rear = Vector3(-.26,.22,.149).lerp(Vector3(-.335,.16,.149),land)
-			boot = -.43*(1.-land)
-			guard = (.34+1.14*smoothstep(0.,4.,frame))*(1.-smoothstep(4.,8.,frame))
+			var land := smoothstep(5.,13.,frame)
+			var push := smoothstep(1.,9.,frame)
+			var brace := smoothstep(11.,16.,frame)
+			var recover := smoothstep(18.,25.,frame)
+			step.x = .46-.17*push+.47*land-.08*brace-.10*recover
+			step.y += .15*sin(PI*land)
+			rear.x = -.26-.37*push+.11*brace+.11*recover
+			rear.y = .22+.044*smoothstep(0.,3.,frame)+.02*push-.124*brace
+			boot = -.43-.065*push+.495*brace
+			guard = (.34+.75*smoothstep(0.,6.,frame))*(1.-smoothstep(7.,12.,frame))
 	_knee("L",step-a.poses.LThigh.origin,0.,c.weight)
 	_knee("R",rear-a.poses.RThigh.origin,boot,c.weight)
 	guard *= c.weight
@@ -629,13 +693,18 @@ func _cut(c, frame: int):
 			c.trailing = -1.56+2.22*coil-2.48*turn
 			back = smoothstep(11.,21.,f)
 		_:
-			var lift := smoothstep(0.,5.,f)
-			var drop := smoothstep(5.3,10.4,f)
-			pose = across.lerp(Vector4(-.097,.062,-.46,.15),lift)
-			pose = pose.lerp(Vector4(.158,.384,1.033,.64),drop)
-			pose = pose.lerp(Vector4(.12,.317,.783,.38),smoothstep(11.,16.,f))
-			c.trailing = lerpf(-1.82,.88,lift)-2.78*drop
-			back = smoothstep(15.,23.,f)
+			var lift := smoothstep(0.,6.,f)
+			var drive := smoothstep(6.,14.,f)
+			var sink := smoothstep(8.,15.,f)
+			var recover := smoothstep(18.,25.,f)
+			pose = across.lerp(Vector4(-.184,.029,-.64,.29),lift)
+			pose.x = lerpf(pose.x,.109,drive)
+			pose.y = lerpf(pose.y,.38,sink)
+			pose.z = lerpf(pose.z,1.06,drive)
+			pose.w = lerpf(pose.w,.265,drive)
+			pose = pose.lerp(Vector4(.08,.245,.43,.18),recover)
+			c.trailing = lerpf(-1.82,.88,lift)-.81*drive
+			back = smoothstep(23.,31.,f)
 	c.shift = pose.x
 	c.depth = pose.y
 	c.lean = pose.z
@@ -654,9 +723,8 @@ func _cut(c, frame: int):
 		c.weight = 1.-back
 	# Substituímos o rastro do Mirante no renderizador 2D.
 	c.elapsed = 0.
-	# Fechar a mão à altura do ombro. Soltar antes de estender o braço,
-	# enquanto o pomo ainda está ao alcance da mão de apoio.
-	return smoothstep(1.,4.,f)*(1.-smoothstep(5.,8.,f)) if c.stage==3 else 0.
+	# A mão esquerda firma o cabo antes da descida e só abre depois do impacto.
+	return smoothstep(2.,6.,f)*(1.-smoothstep(19.,23.,f)) if c.stage==3 else 0.
 
 # Solução de dois segmentos. O polo fixa o lado para onde o cotovelo dobra.
 func _grip_arm(a, side: String, palm: Vector3, pole: Vector3, reach := .085):

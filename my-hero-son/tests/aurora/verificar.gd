@@ -41,12 +41,17 @@ func check_room() -> void:
 		var old: MeleeAttackData = hero.get_node("Melee").ground_combo[i]
 		assert(hit.damage == old.damage and hit.hitbox_size.y == old.hitbox_size.y)
 		assert(hit.hitbox_offset.x - hit.hitbox_size.x*.5 >= 8.)
-		assert(hit.hitbox_offset.x + hit.hitbox_size.x*.5 == old.hitbox_offset.x + old.hitbox_size.x*.5)
-		assert(hit.active_time + hit.startup_time <= .18)
+		var reach := hit.hitbox_offset.x + hit.hitbox_size.x*.5
+		if i == 2:
+			assert(reach == 71. and frames.get_frame_count(hit.animation) == 32)
+			assert(hit.step_peak_time > 0. and hit.step_peak_time < hit.startup_time)
+		else:
+			assert(reach == old.hitbox_offset.x + old.hitbox_size.x*.5)
+			assert(hit.active_time + hit.startup_time <= .18)
 		# O giro do fio e a retomada pelo ombro ocorrem antes do contato.
 		var fps := frames.get_animation_speed(hit.animation)
-		assert(ceili(hit.startup_time * fps) == [6, 4, 7][i])
-		assert(ceili((hit.startup_time + hit.active_time) * fps) == [11, 10, 11][i])
+		assert(ceili(hit.startup_time * fps) == [6, 4, 11][i])
+		assert(ceili((hit.startup_time + hit.active_time) * fps) == [11, 10, 16][i])
 		assert(is_equal_approx(hit.duration,frames.get_frame_count(hit.animation)/frames.get_animation_speed(hit.animation)))
 	assert(forms.switch_to(forms.forms[1]))
 	assert(hero.form.id != &"base")
@@ -99,22 +104,35 @@ func _target(hero: Player, distance: float) -> HealthComponent:
 func _check_hits(hero: Player, side: int) -> void:
 	hero.set_facing(side)
 	var front := _target(hero,side*31.)
+	var far := _target(hero,side*70.)
+	var outside := _target(hero,side*76.)
 	var behind := _target(hero,-side*18.)
+	var melee: MeleeComponent = hero.get_node("Melee")
+	var start_x := hero.position.x
+	var final_started := false
 	var sequence := []
 	for i in 85:
 		if i in [3,15,26]: Input.action_press(&"melee")
 		if i in [5,17,28]: Input.action_release(&"melee")
 		await get_tree().physics_frame
+		if not final_started and melee.get_combo_index()==2:
+			final_started = true
+			start_x = hero.position.x
 		if i in range(11, 45):
 			assert(Audio.is_loop_playing(&"aurora_hum", hero.get_node("Melee")))
 		var damage := front.max_health - front.current_health
 		if damage and (sequence.is_empty() or sequence.back()!=damage):
 			sequence.append(damage)
 		assert(behind.current_health==behind.max_health)
+		assert(outside.current_health==outside.max_health)
 	print("Combo ",side," frente ",sequence," atrás ",behind.max_health-behind.current_health)
 	assert(not Audio.is_loop_playing(&"aurora_hum", hero.get_node("Melee")))
 	assert(sequence==[2,4,8])
+	assert(far.max_health-far.current_health==4)
+	assert(final_started and absf((hero.position.x-start_x)*side-30.)<1.)
 	front.get_parent().queue_free()
+	far.get_parent().queue_free()
+	outside.get_parent().queue_free()
 	behind.get_parent().queue_free()
 	await get_tree().physics_frame
 

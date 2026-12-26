@@ -16,11 +16,11 @@ def inspect_grip(game, output, label, combo=False):
     ))
     if combo:
         # Na troca rápida observada, slash_2 termina no quadro 10.
-        samples = {1: (5, 8, 12), 2: (3, 7, 10), 3: (5, 8, 12)}
+        samples = {1: (5, 8, 12), 2: (3, 7, 10), 3: (7, 12, 16)}
         cols, rows, width, height = 3, 3, 384, 244
     else:
-        samples = {2: range(10), 3: range(10)}
-        cols, rows, width, height = 4, 5, 315, 264
+        samples = {2: range(11), 3: range(21)}
+        cols, rows, width, height = 4, 8, 315, 264
     sheet = Image.new("RGB", (cols * width, rows * height + 32), "#1b283c")
     pen = ImageDraw.Draw(sheet)
     # A fonte embutida de algumas versões do Pillow omite os acentos.

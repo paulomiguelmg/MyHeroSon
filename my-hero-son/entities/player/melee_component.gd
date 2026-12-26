@@ -3,9 +3,8 @@ extends Node2D
 
 ## Golpes com a lâmina de energia do antebraço.
 ## - No chão: combo de golpes (`ground_combo`). Apertar de novo depois do
-##   corte encadeia o próximo; o último é a estocada final. Cada golpe para o
-##   herói e dá um passinho à frente que desacelera (quem vem correndo
-##   aproveita o embalo). O Player aplica `get_ground_velocity`.
+##   corte encadeia o próximo. Cada golpe controla o próprio avanço.
+##   O Player aplica `get_ground_velocity`.
 ## - Depois do corte, o fim do golpe é só visual e pode ser cancelado:
 ##   apertar uma direção nova, pular, dar dash ou atirar solta o herói na
 ##   hora (o combo continua valendo).
@@ -55,8 +54,9 @@ var _cooldown_timer: float = 0.0
 var _attack_facing: int = 1
 ## Direção do input no começo do golpe (segurar a mesma não cancela).
 var _start_input: int = 0
-## Velocidade inicial do passinho (px/s), que cai até zero em `step_time`.
-var _step_start_speed: float = 0.0
+## Pico do passo em px/s, incluindo o embalo da corrida.
+var _step_peak_speed: float = 0.0
+var _step_probe: PhysicsShapeQueryParameters2D
 var _hit_shape: RectangleShape2D
 ## Forma do começo do golpe: trocar de Forma no meio cancela o combo.
 var _attack_form: FormData
@@ -138,9 +138,32 @@ func get_attack_facing() -> int:
 func get_ground_velocity() -> float:
 	if _attack == null or _attack.step_time <= 0.0 or _time >= _attack.step_time:
 		return 0.0
-	# Desacelera em linha reta até parar: sem freada seca.
-	var remaining: float = 1.0 - _time / _attack.step_time
-	return _step_start_speed * remaining * _attack_facing
+	if _attack.stop_at_target:
+		var box := _step_probe.shape as RectangleShape2D
+		var center := Vector2(_attack_facing * box.size.x * 0.5, _attack.hitbox_offset.y)
+		_step_probe.transform = Transform2D(0.0, player.global_position + center)
+		if not player.get_world_2d().direct_space_state.intersect_shape(_step_probe, 1).is_empty():
+			return 0.0
+	# Concentrar o avanço na descida da arma quando há preparação.
+	var peak := clampf(_attack.step_peak_time, 0.0, _attack.step_time)
+	if _time < peak:
+		return _step_peak_speed * (_time / peak) * _attack_facing
+	var remaining := 1.0 - (_time - peak) / (_attack.step_time - peak)
+	return _step_peak_speed * remaining * _attack_facing
+
+
+## Reservar a distância até o início da lâmina mais um passo de física.
+## Usar a mesma altura e máscara do golpe sem ligar o dano na preparação.
+func _prepare_step_probe(attack: MeleeAttackData) -> void:
+	var gap := attack.hitbox_offset.x - attack.hitbox_size.x * 0.5
+	var width := maxf(gap, 0.0) + _step_peak_speed / Engine.physics_ticks_per_second
+	var box := RectangleShape2D.new()
+	box.size = Vector2(width, attack.hitbox_size.y)
+	_step_probe = PhysicsShapeQueryParameters2D.new()
+	_step_probe.shape = box
+	_step_probe.collision_mask = hitbox.collision_mask
+	_step_probe.collide_with_areas = true
+	_step_probe.collide_with_bodies = false
 
 
 ## Combo no chão da Forma atual (ou o padrão).
@@ -217,7 +240,7 @@ func _start_next() -> void:
 	var attack: MeleeAttackData = combo[_combo_index]
 	# Quem vem correndo para a frente mantém o embalo no passinho.
 	var carried: float = player.velocity.x * _attack_facing
-	_step_start_speed = maxf(attack.step_speed, carried)
+	_step_peak_speed = maxf(attack.step_speed, carried)
 	_begin(attack, true)
 
 
@@ -225,6 +248,8 @@ func _begin(attack: MeleeAttackData, on_ground: bool) -> void:
 	_end_cut()
 	_attack = attack
 	_is_ground_attack = on_ground
+	if on_ground and attack.stop_at_target:
+		_prepare_step_probe(attack)
 	_time = 0.0
 	_cut_started = false
 	_cut_ended = false
@@ -311,7 +336,7 @@ func _land_dive() -> void:
 	_attack_form = player.form
 	_attack_facing = player.facing
 	_start_input = player.get_input_direction()
-	_step_start_speed = landing.step_speed
+	_step_peak_speed = landing.step_speed
 	_begin(landing, true)
 
 
