@@ -43,9 +43,18 @@ func check_room() -> void:
 		assert(hit.hitbox_offset.x - hit.hitbox_size.x*.5 >= 8.)
 		assert(hit.hitbox_offset.x + hit.hitbox_size.x*.5 == old.hitbox_offset.x + old.hitbox_size.x*.5)
 		assert(hit.active_time + hit.startup_time <= .18)
+		# O giro do fio e a retomada pelo ombro ocorrem antes do contato.
+		var fps := frames.get_animation_speed(hit.animation)
+		assert(ceili(hit.startup_time * fps) == [6, 4, 7][i])
+		assert(ceili((hit.startup_time + hit.active_time) * fps) == [11, 10, 11][i])
 		assert(is_equal_approx(hit.duration,frames.get_frame_count(hit.animation)/frames.get_animation_speed(hit.animation)))
 	assert(forms.switch_to(forms.forms[1]))
 	assert(hero.form.id != &"base")
+	# O Tigre Solar usa duas amostras por unidade. Conferir também uma Forma 1x.
+	assert(hero.form.sprite_density == 2)
+	assert(sprite.scale == Vector2.ONE / 2 and sprite.offset * sprite.scale == Vector2(0, -32))
+	assert(sprite.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR)
+	assert(forms.switch_to(forms.forms[2]))
 	assert(sprite.scale == Vector2.ONE and sprite.offset == Vector2(0, -32))
 	assert(sprite.texture_filter == CanvasItem.TEXTURE_FILTER_PARENT_NODE)
 	assert(forms.switch_to(forms.forms[0]))

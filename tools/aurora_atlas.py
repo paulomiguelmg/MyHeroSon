@@ -146,7 +146,7 @@ def pack(frames, output):
     return layout
 
 
-def build(folder, output):
+def build(folder, output, combo=False):
     output.mkdir(parents=True, exist_ok=True)
     if any(output.iterdir()):
         raise ValueError("Use uma pasta de saída vazia")
@@ -159,6 +159,10 @@ def build(folder, output):
     # Reusar os IDs, durações e velocidades do SpriteFrames do jogo.
     resource = (GAME / "data/forms/base_frames.tres").read_text()
     textures = re.findall(r'path="res://assets/sprites/aurora/(\w+)\.png" id="(\w+)"', resource)
+    if combo:
+        ground = {"slash_1", "slash_2", "slash_3"}
+        textures = [(name, uid) for name, uid in textures if name in ground]
+        assert set(poses) == ground
     assert {name for name, _ in textures} == set(poses)
     for name, uid in textures:
         frames = [finish(folder, pose) for pose in poses[name]]
@@ -175,4 +179,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--combo", action="store_true", help="Gerar só os três cortes terrestres")
     build(**vars(parser.parse_args()))

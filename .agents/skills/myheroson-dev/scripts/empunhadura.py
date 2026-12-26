@@ -16,7 +16,7 @@ def inspect_grip(game, output, label, combo=False):
     ))
     if combo:
         # Na troca rápida observada, slash_2 termina no quadro 10.
-        samples = {1: (5, 8, 12), 2: (3, 7, 10), 3: (3, 8, 12)}
+        samples = {1: (5, 8, 12), 2: (3, 7, 10), 3: (5, 8, 12)}
         cols, rows, width, height = 3, 3, 384, 244
     else:
         samples = {2: range(10), 3: range(10)}

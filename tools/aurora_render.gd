@@ -6,6 +6,9 @@ func _initialize(): call_deferred("run")
 func run():
 	# Executar no Mirante 4cc5333 com uma pasta de saída absoluta e vazia.
 	var args=OS.get_cmdline_user_args()
+	if args.size()==2 and args[1]=="--combo":
+		args.remove_at(1)
+		poses={"slash_1":24,"slash_2":22,"slash_3":24}
 	if args.size()!=1 or not args[0].is_absolute_path() or not DirAccess.dir_exists_absolute(args[0]) or not DirAccess.get_files_at(args[0]).is_empty():
 		push_error("Informe uma pasta absoluta vazia depois de --")
 		quit(1)
@@ -72,7 +75,7 @@ func run():
 		if shoot: m.armed=1.
 		if jog: m.speed_x=m.RUN_SPEED
 		for i in 30: m.animator.advance(1./60.,.07 if jog else 0.)
-		var shoulder_path := PackedFloat32Array()
+		var shoulder_path := PackedVector2Array()
 		var cut_path := PackedVector3Array()
 		var last_flex := 0.
 		var last_tip := Vector3.ZERO
@@ -121,11 +124,15 @@ func run():
 			if ground_cut:
 				_stance(m.combo,i)
 				# Medir antes da recuperação, inclusive no combo rápido.
-				if i <= 12:
-					shoulder_path.append(m.animator.poses.RArm.origin.x)
-				if i == 12:
-					shoulder_path.sort()
-					assert((shoulder_path[-1]-shoulder_path[0])*27. > 20., "Pouco deslocamento do ombro: "+anim)
+				if i <= 10:
+					var shoulder: Vector3 = m.animator.poses.RArm.origin
+					shoulder_path.append(Vector2(shoulder.x,shoulder.y)*27.)
+				if i == 10:
+					# Em cada contato, medir a transferência de peso no eixo do golpe.
+					match m.combo.stage:
+						1: assert(shoulder_path[9].x-shoulder_path[5].x>20., "Faltou avançar na diagonal")
+						2: assert(shoulder_path[8].x-shoulder_path[3].x>18., "Faltou girar na varrida")
+						3: assert(shoulder_path[5].y-shoulder_path[10].y>13., "Faltou peso no golpe final")
 				# No último quadro a mão já soltou o cabo e volta ao repouso.
 				if i<n-1:
 					_arc(m.combo.stage,i,support)
@@ -144,13 +151,12 @@ func run():
 			if ground_cut and m.gear.blade.visible:
 				var tip=m.gear.blade.to_global(Vector3(EDGE_END,0,0))
 				assert(tip.y>0., "Ponta abaixo do chão em %s/%d" % [anim,i])
-				if i>=(6 if m.combo.stage==1 else 3) and i<=9:
+				if i>=(3 if m.combo.stage==2 else 5) and i<=10:
 					cut_path.append(tip)
-				if i==9:
+				if i==10:
 					_check_cut(m.combo.stage,cut_path)
-				# O fio deve conduzir a lâmina no contato. A retomada
-				# após o quadro 8 do segundo gesto não é outro ataque.
-				if i>=6 and i<=(8 if m.combo.stage==2 else 9):
+				# Medir a passada do fio antes da desaceleração.
+				if i>=(4 if m.combo.stage==2 else 6) and i<=9:
 					var direction: Vector3 = last_tip.direction_to(tip)
 					assert(direction.dot(-m.gear.hilt.basis.y)>.75,"O dorso conduziu o golpe em "+anim)
 				last_tip = tip
@@ -195,26 +201,34 @@ func run():
 	metadata.close()
 	quit()
 
-# Validar a direção durante o contato. Ter três animações e dano correto
-# não impede que o segundo golpe seja o primeiro reproduzido ao contrário.
+# A câmera vê XY. A profundidade em Z distingue a varrida de uma estocada.
 func _check_cut(stage: int, path: PackedVector3Array):
-	if stage==2:
-		var bounds := AABB(path[0],Vector3.ZERO)
-		for point in path:
-			bounds = bounds.expand(point)
-		var chord := Vector2(path[-1].x-path[0].x,path[-1].y-path[0].y)
-		var curve := 0.
-		for p in path:
-			curve = maxf(curve,absf(chord.normalized().cross(Vector2(p.x-path[0].x,p.y-path[0].y))))
-		assert(curve*27.>16.,"Ponta em linha reta no corte lateral")
-		assert(path[-1].x<bounds.end.x-.4,"Faltou atravessar e sair do alcance máximo")
-		assert(bounds.size.x*27.>38., "Varredura curta")
-		assert((path[0].z-path[-1].z)>2.5, "Faltou cruzar o corpo no segundo corte")
-	else:
-		# A lâmina do primeiro golpe termina de acender no quadro 6.
-		assert((path[0].y-path[-1].y)*27.>31., "Faltou descer o corte")
-		for i in range(1,path.size()):
-			assert(path[i].y<path[i-1].y, "Inversão durante o corte")
+	var bounds := AABB(path[0],Vector3.ZERO)
+	for point in path:
+		bounds = bounds.expand(point)
+	var travel := (path[-1]-path[0])*27.
+	var span := bounds.size*27.
+	match stage:
+		1:
+			assert(travel.y < -62. and travel.x > 30., "Faltou a diagonal longa")
+			for i in range(1,path.size()):
+				assert(path[i].y<path[i-1].y, "Inversão na diagonal")
+		2:
+			# De 3 a 9, medir o arco em tela antes de a ponta sair pelo outro lado.
+			var start := Vector2(path[0].x,path[0].y)
+			var chord := (Vector2(path[6].x,path[6].y)-start).normalized()
+			var curve := 0.
+			for i in range(1,6):
+				curve = maxf(curve,absf(chord.cross(Vector2(path[i].x,path[i].y)-start)))
+			assert(curve*27.>16., "Ponta em linha reta no corte lateral")
+			assert((bounds.end.x-path[6].x)*27.>35., "A ponta parou na extensão")
+			assert(travel.x < -35. and span.y < 22., "Faltou passar para o outro lado na altura da cintura")
+			assert(travel.z < -75. and span.x > 78., "A lâmina não cruzou o corpo")
+		3:
+			assert(travel.y < -78. and path[-1].y*27.<4., "A katana não completou a descida")
+			for i in range(1,path.size()-1):
+				assert(path[i].y<path[i-1].y, "Inversão durante a descida")
+			assert(absf(path[4].x-path[2].x)*27.<22., "A descida virou um avanço")
 
 # Medir como o jogador vê. Em 3D o comprimento se mantém mesmo quando
 # a ponta vira para a câmera e o cabo parece dobrar em relação à manopla.
@@ -246,11 +260,18 @@ func _check_grip(anim: String, frame: int):
 	assert(neutral.angle_to(fore)<deg_to_rad(32.),"Flexão excessiva do punho em "+label)
 	for index in range(6,14):
 		assert(not m.gear.hilt.get_child(index).visible,"Dedos duplicados sobre o cabo em "+label)
-	assert(projected.x>0., "Lâmina invertida em "+label)
+	if (anim=="slash_2" and frame in [10,11,12]) or (anim=="slash_3" and frame<=3):
+		assert(projected.x<0., "Faltou recolher ao ombro em "+label)
+	elif anim=="slash_3" and frame in [4,5]:
+		assert(projected.y>.87 and projected.x<0., "A guarda deve apontar para o alto em "+label)
+	else:
+		assert(projected.x>0., "Lâmina invertida em "+label)
 	var bend := Vector2(fore.x,fore.y).angle_to(Vector2(neutral.x,neutral.y))
 	assert(absf(bend)<deg_to_rad(32.), "Quebra no punho em "+label)
 	if m.combo.reach>.999:
-		assert(projected.length()*m.gear.BLADE_LENGTH*27.>21., "Lâmina de perfil curto em "+label)
+		# Ao cruzar o corpo a ponta passa de frente pela câmera, sem encurtar a malha.
+		var crossing := anim=="slash_2" and frame in [9,12,13]
+		assert(projected.length()*m.gear.BLADE_LENGTH*27.>(7. if crossing else 21.), "Lâmina de perfil curto em "+label)
 
 # Malha usada só na renderização da campanha. O eixo X continua ligando
 # o emissor à ponta medida pelo combo. As cotas transversais são em px lógicos.
@@ -315,49 +336,61 @@ func _present_edge(face: MeshInstance3D) -> float:
 # profundidade. A última coluna gira o fio. Quadros a 60 Hz, na ordem
 # braço, antebraço, lâmina e rotação. O cotovelo conduz a extensão.
 const CUTS := [
+	# Saque e diagonal para fora, terminando com a lâmina baixa.
 	[
 		[-105, 4, 116, 22, 48, 26, 0],
 		[-125, -8, 89, 44, -32, 50, -117],
 		[-129, 3, 58, 43, -5, 27, -122],
 		[-95, 2, 33, 30, 58, 5, -49],
-		[-56, -10, 28, 9, 76, 26, 0],
-		[-47, -3, 23, 13, 70, 28, 0],
-		[-37, 7, 12, 15, 57, 30, 0],
-		[-26, 11, -5, 17, 37, 27, 0],
-		[-29, 16, -20, 19, 18, 31, 0],
-		[-46, 19, -37, 20, 3, 31, 0],
-		[-62, 20, -51, 20, -10, 42, 4],
-		[-74, 20, -55, 20, -14, 46, 9],
-		[-83, 20, -55, 20, -16, 47, 11],
+		[-66, -9, 27, 11, 74, -12, -18],
+		[-46, -6, 16, 16, 61, -20, -23],
+		[-21, 0, 8, 23, 43, -9, -30],
+		[-15, 9, -16, 27, 21, 10, -30],
+		[-33, 16, -45, 26, 0, 29, -24],
+		[-47, 18, -60, 24, -14, 41, -9],
+		[-60, 19, -56, 16, -16, 46, 4],
+		[-73, 22, -59, 18, -19, 51, 10],
+		[-84, 22, -60, 17, -20, 56, 16],
+		[-86, 21, -58, 15, -19, 54, 15],
+		[-87, 20, -54, 14, -15, 50, 14],
+		[-87, 20, -51, 15, -12, 46, 14],
+		[-87, 19, -51, 16, -10, 44, 15],
 	],
+	# Fio para dentro. A ponta cruza em profundidade e sai do lado oposto.
 	[
-		[-83, 20, -55, 20, -16, 47, 11],
-		[-87, 21, -36, 14, -4, 52, 23],
-		[-93, 20, -16, 9, 18, 57, 32],
-		[-86, 17, -10, 5, 38, 57, 39],
-		[-75, 15, -6, 1, 35, 52, 45],
-		[-61, 12, -4, -7, 24, 39, 51],
-		[-45, 10, -14, -17, 10, 19, 54],
-		[-36, 8, -31, -27, -2, -6, 47],
-		[-53, 16, -47, -22, -10, -25, 20],
-		[-62, 19, -47, -18, -12, -39, -4],
-		[-69, 17, -39, -14, -5, -45, -14],
-		[-74, 14, -31, -12, -1, -45, -17],
+		[-84, 22, -60, 17, -20, 56, 16],
+		[-94, 23, -49, 12, -14, 57, 21],
+		[-106, 20, -28, 4, -1, 60, 34],
+		[-108, 17, -9, -3, 15, 60, 48],
+		[-80, 15, -4, -6, 11, 54, 64],
+		[-53, 9, -10, -11, 6, 37, 79],
+		[-16, 5, -12, -25, 2, 12, 77],
+		[-9, -2, -36, -33, 0, -16, 61],
+		[-31, -9, -90, -33, 0, -47, 57],
+		[-58, -13, -145, -31, -26, -78, 56],
+		[-78, -16, -176, -16, -164, -60, -72],
+		[-80, -16, -176, -16, -164, -60, -72],
+		[-82, -12, -164, -14, -165, -66, -78],
+		[-87, -7, -129, -16, 0, -79, 62],
+		[-88, 0, -88, -17, 1, -45, 42],
+		[-97, 8, -51, 1, 4, 3, 5],
+		[-101, 17, -38, 17, 2, 28, 8],
 	],
+	# Recolher pelo ombro, fechar a mão de apoio e cortar de cima a baixo.
 	[
-		[-74, 14, -31, -12, -1, -45, -17],
-		[-79, 2, -16, -8, 17, -29, -10],
-		[-76, -20, 6, -6, 46, -2, -5],
-		[-57, -25, 27, 0, 74, 22, 0],
-		[-52, -20, 24, 3, 69, 23, 0],
-		[-39, -9, 16, 8, 61, 24, 0],
-		[-28, 3, 6, 11, 48, 25, 0],
-		[-22, 12, -8, 13, 34, 26, 0],
-		[-28, 17, -21, 17, 21, 33, 0],
-		[-40, 20, -33, 20, 8, 34, 0],
-		[-54, 22, -44, 22, -3, 36, 1],
-		[-66, 23, -52, 22, -9, 42, 5],
-		[-76, 23, -55, 20, -10, 45, 8],
+		[-78, -16, -176, -16, -164, -60, -72],
+		[-84, -8, 147, 15, 170, -46, -56],
+		[-70, 20, 104, 29, 146, -35, -19],
+		[-39, 20, 76, 24, 134, -23, -8],
+		[-25, -30, 62, -11, 116, 1, 0],
+		[-20, -30, 54, -11, 111, 5, 0],
+		[-10, -18, 32, 4, 76, 10, 0],
+		[-10, -2, 2, 12, 31, 9, 0],
+		[-36, 3, -28, 13, 2, 9, 0],
+		[-54, 9, -42, 14, -7, 12, 0],
+		[-68, 12, -45, 14, -2, 12, 0],
+		[-78, 10, -43, 16, -2, 12, 0],
+		[-82, 9, -43, 15, -2, 10, 0],
 	],
 ]
 
@@ -387,10 +420,8 @@ func _arc(stage: int, f: int, support: float):
 	var keys: Array = CUTS[stage-1]
 	var pose: Array = keys[mini(f,keys.size()-1)]
 	var remaining: int = poses["slash_"+str(stage)]-f
-	if remaining<=7:
+	if remaining <= (5 if stage==2 else 7):
 		pose = SHEATHE[7-remaining]
-		if stage==2 and remaining>=6:
-			pose = [-89,4,-29,-4,4,-32,-13] if remaining==7 else [-104,9,-24,13,12,-9,-21]
 	var upper := _segment(deg_to_rad(pose[0]),deg_to_rad(pose[1]))
 	var lower := _segment(deg_to_rad(pose[2]),deg_to_rad(pose[3]))
 	var axis := _segment(deg_to_rad(pose[4]),deg_to_rad(pose[5]))
@@ -415,15 +446,15 @@ func _arc(stage: int, f: int, support: float):
 		Basis.from_scale(Vector3(g.blade.basis.x.length(),1.,1.)), Vector3.RIGHT*g.EMITTER)
 	var mesh: ImmediateMesh=g._trail.mesh
 	mesh.clear_surfaces()
-	var start := 5 if stage==1 else 3
+	var start := 3 if stage==2 else 5
 	if f<start: return
 	var tip: Vector3 = g.hilt.position + axis*1.884
 	tips.append(Vector2(tip.x,tip.y))
 	grips.append(Vector2(g.hilt.position.x,g.hilt.position.y))
-	var finish := 9 if stage==2 else (11 if stage==1 else 12)
+	var finish := 11 if stage==1 else 12
 	var power := smoothstep(start,start+2,f)*(1.-smoothstep(finish-1.6,finish+1,f))
 	if stage==2:
-		power = smoothstep(4.,6.,f)*(1.-smoothstep(7.,9.,f))
+		power = smoothstep(3.,5.,f)*(1.-smoothstep(10.,12.,f))
 	if power>0.:
 		_trail(mesh,power)
 
@@ -432,10 +463,11 @@ func _sample_curve(points: PackedVector2Array, time: float) -> Vector2:
 	var i := clampi(int(time),0,last-1)
 	return points[i].cubic_interpolate(points[i+1],points[maxi(i-1,0)],points[mini(i+2,last)],time-i)
 
-# O crescente acompanha a trajetória real da ponta, inclusive no corte
-# oblíquo. Não desenhar uma segunda trajetória durante a retomada.
+# A fita acompanha as posições anteriores da lâmina durante o corte.
+# A retomada junto ao ombro não deixa rastro.
 func _trail(mesh: ImmediateMesh, power: float):
 	var last := tips.size()-1
+	var lateral: bool = m.combo.stage==2
 	var band := [.0,.08,.24,.55,.82,.94,1.]
 	var colors := [Color(.0,.54,1.,0.),Color(.0,.73,1.,.64),
 		Color(.24,.93,1.),Color(.95,1.,1.),Color(1.,1.,1.),
@@ -444,14 +476,21 @@ func _trail(mesh: ImmediateMesh, power: float):
 		mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 		for j in 65:
 			var t := j/64.
-			var time := last-t*minf(5.5,last)
+			var time := last-t*minf(7.5 if lateral else 5.5,last)
 			var tip := _sample_curve(tips,time)
 			var grip := _sample_curve(grips,time)
 			var taper := pow(maxf(0.,sin(PI*t)),.78)*(.98-.37*t)
 			for side in [k,k+1]:
-				var point := tip.lerp(grip,(.84-band[side])*.62*(taper+.18*(1.-t))*power)
+				var point: Vector2
+				if lateral:
+					# De perfil, mostrar a largura do arco na vertical. A cauda
+					# da fita acompanha a parte da lâmina mais próxima da luva.
+					point = tip.lerp(grip,smoothstep(.34,1.,t)*.9)
+					point.y += (band[side]-.5)*.48*taper*power
+				else:
+					point = tip.lerp(grip,(.84-band[side])*.62*(taper+.18*(1.-t))*power)
 				var tint: Color = colors[side]
-				tint.a *= power*(1.-smoothstep(.53,1.,t))
+				tint.a *= power*(1.-smoothstep(.76 if lateral else .53,1.,t))
 				mesh.surface_set_color(tint)
 				mesh.surface_add_vertex(Vector3(point.x,point.y,-3.0))
 		mesh.surface_end()
@@ -532,19 +571,32 @@ func _support_hand(frame: Basis, support: float):
 # A perna da frente recebe a massa, a de trás impulsiona o golpe.
 func _stance(c, frame: int):
 	var a = m.animator
-	var drive := smoothstep(-.08,.28,c.shift)
-	var step := Vector3(.413+.303*drive,.16+.054*sin(PI*drive),-.149)
-	if c.stage==2:
-		step = Vector3(.647,.16,-.149)
-	elif c.stage==3:
-		step = Vector3(.647,.16,-.149).lerp(step,smoothstep(0.,4.,frame))
-	_knee("L",step-a.poses.LThigh.origin,0.,c.weight)
-	# Recolher o queixo durante a guarda alta sem cruzar a luva com o rosto.
+	var step := Vector3(.66,.16,-.149)
+	var rear := Vector3(-.39,.16,.149)
+	var boot := 0.
+	var drive := smoothstep(0.,1.,c.lean)
 	var guard := 0.
-	if c.stage==3:
-		guard = smoothstep(0.,2.,frame)*(1.-smoothstep(5.,8.,frame))
-	if c.stage==1:
-		guard = smoothstep(1.,4.,frame)*(1.-smoothstep(5.,8.,frame))
+	match c.stage:
+		1:
+			var stride := smoothstep(1.,7.,frame)
+			step.x = lerpf(.38,.66,stride)
+			step.y += .12*sin(PI*stride)
+		2:
+			var turn := smoothstep(3.,10.,frame)
+			step.x = lerpf(.66,.46,turn)
+			rear = rear.lerp(Vector3(-.26,.22,.149),turn)
+			boot = -.43*turn
+			guard = .34*turn
+		3:
+			var land := smoothstep(1.,7.,frame)
+			step.x = lerpf(.46,.79,land)
+			step.y += .31*sin(PI*land)
+			rear = Vector3(-.26,.22,.149).lerp(Vector3(-.335,.16,.149),land)
+			boot = -.43*(1.-land)
+			guard = (.34+1.14*smoothstep(0.,4.,frame))*(1.-smoothstep(4.,8.,frame))
+	_knee("L",step-a.poses.LThigh.origin,0.,c.weight)
+	_knee("R",rear-a.poses.RThigh.origin,boot,c.weight)
+	guard *= c.weight
 	a._pose("Neck",Basis(Vector3.BACK,.29*guard)*a.poses.Neck.basis)
 	var tilt := Basis(Vector3.BACK,-.137*drive*c.weight+.064*guard)*Basis(Vector3.UP,-.10*guard)
 	a._pose("Head",tilt*a.poses.Head.basis)
@@ -554,33 +606,36 @@ func _cut(c, frame: int):
 	var f := float(frame)
 	# Componentes da pose: avanço da bacia, flexão das pernas, inclinação
 	# e rotação do peito. A base começa a mudar antes de o punho acelerar.
-	# As guardas alta e baixa também são as entradas do próximo golpe.
-	var high := Vector4(-.124,.096,-.165,.09)
-	var low := Vector4(.168,.185,.575,.34)
-	var across := Vector4(.09,.17,.34,-.18)
+	# A saída de cada corte também é a entrada do seguinte.
+	var low := Vector4(.155,.246,.37,.04)
+	var across := Vector4(.026,.106,-.06,1.49)
 	var pose: Vector4
 	var back: float
 	match c.stage:
 		1:
-			var drive := smoothstep(3.,8.,f)
-			pose = high.lerp(Vector4(.25,.217,.785,.73),drive)
-			pose = pose.lerp(low,smoothstep(8.,13.,f))
-			c.trailing = lerpf(.16,-1.71,drive)
-			back = smoothstep(16.,23.,f)
+			var draw := smoothstep(1.,5.,f)
+			var cut := smoothstep(5.,9.,f)
+			pose = Vector4(-.04,.08,.01,0.).lerp(Vector4(-.17,.048,-.175,-.41),draw)
+			pose = pose.lerp(Vector4(.216,.19,.52,.47),cut)
+			pose = pose.lerp(low,smoothstep(9.,12.,f))
+			c.trailing = .26*draw-1.82*cut
+			back = smoothstep(14.,23.,f)
 		2:
-			var coil := smoothstep(0.,3.8,f)
-			pose = low.lerp(Vector4(-.218,.168,.056,-.79),coil)
-			pose = pose.lerp(Vector4(.076,.218,.62,.89),smoothstep(3.1,7.8,f))
-			pose = pose.lerp(across,smoothstep(7.5,11.,f))
-			c.trailing = lerpf(-1.71,.48,coil)-2.15*smoothstep(3.,7.,f)+0.49*smoothstep(7.,11.,f)
-			back = smoothstep(16.,21.,f)
+			var coil := smoothstep(0.,3.,f)
+			var turn := smoothstep(3.,9.,f)
+			pose = low.lerp(Vector4(-.165,.24,.23,-1.03),coil)
+			pose = pose.lerp(Vector4(.12,.183,.21,1.64),turn)
+			pose = pose.lerp(across,smoothstep(7.,10.,f))
+			c.trailing = -1.56+2.22*coil-2.48*turn
+			back = smoothstep(11.,21.,f)
 		_:
-			var drive := smoothstep(3.,8.,f)
-			pose = across.lerp(Vector4(-.133,.125,-.067,.07),smoothstep(0.,3.,f))
-			pose = pose.lerp(Vector4(.282,.255,.895,.79),drive)
-			pose = pose.lerp(Vector4(.223,.224,.71,.39),smoothstep(9.,16.,f))
-			c.trailing = lerpf(-1.18,.85,smoothstep(0.,3.,f))-2.69*smoothstep(5.,10.,f)
-			back = smoothstep(16.,23.,f)
+			var lift := smoothstep(0.,5.,f)
+			var drop := smoothstep(5.3,10.4,f)
+			pose = across.lerp(Vector4(-.097,.062,-.46,.15),lift)
+			pose = pose.lerp(Vector4(.158,.384,1.033,.64),drop)
+			pose = pose.lerp(Vector4(.12,.317,.783,.38),smoothstep(11.,16.,f))
+			c.trailing = lerpf(-1.82,.88,lift)-2.78*drop
+			back = smoothstep(15.,23.,f)
 	c.shift = pose.x
 	c.depth = pose.y
 	c.lean = pose.z
@@ -590,10 +645,10 @@ func _cut(c, frame: int):
 	c.angle = 0.
 	c.bank = 0.
 	# Apagar a energia antes de virar o cabo na direção da presilha.
-	var release: int = poses["slash_"+str(c.stage)]-5
+	var release: int = 14 if c.stage==2 else poses["slash_"+str(c.stage)]-5
 	c.reach = 1.-smoothstep(release-2.,release,f)
 	if c.stage==1:
-		c.reach *= smoothstep(3.8,5.5,f)
+		c.reach *= smoothstep(3.4,5.4,f)
 		c.weight = smoothstep(1.,5.,f)*(1.-back)
 	else:
 		c.weight = 1.-back
@@ -601,7 +656,7 @@ func _cut(c, frame: int):
 	c.elapsed = 0.
 	# Fechar a mão à altura do ombro. Soltar antes de estender o braço,
 	# enquanto o pomo ainda está ao alcance da mão de apoio.
-	return smoothstep(0.,3.,f)*(1.-smoothstep(4.,7.,f)) if c.stage==3 else 0.
+	return smoothstep(1.,4.,f)*(1.-smoothstep(5.,8.,f)) if c.stage==3 else 0.
 
 # Solução de dois segmentos. O polo fixa o lado para onde o cotovelo dobra.
 func _grip_arm(a, side: String, palm: Vector3, pole: Vector3, reach := .085):

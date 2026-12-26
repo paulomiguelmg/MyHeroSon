@@ -45,6 +45,10 @@ python .agents/skills/myheroson-dev/scripts/empunhadura.py combo.png --combo --l
 
 ## Combo Aurora
 
+Referência de Paulo em `Vídeos/Captures`, gravação de `MegaMan X5 - Grizzly Slash (Zero)` de 20/12/2026 às 10-53-28. Use o trecho de **6,23 a 6,73 s**. Confirme o personagem vermelho com cabelo loiro e sabre verde. O X atirando não serve para avaliar esse movimento. A tabela abaixo descreve outra passagem da sequência, parcialmente encoberta pelo inimigo.
+
+No trecho mais limpo, compare a diagonal para baixo (6,23–6,37 s), a varredura que atravessa a cintura e sai do outro lado (6,40–6,52 s) e a retomada pelo ombro seguida do corte grande (6,53–6,73 s). No Miguel, o antebraço gira o fio para dentro. A subida até a guarda é preparação, sem dano nem rastro. A segunda mão firma o cabo antes da descida.
+
 Execute na raiz após importar a campanha.
 
 ```sh

@@ -33,7 +33,13 @@ func _trace() -> void:
 				order.append(anim)
 			previous = anim
 		last = sprite.frame
+	# Com --fixed-fps o relógio do jogo avança mais rápido que o mixer.
+	var audio = root.get_node("Audio")
+	for id in audio.get_sound_ids():
+		audio.stop(id)
 	room.queue_free()
+	await process_frame
+	OS.delay_msec(130)
 	await create_timer(0.4).timeout
 	if FileAccess.file_exists(state.save_path):
 		DirAccess.remove_absolute(state.save_path)
