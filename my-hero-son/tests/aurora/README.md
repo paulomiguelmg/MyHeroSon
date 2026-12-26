@@ -1,8 +1,16 @@
 # Aurora · campanha 2D
 
-Abra `my-hero-son/project.godot` no Godot 4.8 e pressione F5. Pule a abertura e escolha Jogar. Para abrir direto a primeira rua use F6 em `res://levels/rooms/room_city_01.tscn`. A antiga cena de teste herda essa sala.
+Abra `my-hero-son/project.godot` no Godot 4.8 e pressione F5. Depois da abertura, escolha **Jogar**. Para abrir direto a primeira rua use F6 em `res://levels/rooms/room_city_01.tscn`. A antiga cena de teste herda essa sala.
 
 A Forma Base usa os sprites do Aurora em toda a campanha. A Rua 01 e a Avenida das Torres compartilham o céu, a chuva e os reflexos. O combo terrestre usa os recursos `data/attacks/aurora_slash_*.tres`. A versão jogável anterior está na branch `backup/miguel-pre-aurora` (1252d6c).
+
+## Abertura em anime · corte provisório 2
+
+A cena inicial `res://ui/menus/intro_screen.tscn` toca `res://assets/video/opening.ogv` (17,46 s, 1280 × 720, 24 fps). O trecho de ação já inclui música e efeitos juntos. Ambos seguem o volume de **Música** salvo na pausa.
+
+1. Assista sem pular. Entre 2,5 e 5,5 s, a esquiva corta para a garra no piso e Miguel reaparece de perfil, sem voltar para trás da mão. Confira o impacto perto de 6,3 s e a transição para a moto em 9,5 s.
+2. No fim, o motor deve dar lugar à música do título. Repita usando **Pular**, uma tecla, um botão do controle ou um toque. O jogo deve parar o vídeo e ficar no título, sem confirmar **Jogar** com o mesmo comando.
+3. Escolha **Jogar**, entre na Cidade e visite o QG pela pausa. Volte à Cidade pelo mapa para conferir o rádio da família.
 
 ## QG da família
 

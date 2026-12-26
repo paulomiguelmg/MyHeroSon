@@ -32,6 +32,7 @@ grow_vertical = 2
 mouse_filter = 2
 stream = ExtResource("2")
 expand = true
+bus = &"Music"
 
 [node name="Skip" type="Button" parent="."]
 layout_mode = 1
