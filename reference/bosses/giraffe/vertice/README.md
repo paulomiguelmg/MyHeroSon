@@ -9,6 +9,15 @@ A [sala de avaliação](../../../../my-hero-son/tests/girafa_vertice/duelo.tscn)
 - **Trote.** Os pares diagonais se alternam. Durante o apoio o casco recua 3,9 px por quadro no espaço local. O jogo multiplica esse deslocamento pela velocidade da animação para compensar o avanço do corpo. Confira também a frenagem de frente para a parede.
 - **Escala.** O plano aberto de 768 px permanece fixo. Compare os dois poleiros em 16∶9 e com `-- --ipad`. A simulação verifica a composição e os comandos de toque. Para medir desempenho é preciso usar o aparelho.
 
+## Teste de demolição
+
+A campanha mantém a chefe original. A arena de avaliação acrescenta duas decisões ao combate. O rifle passa de 480 para 650 px/s, ou 740 px/s na fúria. A preparação inicial cai de 1 s para 0,62 s, com mais 0,29 s de mira travada. O dano do tiro continua em 3.
+
+- **Salvar os apoios.** A Girafa lança uma carga em arco e salta. Um tiro comum ou um golpe de espada desarma a carga no ar ou durante os 2,2 s de pavio. A explosão quebra um dos três apoios e causa 2 de dano em um raio de 66 px. O terceiro apoio perdido derruba a cobertura, mesmo com vida sobrando. Vencer antes que o pavio acabe cancela o ataque. A próxima tentativa começa com os três apoios.
+- **Mudar de posição.** A partir de 18 dos 36 pontos de vida, a Girafa pode saltar sobre a posição de Miguel. Ela trava o destino na decolagem. Corra para o lado e pule a onda de choque na aterrissagem. Depois do impacto há 0,46 s de recuperação.
+
+O [teste de demolição](../../../../my-hero-son/tests/test_giraffe_siege.gd) exercita os dois desarmes, a interrupção antes e depois do lançamento, o pouso com e sem esquiva e a perda dos três apoios. As armas e o dano usam os componentes da campanha. A carga reutiliza o núcleo da serra e os apoios usam a viga do Vértice.
+
 ## Arquivos de produção
 
 [Conceito 03](../giraffe_concept_03.jpeg) → [malha original](atalaia.glb) → [renderização local](render.py) → [quadros e encaixes](../../../../my-hero-son/tests/girafa_vertice/poses.gd). Uma geração de imagem para 3D no Tripo HD 3.5 com textura padrão, PBR e limite de 240 mil faces. Saldo observado de 2330 para 2285 créditos.
@@ -28,5 +37,6 @@ Compare `atalaia.png` e `marksman.png` com o atlas e o rifle da prévia. O atlas
 ```powershell
 godot --headless --path my-hero-son res://tests/test_boss_giraffe.tscn
 godot --headless --path my-hero-son res://tests/test_giraffe_vertice.tscn
+godot --headless --path my-hero-son res://tests/test_giraffe_siege.tscn
 godot --headless --path my-hero-son --resolution 1024x768 res://tests/test_giraffe_vertice.tscn -- --ipad
 ```

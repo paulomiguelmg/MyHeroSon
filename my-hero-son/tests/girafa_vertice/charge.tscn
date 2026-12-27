@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/girafa_vertice/charge.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vertice/serra.png" id="2"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="3"]
+[ext_resource type="Script" path="res://components/hurtbox_component.gd" id="4"]
+
+[sub_resource type="CircleShape2D" id="radius"]
+radius = 16.0
+
+[sub_resource type="Shader" id="core"]
+code = "shader_type canvas_item;
+uniform float pulse = 0.0;
+void fragment(){
+    vec2 p = UV - 0.5;
+    float r = length(p);
+    vec4 casing = texture(TEXTURE, UV);
+    float edge = smoothstep(0.294, 0.306, r);
+    vec3 hot = mix(vec3(1.,0.19,0.013),vec3(1.,0.94,0.36),pulse);
+    vec3 metal = mix(casing.rgb * 1.2,hot,edge);
+    metal += hot * (1.0-smoothstep(0.06,0.146,r)) * (0.5+pulse);
+    COLOR = vec4(metal,1.0-smoothstep(0.319,0.336,r));
+}"
+
+[sub_resource type="ShaderMaterial" id="shell"]
+resource_local_to_scene = true
+shader = SubResource("core")
+
+[node name="Charge" type="Node2D"]
+z_index = 5
+script = ExtResource("1")
+
+[node name="Shell" type="Sprite2D" parent="."]
+texture_filter = 2
+texture = ExtResource("2")
+scale = Vector2(0.06, 0.06)
+material = SubResource("shell")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("3")
+max_health = 1
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("4")
+health = NodePath("../Health")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("radius")
