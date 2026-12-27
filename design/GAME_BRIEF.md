@@ -24,8 +24,8 @@ Um metroidvania 2D em que Miguel, reconstruído pelos pais cientistas, enfrenta 
 ## 4. Herói
 - **Nome: Miguel Zane** (era Max até dez/2026). No texto do jogo e nos documentos: "Miguel".
 - **Ataque: os dois.** Tiro do braço (com tiro carregado) para distância e golpe corpo a corpo para perto. Cada Forma pode trocar ou turbinar esses ataques.
-  - **Canhão:** ao atirar, a mão direita se recolhe e o antebraço vira um canhão (dez/2026).
-  - **Energia vermelha**, combinando com os circuitos da armadura. Carga: vermelho → laranja → branco no nível máximo.
+  - **Canhão da Forma Base** — Ao atirar, a mão direita se recolhe e o antebraço vira um canhão. Ao segurar o tiro, Miguel mantém o braço erguido e a energia se concentra na boca do canhão. O recuo é visual.
+  - **Plasma** — Com o módulo padrão, o tiro simples causa 1 PV de dano. A carga média fica dourada aos 0,45 s e causa 2 PV. A máxima fica azul aos 1,20 s, causa 4 PV e atravessa inimigos.
   - **Corpo a corpo na Forma Base.** Miguel saca a katana de energia das costas.
   - **Combo de 3 golpes no chão.** Miguel corta na diagonal para baixo, gira o fio para dentro na altura da cintura e firma as duas mãos no cabo. No último golpe, dá uma passada mais longa e lança o corpo para a frente num arco descendente até o chão. No ar, gira a katana em volta do corpo.
 - Movimentos base: correr, pular (altura variável), dash (chão e ar), wall-slide, wall-jump.

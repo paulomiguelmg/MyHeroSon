@@ -5,11 +5,11 @@
 
 **Ponto de partida conferido** — [`fde52ce`](https://github.com/paulomiguelmg/MyHeroSon/commit/fde52ce13248b6a804800ed8227ca22503e47961).
 
-**Estado** — Direção criativa escolhida por Paulo. O cassino ainda está em planejamento. O Santuário do Tigre já é jogável. Nenhuma tarefa da Tripo faz parte desta entrega de documentação.
+**Estado em 27/12/2026** — As cinco salas e o Santuário estão jogáveis na Dev. O ensaio contínuo da Forma Base terminou com 10 de 16 PV na entrada da arena. Falta a leitura de Paulo sobre o ritmo e a dificuldade da luta após o percurso.
 
-> **Primeira entrega jogável** — Abrir a fachada na Sala 01, entender para onde ir, desviar de uma bandeja na ida e na volta, atravessar um letreiro que despenca e chegar à recepção. Mostrar o percurso no Godot antes de produzir as outras quatro salas em escala.
+> **Para jogar** — Abra [a Recepção](../my-hero-son/levels/rooms/room_jungle_01.tscn) com F6. Para acompanhar o percurso automático com os inimigos ativos, use [percurso_jungle.tscn](../my-hero-son/tests/aurora/percurso_jungle.tscn) e o [roteiro de teste](../my-hero-son/tests/aurora/jungle_royale.md).
 
-**Para continuar em outro computador**, vá direto ao [roteiro do Codex e da Tripo](#codex-no-pc) e ao [registro de continuidade](#continuidade). Para começar sem gastar créditos, monte o primeiro encontro com os recursos locais.
+**Para continuar em outro computador**, consulte primeiro o [registro de continuidade](#continuidade). O [roteiro da Tripo](#codex-no-pc) e o inventário de partida registram a proposta original. As diferenças de combate já aprovadas estão no roteiro de teste.
 
 ### Índice
 
@@ -103,7 +103,7 @@ Há **12 soldados, 5 torres e 4 cuspidoras fixas** nas cinco salas. Começar tro
 
 **Animação** — Na escala final de 640 × 360, reconhecer um garçom pela bandeja, o Crupiê pelo leque e o Segurança pelo escudo. Fixar pivôs nos pés e comparar os dois sentidos. Conferir preparação, contato, retorno e pose de repouso. No garçom, seguir ombro, cotovelo, punho e aro da bandeja quadro a quadro. O objeto deixa a mão uma vez e volta à palma aberta. Nunca desenhar duas bandejas na mesma ação.
 
-**Som planejado** — Diferenciar o clique seco dos rolos, o assobio da bandeja voltando, o estalo das cartas e o aviso grave do 777. Reduzir a ambiência quando houver uma contagem de perigo. Reutilizar recursos locais adequados quando disponíveis. Evitar sobrepor jingles de várias máquinas. O jogador precisa resolver todos os encontros com o som desligado.
+**Som em jogo** — Cada rolo estala ao travar. O 777 dá três pulsos graves em 1,2 s, sincronizados com o aro. A água recua quando há contagem ativa. O Garçom sinaliza a volta da bandeja com um assobio. O Crupiê produz um estalo por salva, inclusive na Dama. As pistas de movimento continuam legíveis com os efeitos desligados.
 
 <a id="salas"></a>
 ## 4. Percurso sala por sala
@@ -119,7 +119,7 @@ Os intervalos abaixo são propostas de distribuição dentro das dimensões atua
 | 0–220 | Calçada molhada, porta da cidade e entrada iluminada. Mostrar o emblema e um garçom ao fundo. | A chegada nos dois sentidos permite parar, virar e ler a sala. |
 | 220–510 | Um garçom substitui o primeiro soldado, hoje em X 328. Ele apresenta a bandeja e trava a mira. | Quem pular cedo pode ser pego pela volta. Deixar piso livre para a segunda esquiva. |
 | 510–810 | A fixação de uma letra se rompe. Poeira, balanço e sombra anunciam onde ela vai cair. | Sair da sombra ou esperar. A peça pousada libera um caminho de retorno por cima ou ao lado. |
-| 810–1120 | Recepção com dois níveis. A Flor da Fortuna abre a boca num vaso acima do balcão. | A ficha em arco pressiona quem espera embaixo. Saltar para atingir a boca ou cruzar no intervalo. |
+| 810–1120 | Recepção com dois níveis. A Flor da Fortuna abre a boca num vaso acima do balcão. | A torreta mira de novo a cada uma das três fichas. Saltar para atingir a boca ou cruzar no intervalo. |
 | 1120–1320 | Segundo garçom com distância diferente. Uma vitrine mostra uma máquina girando em segurança. | Testar primeiro sem a Flor ativa. Não permitir uma bandeja invisível na chegada da 02. |
 | 1320–1440 | Corredor para o salão. A iluminação muda para verde. | Área de orientação sem dano e sem queda sobre a saída. |
 
@@ -189,7 +189,7 @@ Todos os valores desta tabela são propostas. Medir no Godot com a Forma Base an
 | Jackpot | 6 | Moeda, 1. Explosão, 3 | 0,6 s para moedas. 1,2 s após o terceiro 7 | Recuar, trocar de nível ou levar outro inimigo ao raio |
 | Crupiê | 5 | Cartas, 1 por contato | 0,96 s de embaralhamento + 0,34 s de leque ou 0,80 s de Dama | Saltar o leque. Recuar e saltar entre os raios da Dama. |
 | Dado Mecânico | 4 | Queda, 2. Pulso, 1 | 0,6 s | Sair da sombra e contar os pontos da face |
-| Segurança | 8 | Investida de escudo, 2 | 0,8 s | Cruzar por cima, punir a freada ou atrair ao 777 |
+| Segurança | 12 | Soco giratório, 3. Contato, 2 | 0,72 s | Cruzar por cima, punir a freada ou atrair ao 777 |
 | Drone | 3 | Disparo travado, 1 | 0,75 s | Quebrar a linha de visão ou mudar de direção depois da marcação |
 
 **Contato no cassino** — Garçom, Crupiê, Drone e Flor da Fortuna tiram 1 PV. Dado e Segurança tiram 2 PV. O esbarrão dá um recuo curto de 0,12 s e preserva a trajetória vertical. Se a arma e o corpo acertarem no mesmo instante, conte apenas a arma. Aplique a invencibilidade normal de Miguel.
@@ -252,7 +252,7 @@ Cubo de marfim com quinas de bronze e pontos luminosos. Antes de saltar, comprim
 
 ### Segurança · quebra de guarda
 
-Tronco pesado e ficha gigante usada como escudo. Bloqueia pela frente somente quando o escudo está na posição de defesa. Antes da investida, finca o pé traseiro e inclina o corpo. Avança em linha reta, freia e oferece as costas. Fazer o escudo bater no batente, sem atravessar a parede. Um recuo bem executado precisa dar tempo para Miguel passar. Testar com o Jackpot removido para provar que a explosão é opcional.
+O Segurança avança a 66 px/s e bloqueia pela frente na defesa. Finca o pé traseiro, trava o destino do soco e gira por 0,45 s. A recuperação de 1,2 s abre espaço para passar pelas costas. O teste do Salão cobre a passagem sem Jackpot e a quebra da guarda pelo 777.
 
 ### Drone de vigilância · domínio do espaço aéreo
 
@@ -263,14 +263,14 @@ Pequeno robô com lente de segurança e hélices protegidas por dois aros. O con
 
 ### Flor da Fortuna
 
-A [cuspidora atual](../my-hero-son/entities/enemies/jungle_spitter/jungle_spitter.gd) já ensina a esperar uma abertura. Conservar esse comportamento na primeira revisão e mudar a apresentação. O vaso de mármore permanece fixo. Pétalas com formas de naipes escondem dentes de ouro. A língua empurra uma ficha grossa pelo centro da boca.
+A [torreta](../my-hero-son/entities/enemies/fortune_flower/torreta.gd) atualiza a mira entre as fichas. Depois do lançamento cada ficha mantém a direção. O vaso permanece fixo e as pétalas escondem a boca vulnerável.
 
 | Elemento existente | Nova leitura | Limite de integração |
 |---|---|---|
 | Boca fechada | Botão de flor com brasão | Escudo ativo. Um acerto bloqueado produz faísca. |
-| Abertura | Pétalas afastam, núcleo acende | Manter o aviso atual de 0,4 s e a direção do tiro. |
-| Semente em arco | Ficha explosiva com borda serrilhada | Manter trajetória e dano inicial de 2 PV. Diferenciar da moeda reta do Jackpot. |
-| Após cuspir | Núcleo exposto e caule recuando | Manter 0,7 s aberta depois do disparo e 4 PV de vida no primeiro teste. |
+| Abertura | Pétalas afastam, núcleo acende | Aviso de 0,36 s. |
+| Ficha da torreta | Rajada dirigida ao peito do Miguel | Três tiros retos a 390 px/s com intervalo de 0,24 s. |
+| Após abrir | Núcleo exposto e caule recuando | Janela de 0,92 s, incluindo os três tiros. |
 
 Conferir as quatro instâncias fixas e a versão menor invocada pela Rainha. A arte reduzida ainda precisa mostrar quando é possível acertar a boca.
 
@@ -502,6 +502,8 @@ Se uma entrega precisar ser desfeita, identificar o commit correto em `git log -
 
 **Campanha na Dev** — As cinco salas estão jogáveis. O [roteiro Aurora](../my-hero-son/tests/aurora/jungle_royale.md) detalha o percurso e os testes. Próxima avaliação com Paulo, da entrada até o Santuário, para ajustar a dificuldade e o ritmo.
 
+**27/12/2026 · Dev · d6b666f, 661f93a e 3d8d5e6** — O canhão aprovado entrou na Forma Base. O cassino recebeu os quatro sinais sonoros e a propagação do 777 agora respeita a câmera. A passagem contínua com inimigos e vida acumulada levou 195,3 s até a entrada da arena, com 10 PV. Repetição na simulação 4∶3 com o mesmo resultado. A morte durante a contagem e a volta ao Cofre pela Torre passaram em teste separado. Sem créditos externos. Preservar a velocidade do Tigre até Paulo jogar. O relato antigo sobre uma invocada isolada continua sem reprodução.
+
 **24/12/2026 · Dev a partir de 599b798 · Contato** — Correndo e saltando apenas os obstáculos do cenário, Miguel atravessava o Salão com 3 PV e saía do Cofre com 16. Com contato, barreiras e curas opcionais, a mesma estratégia falhou no Salão e terminou o Cofre com 1 PV. Com tiro carregado e salto também sobre as barreiras, terminou com 8 e 14 PV, respectivamente. Cada teste começa na sala indicada com a Forma Base e 16 PV. Sem novas gerações. Confirmar a dificuldade da sequência completa com Paulo.
 
 **24/12/2026 · Dev a partir de 9602406 · Passagem do Cofre** — O lago plano e as setas deram lugar à vista da arena, ao reflexo animado e à porta de latão que se abre por aproximação. A janela foi conferida em 1280 × 720 e 1024 × 768. A gravação de água veio do Sound, com edição local para repetição. Sem uso de Tripo ou Higgsfield. As travessias automáticas por sala com inimigos ativos confirmaram acesso ao Jardim e ao Tigre. Avaliar a dificuldade ao jogar a sequência completa antes de alterar a velocidade do chefe.
@@ -511,7 +513,7 @@ Se uma entrega precisar ser desfeita, identificar o commit correto em `git log -
 | Arena de referência | Integrada | [`ecd22fc`](https://github.com/paulomiguelmg/MyHeroSon/commit/ecd22fca0d9f9a0b1c374f790c294308936a809d) e [`fde52ce`](https://github.com/paulomiguelmg/MyHeroSon/commit/fde52ce13248b6a804800ed8227ca22503e47961) |
 | Conceito Jungle Royale | Escolhido | Produzir uma prévia da entrada antes de estender a arte às demais salas. |
 | Tripo no PC | A verificar na conversa local | Disponibilidade, autenticação, preço, referência e autorização da amostra. |
-| Salas 01–05 do cassino | Planejadas | As cenas da Selva continuam sendo a versão jogável. |
+| Salas 01–05 do cassino | Jogáveis | Os caminhos e identificadores da Selva foram mantidos para os saves. |
 | Aceleração do chefe | Pendente e separada | Medir primeiro o desafio com a nova rota e o chefe atual. |
 
 Ao encerrar cada sessão, acrescentar uma linha com data, revisão, sala, decisão, evidência observada, custo confirmado, pendência e próximo passo. Quem assumir a próxima sessão deve conseguir continuar lendo este arquivo e o histórico da Dev, mesmo sem acesso à conversa original.

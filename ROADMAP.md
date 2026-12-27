@@ -57,8 +57,8 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 - [ ] **2.16 Revisão da fatia vertical:** o dono joga do começo ao chefe e anota as impressões. O Claude transforma as notas em tarefas. 🎮
 
 ## Marco 3: rumo à 1.0 (detalhar ao fim do Marco 2)
-- [x] **3.1 Área da Selva (Tigre):** cidade tomada pela selva entre a cidade e a arena do Tigre; arena com visual de selva; espaço reservado para um subchefe (ideia do dono, a decidir). _Feito (dez/2026); subchefe a decidir._
-  - **Revisão na Dev** — [Jungle Royale Casino](design/JUNGLE_ROYALE.md). As cinco salas e a Rainha de Copas estão jogáveis. A comporta do Cofre revela a estátua e as cascatas do Santuário. Falta avaliar com Paulo o ritmo da passagem completa e o desafio do Tigre na chegada.
+- [x] **3.1 Área do Tigre** — [Jungle Royale Casino](design/JUNGLE_ROYALE.md). Cinco salas, Rainha de Copas, Cofre e passagem para o Santuário. Os IDs de Selva continuam válidos nos saves.
+  - **Revisão na Dev em 27/12/2026** — O [percurso contínuo](my-hero-son/tests/aurora/jungle_royale.md) da Forma Base alcançou o Tigre com 10 de 16 PV. Os testes cobrem a morte no 777, a recuperação no farol e a volta pela Torre com a recompensa. Paulo ainda vai avaliar o ritmo e a dificuldade do chefe após a travessia.
 - [x] **3.2 Arranha-céu (Girafa):** invadir um arranha-céu, subindo andar por andar, até a luta com a Girafa na cobertura. _Feito (dez/2026)._
 - [x] **3.4 Mina (Rinoceronte):** mina tomada pelo Rinoceronte minerador; mineiros robôs e escavadeiras monstro; entrada pela passagem subterrânea da cidade. _Feito (dez/2026): 5 salas, cofres para a Forma Rinoceronte._
 - [x] **3.5 Chefe Rinoceronte:** minerador com chifre-broca, investida que bate na parede e deixa tonto, salto com ondas de choque, pedras do teto com cristais do minério raro.

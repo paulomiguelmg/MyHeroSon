@@ -2,6 +2,38 @@
 
 Abra `res://levels/rooms/room_jungle_01.tscn` com F6 no Godot 4.8 Compatibility. A Recepção liga a saída de `room_city_06` ao Salão de Apostas. A Sala VIP leva ao Jardim Imperial. Depois da Rainha de Copas, atravesse o Cofre até o Santuário do Tigre.
 
+## Revisão contínua de 27/12/2026
+
+A suíte `bash tools/run_tests.sh` passou nas 51 cenas, com 3.107 verificações no Godot 4.8 estável a 60 quadros fixos por segundo. A travessia contínua foi executada separadamente.
+
+Para jogar, abra a Recepção. Para assistir ao teste automático, abra [percurso_jungle.tscn](percurso_jungle.tscn). Ele controla o jogador por comandos, sem teleportar o Miguel, reiniciar a vida ou tirar os inimigos. Usa um arquivo de teste e encerra ao terminar a entrada na arena. Para comparar tempos, rode a 60 passos fixos na raiz do repositório.
+
+```powershell
+godot --headless --path my-hero-son --fixed-fps 60 res://tests/aurora/percurso_jungle.tscn
+godot --headless --path my-hero-son --fixed-fps 60 --resolution 1024x768 res://tests/aurora/percurso_jungle.tscn -- --ipad
+godot --headless --path my-hero-son --fixed-fps 60 res://tests/test_casino_doors.tscn
+```
+
+| Entrada | Segundos desde o início | PV de 16 |
+|---|---:|---:|
+| Recepção | 0,0 | 16 |
+| Salão de Apostas | 11,8 | 15 |
+| Sala VIP | 83,6 | 15 |
+| Jardim Imperial | 127,6 | 14 |
+| Cofre | 148,9 | 11 |
+| Santuário | 195,3 | 10 |
+
+O ensaio de 11.715 passos com a semente 3519 deu os mesmos valores na execução padrão e na simulação 4∶3. São medidas de uma rota, sem estimar o tempo de um jogador. O robô espera o letreiro e o 777, busca as curas das rotas altas, usa o dash sobre a roleta e salta para acertar o coração. Uma tentativa anterior, sempre avançando e carregando o tiro, chegou à VIP com 4 PV e caiu perto do Drone da roleta. Ao testar manualmente, compare os desvios pelas curas com o piso inferior.
+
+`test_casino_doors` passa da Cidade à Recepção e volta. Ele força uma morte durante o 777 e espera o retorno real ao farol `hollow`. Para verificar a recompensa e as portas, aplica dano letal no Tigre após a introdução e percorre Santuário → Torre → Santuário → Cofre. A luta em si é coberta por `test_boss_tiger` e `test_tiger_hunt`. A dificuldade depois da travessia ainda precisa da avaliação de Paulo.
+
+### Conferência de som e leitura
+
+1. Escute o assobio quando a bandeja iniciar a volta e o estalo na saída de cada salva do Crupiê. A Dama produz uma única emissão para as 16 cartas.
+2. Confira uma trava por rolo e três pulsos graves em 1,2 s na área do 777. Pause e retome. Na explosão, o aro desaparece e a sucata deixa o caminho livre.
+3. Repita com o volume de efeitos em zero. A trajetória da bandeja, o leque, o coração da Dama e o aro do 777 devem permitir decidir quando saltar ou recuar. O letreiro continua sinalizado pela própria fixação.
+4. Os quatro sons são locais. Para regenerar só esses efeitos, use `python tools/gen_sfx.py reel_stop jackpot_pulse card_snap tray_return` e importe o projeto antes de executar os testes.
+
 ## Referência aprovada por Paulo
 
 - Use a fachada e o balcão em `assets/sprites/jungle_royale` como referência para as peças novas. A caixa e os degraus usam os próprios recortes do mármore, do latão e do tampo vinho. A quina clara coincide com o piso de colisão.
