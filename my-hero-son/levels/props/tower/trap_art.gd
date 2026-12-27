@@ -1,8 +1,10 @@
 class_name TowerTrapArt
 extends Node2D
 
-## Um desenho local por mecanismo. O cubo e a área de corte usam a
-## mesma extensão. A carga vermelha vibra independente das rodas.
+## As folhas e as rodas acompanham o sinal físico de cada mecanismo.
+const SAW := preload("res://assets/sprites/vertice/serra.png")
+const DOOR := preload("res://assets/sprites/vertice/porta.png")
+const CART := preload("res://assets/sprites/vertice/carrinho.png")
 const INK := Color("120f20")
 const BRASS := Color("b2602e")
 const EDGE := Color("ffdc81")
@@ -12,6 +14,10 @@ const IRON := Color("43445b")
 const SILVER := Color("a0c6d4")
 
 @onready var trap := get_parent() as TowerTrap
+
+
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
 func _draw() -> void:
@@ -39,13 +45,10 @@ func _panel(x: float, y: float, w: float, h: float, c: Color) -> void:
 
 
 func _door(warn: bool, spent: bool, t: float) -> void:
-	_panel(-35, -88, 70, 88, IRON)
-	_panel(-37, -91, 74, 8, BRASS)
-	draw_rect(Rect2(-28, -83, 56, 83), INK)
-	for s: int in [-1, 1]:
-		_panel(s*31-3, -84, 6, 84, BRASS)
-		for y in [-74, -16]:
-			draw_circle(Vector2(31*s, y), 2, EDGE)
+	draw_rect(Rect2(-34,-88,68,88), INK)
+	draw_texture_rect_region(DOOR,Rect2(-40,-93,80,16),Rect2(10,31,620,96))
+	draw_texture_rect_region(DOOR,Rect2(-40,-77,20,77),Rect2(10,127,155,483))
+	draw_texture_rect_region(DOOR,Rect2(20,-77,20,77),Rect2(475,127,155,483))
 	if spent:
 		for i in 6:
 			draw_line(Vector2(-25+i*9, -82), Vector2(-23+i*9, -73+5*sin(i*34.0)), IRON, 2)
@@ -55,20 +58,17 @@ func _door(warn: bool, spent: bool, t: float) -> void:
 	for s: int in [-1, 1]:
 		var shift := s * (loosen * 4.0 + sin(t*48)*loosen*2)
 		draw_set_transform(Vector2(shift, -loosen*absf(sin(t*27))*3), -s*loosen*0.045)
-		var x := -27 if s < 0 else 0
-		_panel(x, -82, 27, 82, Color("80333c"))
-		_panel(x+4, -76, 19, 19, IRON)
-		for i in 3:
-			draw_line(Vector2(x+8, -70+i*4), Vector2(x+16, -70+i*4), INK, 2)
-		_panel(x+5, -53, 17, 48, Color("4f2531"))
-		draw_line(Vector2(x+10, -48), Vector2(x+10, -11), BRASS, 1)
+		var x := -20 if s < 0 else 0
+		var start := 165 if s < 0 else 320
+		draw_texture_rect_region(DOOR, Rect2(x,-77,20,77), Rect2(start,127,155,483))
 	draw_set_transform(Vector2(0, -loosen*absf(sin(t*44))*3), loosen*sin(t*44)*0.18)
-	_panel(-33, -43, 66, 14, RED)
+	_panel(-30,-42,60,11,RED)
 	for i in 7:
-		draw_line(Vector2(-29+i*9, -32), Vector2(-23+i*9, -40), INK, 4)
-	_panel(-10, -46, 20, 20, BRASS)
-	draw_circle(Vector2(0,-36), 6, INK)
-	draw_circle(Vector2(0,-36), 3.5, Color("ff6738"))
+		draw_line(Vector2(-27+i*8,-33), Vector2(-22+i*8,-40), INK, 3)
+	draw_circle(Vector2(0,-36),9,EDGE)
+	draw_circle(Vector2(0,-36),7,INK)
+	draw_circle(Vector2(0,-36),4,Color("ff5632"))
+	draw_circle(Vector2(-1,-37),1.5,PEARL)
 	if warn:
 		_sparks(Vector2(0,-36), t)
 
@@ -76,36 +76,18 @@ func _door(warn: bool, spent: bool, t: float) -> void:
 func _cart(warn: bool, t: float) -> void:
 	var run := trap.phase == TowerTrap.Phase.LIVE
 	var roll := trap.distance / 6
-	for s: int in [-1, 1]:
-		var center := Vector2(s * 20, -6)
-		draw_circle(center, 7, INK)
-		draw_circle(center, 5, SILVER)
-		draw_circle(center, 3, IRON)
-		draw_line(center, center+Vector2.from_angle(roll*trap.direction)*4, PEARL, 1.5)
 	var bounce := sin(roll*1.6) if run else 0.0
 	var shake := sin(t*38)*0.09 if warn else bounce*0.035
-	draw_set_transform(Vector2(0, -absf(bounce)), shake)
-	for s: int in [-1, 1]:
-		draw_line(Vector2(24*s,-10), Vector2(24*s,-48), INK, 6)
-		draw_line(Vector2(24*s,-10), Vector2(24*s,-48), BRASS, 4)
-		draw_line(Vector2(24*s-1,-10), Vector2(24*s-1,-48), EDGE, 1)
-	for color: Color in [INK, BRASS, EDGE]:
-		draw_arc(Vector2(0,-48), 24, PI, TAU, 24, color, 6 if color == INK else (3.8 if color == BRASS else 1.2), true)
-	draw_circle(Vector2(0,-75), 4, EDGE)
-	draw_circle(Vector2(-1,-76), 1.6, PEARL)
-	_panel(-20,-31,40,19, Color("894338"))
-	_panel(-13,-49,31,18, Color("1d8496"))
-	for i in [-12, 9]:
-		draw_rect(Rect2(i,-30,3,16), EDGE)
-		draw_rect(Rect2(i+5,-48,2,16), SILVER)
-	draw_rect(Rect2(-2,-53,10,5), EDGE, false, 1.5)
-	_panel(-14,-36,28,17, RED)
-	for i in [-7, 5]:
-		draw_rect(Rect2(i,-34,3,13), INK)
-	draw_circle(Vector2(0,-28), 3, EDGE)
-	_panel(-30,-15,60,8, BRASS)
+	draw_set_transform(Vector2(0,-absf(bounce)),shake)
+	draw_texture_rect_region(CART,Rect2(-29,-79,58,79),Rect2(59,10,522,620))
+	for side: int in [-1,1]:
+		var hub := Vector2(side*18.5,-7)
+		draw_line(hub,hub+Vector2.from_angle(roll*trap.direction)*4,EDGE,1.4,true)
+	draw_circle(Vector2(0,-27),5,INK)
+	draw_circle(Vector2(0,-27),3.6,Color("ff4221"))
+	draw_circle(Vector2(-1,-28),1.5,PEARL)
 	if warn or run:
-		_sparks(Vector2(-trap.direction*15,-29), t)
+		_sparks(Vector2(0,-27), t)
 
 
 func _saw(warn: bool, t: float) -> void:
@@ -119,24 +101,17 @@ func _saw(warn: bool, t: float) -> void:
 	if x > 0:
 		_panel(-8,-6,x+10,12,SILVER)
 		draw_line(Vector2(0,2),Vector2(x,2),IRON,2)
-	var center := Vector2(x, 0)
 	var angle := 0.0
 	if warn:
 		angle = t*t*24
 	elif cutting:
 		angle = (t + (TowerTrap.EXTEND + TowerTrap.HOLD if trap.phase == TowerTrap.Phase.RETRACT else 0.0))*20
-	for i in 12:
-		var a := TAU*i/12 + angle
-		draw_colored_polygon(PackedVector2Array([center+Vector2.from_angle(a)*11,
-			center+Vector2.from_angle(a+0.38)*19, center+Vector2.from_angle(a+0.52)*12]), SILVER if i%2 else PEARL)
-	draw_circle(center, 13, SILVER)
-	draw_circle(center, 11, IRON)
-	draw_arc(center, 9, angle, angle+4, 15, EDGE, 1.6, true)
-	draw_circle(center, 6, INK)
-	draw_circle(center, 4, RED)
-	draw_circle(center, 1.5, PEARL)
-	for s: int in [-1, 1]:
-		_panel(-27, s*22-5, 33, 10, BRASS)
+	draw_set_transform(Vector2(x*trap.direction,0),angle*trap.direction)
+	var radius := TowerTrap.BLADE_RADIUS
+	draw_texture_rect_region(SAW, Rect2(-radius,-radius,2*radius,2*radius), Rect2(10,10,620,620))
+	draw_set_transform(Vector2.ZERO,0,Vector2(trap.direction,1))
+	for side: int in [-1,1]:
+		draw_texture_rect_region(DOOR, Rect2(-28,side*23-5,34,10), Rect2(45,34,159,65))
 	if warn:
 		_sparks(Vector2(2, 15), t)
 

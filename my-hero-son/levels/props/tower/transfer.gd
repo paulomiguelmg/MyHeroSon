@@ -59,12 +59,12 @@ func _draw() -> void:
 		return
 	draw_set_transform(_cabin.position)
 	for side: int in [-1,1]:
-		var x := 25.0*side
+		var x := 15.0*side
 		var end := x*(1-shut)
-		draw_rect(Rect2(minf(x,end),-77,25.0*shut,77), Color("25526a",0.42))
-		draw_rect(Rect2(end-1,-77,2,77),Color("f2ce90"))
+		draw_rect(Rect2(minf(x,end),-73,15.0*shut,73), Color("25526a",0.42))
+		draw_rect(Rect2(end-1,-73,2,73),Color("f2ce90"))
 		for i in 3:
 			var a := lerpf(x,end,i/3.0)
 			var b := lerpf(x,end,(i+1)/3.0)
-			draw_polyline(PackedVector2Array([Vector2(a,-76),Vector2(b,-39),Vector2(a,-2)]),Color("70b4bf"),1)
+			draw_polyline(PackedVector2Array([Vector2(a,-72),Vector2(b,-39),Vector2(a,-2)]),Color("70b4bf"),1)
 	draw_rect(Rect2(-28,0,56,4),Color("ffcd7a"))

@@ -39,15 +39,14 @@ GLASS_ROW = 5
 BACK_ROW = 7
 BACK_KINDS = ['office', 'office2', 'shaft', 'duct', 'baseboard', 'window']
 
-## Cores: céu = cor do alto do tower_far.png (o fundo continua acima dele).
+# Cor de fundo durante a entrada da câmera.
 SKY = 'Color(0.07, 0.122, 0.165, 1)'
-UNDER = 'Color(0.035, 0.05, 0.09, 1)'
 BACKWALL_TINT = 'Color(0.85, 0.88, 1, 1)'
 
 ## Enfeites: nome -> (arquivo, âncora). Âncora 'feet' = pés no meio da
 ## borda de baixo; 'top' = preso pelo meio da borda de cima.
 SPRITES = {
-    'desk': 'tower_desk', 'plant': 'tower_plant', 'cabinet': 'tower_cabinet',
+    'cabinet': 'tower_cabinet',
     'server': 'tower_server', 'duct': 'tower_duct', 'scaffold': 'tower_scaffold',
     'elevator_door': 'tower_elevator_door', 'stair_door': 'tower_stair_door',
     'emblem': 'tower_emblem', 'hvac': 'tower_hvac', 'railing': 'tower_railing',
@@ -73,7 +72,6 @@ class TowerRoom(RoomDef):
         self.extra = []
         self.thin = set()
         self.give_way = 0.0
-        self.mid_towers = False
         self.wind = []
 
     def glass(self, x0: int, y0: int, x1: int, y1: int) -> None:
@@ -179,8 +177,8 @@ EXT = [
     ('PackedScene', 'res://levels/props/wind_zone.tscn', 'wind'),
     ('PackedScene', 'res://levels/props/smooth_wall.tscn', 'smooth'),
     ('PackedScene', 'res://levels/props/health_capsule.tscn', 'capsule'),
-    ('Texture2D', 'res://assets/backgrounds/tower_far.png', 'bg_far'),
-    ('Texture2D', 'res://assets/backgrounds/tower_mid.png', 'bg_mid'),
+    ('Script', 'res://levels/props/tower/frame.gd', 'frame'),
+    ('Script', 'res://levels/props/tower/city.gd', 'city'),
 ] + [('Texture2D', f'res://{PROPS_DIR}/{tex}.png', tex) for tex in sorted(set(SPRITES.values()))]
 
 
@@ -209,13 +207,11 @@ def write_room(room: TowerRoom) -> None:
                  f'force = {force}')
         room.extra.append(rect)
 
-    used = {'room', 'player', 'hud', 'tileset', 'entry', 'door', 'bg_far'}
+    used = {'room', 'player', 'hud', 'tileset', 'entry', 'door', 'city', 'frame'}
     body = '\n'.join(room.nodes)
     for _t, _p, rid in EXT:
         if f'ExtResource("{rid}")' in body:
             used.add(rid)
-    if room.mid_towers:
-        used.add('bg_mid')
     for d in room.decor_sprites:
         used.add(SPRITES[d[0]])
     if any(d[0] == 'lamp' for d in room.decor):
@@ -237,24 +233,8 @@ def write_room(room: TowerRoom) -> None:
             f'offset_left = {-margin}.0', f'offset_top = {-margin}.0',
             f'offset_right = {W + margin}.0', f'offset_bottom = {H + margin}.0',
             'mouse_filter = 2', f'color = {SKY}', '']
-    # Cidade lá embaixo: quase parada na tela (o prédio é muito alto).
-    out += ['[node name="FarCity" type="Parallax2D" parent="."]', 'z_index = -9',
-            'scroll_scale = Vector2(0.1, 0.08)', 'repeat_size = Vector2(640, 0)', 'repeat_times = 3', '',
-            '[node name="Sprite2D" type="Sprite2D" parent="FarCity"]',
-            f'position = Vector2(0, {room.street_y})', 'texture = ExtResource("bg_far")', 'centered = false', '',
-            '[node name="Below" type="ColorRect" parent="FarCity"]',
-            f'offset_top = {room.street_y + 306}.0', 'offset_right = 1920.0',
-            f'offset_bottom = {room.street_y + 306 + 1200}.0', 'mouse_filter = 2', f'color = {UNDER}', '']
-    if room.mid_towers:
-        out += ['[node name="MidTowers" type="Parallax2D" parent="."]', 'z_index = -8',
-                'scroll_scale = Vector2(0.3, 0)', 'repeat_size = Vector2(640, 0)', 'repeat_times = 3', '',
-                '[node name="Sprite2D" type="Sprite2D" parent="MidTowers"]',
-                f'position = Vector2(0, {room.street_y + 120})', 'texture = ExtResource("bg_mid")',
-                'centered = false', '',
-                '[node name="Below" type="ColorRect" parent="MidTowers"]',
-                f'offset_top = {room.street_y + 120 + 255}.0', 'offset_right = 1920.0',
-                f'offset_bottom = {room.street_y + 120 + 255 + 1200}.0', 'mouse_filter = 2',
-                'color = Color(0.067, 0.086, 0.137, 1)', '']
+    out += ['[node name="FarCity" type="Sprite2D" parent="."]', 'z_index = -9',
+            'script = ExtResource("city")', f'section = {room.section}', f'room_height = {H}.0', '']
     if back:
         out += ['[node name="BackWall" type="TileMapLayer" parent="."]', 'z_index = -5',
                 f'modulate = {BACKWALL_TINT}', f'tile_map_data = PackedByteArray("{tile_data(back)}")',
@@ -288,6 +268,8 @@ def write_room(room: TowerRoom) -> None:
     out += ['[node name="Ground" type="TileMapLayer" parent="."]',
             f'tile_map_data = PackedByteArray("{tile_data(ground)}")',
             'tile_set = ExtResource("tileset")', '']
+    out += ['[node name="Frame" type="Node2D" parent="."]',
+            'script = ExtResource("frame")', f'height = {H}', f'shaft = {str(room.section == 3).lower()}', '']
     out += ['[node name="Player" parent="." instance=ExtResource("player")]',
             f'position = Vector2({room.start[0]}, {room.start[1]})', '']
     for node in room.nodes:
@@ -315,7 +297,7 @@ def ascii_map(room: TowerRoom) -> str:
 # altura e enquadramento próprios sem mudar os IDs das portas nem dos saves.
 def suite(name: str, title: str, bottom: int, section: int) -> TowerRoom:
     room = TowerRoom(name, 40, bottom + 4, title)
-    room.street_y = 56 + section * 14
+    room.section = section
     room.give_way = {1: 1.22, 2: 1.0, 3: 0.0, 4: 0.90, 5: 0.78}[section]
     room.fill(0, bottom, 39, bottom + 3)
     room.fill(0, 0, 1, bottom - 1)
@@ -416,9 +398,6 @@ def tower_01() -> TowerRoom:
     trap(r, 'PortaRestaurante', 0, 308, f)
     trap(r, 'SerraRestaurante', 2, 32, f-4, 1, 118, -22)
     kit(r, 164, b-8)
-    r.deco('plant', 185, a*TS)
-    r.deco('desk', 228, a*TS)
-    r.deco('plant', 225, g*TS)
     return r
 
 
@@ -441,8 +420,6 @@ def tower_02() -> TowerRoom:
     trap(r, 'SerraDuplex', 2, 608, f-8, -1, 122, -22)
     r.soldier('SoldierWalker3', foot(17, g))
     kit(r, 462, b-12)
-    for y in (b, d, e):
-        r.deco('plant', 268, y*TS)
     return r
 
 
@@ -584,8 +561,7 @@ def write_arena() -> None:
         ('PackedScene', 'res://entities/player/player.tscn', '3_player'),
         ('PackedScene', 'res://entities/bosses/giraffe/boss_giraffe.tscn', '4_boss'),
         ('PackedScene', 'res://ui/hud/hud.tscn', '5_hud'),
-        ('Texture2D', 'res://assets/backgrounds/tower_far.png', '6_bg_far'),
-        ('Texture2D', 'res://assets/backgrounds/tower_mid.png', '7_bg_mid'),
+        ('Script', 'res://levels/props/tower/city.gd', '6_city'),
         ('PackedScene', 'res://levels/props/scene_door.tscn', '8_door'),
         ('TileSet', 'res://assets/tilesets/tower_tileset.tres', '9_tileset'),
         ('Script', 'res://levels/room_entry.gd', '40_entry'),
@@ -603,16 +579,8 @@ def write_arena() -> None:
         '[node name="Background" type="ColorRect" parent="."]', 'z_index = -10',
         'offset_left = -400.0', 'offset_top = -400.0', 'offset_right = 1400.0', 'offset_bottom = 600.0',
         'mouse_filter = 2', f'color = {SKY}', '',
-        '[node name="FarCity" type="Parallax2D" parent="."]', 'z_index = -9',
-        'scroll_scale = Vector2(0.1, 0)', 'repeat_size = Vector2(640, 0)', 'repeat_times = 3', '',
-        '[node name="Sprite2D" type="Sprite2D" parent="FarCity"]', 'position = Vector2(0, 20)',
-        'texture = ExtResource("6_bg_far")', 'centered = false', '',
-        '[node name="Below" type="ColorRect" parent="FarCity"]', 'offset_top = 326.0',
-        'offset_right = 1920.0', 'offset_bottom = 1000.0', 'mouse_filter = 2', f'color = {UNDER}', '',
-        '[node name="MidTowers" type="Parallax2D" parent="."]', 'z_index = -8',
-        'scroll_scale = Vector2(0.3, 0)', 'repeat_size = Vector2(640, 0)', 'repeat_times = 3', '',
-        '[node name="Sprite2D" type="Sprite2D" parent="MidTowers"]', 'position = Vector2(0, 170)',
-        'texture = ExtResource("7_bg_mid")', 'centered = false', '',
+        '[node name="FarCity" type="Sprite2D" parent="."]', 'z_index = -9',
+        'script = ExtResource("6_city")', 'section = 6', '',
         '[node name="BackWall" type="TileMapLayer" parent="."]', 'z_index = -5', 'position = Vector2(0, 8)',
         f'modulate = {BACKWALL_TINT}', f'tile_map_data = PackedByteArray("{back}")',
         'tile_set = ExtResource("9_tileset")', 'collision_enabled = false', '',

@@ -5,8 +5,7 @@
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://entities/bosses/giraffe/boss_giraffe.tscn" id="4_boss"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="5_hud"]
-[ext_resource type="Texture2D" path="res://assets/backgrounds/tower_far.png" id="6_bg_far"]
-[ext_resource type="Texture2D" path="res://assets/backgrounds/tower_mid.png" id="7_bg_mid"]
+[ext_resource type="Script" path="res://levels/props/tower/city.gd" id="6_city"]
 [ext_resource type="PackedScene" path="res://levels/props/scene_door.tscn" id="8_door"]
 [ext_resource type="TileSet" path="res://assets/tilesets/tower_tileset.tres" id="9_tileset"]
 [ext_resource type="Script" path="res://levels/room_entry.gd" id="40_entry"]
@@ -43,34 +42,10 @@ offset_bottom = 600.0
 mouse_filter = 2
 color = Color(0.07, 0.122, 0.165, 1)
 
-[node name="FarCity" type="Parallax2D" parent="."]
+[node name="FarCity" type="Sprite2D" parent="."]
 z_index = -9
-scroll_scale = Vector2(0.1, 0)
-repeat_size = Vector2(640, 0)
-repeat_times = 3
-
-[node name="Sprite2D" type="Sprite2D" parent="FarCity"]
-position = Vector2(0, 20)
-texture = ExtResource("6_bg_far")
-centered = false
-
-[node name="Below" type="ColorRect" parent="FarCity"]
-offset_top = 326.0
-offset_right = 1920.0
-offset_bottom = 1000.0
-mouse_filter = 2
-color = Color(0.035, 0.05, 0.09, 1)
-
-[node name="MidTowers" type="Parallax2D" parent="."]
-z_index = -8
-scroll_scale = Vector2(0.3, 0)
-repeat_size = Vector2(640, 0)
-repeat_times = 3
-
-[node name="Sprite2D" type="Sprite2D" parent="MidTowers"]
-position = Vector2(0, 170)
-texture = ExtResource("7_bg_mid")
-centered = false
+script = ExtResource("6_city")
+section = 6
 
 [node name="BackWall" type="TileMapLayer" parent="."]
 z_index = -5

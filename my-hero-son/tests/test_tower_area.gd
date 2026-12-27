@@ -124,6 +124,8 @@ func _test_chain() -> void:
 ## O visual da cobertura é novo, mas a luta continua no mesmo lugar.
 func _test_arena_geometry() -> void:
 	var arena: Node = (load(GIRAFFE) as PackedScene).instantiate()
+	var city := arena.get_node_or_null("FarCity") as Sprite2D
+	_check(city != null and city.get("section") == 6, "cobertura: a cidade chega ao enquadramento do céu")
 	var layout: GreyboxLayout = arena.get_node("Layout") as GreyboxLayout
 	var steps: GreyboxLayout = arena.get_node("Steps") as GreyboxLayout
 	_check(layout.blocks == ARENA_BLOCKS, "cobertura: chão, paredes, teto e poleiros no mesmo lugar")
@@ -143,6 +145,10 @@ func _test_rooms_sanity() -> void:
 	for path: String in AREA:
 		await _open(path, false)
 		var label: String = path.get_file()
+		var city := _room.get_node_or_null("FarCity") as Sprite2D
+		_check(city != null and city.texture != null and city.get("section") == AREA.find(path) + 1
+			and city.get("room_height") == _room.camera_limits.size.y,
+			"%s: cidade panorâmica acompanha a altura do setor" % label)
 		var ground: TileMapLayer = _room.get_node("Ground") as TileMapLayer
 		_check(ground.get_used_cells().size() > 100, "%s: chão de tiles" % label)
 		_check(_room.camera_limits.size.x == 640 and _room.camera_limits.size.y >= 960,

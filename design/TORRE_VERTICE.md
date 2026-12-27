@@ -2,13 +2,14 @@
 
 Revisão da campanha 2D em 27/12/2026 na Dev. Base de comparação `45f6edc`. O nome Vértice e a fachada de hotel são propostas de direção visual. A organização do vilão ocupa o prédio. No alto, a Girafa guarda o heliponto.
 
-## Arte em revisão
+## Arte da torre
 
-Paulo gostou da estética da torre, mas apontou a diferença de acabamento em relação ao cassino. A comparação das entradas a 1024 × 768 mostrou a fachada e o balcão do [Jungle Royale](JUNGLE_ROYALE.md#arte) com relevo, reflexos e sombras. No Saguão, os perfis dourados, a cabine e a bagagem têm superfícies planas. A cidade ainda usa `tower_far.png`. Os testes de percurso abaixo não encerram a revisão de arte.
+Na revisão `7135eb9`, o percurso já funcionava, mas os perfis, a cabine e as malas pareciam planos em comparação ao [Jungle Royale](JUNGLE_ROYALE.md#arte). A primeira prévia no Godot comparou a Recepção, o Santuário e o Saguão a 1024 × 768. Paulo gostou do novo acabamento e apontou que o balcão do cassino havia sido repetido no hotel. Cada ambiente precisa de peças próprias, com o mesmo cuidado nos reflexos, no relevo e na luz de contato.
 
-**Proposta para a primeira amostra** — Comparar o Saguão com a Recepção e o Santuário no Godot, com Miguel Aurora na mesma escala. Manter a arquitetura vertical da torre e experimentar metal polido, vidro e pedra com luz quente. Avaliar no Tripo o conjunto de elevador e moldura, seguido pelo carrinho com malas. Separar as peças móveis na renderização para usar as colisões e os tempos já testados.
-
-Para a vista, compor uma cidade tecnológica à noite em camadas. Perto da entrada, o jogador vê o complexo iluminado do cassino. Durante a subida, os prédios próximos saem do enquadramento mais rápido que o horizonte. Conferir no heliponto se a paisagem se mantém coerente e se a mira da Girafa continua visível. Avaliar a amostra antes de repetir os materiais pelos cinco setores.
+- **Hotel Vértice.** O Tripo Studio gerou seis modelos de texto em HD v3.5 com materiais PBR. O Blender produziu as vistas ortográficas transparentes do portal, porta minada, carrinho, serra, viga e recepção do hotel. A campanha carrega apenas os [sprites finais](../my-hero-son/assets/sprites/vertice). O balcão verde permanece no cassino.
+- **Movimento.** O vidro, a estrutura e as peças móveis têm desenhos separados. As folhas da porta vibram antes da explosão. As rodas acompanham o deslocamento das malas e o centro do disco acompanha o alcance da armadilha. A cabine cobre o eixo nos dois sentidos. A colisão das lajes continua no mapa original.
+- **Vista.** A pintura noturna do Higgsfield mede 2336 × 1752. [A câmera](../my-hero-son/levels/props/tower/city.gd) move e aproxima uma única pintura ao longo dos cinco setores. Vidros, colunas, cabos e plataformas se movem em relação à cidade. A cúpula iluminada fica para trás e a lua aparece na cobertura.
+- **Créditos.** Seis gerações no Tripo com referência de 30 créditos por modelo e uma imagem no Higgsfield com estimativa de 0,75 crédito. Os serviços têm saldos distintos. O débito final não foi confirmado. Foram usadas descrições em texto, sem envio dos arquivos do jogo.
 
 ## Percurso
 
@@ -46,6 +47,7 @@ godot --headless --path my-hero-son --fixed-fps 60 --resolution 1024x768 res://t
 
 ## Registro de revisão
 
+- Na revisão de arte do Vértice, 52 cenas passaram com 3.194 verificações. Seis verificações novas cobrem a sequência da paisagem e a altura dos setores. Depois de trocar o balcão, os testes da torre passaram de novo com 180 verificações na área e 28 nas armadilhas. A revisão visual incluiu a entrada, a explosão da bagagem, o disco estendido, o elevador entre lajes, o embarque e a mira vermelha contra o céu. Com Miguel longe do poleiro direito, a Girafa pode ficar fora do quadro enquanto a linha de mira continua visível. A câmera de combate não mudou.
 - Revisão jogável `7135eb9` na Dev. `bash tools/run_tests.sh` passou nas 52 cenas com 3.188 verificações no Godot 4.8. Os testes da torre somaram 174 verificações de percurso e estrutura e 28 de armadilhas e cabines. A travessia contínua é separada da suíte.
 - Antes da mudança, o térreo media 1.440 × 368 px e a rota de geometria tinha 121 verificações. A primeira versão vertical somava 4.896 px de elevação e chegou à arena em 6.553 passos, com 8 PV. Paulo pediu cerca de 40% a mais, queda dos apoios e entrada nos elevadores.
 - A segunda rota soma 6.880 px de elevação entre as entradas e as saídas, incluindo as três cabines internas. Não conta o curso visual durante a transição. Aumento de 40,5%. As duas proporções testadas deram 9.257 passos até a arena, 154,3 s, com oito impactos. Os PV por entrada foram 16, 14, 12, 6, 8 e 7. Um teste anterior apareceu com 5 PV porque a cura da fachada podia ficar abaixo da plataforma. Os apoios com cura agora são reforçados e os kits são colocados logo acima do piso.

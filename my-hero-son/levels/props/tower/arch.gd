@@ -1,20 +1,21 @@
 class_name TowerArch
 extends Node2D
 
-## A saída real tem vão livre e destino na verga. As portas minadas
-## ficam fechadas por uma trava de aço.
+## Vão aberto com luz fria para distinguir a saída da porta minada.
+const PORTAL := preload("res://assets/sprites/vertice/portal.png")
 @export var caption := ""
 
 
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+
 func _draw() -> void:
-	draw_rect(Rect2(-28,-92,56,92),Color("081628"))
+	draw_texture_rect_region(PORTAL,Rect2(-43,-112,86,112),Rect2(49,10,542,620))
 	for s: int in [-1,1]:
-		var x := 23*s
-		draw_rect(Rect2(x-3,-92,6,92),Color("c59054"))
-		draw_rect(Rect2(x-3*s-1,-79,2,79),Color("85ffdf"))
-		draw_rect(Rect2(x-5,-8,10,8),Color("fad685"))
-		for i in 6:
-			draw_rect(Rect2(s*(15-i*2)-1,-70+i*4,2,70-i*4),Color("32758c",0.48))
-	draw_rect(Rect2(-28,-96,56,18), Color("08222b"))
-	draw_rect(Rect2(-28,-96,56,18), Color("89e8d7"),false,1)
-	draw_string(ThemeDB.fallback_font,Vector2(-28,-83),caption,HORIZONTAL_ALIGNMENT_CENTER,56,10,Color("daffff"))
+		draw_rect(Rect2(s*15-1,-73,2,71),Color("9cffe8"))
+		for i in 7:
+			draw_rect(Rect2(s*(14-i)-1,-73+i*3,2,71-i*3),Color("45ffe5",0.16-i*0.02))
+	draw_rect(Rect2(-30,-96,60,17),Color("082529"))
+	draw_rect(Rect2(-30,-96,60,17),Color("efcc87"),false,1)
+	draw_string(ThemeDB.fallback_font,Vector2(-30,-84),caption,HORIZONTAL_ALIGNMENT_CENTER,60,10,Color("daffff"))

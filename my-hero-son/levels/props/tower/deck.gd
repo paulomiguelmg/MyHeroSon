@@ -6,7 +6,7 @@ extends Node2D
 const DARK := Color("091526")
 const GOLD := Color("e6a657")
 const LIGHT := Color("ffe0a1")
-const SLATE := Color("294553")
+const BEAM := preload("res://assets/sprites/vertice/viga.png")
 const AQUA := Color("82f4ee")
 const DROP := 0.42
 const REBUILD := 2.15
@@ -48,6 +48,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	set_physics_process(thin and give_way > 0)
 	if thin:
 		# Na subida o jogador atravessa a viga de baixo para cima.
@@ -85,28 +86,17 @@ func _draw() -> void:
 			draw_set_transform(Vector2(0,t*1.5*sin(_age*48)+fall*fall*58),0.035*t*sin(_age*27)+fall*0.21)
 	var h := 13 if thin else 32
 	draw_rect(Rect2(0,0,width,h), DARK)
-	draw_rect(Rect2(1,2,width-2,h-5), SLATE)
-	if not thin:
-		draw_rect(Rect2(1,3,width-2,5), Color("963348"))
-		draw_rect(Rect2(2,10,width-4,15), Color("122738"))
-		for x in range(8,width-20,32):
-			draw_polyline(PackedVector2Array([Vector2(x,11),Vector2(x+14,24),
-				Vector2(x+28,11)]), SLATE, 2, true)
-			draw_circle(Vector2(x+14,17),2,GOLD)
-		draw_rect(Rect2(2,26,width-4,1), GOLD)
-	else:
-		for x in range(6,width-10,13):
-			draw_line(Vector2(x,9), Vector2(x+6,3), DARK,3)
-	for x in [0, width-7]:
-		draw_rect(Rect2(x,0,7,h-3), GOLD.darkened(0.2))
-		draw_rect(Rect2(x+1,2,2,h-7), LIGHT)
-	draw_rect(Rect2(0,0,width,2),LIGHT)
-	draw_rect(Rect2(0,2,width,1),GOLD)
-	draw_rect(Rect2(width*0.5-13,h-4,26,2),AQUA)
+	var count := maxi(1, roundi(width/152.0))
+	var length := float(width)/count
+	for i in count:
+		draw_texture_rect_region(BEAM, Rect2(i*length,1,length,h-1), Rect2(14,266,612,106))
+	draw_rect(Rect2(0,0,width,1),LIGHT)
+	draw_rect(Rect2(0,1,width,1),GOLD)
 	if thin and give_way == 0:
-		draw_rect(Rect2(2,10,width-4,4),GOLD)
-		for end: int in [7,width-7]:
-			draw_circle(Vector2(end,7),3,LIGHT)
+		draw_rect(Rect2(2,h-3,width-4,2),AQUA)
+		for end: int in [6,width-6]:
+			draw_circle(Vector2(end,7),3,DARK)
+			draw_circle(Vector2(end,7),2,LIGHT)
 	if give_way > 0:
 		var split := 3.0+6.0*clampf(_age/give_way,0,1)
 		for x in [width*0.22,width*0.72]:

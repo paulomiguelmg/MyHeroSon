@@ -20,6 +20,7 @@ var _hero: Player
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_base = position
 	_hero = get_tree().get_first_node_in_group(Player.GROUP) as Player
 	collision_layer = 256
@@ -79,16 +80,14 @@ func _draw() -> void:
 		var rail := side*43
 		draw_rect(Rect2(rail-2,-rise-y-88,4,rise+88),INK)
 		draw_rect(Rect2(rail,-rise-y-88,1,rise+88),GOLD)
-	draw_rect(Rect2(-48,-90,96,91),INK)
-	for x in range(-39,40,13):
-		draw_rect(Rect2(x,-80,10,80),Color("165268"))
+	var portal := preload("res://assets/sprites/vertice/portal.png")
+	draw_texture_rect_region(portal, Rect2(-50,-106,100,108), Rect2(49,10,542,620))
 	for side: int in [-1,1]:
-		draw_rect(Rect2(43*side-3,-90,6,90),GOLD)
-		draw_rect(Rect2(34*side-1,-75,2,63),TEAL)
-	for sy in [-90,0]:
-		draw_rect(Rect2(-HALF,sy,HALF*2,10),INK)
-		draw_rect(Rect2(-HALF,sy,HALF*2,2),GOLD)
-		draw_rect(Rect2(-HALF+4,sy+6,HALF*2-8,2),Color("46899b"))
+		draw_rect(Rect2(18*side-1,-68,2,66),TEAL)
+	draw_rect(Rect2(-HALF,0,HALF*2,8),INK)
+	draw_rect(Rect2(-HALF,0,HALF*2,2),GOLD)
+	draw_rect(Rect2(-23,-91,46,12),INK)
+	draw_rect(Rect2(-23,-91,46,12),GOLD,false,1)
 	for i in 5:
 		var color := TEAL if i <= roundi(-y/rise*4.0) else Color("395467")
 		draw_rect(Rect2(-18+8*i,-87,5,4),color)
