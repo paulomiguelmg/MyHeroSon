@@ -2,8 +2,8 @@
 name: godot-export-platforms
 description: Ship Godot 4.8 games - export presets, templates, headless CLI export, PCK/patches, signing, GitHub Actions CI, platform notes (Windows, macOS, Linux, Android, iOS, Web, server), plus phone and browser behavior - safe areas, touch, app lifecycle, back button, battery, permissions, purchases, Web threads and COOP/COEP hosting. Use when exporting, signing, setting up CI, or for mobile/Web builds.
 license: MIT
-compatibility: "Godot 4.8+ (Web: GDScript only). Python 3.9+ for scripts/export.py and scripts/serve_web.py."
 metadata:
+  compatibility: "Godot 4.8+ (Web: GDScript only). Python 3.9+ for scripts/export.py and scripts/serve_web.py."
   author: godot-agent-skills
   version: "2.0.0"
 ---

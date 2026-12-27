@@ -1,11 +1,26 @@
 ---
 name: myheroson-dev
 description: Orienta o desenvolvimento do MyHeroSon em Godot. Use ao planejar, implementar, depurar, revisar ou testar Miguel, Formas, combate, movimento, salas, arte e áudio da campanha ou do Mirante. Também serve para controlar escopo, tokens e gerações nessas tarefas.
+metadata:
+  version: "2.0.0"
 ---
 
-# Desenvolvimento do MyHeroSon
+# Desenvolvimento do MyHeroSon 2.0
 
 Leia as regras do [projeto](../../../AGENTS.md). Use o menor ciclo que consiga demonstrar o resultado.
+
+## Escolha pelo pedido
+
+Identifique o alvo e a revisão aprovada antes de editar. Use a linha que explica o sintoma. Combine outra somente se o trabalho cruzar áreas. As decisões de Paulo e os testes do projeto têm prioridade sobre exemplos genéricos. O [índice local](../README.md) lista as especialidades instaladas.
+
+| Quando o problema for | Abra conforme a necessidade | Prova útil |
+| --- | --- | --- |
+| Arte, cenário, identidade, importação de sprites | [Acervo e inspeção](references/acervo.md) e [movimento](references/movimento.md) para poses | Identidade conferida, comparação com a área anterior e leitura em movimento |
+| Distância de salto, sequência de perigos, enquadramento | [Percurso e câmera](references/percurso.md) e [playtest](references/playtest.md) | Rota com a Forma disponível, um erro recuperável e o perigo visível antes da decisão |
+| Inimigo, chefe, peso do golpe, som e reação | [Combate e decisões](references/combate.md) e [movimento](references/movimento.md) para o contato | Uma execução que acerta, outra que evita e uma interrupção |
+| Referências quebradas, queda de desempenho, shader, HUD ou save | [Integração e diagnóstico](references/integracao.md) | Comparação reproduzível com a versão boa no alvo correto |
+
+Ao trabalhar com GDScript, animação, física ou áudio, use a especialidade local correspondente e os critérios acima. Cada uma tem uma única entrada. Para uma pergunta de avaliação, explique a decisão sem alterar o jogo.
 
 ## Janelas de teste no PC de Paulo
 
@@ -101,6 +116,8 @@ python .agents/skills/myheroson-dev/scripts/check.py aurora
 ```
 
 Na campanha, substitua `aurora` por `transicoes`, `test_movement` ou outro nome de cena de teste. No Mirante, importe `labs/mirante/ZaneLab` e use `base`, `movimento`, `dash`, `combo`, `rua` ou `mirante` para todos. Confira o log em caso de falha.
+
+Na campanha, se houver dúvida sobre os atlas de Aurora ou troca de mobiliário entre o Jungle Royale e o Vértice, rode `python .agents/skills/myheroson-dev/scripts/acervo.py` antes de refazer a arte. Após mover cenas, scripts ou recursos, confira as [referências do projeto](references/integracao.md). Ao atualizar os utilitários, rode `python .agents/skills/myheroson-dev/scripts/test_tools.py -v` com o [ambiente de imagens](references/acervo.md#verificações-a-partir-da-raiz) e informe se algum caso foi pulado.
 
 Na entrega de alterações jogáveis da campanha, confirme a revisão final com os comandos abaixo. Para ferramentas ou documentos isolados, valide exemplos, links e comportamento da ferramenta.
 

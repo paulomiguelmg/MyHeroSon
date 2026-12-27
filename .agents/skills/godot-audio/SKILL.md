@@ -2,13 +2,15 @@
 name: godot-audio
 description: Audio in Godot 4.8 - bus layout and effects, volume in linear vs dB, SFX players with polyphony and randomization, 3D positional audio (attenuation, doppler, Area reverb buses), adaptive music with AudioStreamInteractive/Synchronized/Playlist, procedural audio and capture, import/loop settings, web playback type. Use for sound effects, music systems, mixers or audio settings menus.
 license: MIT
-compatibility: Godot 4.8+ (GDScript and C#).
 metadata:
+  compatibility: Godot 4.8+ (GDScript and C#).
   author: godot-agent-skills
   version: "2.0.0"
 ---
 
 # Audio (4.8)
+
+**MyHeroSon 2.0** — Verifique o barramento configurado e o que realmente recebe o som. Conte as vozes simultâneas por ação e teste a interrupção durante pausa ou troca de sala. Siga o [teste de impacto](../myheroson-dev/references/combate.md) e o sistema Audio da campanha.
 
 Headless runs use the Dummy audio driver, so code paths execute but nothing is heard. Ask the user to listen.
 

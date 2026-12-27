@@ -2,8 +2,8 @@
 name: godot-input
 description: Input in Godot 4.8 for keyboard/mouse, gamepads and touch - InputMap actions, _input vs _unhandled_input, analog movement with deadzones, runtime rebinding with save/load, button prompts per device, vibration, gyro aiming, gamepad touchpads, touch gestures, long press, VirtualJoystick, mouse capture. Use for controls, key bindings, controller support or mobile touch input.
 license: MIT
-compatibility: Godot 4.8+ (GDScript and C#).
 metadata:
+  compatibility: Godot 4.8+ (GDScript and C#).
   author: godot-agent-skills
   version: "2.0.0"
 ---

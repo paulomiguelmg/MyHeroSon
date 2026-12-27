@@ -2,8 +2,8 @@
 name: godot-game-feel
 description: Game feel and juice in Godot 4.8 - trauma-based screen shake (2D and 3D), hit-stop and slow motion via Engine.time_scale, hit flash shaders, squash and stretch and easing via Tweens, knockback, FOV kicks, damage numbers, randomized sound, rumble, UI juice through offset_transform, accessibility toggles, and recording trailers in Movie Maker. Use when actions feel flat or weak.
 license: MIT
-compatibility: Godot 4.8+ (GDScript and C#).
 metadata:
+  compatibility: Godot 4.8+ (GDScript and C#).
   author: godot-agent-skills
   version: "2.0.0"
 ---

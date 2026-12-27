@@ -2,13 +2,15 @@
 name: godot-testing-debug
 description: Test and debug Godot 4.8 projects - GdUnit4 (GDScript) and gdUnit4Net (C#) with verified versions, unit/scene-runner tests, mocks, signal asserts, input simulation, headless runs as JSON, debugger, breakpoints, custom Logger, backtraces, reading errors. Use when writing or running tests, or tracking down bugs and crashes.
 license: MIT
-compatibility: Godot 4.8+. GdUnit4 6.2.x, gdUnit4Net (gdUnit4.api 5.1, test.adapter 3.1). Python 3.9+.
 metadata:
+  compatibility: Godot 4.8+. GdUnit4 6.2.x, gdUnit4Net (gdUnit4.api 5.1, test.adapter 3.1). Python 3.9+.
   author: godot-agent-skills
   version: "2.0.0"
 ---
 
 # Testing and debugging (4.8)
+
+**MyHeroSon 2.0** — A campanha já usa cenas `test_*.tscn` e `tools/run_tests.sh`. Para ela, siga o [verificador e a suíte](../myheroson-dev/SKILL.md#testes). Verifique saída, log e marcador final. Os exemplos de GdUnit abaixo são opcionais para projetos que adotaram esse framework.
 
 **Run tests:** `python scripts/test_run.py [--gd|--cs] [-a res://test/x] [--filter expr]` returns `{gd: {total, failed, failures: [{test, file, line, msg}]}, cs: {...}}`. It imports first, runs headless, and parses the JUnit/console results.
 Before tests, compile: `../godot-gdscript/scripts/gd_check.py` and `../godot-csharp/scripts/cs_build.py`. Smoke-run the game with `../godot-core/scripts/run_godot.py smoke`.

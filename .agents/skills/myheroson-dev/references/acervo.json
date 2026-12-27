@@ -1,0 +1,54 @@
+{
+  "revision": "ca99ba4",
+  "algorithm": "sha256",
+  "groups": [
+    {
+      "name": "Miguel Aurora",
+      "source": "4bae962 e revisões posteriores da Forma Base e da katana",
+      "files": {
+        "assets/sprites/aurora/dash.png": "0cfc42ca9578e379307138de621e43a3ad9550dbb71d076b957c206a2a9deab4",
+        "assets/sprites/aurora/fall.png": "168770b48b98a797829432e1c254a04d96a8018e0d6d4c670c30457c3c399a33",
+        "assets/sprites/aurora/hurt.png": "4abc02a7ddb496f06d66f62583bd861a2d77cb918db228733067ef9d4ed192c9",
+        "assets/sprites/aurora/idle.png": "655ad9e98d2f67b2cddf97602bf082fb8bc7ee81737644ef57c6c7f90ee1958e",
+        "assets/sprites/aurora/jump.png": "3ed52a65719fddf7cf4f16d7c96d622624d329476a949f99358e3c6185f5054f",
+        "assets/sprites/aurora/run.png": "fc36618119d8c1c44757fe96266a882acc2460d8dd3f62e4b7abf28440ea9031",
+        "assets/sprites/aurora/shoot.png": "2bffc2739fabab3d043356f3898545107b2a99d360b3abf6f350f899f2592822",
+        "assets/sprites/aurora/shoot_air.png": "b7c196aca071d0b964edf5ebba65f4c86b595f11ad7908948e91da304191a634",
+        "assets/sprites/aurora/shoot_run.png": "0742208b5bf5e533de8d520821bd468bc1cc01b505e9ffb4c9e12f91a702d858",
+        "assets/sprites/aurora/shoot_wall.png": "56918b78addb9e955d51658a0930e688f761919548bc12ed485933f6addc14c4",
+        "assets/sprites/aurora/slash_1.png": "0e2c53eb930c0f4aa44a3efe3cb145f9fc4f7d818bd7c9114c1812c8ad803c00",
+        "assets/sprites/aurora/slash_2.png": "f81822cb0f71a978408416a8c29ab2bb6ac8e9f056b95c311eaf31621ce1aadc",
+        "assets/sprites/aurora/slash_3.png": "09159cb04ddf96eadd6af72c388daa19a3eb86a5e4a30a413d9560fbeb7b131f",
+        "assets/sprites/aurora/slash_air.png": "8e36f1c68d5387e18bd63cb37154c2d439b6e06379760da622776545662795b3",
+        "assets/sprites/aurora/wall_jump.png": "259b5bfc07508e82d68496f5a818e847cb74dd50ad5d119da5fbb6087111923b",
+        "assets/sprites/aurora/wall_slide.png": "d48549265843506754a19ea9516f19dece4f68f9f7133aaaa1112a86a8d9fab1"
+      }
+    },
+    {
+      "name": "Balcão do Jungle Royale",
+      "source": "Recepção do Jungle Royale",
+      "files": {
+        "assets/sprites/jungle_royale/balcao.png": "dd1aedb5701e34a35fc5ca9ee8772689ff85a042ecb482b4ad3c8fe2d0623c20"
+      },
+      "usage": {
+        "script": "levels/props/jungle_royale/recepcao.gd",
+        "exclusive_against": [
+          "levels/props/tower"
+        ]
+      }
+    },
+    {
+      "name": "Recepção do Vértice",
+      "source": "Tripo, prévia 3 aprovada em ca99ba4",
+      "files": {
+        "assets/sprites/vertice/concierge.png": "89d47ccff2b7c8cbe0a050cc889a1355c125532a52c22dd62398ffec3c2a777f"
+      },
+      "usage": {
+        "script": "levels/props/tower/gallery.gd",
+        "exclusive_against": [
+          "levels/props/jungle_royale"
+        ]
+      }
+    }
+  ]
+}

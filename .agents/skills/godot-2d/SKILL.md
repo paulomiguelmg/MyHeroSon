@@ -2,8 +2,8 @@
 name: godot-2d
 description: 2D games in Godot 4.8 - pixel-art and HD setup, TileMapLayer (cells, terrains, custom data, runtime tiles, physics chunking), Parallax2D, Camera2D (limits, smoothing, shake), y-sort and z-index, 2D lights and normal maps, AnimatedSprite2D, one-way platforms, custom drawing, many-sprite performance. Use for platformers, top-down, tile-based or any 2D scene.
 license: MIT
-compatibility: Godot 4.8+ (GDScript and C#).
 metadata:
+  compatibility: Godot 4.8+ (GDScript and C#).
   author: godot-agent-skills
   version: "2.0.0"
 ---

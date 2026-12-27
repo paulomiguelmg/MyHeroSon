@@ -11,8 +11,12 @@ ROOT = Path(__file__).resolve().parents[4]
 LAB = ROOT / "labs/mirante/ZaneLab"
 GAME = ROOT / "my-hero-son"
 CASES = ("base", "movimento", "dash", "combo", "rua")
-GODOT = os.environ.get("GODOT_BIN", "godot")
-FAIL = re.compile(r"^\s*(?:SCRIPT ERROR:|ERROR:|FALHA\b|FALHOU:|RESULTADO: FALH)", re.M)
+GODOT = os.environ.get("GODOT_BIN") or os.environ.get("GODOT_EXE") or "godot"
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+FAIL = re.compile(
+    r"^\s*(?:SCRIPT ERROR:|ERROR:|FALHA\b|FALHOU:|RESULTADO: FALH)"
+    r"|ObjectDB instances were leaked|resources still in use|RID allocations .*leaked", re.M
+)
 
 
 def run_case(name):
@@ -30,7 +34,7 @@ def run_case(name):
         raise FileNotFoundError(f"Projeto ausente em {project}. Confira a branch.")
     result = subprocess.run(
         [GODOT, "--headless", "--path", str(project), *args],
-        cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, creationflags=NO_WINDOW,
         encoding="utf-8", errors="replace", timeout=90,
     )
     output = result.stdout
@@ -63,7 +67,9 @@ def main():
         re.fullmatch(r"test_[a-z0-9_]+", name) and (GAME / "tests" / (name + ".tscn")).is_file()
     ):
         parser.error("Caso inexistente. Use --help para consultar as opções.")
-    version = subprocess.check_output([GODOT, "--version"], text=True, timeout=10).strip()
+    version = subprocess.check_output(
+        [GODOT, "--version"], text=True, timeout=10, creationflags=NO_WINDOW
+    ).strip()
     if not re.match(r"^4\.8(?:\.\d+)?\.stable\b", version):
         parser.error(f"Esperado Godot 4.8 estável. Detectado {version}. Confira GODOT_BIN.")
     cases = CASES if name == "mirante" else (name,)
@@ -71,6 +77,9 @@ def main():
 
 
 if __name__ == "__main__":
+    # Alguns terminais Windows não têm o símbolo de transição do combo.
+    sys.stdout.reconfigure(errors="replace")
+    sys.stderr.reconfigure(errors="replace")
     try:
         sys.exit(main())
     except (OSError, subprocess.SubprocessError) as exc:

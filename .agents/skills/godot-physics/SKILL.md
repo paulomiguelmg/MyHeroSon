@@ -2,13 +2,15 @@
 name: godot-physics
 description: Physics in Godot 4.8 (2D and 3D, Jolt default) - choosing body types, CharacterBody movement and floors/slopes/platforms, RigidBody forces and freezing, Area triggers, collision layers/masks, raycasts and shape queries, physics interpolation, ragdolls (PhysicalBoneSimulator3D), joints, Jolt differences and settings. Use for movement, collisions, triggers, projectiles, vehicles or ragdolls.
 license: MIT
-compatibility: Godot 4.8+ (GDScript and C#).
 metadata:
+  compatibility: Godot 4.8+ (GDScript and C#).
   author: godot-agent-skills
   version: "2.0.0"
 ---
 
 # Physics (4.8)
+
+**MyHeroSon 2.0** — Reproduza a colisão com as camadas e máscaras do jogo, espere o passo de física para consultar sobreposições e teste pelos dois sentidos. Compare a previsão do salto com os [pés no pouso real](../myheroson-dev/references/percurso.md).
 
 Check the engine first: `project_inspect.py` → `physics_3d`. **New 4.6+ projects use Jolt.** Older ones may still run GodotPhysics3D (`DEFAULT`). 2D always uses Godot's 2D engine.
 Code that touches physics goes in `_physics_process` (fixed tick, `physics/common/physics_ticks_per_second`, default 60).

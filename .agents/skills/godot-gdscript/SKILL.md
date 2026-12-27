@@ -2,13 +2,15 @@
 name: godot-gdscript
 description: Write correct, statically typed GDScript for Godot 4.8 - script layout, typing (typed arrays and dictionaries), signals and await, setters, @export annotations, @abstract and variadic functions, lambdas, match, static members, error fixes, plus a real-engine compile check of all .gd files. Use when writing, reviewing or fixing any .gd file.
 license: MIT
-compatibility: Godot 4.8+. Python 3.9+ for scripts/gd_check.py.
 metadata:
+  compatibility: Godot 4.8+. Python 3.9+ for scripts/gd_check.py.
   author: godot-agent-skills
   version: "2.0.0"
 ---
 
 # GDScript (4.8)
+
+**MyHeroSon 2.0** — Ao retomar após `await`, confira a validade dos nós e se a ação continua atual. Teste destruir o alvo ou trocar de sala durante a espera. Use as [verificações de integração](../myheroson-dev/references/integracao.md) ao mudar recursos.
 
 **Check after every edit:** `python scripts/gd_check.py [paths]` compiles every `.gd` file with the real engine and returns `{file, line, msg}` errors. Autoloads and `class_name`s resolve like they do at runtime. Look up any engine API with `../godot-core/scripts/api_lookup.py` before you use it.
 

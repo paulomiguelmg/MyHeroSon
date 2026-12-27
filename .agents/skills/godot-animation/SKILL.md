@@ -2,13 +2,15 @@
 name: godot-animation
 description: Animation in Godot 4.8 - AnimationPlayer and libraries, AnimationTree (state machines, blend spaces, one-shots, observer signals), root motion, method/audio tracks, Tween recipes with tween_await, skeletons, the IK framework (TwoBoneIK3D, FABRIK3D, CCDIK3D, SplineIK3D), LookAt/bone constraints, procedural animation. Use for character animation, cutscenes, UI motion or IK.
 license: MIT
-compatibility: Godot 4.8+ (GDScript and C#).
 metadata:
+  compatibility: Godot 4.8+ (GDScript and C#).
   author: godot-agent-skills
   version: "2.0.0"
 ---
 
 # Animation (4.8)
+
+**MyHeroSon 2.0** — Uma propriedade por controlador ativo. Escolha o clipe pelo estado efetivo e confira a transição interrompida antes do próximo evento. Para Miguel preserve a [pega e o fio](../myheroson-dev/references/movimento.md) e compare com o [impacto em jogo](../myheroson-dev/references/combate.md).
 
 Asset-side work (rigging, clips, root motion export) belongs in Blender. See the `blender-animation` and `blender-export-pipelines` skills if they're installed.
 

@@ -1,14 +1,16 @@
 ---
 name: godot-core
-description: Start here for any Godot 4.8 task (GDScript or C#/.NET). Exact API lookup from the installed engine, headless run/import/smoke tests, safe scene editing, project inspection, 4.5-4.8 changes and Godot 3 traps, and routing to the specialized godot-* skills. Use for any Godot, .gd, .cs, .tscn or project.godot request.
+description: Godot 4.8 API lookup, project inspection, scene editing, import and smoke tests. In MyHeroSon use myheroson-dev first for project decisions, tools and test selection.
 license: MIT
-compatibility: Godot 4.8+ (standard or .NET build). Python 3.9+ for scripts. .NET 10+ SDK for C# projects.
 metadata:
+  compatibility: Godot 4.8+ (standard or .NET build). Python 3.9+ for scripts. .NET 10+ SDK for C# projects.
   author: godot-agent-skills
   version: "2.0.0"
 ---
 
 # Godot Core (4.8)
+
+**MyHeroSon 2.0** — Comece pela [skill do projeto](../myheroson-dev/SKILL.md). O [índice local](../README.md) indica os módulos instalados. Para a campanha, preserve geradores de cenas, a suíte própria, o renderizador Compatibility e o protocolo de captura no monitor secundário. Valide você mesmo o resultado em execução. As recomendações gerais abaixo para C#, GdUnit e extensões não instaladas só se aplicam a projetos que os utilizam.
 
 Script paths below are relative to this skill's folder. Sibling skills sit next to it (`../godot-csharp/...`).
 All scripts print one compact JSON object. Run them; you don't need to read them. Set `GODOT_EXE` if the engine isn't found.
@@ -64,7 +66,7 @@ All scripts print one compact JSON object. Run them; you don't need to read them
 2. C#: `python ../godot-csharp/scripts/cs_build.py` returns `dotnet build` errors as `file:line CSxxxx`. Build before smoke tests, because the engine loads the compiled assembly.
 3. `run_godot.py smoke` runs the main scene headless. Any `errors` entry means a runtime problem, such as a null node path or a bad cast.
 4. `python ../godot-testing-debug/scripts/test_run.py` runs the unit tests when the project has any.
-For GPU-dependent visuals, ask the user to check the running game. Headless mode doesn't render.
+For GPU-dependent visuals, inspect the running game or a rendered capture yourself. Headless mode doesn't render.
 
 ## Working with a user's open editor
 - The editor reloads files changed on disk. It asks before reloading a scene with unsaved edits, so tell the user to save before you edit a scene that's open.
