@@ -13,6 +13,12 @@ Leia as regras do [projeto](../../../AGENTS.md). Use o menor ciclo que consiga d
 - Para prévias do Godot, use o executável sem console em modo janela. Na raiz, obtenha `$janela = & ./.agents/skills/myheroson-dev/scripts/janela.ps1` e passe `@janela` ao Godot. Descubra a posição a cada execução. Se faltar o segundo monitor, não abra. Preserve a tela padrão do jogo distribuído.
 - Respeite pedidos de não abrir a fase. Não faça capturas gráficas nesses casos. No Windows, `--wid`, um contêiner invisível ou `-WindowStyle Hidden` ainda podem tomar o foco. Para testes e importações use apenas `--headless` sem criar console (por exemplo, subprocess com `CREATE_NO_WINDOW` no Windows). Redirecione a saída para arquivos. Se houver interferência, interrompa a execução.
 
+## Antes de gerar ou implementar do zero
+
+- Consulte o acervo do projeto e os recursos pertinentes da IA ou do servidor MCP. Use consultas gratuitas de leitura e reaproveite resultados ainda válidos. Confira o que está acessível na conexão atual e o que só está disponível na interface do serviço.
+- Compare adaptar um recurso existente com criar um novo. Considere a qualidade na escala do jogo, a compatibilidade, o tempo de ajuste e os créditos. Antes de investir em trabalho manual extenso, explique brevemente o que encontrou e por que escolheu esse caminho.
+- Para animações no Tripo, confira o esqueleto do modelo, a biblioteca de movimentos compatíveis e a opção de transferir a animação para o personagem. Para a katana, por exemplo, procure cortes como `slash` e `chop` e avalie a pegada, o fio da lâmina e a transição entre golpes. Teste em cópia, dentro da autorização vigente, preservando a versão aprovada.
+
 ## Quando Paulo escolher uma ferramenta
 
 O serviço pedido faz parte da entrega. Resolva também menções como “nele” pelo contexto. Antes de gerar, confirme a ferramenta na conversa atual e a autorização aplicável. Se o serviço estiver indisponível, pare a geração, explique o bloqueio e indique como retomar. Só troque de serviço, conta, formato ou etapa com autorização explícita. Isso vale mesmo para uma prévia gratuita. Aprovar uma imagem não autoriza outra geração.
