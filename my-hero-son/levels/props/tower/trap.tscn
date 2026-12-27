@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/props/tower/trap.gd" id="trap"]
+[ext_resource type="Script" path="res://components/hitbox_component.gd" id="hit"]
+[ext_resource type="Script" path="res://components/hurtbox_component.gd" id="hurt"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="life"]
+[ext_resource type="Script" path="res://levels/props/tower/trap_art.gd" id="art"]
+
+[sub_resource type="RectangleShape2D" id="suitcase"]
+size = Vector2(48, 38)
+
+[node name="TowerTrap" type="Node2D"]
+script = ExtResource("trap")
+
+[node name="Art" type="Node2D" parent="."]
+z_index = -1
+script = ExtResource("art")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("life")
+max_health = 1
+
+[node name="Luggage" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("hurt")
+health = NodePath("../Health")
+hit_sound = &""
+
+[node name="Shape" type="CollisionShape2D" parent="Luggage"]
+position = Vector2(0, -26)
+shape = SubResource("suitcase")
+disabled = true
+
+[node name="Contact" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 32
+monitorable = false
+
+[node name="Shape" type="CollisionShape2D" parent="Contact"]
+position = Vector2(0, -22)
+shape = SubResource("suitcase")
+disabled = true
+
+[node name="Danger" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 32
+script = ExtResource("hit")
+active = false
+
+[node name="Shape" type="CollisionShape2D" parent="Danger"]

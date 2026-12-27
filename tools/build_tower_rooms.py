@@ -1,20 +1,18 @@
 """Monta as salas do arranha-céu da organização do vilão (área da Girafa).
 
-Uso: python tools/build_tower_rooms.py [--ascii]
+Uso: python tools/build_tower_rooms.py [--ascii] [--arena]
 
 Mesma ideia do tools/build_area_rooms.py (de onde vêm RoomDef, foot e as
 funções de célula): cada sala é descrita em células de 16x16 e o script
 escreve a cena .tscn inteira, com o TileMapLayer `Ground`
-(tower_tileset.tres) já com as bordas certas, a parede do fundo (`BackWall`,
-sem colisão, com janelas que mostram a cidade lá embaixo) e os enfeites.
+(tower_tileset.tres), vigas de sentido único, fachada, perigos e portas.
 
 Atenção: rodar de novo **substitui** as cenas room_tower_*.tscn. Para mudar
 a geometria, mude aqui e rode de novo.
 Com --ascii, só imprime o desenho (# aço, = viga, % vidro, ~ fundo, o janela).
 
-Sequência (subindo): 01 térreo invadido -> 02 escritórios -> 03 poço do
-elevador -> 04 andaimes (lado de fora, com vento) -> 05 escada de serviço ->
-cobertura (room_boss_giraffe).
+Subida do Vértice: saguão, suítes, poço do elevador, fachada e cúpula.
+Só regrava a cobertura (room_boss_giraffe) se pedido com --arena.
 """
 import os
 import sys
@@ -73,6 +71,8 @@ class TowerRoom(RoomDef):
         self.back = {}
         self.decor_sprites = []
         self.extra = []
+        self.thin = set()
+        self.give_way = 0.0
         self.mid_towers = False
         self.wind = []
 
@@ -159,6 +159,13 @@ def glass_atlas(room: TowerRoom, x: int, y: int) -> tuple:
 # Cena
 # ---------------------------------------------------------------------------
 EXT = [
+    ('Script', 'res://levels/props/tower/lift.gd', 'lift'),
+    ('Script', 'res://levels/props/tower/transfer.gd', 'transfer'),
+    ('Script', 'res://levels/props/tower/gallery.gd', 'gallery'),
+    ('Script', 'res://levels/props/tower/deck.gd', 'deck'),
+    ('Script', 'res://levels/props/tower/arch.gd', 'arch'),
+    ('PackedScene', 'res://levels/props/tower/trap.tscn', 'trap'),
+    ('PackedScene', 'res://levels/props/health_drop.tscn', 'kit'),
     ('Script', 'res://levels/room.gd', 'room'),
     ('PackedScene', 'res://entities/player/player.tscn', 'player'),
     ('PackedScene', 'res://ui/hud/hud.tscn', 'hud'),
@@ -232,7 +239,7 @@ def write_room(room: TowerRoom) -> None:
             'mouse_filter = 2', f'color = {SKY}', '']
     # Cidade lá embaixo: quase parada na tela (o prédio é muito alto).
     out += ['[node name="FarCity" type="Parallax2D" parent="."]', 'z_index = -9',
-            'scroll_scale = Vector2(0.1, 0)', 'repeat_size = Vector2(640, 0)', 'repeat_times = 3', '',
+            'scroll_scale = Vector2(0.1, 0.08)', 'repeat_size = Vector2(640, 0)', 'repeat_times = 3', '',
             '[node name="Sprite2D" type="Sprite2D" parent="FarCity"]',
             f'position = Vector2(0, {room.street_y})', 'texture = ExtResource("bg_far")', 'centered = false', '',
             '[node name="Below" type="ColorRect" parent="FarCity"]',
@@ -285,7 +292,7 @@ def write_room(room: TowerRoom) -> None:
             f'position = Vector2({room.start[0]}, {room.start[1]})', '']
     for node in room.nodes:
         out += [node, '']
-    out += ['[node name="Hud" parent="." instance=ExtResource("hud")]', '']
+    out += ['[node name="Hud" parent="." instance=ExtResource("hud")]', 'clear_walls = true', '']
     path = os.path.join(ROOT, ROOMS_DIR, room.name + '.tscn')
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         f.write('\n'.join(out))
@@ -297,273 +304,223 @@ def ascii_map(room: TowerRoom) -> str:
     for y in range(room.h):
         line = ''
         for x in range(room.w):
-            kind = room.cells.get((x, y))
+            kind = METAL if (x, y) in room.thin else room.cells.get((x, y))
             b = room.back.get((x, y))
             line += sym.get(kind, 'o' if b == 'window' else '~' if b else '.')
         rows.append(f'{y:3d} {line}')
     return f'{room.name} ({room.w}x{room.h}) - {room.title}\n' + '\n'.join(rows)
 
 
-def office_floor(r: TowerRoom, x0: int, x1: int, floor_row: int, seed: int) -> None:
-    """Enfeites de um andar de escritório: mesas, vasos, arquivos."""
-    for i, x in enumerate(range(x0, x1 + 1, 7)):
-        h = cell_hash(x, floor_row, seed)
-        px, py = x * TS + 8, floor_row * TS
-        if h < 0.45:
-            r.deco('desk', px, py, flip=(i % 2 == 1))
-        elif h < 0.65:
-            r.deco('plant', px, py)
-        elif h < 0.85:
-            r.deco('cabinet', px, py)
+# A coluna central fica fixa numa largura de câmera. Cada nova ala ganha
+# altura e enquadramento próprios sem mudar os IDs das portas nem dos saves.
+def suite(name: str, title: str, bottom: int, section: int) -> TowerRoom:
+    room = TowerRoom(name, 40, bottom + 4, title)
+    room.street_y = 56 + section * 14
+    room.give_way = {1: 1.22, 2: 1.0, 3: 0.0, 4: 0.90, 5: 0.78}[section]
+    room.fill(0, bottom, 39, bottom + 3)
+    room.fill(0, 0, 1, bottom - 1)
+    room.fill(38, 0, 39, bottom - 1)
+    room.fill(2, 0, 37, 1)
+    room.add(f'[node name="Gallery" type="Node2D" parent="."]\n'
+             f'z_index = -6\nscript = ExtResource("gallery")\n'
+             f'section = {section}\nheight = {bottom * TS}')
+    return room
 
 
-def mirror_x(room_w: int, x: float) -> float:
-    return room_w * TS - x
+def landing(r: TowerRoom, row: int, x: int, width: int, floor: int = 0,
+            thin: bool = False, braced: bool = False) -> None:
+    # A soleira desenhada e a colisão usam exatamente a mesma largura.
+    if thin:
+        r.thin.update((i, row) for i in range(x, x+width))
+    elif row < r.h - 4:
+        r.fill(x, row, x + width - 1, row + 1)
+    r.add(f'[node name="Deck{row}" type="Node2D" parent="."]\n'
+          f'position = Vector2({x*TS}, {row*TS})\nscript = ExtResource("deck")\n'
+          f'width = {width*TS}\nlevel = {floor}\nthin = {str(thin).lower()}\ngive_way = {r.give_way if thin and not braced else 0}')
 
 
-# ---------------------------------------------------------------------------
-# Salas
-# ---------------------------------------------------------------------------
+def trap(r: TowerRoom, name: str, kind: int, x: int, row: int, direction: int = 1,
+         travel: int = 0, offset: int = 0) -> None:
+    node = (f'[node name="{name}" parent="." instance=ExtResource("trap")]\n'
+            f'position = Vector2({x}, {row*TS+offset})\nkind = {kind}\ndirection = {direction}')
+    if travel:
+        node += f'\ntravel = {travel}'
+    r.add(node)
+
+
+def kit(r: TowerRoom, x: int, row: int) -> None:
+    r.add(f'[node name="Kit{row}" parent="." instance=ExtResource("kit")]\n'
+          f'position = Vector2({x}, {row*TS-4})\nheal_amount = 2\nlifetime = 3600.0')
+
+
+def gate(r: TowerRoom, name: str, row: int, side: int, destination: str, target: str,
+         entry: str, label: str, first: bool = False) -> None:
+    x = 60 if side < 0 else 580
+    spawn = (x - side * 56, row * TS)
+    if first:
+        r.start = spawn
+    r.entry('Entry' + ''.join(p.capitalize() for p in entry.split('_')), entry, spawn, facing=-side)
+    r.door(name, (x, row * TS), destination, target, (20, 64))
+    if destination == 'room_boss_tiger':
+        r.add(f'[node name="{name}Arch" type="Node2D" parent="."]\n'
+              f'position = Vector2({x}, {row*TS})\nz_index = -1\n'
+              f'script = ExtResource("arch")\ncaption = "{label}"')
+    else:
+        r.nodes[-1] += (f'\nscript = ExtResource("transfer")\nz_index = 3\n'
+                        f'down = {str(first).lower()}')
+        r.add(f'[node name="Cabin" type="Node2D" parent="{name}"]\n'
+              f'z_as_relative = false\nz_index = -1\n'
+              f'script = ExtResource("arch")\ncaption = "{label}"')
+
+
+def flights(r: TowerRoom, heights: tuple, side: int, first: int, cut: int = 12) -> list:
+    """Cada patamar tem uma ponta livre. Os apoios estreitos
+    deixam uma faixa aberta junto à parede para descer sem trocar de Forma."""
+    row = r.h - 4
+    rows = [row]
+    landing(r, row, 2, 36, first)
+    for i, rise in enumerate(heights):
+        # Uma cabine aberta intercala dois lances. A rota de volta fica livre
+        # entre o trilho e a parede. A próxima laje termina rente à cabine.
+        elevator = i == len(heights)-2
+        if elevator:
+            x = (40-cut)*TS+50 if side > 0 else cut*TS-50
+            r.add(f'[node name="Lift" type="AnimatableBody2D" parent="."]\n'
+                  f'position = Vector2({x}, {row*TS})\nz_index = -1\n'
+                  f'script = ExtResource("lift")\nrise = {rise*64}')
+        for step in range(1, 1 if elevator else rise):
+            # Balanços desalinhados, com o de cima perto da borda da laje.
+            x = cut - 5 if step == rise - 1 else cut - 7
+            landing(r, row - 4*step, x if side < 0 else 40 - x - 5, 5, thin=True,
+                    braced=(i == 1 and step == rise-1))
+        row -= 4*rise
+        rows.append(row)
+        landing(r, row, cut if side < 0 else 2, 38-cut, first+i+1)
+        side = -side
+    assert row == 10
+    return rows
+
+
 def tower_01() -> TowerRoom:
-    """Térreo invadido: praça na frente do prédio (vem da arena do Tigre),
-    saguão alto com recepção e uma torre em cima do balcão, garagem de teto
-    baixo com soldados e, no fim, a doca de carga (um degrau de 64 px) e a
-    saída pela borda direita para os escritórios."""
-    r = TowerRoom('room_tower_01', 90, 23, 'Térreo invadido')
-    r.street_y = 30
-    r.mid_towers = True
-    r.fill(0, 20, 89, 22)                 # chão
-    r.fill(10, 18, 11, 19)                # canteiro da praça
-    r.glass(18, 0, 19, 13)                # fachada de vidro (entrada embaixo)
-    r.fill(20, 0, 89, 1)                  # teto
-    r.backwall(20, 2, 50, 19, 'office')   # saguão
-    for x0 in (23, 31, 39):
-        r.windows(x0, 3, 5, 6)
-    r.fill(34, 18, 37, 19)                # balcão da recepção
-    r.girder(43, 47, 16)                  # mezanino (enfeite e esconderijo)
-    r.fill(51, 2, 52, 13)                 # parede entre saguão e garagem
-    r.fill(53, 2, 75, 11)                 # teto baixo da garagem
-    r.fill(76, 2, 89, 7)                  # teto mais alto sobre a doca
-    r.backwall(53, 12, 89, 19, 'shaft')
-    r.backwall(76, 8, 89, 11, 'shaft')
-    r.fill(78, 16, 89, 19)                # doca de carga
-    r.start = foot(4, 20)
-    r.entry('EntryFromTiger', 'from_tiger', foot(5, 20))
-    r.entry('EntryFromTower02', 'from_tower_02', foot(86, 16), facing=-1, air=True)
-    r.door('DoorToTiger', foot(1, 20), 'room_boss_tiger', 'from_giraffe')
-    r.edge_door('ExitRight', 'right', 8, 15, 'room_tower_02', 'from_tower_01')
-    r.turret('Turret1', foot(36, 18))
-    r.soldier('SoldierWalker1', foot(28, 20))
-    r.soldier('SoldierWalker2', foot(62, 20))
-    r.soldier('SoldierWalker3', foot(72, 20), 1)
-    r.soldier('SoldierWalker4', foot(85, 16))
-    r.lamp(8 * TS, 20 * TS)
-    r.lamp(15 * TS, 20 * TS)
-    r.deco('sign_arrow', 3 * TS, 20 * TS)
-    r.deco('emblem', 35 * TS + 8, 11 * TS, z=-4)
-    r.deco('plant', 22 * TS, 20 * TS)
-    r.deco('plant', 49 * TS, 20 * TS)
-    r.deco('barricade', 25 * TS, 20 * TS)
-    r.deco('rubble', 41 * TS, 20 * TS)
-    r.deco('car', 58 * TS, 20 * TS, z=-3)
-    r.deco('car', 68 * TS, 20 * TS, flip=True, z=-3)
-    r.deco('sign_danger', 55 * TS, 20 * TS)
-    r.deco('duct', 53 * TS, 12 * TS, width=23 * TS, height=16, anchor='left_top', z=-4)
-    r.deco('server', 80 * TS, 16 * TS)
-    r.deco('server', 82 * TS, 16 * TS)
-    r.deco('barricade', 77 * TS, 20 * TS, flip=True)
+    r = suite('room_tower_01', 'Saguão Vértice', 82, 1)
+    a, b, c, d, e, f, g = flights(r, (3, 3, 3, 3, 3, 3), 1, 1)
+    gate(r, 'DoorToTiger', a, -1, 'room_boss_tiger', 'from_giraffe', 'from_tiger', 'JARDIM', True)
+    gate(r, 'ExitRight', g, 1, 'room_tower_02', 'from_tower_01', 'from_tower_02', 'SUÍTES')
+    trap(r, 'PortaLobby', 0, 352, a)
+    trap(r, 'BagagemLobby', 1, 75, b, 1, 348)
+    trap(r, 'SerraLobby', 2, 32, b-4, 1, 90, -23)
+    r.soldier('SoldierWalker1', foot(29, c), -1)
+    trap(r, 'PortaMezanino', 0, 344, c)
+    trap(r, 'BagagemBar', 1, 75, d, 1, 348)
+    r.turret('Turret1', foot(26, e))
+    trap(r, 'PortaRestaurante', 0, 308, f)
+    trap(r, 'SerraRestaurante', 2, 32, f-4, 1, 118, -22)
+    kit(r, 164, b-8)
+    r.deco('plant', 185, a*TS)
+    r.deco('desk', 228, a*TS)
+    r.deco('plant', 225, g*TS)
     return r
 
 
-def office_zigzag(r: TowerRoom, mirror: bool) -> callable:
-    """Quatro andares ligados por vigas nos vãos, alternando os lados (mesmo
-    desenho da room_city_06, que o robô do teste já sobe). Devolve a função
-    que converte a coluna (espelhada ou não)."""
-    W = r.w
-
-    def cx(x: int) -> int:
-        return W - 1 - x if mirror else x
-
-    def span(x0: int, x1: int) -> tuple:
-        a, b = cx(x0), cx(x1)
-        return (min(a, b), max(a, b))
-
-    r.fill(0, 0, W - 1, 1)               # teto
-    r.fill(0, 35, W - 1, 39)             # térreo
-    a, b = span(2, 38)
-    r.fill(a, 27, b, 28)                 # 2º andar
-    a, b = span(41, 42)
-    r.girder(a, b, 31)
-    a, b = span(9, 45)
-    r.fill(a, 19, b, 20)                 # 3º andar
-    a, b = span(5, 6)
-    r.girder(a, b, 23)
-    a, b = span(2, 38)
-    r.fill(a, 11, b, 12)                 # 4º andar (topo)
-    a, b = span(41, 42)
-    r.girder(a, b, 15)
-    return cx
-
-
 def tower_02() -> TowerRoom:
-    """Escritórios: quatro andares de escritório ligados por vigas nos vãos,
-    subindo em zigue-zague (espelho da room_city_06). Entra-se embaixo à
-    direita (vindo do térreo); no último andar, a porta do elevador de
-    serviço leva ao poço."""
-    r = TowerRoom('room_tower_02', 48, 40, 'Escritórios')
-    r.outdoor = False
-    r.street_y = 30
-    cx = office_zigzag(r, True)
-    r.fill(0, 2, 1, 34)                  # parede esquerda
-    r.fill(46, 2, 47, 28)                # parede direita (abre embaixo: saída)
-    r.backwall(2, 2, 45, 34, 'office')
-    for x0, y0 in ((6, 4), (18, 4), (30, 4), (10, 13), (22, 13), (34, 13), (6, 21), (18, 21),
-                   (30, 21), (12, 29), (24, 29), (36, 29)):
-        r.windows(x0, y0, 4, 3)
-    r.start = foot(cx(5), 35)
-    r.entry('EntryFromTower01', 'from_tower_01', foot(cx(5), 35), facing=-1, air=True)
-    r.entry('EntryFromTower03', 'from_tower_03', foot(cx(8), 11), facing=-1)
-    r.edge_door('ExitBottom', 'right', 29, 34, 'room_tower_01', 'from_tower_02')
-    r.door('DoorToTower03', foot(cx(3), 11), 'room_tower_03', 'from_tower_02')
-    r.deco('elevator_door', cx(3) * TS + 8, 11 * TS, z=-3)
-    r.soldier('SoldierWalker1', foot(cx(24), 35), 1)
-    r.turret('Turret1', foot(cx(10), 27))
-    r.soldier('SoldierWalker2', foot(cx(26), 27), -1)
-    r.turret('Turret2', foot(cx(38), 19))
-    r.soldier('SoldierWalker3', foot(cx(18), 19), 1)
-    office_floor(r, 6, 34, 35, 1)
-    office_floor(r, 14, 40, 27, 2)
-    office_floor(r, 4, 34, 19, 3)
-    office_floor(r, 18, 40, 11, 4)
-    r.deco('emblem', cx(22) * TS, 7 * TS, z=-4)
-    r.deco('server', cx(31) * TS, 11 * TS)
-    r.deco('server', cx(32) * TS + 8, 11 * TS)
-    r.deco('duct', 2 * TS, 2 * TS, width=44 * TS, height=16, anchor='left_top', z=-4)
+    r = suite('room_tower_02', 'Suítes panorâmicas', 106, 2)
+    a, b, c, d, e, f, g = flights(r, (4, 4, 4, 4, 4, 4), -1, 8, 14)
+    gate(r, 'ExitBottom', a, 1, 'room_tower_01', 'from_tower_02', 'from_tower_01', 'SAGUÃO', True)
+    gate(r, 'DoorToTower03', g, -1, 'room_tower_03', 'from_tower_02', 'from_tower_03', 'POÇO')
+    trap(r, 'BagagemSul', 1, 86, a, 1, 438)
+    trap(r, 'SerraSul', 2, 32, a-8, 1, 114, -22)
+    trap(r, 'PortaSuite', 0, 337, b)
+    r.turret('Turret1', foot(33, b))
+    trap(r, 'BagagemNorte', 1, 85, c, 1, 280)
+    r.soldier('SoldierWalker1', foot(15, c))
+    trap(r, 'SerraNorte', 2, 32, c-4, 1, 128, -22)
+    trap(r, 'PortaSuiteAlta', 0, 465, d)
+    trap(r, 'SerraSacada', 2, 608, d-8, -1, 132, -18)
+    r.soldier('SoldierWalker2', foot(15, e))
+    trap(r, 'BagagemDuplex', 1, 563, f, -1, 308)
+    trap(r, 'SerraDuplex', 2, 608, f-8, -1, 122, -22)
+    r.soldier('SoldierWalker3', foot(17, g))
+    kit(r, 462, b-12)
+    for y in (b, d, e):
+        r.deco('plant', 268, y*TS)
     return r
 
 
 def tower_03() -> TowerRoom:
-    """Poço do elevador: chega-se embaixo (porta do elevador dos escritórios,
-    farol `shaft`); o poço é a fresta entre a parede da esquerda e o pilar do
-    elevador, subida só com wall-jump (640 px). No alto, a casa de máquinas e
-    uma passarela levam à saída da direita, para o lado de fora (andaimes)."""
-    r = TowerRoom('room_tower_03', 40, 64, 'Poço do elevador')
-    r.outdoor = False
-    r.street_y = 30
-    r.fill(0, 0, 39, 1)                  # teto
-    r.fill(0, 2, 1, 59)                  # parede esquerda (do poço)
-    r.fill(0, 60, 39, 63)                # fundo do poço / casa de máquinas
-    r.fill(38, 2, 39, 3)                 # parede direita acima da saída
-    r.fill(38, 10, 39, 59)               # parede direita
-    r.fill(7, 14, 9, 53)                 # pilar do elevador (o poço é cols 2-6)
-    r.fill(10, 14, 20, 15)               # patamar no alto do pilar
-    r.girder(23, 26, 10)                 # degrau para a passarela
-    r.fill(28, 10, 37, 11)               # passarela da saída
-    # do lado direito do pilar: o núcleo do prédio (andares vistos por dentro)
-    r.fill(14, 24, 37, 25)
-    r.fill(14, 38, 37, 39)
-    r.backwall(2, 2, 6, 59, 'shaft')
-    r.backwall(10, 2, 37, 59, 'office2')
-    for x0, y0 in ((14, 4), (28, 14), (18, 28), (26, 42), (12, 50)):
-        r.windows(x0, y0, 5, 4)
-    r.backwall(7, 2, 9, 59, 'shaft')
-    r.backwall(10, 16, 13, 47, 'duct')
-    r.start = foot(34, 60)
-    r.entry('EntryFromTower02', 'from_tower_02', foot(34, 60), facing=-1)
-    r.entry('EntryFromTower04', 'from_tower_04', foot(35, 10), facing=-1, air=True)
-    r.door('DoorToTower02', foot(37, 60), 'room_tower_02', 'from_tower_03')
-    r.edge_door('ExitTop', 'right', 4, 9, 'room_tower_04', 'from_tower_03')
-    r.checkpoint('Checkpoint', foot(26, 60), 'shaft', facing=-1)
-    r.soldier('SoldierWalker1', foot(18, 60))
-    r.turret('Turret1', foot(30, 10))
-    r.soldier('SoldierWalker2', foot(17, 14), 1)
-    r.deco('elevator_door', 37 * TS + 8, 60 * TS, z=-3)
-    r.deco('sign_danger', 12 * TS, 60 * TS)
-    r.deco('cable', 4 * TS + 8, 2 * TS, anchor='top', z=-4, height=50 * TS, width=4)
-    r.deco('elevator_car', 4 * TS + 8, 2 * TS + 8, anchor='top', z=-3)
-    r.deco('server', 22 * TS, 60 * TS)
-    r.deco('server', 24 * TS, 60 * TS)
-    r.deco('cabinet', 32 * TS, 24 * TS)
-    r.deco('desk', 24 * TS, 24 * TS)
-    r.deco('plant', 30 * TS, 38 * TS)
-    r.deco('desk', 20 * TS, 38 * TS, flip=True)
-    r.deco('sign_arrow', 33 * TS, 10 * TS)
+    r = suite('room_tower_03', 'Poço do elevador', 88, 3)
+    landing(r, 88, 2, 36, 15)
+    r.fill(7, 14, 9, 81)
+    landing(r, 14, 10, 13)
+    landing(r, 10, 23, 15, 21)
+    gate(r, 'DoorToTower02', 88, 1, 'room_tower_02', 'from_tower_03', 'from_tower_02', 'SUÍTES', True)
+    gate(r, 'ExitTop', 10, 1, 'room_tower_04', 'from_tower_03', 'from_tower_04', 'FACHADA')
+    r.checkpoint('Checkpoint', (426, 88*TS), 'shaft', facing=-1)
+    landing(r, 74, 5, 2, thin=True)
+    landing(r, 58, 5, 2, thin=True)
+    landing(r, 36, 5, 2, thin=True)
+    trap(r, 'SerraFundo', 2, 32, 69, 1, 36)
+    trap(r, 'SerraBaixa', 2, 32, 53, 1, 35)
+    trap(r, 'SerraAlta', 2, 112, 31, -1, 35)
+    trap(r, 'PortaMaquinas', 0, 264, 14)
+    r.turret('Turret1', foot(32, 10))
+    r.deco('cable', 72, 32, anchor='top', z=-4, height=80*TS, width=4)
+    r.deco('elevator_car', 72, 36, anchor='top', z=-3)
+    for x in (242, 296, 350):
+        r.deco('server', x, 88*TS)
     return r
 
 
+# Sobe por fora sem exigir garras. A chapa à esquerda continua reservada
+# à cápsula do Tigre. Há uma faixa de queda livre à direita das passarelas.
+FACADE = (256, 304, 384, 464, 528, 448, 368, 288, 256, 288, 368, 448, 528, 448, 368, 288,
+          256, 304, 384, 464, 384, 288)
+
+
 def tower_04() -> TowerRoom:
-    """Andaimes: lado de fora do prédio, no meio da fachada de vidro. Uma
-    escada de andaimes sobe na diagonal para a direita (nada em cima de onde
-    se pula); rajadas de vento empurram para a esquerda. No alto, a janela
-    de serviço (porta) leva à escada de serviço."""
-    r = TowerRoom('room_tower_04', 72, 46, 'Andaimes')
-    r.street_y = 30
-    r.mid_towers = True
-    r.glass(0, 0, 5, 36)                 # fachada (sala do poço atrás)
-    r.fill(0, 43, 71, 45)                # laje do recuo do prédio
-    r.glass(66, 0, 71, 42)               # fachada do outro bloco do prédio
-    # escada de andaimes: cada plataforma 64 px acima e à direita da outra
-    steps = [(10, 14, 39), (17, 21, 35), (24, 28, 31), (31, 35, 27), (38, 42, 23),
-             (45, 49, 19), (52, 56, 15), (59, 65, 11)]
-    for x0, x1, row in steps:
-        r.girder(x0, x1, row)
-        # postes do andaime até a laje (enfeite atrás)
-        r.deco('scaffold', (x0 + x1 + 1) * TS // 2, (row + 1) * TS, anchor='top', z=-3,
-               width=32, height=(43 - row - 1) * TS)
-    r.start = foot(4, 43)
-    r.entry('EntryFromTower03', 'from_tower_03', foot(4, 43), air=True)
-    r.entry('EntryFromTower05', 'from_tower_05', foot(61, 11), facing=-1)
-    r.edge_door('ExitLeft', 'left', 37, 42, 'room_tower_03', 'from_tower_04')
-    r.door('DoorToTower05', foot(64, 11), 'room_tower_05', 'from_tower_04')
-    r.deco('stair_door', 64 * TS + 8, 11 * TS, z=-3)
-    r.soldier('SoldierWalker1', foot(30, 43), 1)
-    r.soldier('SoldierWalker2', foot(52, 43))
-    r.turret('Turret1', foot(47, 19))
-    r.turret('Turret2', foot(62, 43))
-    r.deco('railing', 6 * TS, 43 * TS, width=60 * TS, height=16, z=-2, anchor='left_feet')
-    r.deco('hvac', 20 * TS, 43 * TS)
-    r.deco('hvac', 40 * TS, 43 * TS, flip=True)
-    r.deco('sign_danger', 8 * TS, 43 * TS)
-    # Opcional: chapa lisa presa à fachada, com a ponta de baixo fora do
-    # alcance do chão; só a escalada da Forma Tigre sobe (pulando e cravando
-    # as garras). Em cima, uma cápsula de energia.
-    r.smooth_plate('SmoothPlate', 6, 21, 2, 16)
-    r.capsule('HealthCapsule', (7 * TS, 21 * TS - 20), 'capsule_tower_ledge')
-    r.wind_zone((8 * TS, 0, 58 * TS, 43 * TS), -60.0)
+    r = suite('room_tower_04', 'Fachada suspensa', 102, 4)
+    landing(r, 102, 2, 36, 22)
+    for i, x in enumerate(FACADE):
+        landing(r, 98 - 4*i, x//TS - 3, 6, thin=True, braced=i in (8, 15))
+    landing(r, 10, 22, 16, 29)
+    gate(r, 'ExitLeft', 102, -1, 'room_tower_03', 'from_tower_04', 'from_tower_03', 'POÇO', True)
+    gate(r, 'DoorToTower05', 10, 1, 'room_tower_05', 'from_tower_04', 'from_tower_05', 'CÚPULA')
+    r.glass(2, 75, 9, 75)
+    r.smooth_plate('SmoothPlate', 2, 80, 6, 16)
+    r.smooth_plate('ServiceFin', 10, 75, 1, 21)
+    r.capsule('HealthCapsule', (112, 80*TS-20), 'capsule_tower_ledge')
+    r.wind_zone((180, 0, 428, 102*TS), -50.0)
+    trap(r, 'SerraVento', 2, 608, 82, -1, 109, -16)
+    trap(r, 'SerraVidro', 2, 608, 50, -1, 104, -22)
+    kit(r, 232, 66)
+    r.deco('hvac', 469, 102*TS)
+    r.deco('railing', 160, 102*TS, width=376, height=16, z=-2, anchor='left_feet')
     return r
 
 
 def tower_05() -> TowerRoom:
-    """Escada de serviço: a escada de incêndio do prédio, quatro patamares
-    ligados por vigas (desenho da room_city_06), com os lances da escada
-    desenhados no fundo. No alto, o farol `roof` e a porta da cobertura."""
-    r = TowerRoom('room_tower_05', 48, 40, 'Escada de serviço')
-    r.outdoor = False
-    r.street_y = 30
-    cx = office_zigzag(r, False)
-    r.fill(0, 2, 1, 34)
-    r.fill(46, 2, 47, 34)
-    r.backwall(2, 2, 45, 34, 'shaft')
-    for x0, y0 in ((12, 4), (28, 13), (14, 21), (30, 29)):
-        r.windows(x0, y0, 3, 3)
-    r.start = foot(5, 35)
-    r.entry('EntryFromTower04', 'from_tower_04', foot(5, 35))
-    r.entry('EntryFromGiraffe', 'from_giraffe', foot(8, 11))
-    r.door('DoorToTower04', foot(2, 35), 'room_tower_04', 'from_tower_05')
-    r.door('DoorToRoof', foot(3, 11), 'room_boss_giraffe', 'start')
-    r.deco('stair_door', 2 * TS + 8, 35 * TS, z=-3)
-    r.deco('stair_door', 3 * TS + 8, 11 * TS, z=-3)
-    r.checkpoint('Checkpoint', foot(22, 11), 'roof', facing=-1)
-    r.soldier('SoldierWalker1', foot(24, 35))
-    r.turret('Turret1', foot(10, 27))
-    r.soldier('SoldierWalker2', foot(26, 27), 1)
-    r.turret('Turret2', foot(38, 19))
-    r.soldier('SoldierWalker3', foot(18, 19))
-    # lances da escada (enfeite no fundo, entre os patamares)
-    for x, row, flip in ((30, 35, False), (14, 27, True), (30, 19, False)):
-        r.deco('stairs', x * TS, row * TS, flip=flip, z=-4)
-    r.deco('sign_arrow', 6 * TS, 11 * TS)
-    r.deco('sign_danger', 37 * TS, 27 * TS)
+    r = suite('room_tower_05', 'Cúpula de segurança', 102, 5)
+    a, b, c, d, e, hall, f, roof = flights(r, (3, 4, 2, 4, 3, 3, 4), 1, 30)
+    gate(r, 'DoorToTower04', a, -1, 'room_tower_04', 'from_tower_05', 'from_tower_04', 'FACHADA', True)
+    gate(r, 'DoorToRoof', roof, -1, 'room_boss_giraffe', 'start', 'from_giraffe', 'TERRAÇO')
+    trap(r, 'PortaExecutiva', 0, 258, a)
+    trap(r, 'BagagemExecutiva', 1, 566, a, -1, 436)
+    trap(r, 'SerraLeste', 2, 608, a-4, -1, 102, -22)
+    trap(r, 'PortaOeste', 0, 221, b)
+    r.soldier('SoldierWalker1', foot(17, b), 1)
+    trap(r, 'SerraOeste', 2, 32, b-8, 1, 104, -22)
+    trap(r, 'BagagemPatamar', 1, 566, c, -1, 348)
+    trap(r, 'PortaGuarda', 0, 280, d)
+    r.turret('Turret1', foot(7, d))
+    trap(r, 'SerraGuarda', 2, 32, d-8, 1, 114, -22)
+    trap(r, 'BagagemFinal', 1, 566, e, -1, 348)
+    r.soldier('SoldierWalker2', foot(23, e), -1)
+    trap(r, 'SerraFinal', 2, 608, e-4, -1, 112, -22)
+    trap(r, 'PortaBlindada', 0, 260, hall)
+    trap(r, 'BagagemTerraco', 1, 562, f, -1, 338)
+    trap(r, 'SerraTerraco', 2, 608, f-8, -1, 124, -22)
+    r.checkpoint('Checkpoint', (332, 160), 'roof', facing=-1)
+    kit(r, 160, b-12)
+    r.deco('emblem', 238, 106, z=-3)
     return r
 
 
@@ -734,6 +691,6 @@ if __name__ == '__main__':
         else:
             write_room(room)
             print(f'{room.name}.tscn escrita')
-    if not only_ascii:
+    if '--arena' in sys.argv and not only_ascii:
         write_arena()
         print('room_boss_giraffe.tscn escrita (só o visual; a geometria da luta é a mesma)')

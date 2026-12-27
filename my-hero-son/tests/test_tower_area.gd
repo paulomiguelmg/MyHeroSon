@@ -14,7 +14,7 @@ extends Node
 ## - a geometria da luta na cobertura é a mesma de antes (o código e os
 ##   testes da Girafa dependem dela);
 ## - as rotas: um "robô" segura as setas e aperta pulo como um jogador e
-##   atravessa cada sala com a Forma base, ida e volta (sem inimigos nem vento).
+##   atravessa cada sala com a Forma base, ida e volta (sem inimigos, armadilhas nem vento).
 
 const TOWER_01: String = "res://levels/rooms/room_tower_01.tscn"
 const TOWER_02: String = "res://levels/rooms/room_tower_02.tscn"
@@ -26,8 +26,8 @@ const GIRAFFE: String = "res://levels/rooms/room_boss_giraffe.tscn"
 const AREA: Array[String] = [TOWER_01, TOWER_02, TOWER_03, TOWER_04, TOWER_05]
 const TIGER_FORM: FormData = preload("res://data/forms/tiger_form.tres")
 ## Chapa lisa da 04 (caminho opcional da escalada): chão ao lado e topo.
-const PLATE_FLOOR_Y: float = 688.0
-const PLATE_TOP_Y: float = 336.0
+const PLATE_FLOOR_Y: float = 1632.0
+const PLATE_TOP_Y: float = 1280.0
 const PLATE_RIGHT_X: float = 128.0
 ## Quadros tentando subir a chapa sem garras (pulos e wall-jumps).
 const NO_CLIMB_TRY_FRAMES: int = 240
@@ -145,8 +145,8 @@ func _test_rooms_sanity() -> void:
 		var label: String = path.get_file()
 		var ground: TileMapLayer = _room.get_node("Ground") as TileMapLayer
 		_check(ground.get_used_cells().size() > 100, "%s: chão de tiles" % label)
-		_check(_room.camera_limits.size.x >= 640 and _room.camera_limits.size.y >= 360,
-			"%s: câmera presa na sala, pelo menos 640x360" % label)
+		_check(_room.camera_limits.size.x == 640 and _room.camera_limits.size.y >= 960,
+			"%s: câmera presa na sala, uma tela de largura e pelo menos 960 de altura" % label)
 		var doors: Array[SceneDoor] = []
 		for node: Node in _room.find_children("*", "SceneDoor", true, false):
 			doors.append(node as SceneDoor)
@@ -210,7 +210,7 @@ func _test_wind() -> void:
 		await _close()
 		return
 	var wind: WindZone = winds[0] as WindZone
-	await _place(Vector2(500, 688))
+	await _place(Vector2(500, 1632))
 	# rajada longa e já no meio dela
 	wind.gust_time = 30.0
 	wind.calm_time = 1.0
@@ -286,115 +286,85 @@ func _test_optional_climb() -> void:
 # ---------------------------------------------------------------------------
 func _test_routes() -> void:
 	GameState.reset()
-	# 01: térreo, ida e volta (pula o canteiro e o balcão, sobe na doca).
-	await _open(TOWER_01, true)
-	await _place(Vector2(88, 320))
-	await _run_to(1400.0)
-	_check_at(1400.0, 256.0, "01: atravessa o térreo e sobe na doca (saída)")
-	await _run_to(88.0, false)
-	_check_at(88.0, 320.0, "01: volta até a porta do Tigre")
-	await _close()
-
-	# 02: escritórios (espelho da room_city_06), subindo andar por andar.
-	await _open(TOWER_02, true)
-	await _place(Vector2(680, 560))
-	await _run_to(128.0)
-	await _hop(88.0, LATERAL_DELAY_FRAMES)
-	_check_floor(496.0, "02: viga do térreo")
-	await _run_to(104.0)
-	await _hop(178.0)
-	_check_floor(432.0, "02: 2º andar")
-	await _run_to(640.0)
-	await _hop(672.0, LATERAL_DELAY_FRAMES)
-	_check_floor(368.0, "02: viga do 2º andar")
-	await _hop(583.0)
-	_check_floor(304.0, "02: 3º andar")
-	await _run_to(128.0)
-	await _hop(88.0, LATERAL_DELAY_FRAMES)
-	_check_floor(240.0, "02: viga do 3º andar")
-	await _run_to(104.0)
-	await _hop(178.0)
-	_check_floor(176.0, "02: último andar (porta do elevador)")
-	await _run_to(688.0)
-	_check_at(688.0, 176.0, "02: chega à porta do elevador")
-	await _run_to(68.0, false)
-	await _run_to(668.0, false)
-	await _run_to(68.0, false)
-	await _run_to(708.0, false)
-	_check_at(708.0, 560.0, "02: desce de volta até a saída do térreo")
-	await _close()
-
-	# 03: poço do elevador (wall-jump), casa de máquinas e passarela.
+	await _stairs(TOWER_01, 1, [3, 3, 3, 3, 3, 3], 448, 580)
+	await _stairs(TOWER_02, -1, [4, 4, 4, 4, 4, 4], 416, 60)
 	await _open(TOWER_03, true)
-	await _place(Vector2(552, 960))
 	await _run_to(40.0)
-	_check_at(40.0, 960.0, "03: entra no fundo do poço por baixo do pilar")
+	_check_at(40.0, 1408.0, "03: entra por baixo do pilar")
 	await _wall_climb(-1, 170.0)
 	await _hold_until_floor(1)
 	_check_floor(224.0, "03: escala o poço até o alto do pilar")
-	await _run_to(310.0)
-	await _hop(392.0)
+	await _run_to(344.0)
+	await _hop(390.0, LATERAL_DELAY_FRAMES)
 	_check_floor(160.0, "03: sobe no degrau da passarela")
-	await _run_to(600.0)
-	_check_at(600.0, 160.0, "03: chega à saída do alto")
+	await _run_to(580.0)
+	_check_at(580.0, 160.0, "03: chega à saída do alto")
 	await _run_to(300.0, false)
 	await _run_to(60.0, false)
-	_check_floor(960.0, "03: cai pelo poço de volta ao fundo")
-	await _run_to(552.0)
-	_check_at(552.0, 960.0, "03: volta até a porta dos escritórios")
+	_check_floor(1408.0, "03: cai pelo poço de volta ao fundo")
+	await _run_to(580.0)
+	_check_at(580.0, 1408.0, "03: volta à porta das suítes")
 	await _close()
 
-	# 04: andaimes, escada na diagonal (sem vento).
 	await _open(TOWER_04, true)
-	await _place(Vector2(72, 688))
-	await _run_to(140.0)
-	var steps_x: Array[int] = [10, 17, 24, 31, 38, 45, 52, 59]
-	for i: int in steps_x.size():
-		var x0: int = steps_x[i]
-		await _hop((x0 + 2.5) * 16.0)
-		_check_floor((39 - i * 4) * 16.0, "04: andaime %d" % (i + 1))
-		if i < steps_x.size() - 1:
-			await _run_to((x0 + 5) * 16.0 - 6.0)
-	await _run_to(1000.0)
-	_check_at(1000.0, 176.0, "04: chega à janela de serviço lá no alto")
-	await _run_to(100.0, false)
-	_check_at(100.0, 688.0, "04: desce de volta até a laje")
+	var steps: Array[int] = [256,304,384,464,528,448,368,288,256,288,368,448,528,448,368,288,256,304,384,464,384,288,369]
+	for i: int in steps.size():
+		var x := steps[i]
+		var side := signf(x - _player.position.x)
+		await _run_to(x - 52*side, false)
+		await _hop(x, LATERAL_DELAY_FRAMES if i == 22 else 0)
+		_check_floor(1568.0 - i*64, "04: andaime %d" % (i + 1))
+	await _run_to(580, false)
+	_check_at(580, 160, "04: chega à cúpula")
+	await _run_to(192, false)
+	await _run_to(60, false)
+	_check_at(60, 1632, "04: desce de volta à laje")
 	await _close()
+	await _stairs(TOWER_05, 1, [3, 4, 2, 4, 3, 3, 4], 448, 60)
 
-	# 05: escada de serviço (desenho da room_city_06).
-	await _open(TOWER_05, true)
-	await _place(Vector2(88, 560))
-	await _run_to(640.0)
-	await _hop(680.0, LATERAL_DELAY_FRAMES)
-	_check_floor(496.0, "05: viga do térreo")
-	await _run_to(664.0)
-	await _hop(590.0)
-	_check_floor(432.0, "05: 2º patamar")
-	await _run_to(128.0)
-	await _hop(96.0, LATERAL_DELAY_FRAMES)
-	_check_floor(368.0, "05: viga do 2º patamar")
-	await _hop(185.0)
-	_check_floor(304.0, "05: 3º patamar")
-	await _run_to(640.0)
-	await _hop(680.0, LATERAL_DELAY_FRAMES)
-	_check_floor(240.0, "05: viga do 3º patamar")
-	await _run_to(664.0)
-	await _hop(590.0)
-	_check_floor(176.0, "05: último patamar (farol e porta da cobertura)")
-	await _run_to(80.0)
-	_check_at(80.0, 176.0, "05: chega à porta da cobertura")
-	await _run_to(700.0, false)
-	await _run_to(100.0, false)
-	await _run_to(700.0, false)
-	await _run_to(60.0, false)
-	_check_at(60.0, 560.0, "05: desce de volta até a porta dos andaimes")
+
+func _stairs(path: String, side: int, flights: Array[int], edge: int, goal: int) -> void:
+	await _open(path, true)
+	var start := _player.position
+	var y := start.y
+	var lift := _room.get_node("Lift") as TowerLift
+	for rise: int in flights:
+		if absf(lift.position.y-y)<1 and lift.ride == TowerLift.Ride.BOARD:
+			await _run_to(lift.position.x,false)
+			for tick in 240:
+				if lift.ride == TowerLift.Ride.LAND:
+					break
+				await get_tree().physics_frame
+			y -= rise*64
+			await _physics_frames(3)
+			_check_floor(y, "%s: subiu no elevador" % path.get_file())
+			side *= -1
+			continue
+		var lip := edge if side > 0 else 640 - edge
+		for j in range(1, rise):
+			var x := lip + side * (32 if j == rise-1 else 66)
+			await _run_to(x, false)
+			await _hop(x)
+			y -= 64
+			_check_floor(y, "%s: apoio" % path.get_file())
+		await _hop(lip-side*14, LATERAL_DELAY_FRAMES)
+		y -= 64
+		_check_floor(y, "%s: patamar" % path.get_file())
+		side *= -1
+	await _run_to(goal, false)
+	_check_at(goal, 160, "%s: saída" % path.get_file())
+	for i in flights.size():
+		side *= -1
+		await _run_to(594 if side > 0 else 46, false)
+	await _run_to(start.x, false)
+	_check_at(start.x, start.y, "%s: descida" % path.get_file())
 	await _close()
 
 
 # ---------------------------------------------------------------------------
 # Robô
 # ---------------------------------------------------------------------------
-## Abre a sala. `quiet`: sem inimigos nem vento, portas desligadas e herói intocável.
+## Abre a sala. `quiet`: sem inimigos, armadilhas nem vento, portas desligadas e herói intocável.
 func _open(path: String, quiet: bool) -> void:
 	_release_all()
 	_room = (load(path) as PackedScene).instantiate() as Room
@@ -402,7 +372,7 @@ func _open(path: String, quiet: bool) -> void:
 	_player = _room.player
 	if quiet:
 		for child: Node in _room.get_children():
-			if child is SoldierWalker or child is Turret:
+			if child is SoldierWalker or child is Turret or child is TowerTrap:
 				child.queue_free()
 			elif child is SceneDoor:
 				(child as SceneDoor).active = false

@@ -11,7 +11,7 @@ const BRIEFINGS := {
 	"room_police_01": "Miguel, há reféns na central. Procure por eles.",
 	"room_mine_01": "Cuidado com os mineiros. Mantenha distância.",
 	"room_airbase_01": "Tem drones na patrulha. Olhe para cima.",
-	"room_tower_01": "A torre tem sentinelas. Cuidado com os tiros.",
+	"room_tower_01": "Mire nas malas de longe. As cargas explodem!",
 }
 const SURFACES := HealthDrop.WORLD_LAYER | HealthDrop.PLATFORM_LAYER
 const DROP_DISTANCE := 48.0
