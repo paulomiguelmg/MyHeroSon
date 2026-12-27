@@ -59,7 +59,8 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 ## Marco 3: rumo à 1.0 (detalhar ao fim do Marco 2)
 - [x] **3.1 Área do Tigre** — [Jungle Royale Casino](design/JUNGLE_ROYALE.md). Cinco salas, Rainha de Copas, Cofre e passagem para o Santuário. Os IDs de Selva continuam válidos nos saves.
   - **Revisão na Dev em 27/12/2026** — O [percurso contínuo](my-hero-son/tests/aurora/jungle_royale.md) da Forma Base alcançou o Tigre com 10 de 16 PV. Os testes cobrem a morte no 777, a recuperação no farol e a volta pela Torre com a recompensa. Paulo ainda vai avaliar o ritmo e a dificuldade do chefe após a travessia.
-- [x] **3.2 Arranha-céu (Girafa):** invadir um arranha-céu, subindo andar por andar, até a luta com a Girafa na cobertura. _Feito (dez/2026)._
+- [x] **3.2 Torre Vértice (Girafa)** — [Subida vertical até o heliponto](design/TORRE_VERTICE.md). Cinco setores, cabines de elevador, plataformas que cedem, portas minadas, serras retráteis e carrinhos de malas explosivos. A Forma Base chega à cobertura. A cápsula lateral continua reservada ao Tigre.
+  - **Dev em 27/12/2026** — A segunda versão aumentou a subida em 40,5%. Avaliar com Paulo o tempo para reagir às plataformas, as quedas na fachada e a vida que sobra para a Girafa.
 - [x] **3.4 Mina (Rinoceronte):** mina tomada pelo Rinoceronte minerador; mineiros robôs e escavadeiras monstro; entrada pela passagem subterrânea da cidade. _Feito (dez/2026): 5 salas, cofres para a Forma Rinoceronte._
 - [x] **3.5 Chefe Rinoceronte:** minerador com chifre-broca, investida que bate na parede e deixa tonto, salto com ondas de choque, pedras do teto com cristais do minério raro.
 - [x] **3.7 Área da Águia: base aérea:** 5 salas com tileset e fundo próprios, vento, drone de patrulha, 2 faróis, cápsula secreta do Tigre no hangar, porta nos telhados da cidade 04.
