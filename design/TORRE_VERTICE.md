@@ -4,6 +4,8 @@ Revisão da campanha 2D em 27/12/2026 na Dev. Base de comparação `45f6edc`. O 
 
 ## Arte da torre
 
+**Aprovado por Paulo na prévia 3** — Manter a recepção azul do hotel com o V em latão, a luminária e o terminal de check-in. A referência no jogo é o Saguão de `b8feb29`. Para futuras salas, preservar a qualidade dos materiais e desenhar os móveis de acordo com o uso e a identidade do ambiente.
+
 Na revisão `7135eb9`, o percurso já funcionava, mas os perfis, a cabine e as malas pareciam planos em comparação ao [Jungle Royale](JUNGLE_ROYALE.md#arte). A primeira prévia no Godot comparou a Recepção, o Santuário e o Saguão a 1024 × 768. Paulo gostou do novo acabamento e apontou que o balcão do cassino havia sido repetido no hotel. Cada ambiente precisa de peças próprias, com o mesmo cuidado nos reflexos, no relevo e na luz de contato.
 
 - **Hotel Vértice.** O Tripo Studio gerou seis modelos de texto em HD v3.5 com materiais PBR. O Blender produziu as vistas ortográficas transparentes do portal, porta minada, carrinho, serra, viga e recepção do hotel. A campanha carrega apenas os [sprites finais](../my-hero-son/assets/sprites/vertice). O balcão verde permanece no cassino.
