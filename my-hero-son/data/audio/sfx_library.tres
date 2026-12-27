@@ -76,6 +76,10 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/aurora_hit.wav" id="74_aurora_hit"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/aurora_jet.wav" id="75_aurora_jet"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/aurora_horn.wav" id="76_aurora_horn"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/reel_stop.wav" id="77_reel_stop"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/jackpot_pulse.wav" id="78_jackpot_pulse"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/card_snap.wav" id="79_card_snap"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/tray_return.wav" id="80_tray_return"]
 
 [sub_resource type="Resource" id="Sfx_jump"]
 script = ExtResource("2_data")
@@ -817,6 +821,46 @@ pitch_jitter = 0.02
 ignore_pause = false
 loop = false
 
+[sub_resource type="Resource" id="Sfx_reel_stop"]
+script = ExtResource("2_data")
+id = &"reel_stop"
+stream = ExtResource("77_reel_stop")
+volume_db = -10.0
+max_voices = 2
+pitch_jitter = 0.0
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_jackpot_pulse"]
+script = ExtResource("2_data")
+id = &"jackpot_pulse"
+stream = ExtResource("78_jackpot_pulse")
+volume_db = -6.0
+max_voices = 1
+pitch_jitter = 0.0
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_card_snap"]
+script = ExtResource("2_data")
+id = &"card_snap"
+stream = ExtResource("79_card_snap")
+volume_db = -7.0
+max_voices = 2
+pitch_jitter = 0.0
+ignore_pause = false
+loop = false
+
+[sub_resource type="Resource" id="Sfx_tray_return"]
+script = ExtResource("2_data")
+id = &"tray_return"
+stream = ExtResource("80_tray_return")
+volume_db = -12.0
+max_voices = 2
+pitch_jitter = 0.0
+ignore_pause = false
+loop = false
+
 [resource]
 script = ExtResource("1_library")
-entries = Array[ExtResource("2_data")]([SubResource("Sfx_jump"), SubResource("Sfx_land"), SubResource("Sfx_land_heavy"), SubResource("Sfx_dash"), SubResource("Sfx_wall_slide"), SubResource("Sfx_wall_jump"), SubResource("Sfx_hurt"), SubResource("Sfx_death"), SubResource("Sfx_shoot_small"), SubResource("Sfx_shoot_medium"), SubResource("Sfx_shoot_large"), SubResource("Sfx_charge_loop"), SubResource("Sfx_charge_level1"), SubResource("Sfx_charge_level2"), SubResource("Sfx_slash"), SubResource("Sfx_slash_hit"), SubResource("Sfx_punch"), SubResource("Sfx_punch_hit"), SubResource("Sfx_slam"), SubResource("Sfx_form_change"), SubResource("Sfx_form_denied"), SubResource("Sfx_footstep_1"), SubResource("Sfx_footstep_2"), SubResource("Sfx_hit_enemy"), SubResource("Sfx_shield_block"), SubResource("Sfx_enemy_explode"), SubResource("Sfx_enemy_shoot"), SubResource("Sfx_boss_hit"), SubResource("Sfx_boss_explode"), SubResource("Sfx_boss_warn"), SubResource("Sfx_quake"), SubResource("Sfx_boss_roar"), SubResource("Sfx_checkpoint"), SubResource("Sfx_capsule"), SubResource("Sfx_door"), SubResource("Sfx_block_break"), SubResource("Sfx_menu_move"), SubResource("Sfx_menu_confirm"), SubResource("Sfx_menu_back"), SubResource("Sfx_pause"), SubResource("Sfx_footstep_heavy_1"), SubResource("Sfx_footstep_heavy_2"), SubResource("Sfx_claw_swing"), SubResource("Sfx_claw_hit"), SubResource("Sfx_claw_shot_small"), SubResource("Sfx_claw_shot_medium"), SubResource("Sfx_claw_shot_large"), SubResource("Sfx_wing_swing"), SubResource("Sfx_wing_hit"), SubResource("Sfx_swoop_hit"), SubResource("Sfx_scream_small"), SubResource("Sfx_scream_medium"), SubResource("Sfx_scream_large"), SubResource("Sfx_neck_swing"), SubResource("Sfx_neck_hit"), SubResource("Sfx_sniper_shot"), SubResource("Sfx_talon_swing"), SubResource("Sfx_talon_hit"), SubResource("Sfx_feather_small"), SubResource("Sfx_feather_medium"), SubResource("Sfx_feather_large"), SubResource("Sfx_horn_hit"), SubResource("Sfx_drill_small"), SubResource("Sfx_drill_medium"), SubResource("Sfx_drill_large"), SubResource("Sfx_aurora_cut"), SubResource("Sfx_aurora_rise"), SubResource("Sfx_aurora_finish"), SubResource("Sfx_aurora_on"), SubResource("Sfx_aurora_off"), SubResource("Sfx_aurora_hum"), SubResource("Sfx_aurora_hit"), SubResource("Sfx_aurora_jet"), SubResource("Sfx_aurora_horn")])
+entries = Array[ExtResource("2_data")]([SubResource("Sfx_jump"), SubResource("Sfx_land"), SubResource("Sfx_land_heavy"), SubResource("Sfx_dash"), SubResource("Sfx_wall_slide"), SubResource("Sfx_wall_jump"), SubResource("Sfx_hurt"), SubResource("Sfx_death"), SubResource("Sfx_shoot_small"), SubResource("Sfx_shoot_medium"), SubResource("Sfx_shoot_large"), SubResource("Sfx_charge_loop"), SubResource("Sfx_charge_level1"), SubResource("Sfx_charge_level2"), SubResource("Sfx_slash"), SubResource("Sfx_slash_hit"), SubResource("Sfx_punch"), SubResource("Sfx_punch_hit"), SubResource("Sfx_slam"), SubResource("Sfx_form_change"), SubResource("Sfx_form_denied"), SubResource("Sfx_footstep_1"), SubResource("Sfx_footstep_2"), SubResource("Sfx_hit_enemy"), SubResource("Sfx_shield_block"), SubResource("Sfx_enemy_explode"), SubResource("Sfx_enemy_shoot"), SubResource("Sfx_boss_hit"), SubResource("Sfx_boss_explode"), SubResource("Sfx_boss_warn"), SubResource("Sfx_quake"), SubResource("Sfx_boss_roar"), SubResource("Sfx_checkpoint"), SubResource("Sfx_capsule"), SubResource("Sfx_door"), SubResource("Sfx_block_break"), SubResource("Sfx_menu_move"), SubResource("Sfx_menu_confirm"), SubResource("Sfx_menu_back"), SubResource("Sfx_pause"), SubResource("Sfx_footstep_heavy_1"), SubResource("Sfx_footstep_heavy_2"), SubResource("Sfx_claw_swing"), SubResource("Sfx_claw_hit"), SubResource("Sfx_claw_shot_small"), SubResource("Sfx_claw_shot_medium"), SubResource("Sfx_claw_shot_large"), SubResource("Sfx_wing_swing"), SubResource("Sfx_wing_hit"), SubResource("Sfx_swoop_hit"), SubResource("Sfx_scream_small"), SubResource("Sfx_scream_medium"), SubResource("Sfx_scream_large"), SubResource("Sfx_neck_swing"), SubResource("Sfx_neck_hit"), SubResource("Sfx_sniper_shot"), SubResource("Sfx_talon_swing"), SubResource("Sfx_talon_hit"), SubResource("Sfx_feather_small"), SubResource("Sfx_feather_medium"), SubResource("Sfx_feather_large"), SubResource("Sfx_horn_hit"), SubResource("Sfx_drill_small"), SubResource("Sfx_drill_medium"), SubResource("Sfx_drill_large"), SubResource("Sfx_aurora_cut"), SubResource("Sfx_aurora_rise"), SubResource("Sfx_aurora_finish"), SubResource("Sfx_aurora_on"), SubResource("Sfx_aurora_off"), SubResource("Sfx_aurora_hum"), SubResource("Sfx_aurora_hit"), SubResource("Sfx_aurora_jet"), SubResource("Sfx_aurora_horn"), SubResource("Sfx_reel_stop"), SubResource("Sfx_jackpot_pulse"), SubResource("Sfx_card_snap"), SubResource("Sfx_tray_return")])

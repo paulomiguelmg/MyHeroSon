@@ -7,6 +7,7 @@ const DOOR := Vector2(5620.0, 5700.0)
 const GARDEN_GAIN := 0.30
 const DUEL_GAIN := 0.09
 const FADE_SECONDS := 0.45
+const COUNTDOWN_GAIN := 0.33
 
 @onready var _room: Room = get_parent() as Room
 @onready var _arena: BossArena = _room as BossArena
@@ -25,6 +26,8 @@ func _physics_process(delta: float) -> void:
 	elif is_instance_valid(_room.player):
 		var x := _room.player.position.x
 		target *= smoothstep(APPROACH.x, APPROACH.y, x) * (1.0 - smoothstep(DOOR.x, DOOR.y, x))
+		if target > 0.0 and get_tree().has_group(&"casino_countdown"):
+			target *= COUNTDOWN_GAIN
 	else:
 		target = 0.0
 	if target == 0.0 and not playing:

@@ -1087,8 +1087,56 @@ AURORA = {
 }
 RECIPES.update(AURORA)
 
+
+# Jungle Royale. Cada disparo de áudio parte do evento de jogo, inclusive
+# as três paradas dos rolos e os três pulsos de uma contagem interrompível.
+def reel_stop(rng):
+    dur = .105
+    click = highpass(noise(dur, rng), 1450) * env_exp(dur, .006, .0005)
+    tooth = metal(702, dur, decay=.009, rng=rng)
+    stop = osc(sweep(330, 125, dur), kind='sine') * env_exp(dur, .015)
+    return mix(click + tooth * .22, (click, .5, .012), (stop, .71, .01))
+
+
+def jackpot_pulse(rng):
+    dur = .31
+    tone = sweep(166, 76, dur)
+    bass = osc(tone, kind='sine') + .36 * osc(tone * 2, kind='tri_step')
+    return bass * env_exp(dur, .115, .009) + .18 * metal(370, dur, decay=.04, rng=rng)
+
+
+def card_snap(rng):
+    dur = .125
+    paper = bandpass(noise(dur, rng), 4050, .74) * env_exp(dur, .025)
+    bend = osc(sweep(1230, 260, dur), kind='tri') * env_exp(dur, .014)
+    snap = paper + .51 * bend
+    # Uma única voz por salva, mesmo na Dama de Copas.
+    return mix(snap, (snap, .56, .018), (snap, .29, .041))
+
+
+def tray_return(rng):
+    dur = .51
+    t = time_axis(dur)
+    turn = 1050 - 550 * (t / dur) ** 1.4 + 21 * np.sin(2 * np.pi * 15 * t)
+    whistle = osc(turn, kind='sine') + .17 * osc(turn * 2.03, kind='sine')
+    air = bandpass(noise(dur, rng), 2150, 1.6)
+    return (whistle * .24 + air * .83) * np.sin(np.pi * t / dur) ** 1.45
+
+
+CASINO = {
+    'reel_stop': (reel_stop, 80, dict(volume_db=-10., max_voices=2, pitch_jitter=0.)),
+    'jackpot_pulse': (jackpot_pulse, 81, dict(volume_db=-6., max_voices=1, pitch_jitter=0.)),
+    'card_snap': (card_snap, 82, dict(volume_db=-7., max_voices=2, pitch_jitter=0.)),
+    'tray_return': (tray_return, 83, dict(volume_db=-12., max_voices=2, pitch_jitter=0.)),
+}
+RECIPES.update(CASINO)
+
 ## O que cada som é (vai para a lista da prévia).
 DESCRIPTIONS = {
+    'reel_stop': 'Jackpot do cassino, trava de cada rolo',
+    'jackpot_pulse': 'pulso grave do aro do 777',
+    'card_snap': 'Crupiê soltando o leque ou a Dama de Copas',
+    'tray_return': 'assobio da bandeja ao voltar para o Garçom',
     'aurora_horn': 'buzina dupla da travessia da Rua 01',
     'aurora_jet': 'turbinas das botas do Miguel na Forma Base',
     'aurora_cut': 'sabre do Miguel: corte frontal',
@@ -1179,7 +1227,7 @@ def library_entries():
             entries[sound_id] = (settings, DESCRIPTIONS.get(sound_id, ''))
     for sound_id, (_, settings, desc) in rec.items():
         entries.setdefault(sound_id, (settings, desc))
-    for sound_id in AURORA:
+    for sound_id in (*AURORA, *CASINO):
         entries[sound_id] = entries.pop(sound_id)
     return entries
 

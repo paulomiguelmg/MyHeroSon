@@ -18,6 +18,7 @@ func _ready() -> void:
 	await _barriers()
 	await _vault_detours()
 	await _blast()
+	await _blast_cover()
 	await _march()
 	await _jump_punch()
 	await _shield(HALL, "JackpotGaleria", "SegurancaGaleria", Vector2i(2280,560))
@@ -180,12 +181,16 @@ func _teaching() -> void:
 	var box := room.get_node("JackpotEscola")
 	await _frames(90)
 	_check(box.rolls == 0, "entrada segura")
+	var distant := room.get_node("JackpotGaleria")
+	distant.blast(false)
+	_check(distant.rolls == 0 and not distant.chained, "777 fora da câmera não arma o próximo gabinete")
 	hero.get_health().invulnerable = true
 	_move(350,688)
 	await _frames(85)
 	_check(coins == 3 and box.result == 253, "primeiro giro dispara três moedas")
 	await _frames(100)
 	_check(box.state == box.Roll.ARMED and box.result == 777, "segundo giro trava em 777")
+	_check(get_tree().has_group(&"casino_countdown"), "aviso grave só durante a contagem")
 	var when: float = box.elapsed
 	get_tree().paused = true
 	for i in 8:
@@ -198,6 +203,7 @@ func _teaching() -> void:
 	await _frames(70)
 	_check(box.state == box.Roll.SCRAP and hero.get_health().current_health == 16, "recuo para fora do raio protege")
 	_check(not box.hurt.monitorable and coins == 3, "sucata inerte sem tiro extra")
+	_check(not get_tree().has_group(&"casino_countdown"), "fim da contagem devolve a ambiência")
 	_check(box.get_node("Barrier").collision_layer == 0, "a sucata libera a pista")
 	await _close()
 
@@ -223,6 +229,38 @@ func _blast() -> void:
 	await _frames(90)
 	_check(hero.get_health().current_health == 13 and neighbor.state == neighbor.Roll.SCRAP, "farol protegido e sem ciclo entre gabinetes")
 	await _close()
+
+func _blast_cover() -> void:
+	await _open()
+	var box := room.get_node("JackpotEscola")
+	_move(423, 688)
+	var wall := StaticBody2D.new()
+	var collision := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(8, 80)
+	collision.shape = shape
+	wall.add_child(collision)
+	wall.position = Vector2(445, 648)
+	room.add_child(wall)
+	box.sequence = PackedInt32Array([777])
+	await _frames(135)
+	_check(box.state == box.Roll.SCRAP and hero.get_health().current_health == 16,
+			"JR-05 coluna sólida protege mesmo dentro do raio de 88 px")
+	await _close()
+	await _open()
+	_move(423, 688)
+	box = room.get_node("JackpotEscola")
+	box.sequence = PackedInt32Array([777])
+	await _frames(68)
+	_check(box.state == box.Roll.ARMED, "JR-08 sai da sala durante a contagem")
+	await _close()
+	await _open()
+	_move(4328, 432)
+	await _frames(90)
+	_check(not get_tree().has_group(&"casino_countdown") and hero.get_health().current_health == 16,
+			"JR-08 voltar ao farol não herda a contagem da visita anterior")
+	await _close()
+
 
 func _march() -> void:
 	await _open()

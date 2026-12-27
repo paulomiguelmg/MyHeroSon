@@ -62,13 +62,15 @@ func _physics_process(delta: float) -> void:
 
 func _deal() -> void:
 	var hand: Vector2 = RIGHT[pose]
+	var release := Vector2(facing * hand.x, hand.y)
+	Audio.play(&"card_snap", to_global(release))
 	for i in (RAYS if queen else 3):
 		var card := SHOT.new()
 		var angle := TAU*i/RAYS if queen else (i-1)*0.19
 		card.velocity = Vector2.from_angle(angle) * (208.0 if queen else 268.0)
 		card.velocity.x *= facing
 		card.heart = queen
-		card.position = position + Vector2(facing*hand.x, hand.y)
+		card.position = position + release
 		get_parent().add_child(card)
 
 func _draw() -> void:

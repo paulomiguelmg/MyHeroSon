@@ -100,6 +100,8 @@ func _physics_process(delta: float) -> void:
 			pose = roundi(16 - 8 * smoothstep(0.07, 0.85, f))
 			tray.global_position = launch.lerp(turn, sin(f * PI * 0.5))
 			if f >= 1.0:
+				if get_viewport_rect().has_point(tray.get_global_transform_with_canvas().origin):
+					Audio.play(&"tray_return", tray.global_position)
 				_change(Phase.BACK)
 		Phase.BACK:
 			var f := minf(elapsed / BACK_TIME, 1.0)

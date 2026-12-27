@@ -4,6 +4,11 @@ enum Roll { IDLE, SPIN, FIRE, REST, ARMED, SCRAP }
 const BODY = preload("res://assets/sprites/jungle_royale/jackpot.png")
 const RADIUS := 88.0
 const COUNTDOWN := 1.2
+const PULSES := 3
+const FIRST_STOP := 0.21
+const SECOND_STOP := 0.40
+const STOP_LEAD := 0.01
+const COUNTDOWN_GROUP := &"casino_countdown"
 const CENTER := Vector2(0,-32)
 @export var sequence := PackedInt32Array([253,777])
 var state := Roll.IDLE
@@ -26,8 +31,29 @@ func _die() -> void:
 	super._die()
 
 func _change(next: Roll) -> void:
+	if state == Roll.ARMED:
+		remove_from_group(COUNTDOWN_GROUP)
 	state = next
 	elapsed = 0
+	if state == Roll.ARMED:
+		add_to_group(COUNTDOWN_GROUP)
+		_sound(&"jackpot_pulse")
+
+
+func _sound(id: StringName) -> void:
+	if in_view() and is_instance_valid(hero) and not hero.get_health().is_dead():
+		Audio.play(id, global_position + CENTER, 0.0)
+
+
+func _spin_duration() -> float:
+	return 0.94 if result >= 770 and result < 780 else 0.6
+
+
+func _stop_at(index: int) -> float:
+	match index:
+		0: return FIRST_STOP
+		1: return SECOND_STOP
+		_: return _spin_duration() - STOP_LEAD
 
 func _spin(chain: bool = false) -> void:
 	chained = chain
@@ -44,8 +70,11 @@ func _physics_process(delta: float) -> void:
 			else:
 				return
 		Roll.SPIN:
-			var duration := 0.94 if result >= 770 and result < 780 else 0.6
-			if elapsed >= duration:
+			for i in 3:
+				var at := _stop_at(i)
+				if elapsed - delta < at and elapsed >= at:
+					_sound(&"reel_stop")
+			if elapsed >= _spin_duration():
 				if result == 777:
 					health.invulnerable = true
 					hurt.shielded = true
@@ -69,6 +98,8 @@ func _physics_process(delta: float) -> void:
 		Roll.ARMED:
 			if elapsed >= COUNTDOWN:
 				_explode()
+			elif floori(elapsed * PULSES / COUNTDOWN) > floori((elapsed - delta) * PULSES / COUNTDOWN):
+				_sound(&"jackpot_pulse")
 		Roll.SCRAP:
 			if elapsed > 0.48:
 				set_physics_process(false)
@@ -85,7 +116,8 @@ func _explode() -> void:
 	_change(Roll.SCRAP)
 	_barrier.collision_layer = 0
 	hurt.set_deferred("monitorable", false)
-	if in_view() and _inside(hero.global_position - Vector2(0, 28)):
+	_sound(&"enemy_explode")
+	if is_instance_valid(hero) and in_view() and _inside(hero.global_position - Vector2(0, 28)):
 		strike(3)
 	# Só os participantes desta pista. Uma consulta por entidade, mesmo com várias formas.
 	for unit in get_parent().get_children():
@@ -102,7 +134,7 @@ func _explode() -> void:
 	get_parent().add_child(effect)
 
 func blast(relayed: bool) -> void:
-	if not relayed and state != Roll.ARMED and state != Roll.SCRAP and not chained:
+	if not relayed and state != Roll.ARMED and state != Roll.SCRAP and not chained and in_view():
 		_spin(true)
 
 func _draw() -> void:
@@ -122,7 +154,7 @@ func _draw() -> void:
 	var armed := state == Roll.ARMED
 	if armed:
 		var fraction := elapsed / COUNTDOWN
-		var pulse := fmod(fraction * 3, 1.0)
+		var pulse := fmod(fraction * PULSES, 1.0)
 		draw_circle(CENTER, RADIUS, Color("fc3824", 0.09 + pulse * 0.12))
 		draw_arc(CENTER, RADIUS, 0, TAU, 96, Color("ffb552"), 1.5, true)
 		draw_arc(CENTER, RADIUS*(1-pulse), 0, TAU, 80, Color("ffe1a0", 1-pulse), 2, true)
@@ -143,7 +175,7 @@ func _draw() -> void:
 			draw_colored_polygon([p+Vector2(0,-5),p+Vector2(4,0),p+Vector2(0,5),p+Vector2(-4,0)],Color("ae2040"))
 			continue
 		var digit := str(result)[i]
-		if state == Roll.SPIN and elapsed < [0.21, 0.4, 0.93 if result >= 770 else 0.59][i]:
+		if state == Roll.SPIN and elapsed < _stop_at(i):
 			digit = str((i*3 + int(elapsed*29))%9+1)
 			if i == 2 and digit == "7" and result != 777:
 				digit = "8"

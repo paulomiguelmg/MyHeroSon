@@ -115,7 +115,8 @@ func play(id: StringName, at: Vector2 = NO_POSITION, pitch_jitter: float = -1.0)
 	var player: Node = _take_player(at.is_finite())
 	player.set_meta(VOICE_META, id)
 	player.process_mode = Node.PROCESS_MODE_ALWAYS if sound.ignore_pause else Node.PROCESS_MODE_PAUSABLE
-	var pitch: float = 1.0 + randf_range(-jitter, jitter)
+	# Uma pista de altura fixa não deve avançar o sorteio de ataques.
+	var pitch: float = 1.0 if jitter == 0.0 else 1.0 + randf_range(-jitter, jitter)
 	if player is AudioStreamPlayer2D:
 		var player_2d: AudioStreamPlayer2D = player as AudioStreamPlayer2D
 		player_2d.global_position = at
