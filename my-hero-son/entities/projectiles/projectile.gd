@@ -5,6 +5,9 @@ extends Area2D
 ## HitboxComponent filho. Some ao bater em parede, ao acertar (se não
 ## atravessar) ou quando o tempo de vida acaba.
 
+## Cada contato real, inclusive os sucessivos do tiro perfurante.
+signal impacted(at: Vector2)
+
 ## Quanto (px) à frente do centro a faísca de impacto aparece.
 const IMPACT_FORWARD: float = 4.0
 
@@ -51,9 +54,11 @@ func _on_body_entered(_body: Node2D) -> void:
 
 
 func _spawn_impact() -> void:
+	var forward: Vector2 = aim_direction if aim_direction != Vector2.ZERO else Vector2(direction, 0.0)
+	var point := global_position + forward * IMPACT_FORWARD
+	impacted.emit(point)
 	if impact_scene == null:
 		return
 	var impact: Node2D = impact_scene.instantiate() as Node2D
-	var forward: Vector2 = aim_direction if aim_direction != Vector2.ZERO else Vector2(direction, 0.0)
-	impact.global_position = global_position + forward * IMPACT_FORWARD
+	impact.global_position = point
 	get_parent().add_child.call_deferred(impact)

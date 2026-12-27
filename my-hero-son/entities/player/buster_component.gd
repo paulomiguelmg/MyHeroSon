@@ -3,7 +3,7 @@ extends Node2D
 
 ## Canhão do braço do herói (o antebraço vira canhão ao atirar).
 ## - Apertar `shoot`: tiro normal na hora (limite de tiros na tela).
-## - Segurar: carrega (faíscas puxadas para o peito e o herói piscando).
+## - Segurar: a Forma Base concentra a carga na boca do canhão.
 ## - Soltar carregado: tiro médio (nível 1) ou grande (nível 2).
 ## Funciona em qualquer estado, menos tomando dano.
 ## Avisa o Player com `fired` para ele mostrar a pose de tiro.
@@ -81,6 +81,7 @@ var _blink_timer: float = 0.0
 var _blink_on: bool = false
 ## Último nível de carga que já tocou o "ding".
 var _sounded_level: int = 0
+var _plasma: AuroraPlasma
 
 
 func _ready() -> void:
@@ -150,6 +151,14 @@ func get_data() -> BusterData:
 	return _default_data
 
 
+func uses_plasma() -> bool:
+	return player.form != null and player.form.id == &"base" and get_data() == _default_data
+
+
+func holding_cannon() -> bool:
+	return _is_charge_visible() and uses_plasma()
+
+
 ## Boca do canhão em relação aos pés, já virada para onde o herói olha.
 func get_muzzle_position() -> Vector2:
 	var offset: Vector2 = muzzle_offset
@@ -216,6 +225,13 @@ func _spawn_shot(data: BusterData, level: int, muzzle: Vector2, angle: float = 0
 	hit_shape.size = data.shot_size[level]
 	(shot.hitbox.get_node("CollisionShape2D") as CollisionShape2D).shape = hit_shape
 	var visual: AnimatedSprite2D = shot.get_node("Visual") as AnimatedSprite2D
+	if uses_plasma():
+		visual.hide()
+		shot.impact_scene = null
+		var plasma := AuroraPlasma.new(AuroraPlasma.Phase.FLIGHT, level, shot.direction)
+		shot.add_child(plasma)
+		shot.impacted.connect(plasma.hit)
+		return
 	visual.flip_h = player.facing < 0
 	if data == _default_data and level > 0:
 		visual.scale *= CHARGED_VISUAL_SCALE
@@ -235,6 +251,12 @@ func _release_swarm(data: BusterData, muzzle: Vector2) -> void:
 
 ## O clarão é filho do canhão, então acompanha o herói enquanto some.
 func _spawn_muzzle_flash(data: BusterData, muzzle: Vector2, level: int) -> void:
+	if uses_plasma():
+		var pulse := AuroraPlasma.new(AuroraPlasma.Phase.FLASH, level, player.facing)
+		pulse.top_level = true
+		pulse.position = player.global_position + muzzle
+		add_child(pulse)
+		return
 	var scene: PackedScene = data.muzzle_flash_scene
 	if data == _default_data and level == MAX_CHARGE_LEVEL:
 		scene = CHARGED_BURST_SCENE
@@ -252,6 +274,8 @@ func _spawn_muzzle_flash(data: BusterData, muzzle: Vector2, level: int) -> void:
 
 
 func _stop_charge() -> void:
+	if _plasma:
+		_plasma.hide()
 	_charging = false
 	_charge_time = 0.0
 	_sounded_level = 0
@@ -289,7 +313,16 @@ func _get_charge_color() -> Color:
 
 ## Pisca o herói na cor da carga e redesenha as faíscas.
 func _update_charge_visual(delta: float) -> void:
-	if not _is_charge_visible():
+	if holding_cannon():
+		if not _plasma:
+			_plasma = AuroraPlasma.new()
+			add_child(_plasma)
+		_plasma.visible = player.showing_cannon()
+		_plasma.focus(get_muzzle_position(), player.facing, get_charge_level(),
+				_charge_time, charge_visual_delay, get_data().charge_level_2_time)
+	elif _plasma:
+		_plasma.hide()
+	if not _is_charge_visible() or uses_plasma():
 		if _blink_on:
 			_blink_on = false
 			player.set_charge_tint(Color.WHITE)
@@ -305,7 +338,7 @@ func _update_charge_visual(delta: float) -> void:
 
 
 func _draw() -> void:
-	if not _is_charge_visible():
+	if not _is_charge_visible() or uses_plasma():
 		return
 	var color: Color = _get_charge_color()
 	# Faíscas girando e sendo puxadas para o peito.

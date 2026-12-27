@@ -121,7 +121,8 @@ func _run() -> void:
 			"tiro sai da boca do canhão (%s, esperado %s)" % [shot.global_position, expected])
 	await _frames(1)
 	_check(_sprite.animation == &"shoot", "parado atirando usa a pose shoot (%s)" % _sprite.animation)
-	_check(_player.get_node("Buster").get_children().any(func(n: Node) -> bool: return n is OneShotEffect),
+	_check(_player.get_node("Buster").get_children().any(func(n: Node) -> bool:
+		return n is AuroraPlasma and n.phase == AuroraPlasma.Phase.FLASH),
 		"clarão aparece na boca do canhão")
 	Input.action_release(&"shoot")
 	await _frames(int(_player.shoot_pose_time * 60.0) + 4)
@@ -133,7 +134,8 @@ func _run() -> void:
 	var spark_seen: bool = false
 	for i: int in 30:
 		await _frames(1)
-		if get_children().any(func(n: Node) -> bool: return n is OneShotEffect):
+		if get_children().any(func(n: Node) -> bool:
+			return n is AuroraPlasma and n.phase == AuroraPlasma.Phase.IMPACT):
 			spark_seen = true
 			break
 	_check(spark_seen, "tiro que bate na parede deixa uma faísca")
@@ -180,19 +182,31 @@ func _run() -> void:
 	Input.action_release(&"move_left")
 	await _wait_ground()
 
-	# 6. Carga: o herói pisca na cor da carga.
+	# 6. A energia migra para a boca do canhão sem tingir o corpo.
 	await _place(Vector2(200, FLOOR_Y))
 	Input.action_press(&"shoot")
 	var buster: BusterComponent = _player.get_node("Buster") as BusterComponent
 	var tinted: bool = false
+	var levels: Array[int] = []
+	var aligned := true
 	for i: int in int(buster.charge_level_2_time * 60.0) + 10:
 		await _frames(1)
 		if _sprite.self_modulate != Color.WHITE:
 			tinted = true
-	_check(tinted, "carregando, o herói pisca na cor da carga")
+		for effect: Node in buster.get_children():
+			if effect is AuroraPlasma and effect.phase == AuroraPlasma.Phase.CHARGE and effect.visible:
+				if not levels.has(effect.level):
+					levels.append(effect.level)
+				aligned = aligned and effect.position == form.muzzle_offsets[&"shoot"] and _sprite.animation == &"shoot"
+	_check(not tinted and levels == [0, 1, 2] and aligned, "carga em três estágios no emissor com o braço erguido")
 	Input.action_release(&"shoot")
 	await _frames(2)
-	_check(_sprite.self_modulate == Color.WHITE, "soltar o tiro volta a cor normal")
+	var charged := _find_shot()
+	_check(charged != null and charged.pierce and charged.hitbox.damage == 4 and _sprite.skew < 0,
+			"disparo máximo perfura, dá 4 de dano e recua sem deslocar o herói")
+	_check(not buster.holding_cannon() and not buster.get_children().any(func(n: Node) -> bool:
+		return n is AuroraPlasma and n.phase == AuroraPlasma.Phase.CHARGE and n.visible),
+		"soltar o tiro encerra a carga")
 
 	# 7. Combo no chão: 3 golpes encadeados, cada um com sua pose e arco.
 	await _place(Vector2(200, FLOOR_Y))

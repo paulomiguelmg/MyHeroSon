@@ -171,6 +171,9 @@ var _charge_cooldown_timer: float = 0.0
 ## A investida acertou alguém neste golpe (o estado Charge para).
 var _charge_impact: bool = false
 var _shoot_pose_timer: float = 0.0
+## Inclinação do tronco em radianos. A sola, a colisão e o movimento não recuam.
+const CANNON_KICK := [0.027, 0.064, 0.128]
+const CANNON_RECOVERY := 19.0
 var _slash_pose_timer: float = 0.0
 ## Animação do golpe atual (vem do MeleeAttackData).
 var _slash_animation: StringName = &""
@@ -254,6 +257,10 @@ func _physics_process(delta: float) -> void:
 	_wall_coyote_timer = maxf(_wall_coyote_timer - delta, 0.0)
 	_charge_cooldown_timer = maxf(_charge_cooldown_timer - delta, 0.0)
 	_shoot_pose_timer = maxf(_shoot_pose_timer - delta, 0.0)
+	if _sprite.skew != 0.0:
+		_sprite.skew *= exp(-CANNON_RECOVERY * delta)
+		if absf(_sprite.skew) < 0.0001 or not showing_cannon():
+			_sprite.skew = 0.0
 	_slash_pose_timer = maxf(_slash_pose_timer - delta, 0.0)
 	_update_periscope_pose(delta)
 	_update_animation()
@@ -273,6 +280,7 @@ func _exit_tree() -> void:
 
 ## Aplica uma Forma: tamanho da colisão, visual e atributos.
 func apply_form(new_form: FormData) -> void:
+	_sprite.skew = 0.0
 	form = new_form
 	var shape: RectangleShape2D = RectangleShape2D.new()
 	shape.size = form.body_size
@@ -432,6 +440,10 @@ func get_state_name() -> StringName:
 ## Pose de tiro do estado atual (usada para achar a boca do canhão).
 func get_shoot_animation() -> StringName:
 	return SHOOT_ANIMATIONS.get(_current_state_name, &"shoot")
+
+
+func showing_cannon() -> bool:
+	return _sprite.animation == get_shoot_animation()
 
 
 ## Tinge o herói (pisca da carga do tiro). Branco = cor normal.
@@ -680,7 +692,7 @@ func _pick_animation() -> StringName:
 		if _slash_pose_timer > 0.0 and frames.has_animation(_slash_animation):
 			return _slash_animation
 		var shoot_animation: StringName = SHOOT_ANIMATIONS.get(_current_state_name, &"")
-		if _shoot_pose_timer > 0.0 and frames.has_animation(shoot_animation):
+		if (_shoot_pose_timer > 0.0 or _buster.holding_cannon()) and frames.has_animation(shoot_animation):
 			return shoot_animation
 	var animation: StringName = STATE_ANIMATIONS.get(_current_state_name, &"idle")
 	if not frames.has_animation(animation):
@@ -734,6 +746,8 @@ func _on_state_changed(state_name: StringName) -> void:
 
 func _on_fired(level: int) -> void:
 	_shoot_pose_timer = shoot_pose_time
+	if _buster.uses_plasma():
+		_sprite.skew = -CANNON_KICK[level] * facing
 	if level >= BusterComponent.MAX_CHARGE_LEVEL:
 		EventBus.screen_shake_requested.emit(charged_shot_shake.x, charged_shot_shake.y)
 	_update_animation()
