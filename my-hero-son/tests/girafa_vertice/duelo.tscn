@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/rooms/room_boss_giraffe.tscn" id="1"]
+[ext_resource type="Script" path="res://tests/girafa_vertice/atalaia.gd" id="2"]
+[ext_resource type="Script" path="res://tests/girafa_vertice/duelo.gd" id="3"]
+
+[node name="Duelo" instance=ExtResource("1")]
+script = ExtResource("3")
+
+[node name="BossGiraffe" parent="." index="10"]
+script = ExtResource("2")

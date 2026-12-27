@@ -97,6 +97,8 @@ const LASER_LOCK_WIDTH: float = 2.0
 @export_group("Trote")
 ## Velocidade do trote (px/s). Com a passada abaixo, define o ritmo das patas.
 @export var trot_speed: float = 120.0
+## Margem para a arma ao frear de frente para a parede. Zero usa a colisão.
+@export var trot_clearance: float = 0.0
 ## Quanto o casco apoiado anda para trás em cada quadro da animação `trot`
 ## (medido na arte, ver tools/build_giraffe_boss.py). A animação acelera ou
 ## desacelera para o casco ficar parado no chão: quadros/s = velocidade / passada.
@@ -313,6 +315,11 @@ func set_stomp_active(on: bool) -> void:
 ## Boca do rifle no mundo.
 func get_muzzle_position() -> Vector2:
 	return global_position + Vector2(muzzle_offset.x * facing, muzzle_offset.y)
+
+
+## O rifle fixo mira pela ponta. Uma montagem articulada mira pelo eixo.
+func get_aim_origin() -> Vector2:
+	return get_muzzle_position()
 
 
 ## Para onde a mira aponta agora: o peito do herói.

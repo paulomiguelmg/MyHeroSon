@@ -66,7 +66,7 @@ func _start_aim(time: float) -> void:
 
 
 func _current_aim() -> Vector2:
-	var direction: Vector2 = boss.get_target_point() - boss.get_muzzle_position()
+	var direction: Vector2 = boss.get_target_point() - boss.get_aim_origin()
 	# o rifle não mira para trás: no máximo reto para baixo/cima do lado da frente
 	if signf(direction.x) != boss.facing:
 		direction.x = boss.facing * 0.01

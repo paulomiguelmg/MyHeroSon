@@ -40,7 +40,7 @@ func physics_update(delta: float) -> void:
 	match _phase:
 		Phase.RUN:
 			boss.accelerate_to(_direction * boss.get_trot_speed(), delta)
-			if boss.is_on_wall() or _timer <= 0.0:
+			if boss.is_on_wall() or _timer <= 0.0 or _needs_clearance():
 				_phase = Phase.BRAKE
 				boss.spawn_dust(true)
 		Phase.BRAKE:
@@ -69,6 +69,13 @@ func physics_update(delta: float) -> void:
 			boss.velocity.x = 0.0
 			if _timer <= 0.0:
 				change_state(IDLE)
+
+
+func _needs_clearance() -> bool:
+	if boss.trot_clearance <= 0.0:
+		return false
+	var braking := boss.velocity.x ** 2 / (2.0 * boss.trot_brake_deceleration)
+	return is_finite(boss.distance_to_wall(_direction, boss.trot_clearance + braking))
 
 
 func exit() -> void:

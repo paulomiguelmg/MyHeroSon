@@ -7,7 +7,7 @@ extends Node
 ## (e salto por cima quando encurralada), poleiro (sobe, atira lá de cima,
 ## só se acerta dos degraus, desce), rajada furiosa e vitória.
 
-const ARENA_SCENE: PackedScene = preload("res://levels/rooms/room_boss_giraffe.tscn")
+@export var arena_scene: PackedScene = preload("res://levels/rooms/room_boss_giraffe.tscn")
 const INTRO_TIMEOUT_FRAMES: int = 300
 const FLOOR_Y: float = 248.0
 ## Degrau mais alto do meio da arena (de onde o herói alcança o poleiro).
@@ -24,7 +24,7 @@ var _laser: Line2D
 
 func _ready() -> void:
 	GameState.reset()
-	_arena = ARENA_SCENE.instantiate() as BossArena
+	_arena = arena_scene.instantiate() as BossArena
 	add_child(_arena)
 	_player = _arena.player
 	_boss = _arena.boss as BossGiraffe
@@ -82,9 +82,12 @@ func _run() -> void:
 	await _frames(int(_boss.aim_time * 60.0) + 3)
 	_check(_laser.width == BossGiraffe.LASER_LOCK_WIDTH, "travada, o laser fica grosso")
 	_check(_count_glints() > 0, "travada, brilha a boca do rifle")
+	var locked_line := _laser.points.duplicate()
 	_place_player(Vector2(250, FLOOR_Y))
 	before = _player.get_health().current_health
-	await _frames(int(_boss.lock_time * 60.0) + 40)
+	await _frames(5)
+	_check(_laser.points == locked_line, "a mira travada não persegue o desvio")
+	await _frames(int(_boss.lock_time * 60.0) + 35)
 	_check(_player.get_health().current_health == before, "quem sai da linha depois da trava não é atingido")
 	await _frames(20)
 
@@ -253,6 +256,16 @@ func _check_perch_camera() -> void:
 		var body := Rect2(_boss.global_position - Vector2(54, 128), Vector2(108, 128))
 		_check(view.encloses(body) and view.has_point(_boss.get_muzzle_position()) and _laser.visible,
 			"poleiro %s mostra a Girafa e o rifle durante a mira" % perch)
+		var gun := _boss.get_node_or_null("Visual/Rifle") as Sprite2D
+		if gun:
+			var tip := gun.to_global(gun.offset + Vector2(132, 0))
+			var beam := _laser.points[0].direction_to(_laser.points[1])
+			_check(tip.distance_to(_laser.to_global(_laser.points[0])) < 0.5,
+				"poleiro %s: laser nasce na lente do cano" % perch)
+			_check(gun.global_transform.x.normalized().dot(beam) > 0.9999,
+				"poleiro %s: cano aponta na direção do laser" % perch)
+			_check(absf((_boss.get_target_point() - tip).cross(beam)) < 0.5,
+				"poleiro %s: mira passa pelo peito do Miguel" % perch)
 		_check(view.has_point(_player.global_position) and view.is_equal_approx(start),
 			"poleiro %s mantém Miguel no quadro sem deslocar a arena" % perch)
 		if _arena.TABLET.enabled():
