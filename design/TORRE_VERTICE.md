@@ -32,6 +32,14 @@ As cabines abertas no Saguão, nas Suítes e na Cúpula sobem com Miguel sobre o
 - **9 bagageiros.** As malas trepidam 0,44 s antes de acelerar. Tiro, impacto ou fim de curso detonam a carga de 3 PV. A rota do carrinho continua no mesmo sentido depois de um salto.
 - **16 serras.** O disco gira no trilho durante 0,54 s antes de avançar. Atinge uma vez por extensão, tira 2 PV e dá 1,38 s de descanso depois de recolher.
 
+## Câmera da subida e do duelo
+
+**Aprovado por Paulo** — Enquadrar o heliponto inteiro durante a luta. Com a câmera anterior de 640 px, Miguel junto a uma parede deixava a Girafa fora do quadro no poleiro oposto. Deslocar o centro não resolve a distância entre os dois extremos. A [câmera de arena](../my-hero-son/levels/full_width_arena.gd) mantém 768 px de largura até a saída, com zoom constante de 5/6. As barras ficam no topo, longe da mira. O modo tablet reserva espaço sob os pés para os controles. O periscópio considera o zoom ao limitar o deslocamento. As dimensões das colisões, os poleiros e as janelas de ataque foram preservados.
+
+No [poço](../my-hero-son/levels/props/tower/shaft.gd), as três serras começavam a girar a −8, −30 e −34 px do topo na subida 16∶9. O ajuste local de altura e atraso da câmera passou a mostrar os centros a 46, 50 e 46 px. Na simulação 4∶3, a 144, 126 e 122 px. O teste de percurso verifica a primeira rotação de cada uma. Uma queda intencional desde y ≈ 656 até o piso y = 1408 manteve os pés pelo menos 64 px acima da borda inferior em 16∶9.
+
+As duas travessias com comandos chegaram à luta no passo 9.257, com 7 PV e oito impactos. O poço concentrou a maior perda de vida, de 12 para 6 PV. Na Fachada, a espera pela serra consumiu mais de 90% do tempo das vigas Deck86 e Deck54 nessa rota. Preservar a dificuldade até uma avaliação manual desses pontos.
+
 ## Como reproduzir
 
 Abra [o Saguão](../my-hero-son/levels/rooms/room_tower_01.tscn) com F6 no Godot 4.8 estável, Compatibility. Para assistir ao percurso com entradas simuladas, use [percurso_torre.tscn](../my-hero-son/tests/aurora/percurso_torre.tscn). Para reproduzir os tempos, rode na raiz a 60 Hz fixos.
@@ -39,10 +47,13 @@ Abra [o Saguão](../my-hero-son/levels/rooms/room_tower_01.tscn) com F6 no Godot
 ```powershell
 godot --headless --path my-hero-son --fixed-fps 60 res://tests/test_tower_area.tscn
 godot --headless --path my-hero-son --fixed-fps 60 res://tests/test_tower_traps.tscn
+godot --headless --path my-hero-son --fixed-fps 60 res://tests/test_boss_giraffe.tscn
+godot --headless --path my-hero-son --fixed-fps 60 --resolution 1024x768 res://tests/test_boss_giraffe.tscn -- --ipad
 godot --headless --path my-hero-son --fixed-fps 60 res://tests/aurora/percurso_torre.tscn
 godot --headless --path my-hero-son --fixed-fps 60 --resolution 1024x768 res://tests/aurora/percurso_torre.tscn -- --ipad
 ```
 
+- Abra a [luta](../my-hero-son/levels/rooms/room_boss_giraffe.tscn) com F6. Confira os dois poleiros a partir do lado oposto, do início da mira até o disparo. Depois da vitória, as duas saídas devem continuar à vista. O teste `test_boss_giraffe` cobre esses enquadramentos.
 - `test_tower_area` examina portas, apoios, ida e volta, checkpoints, vento, cápsula e arena. A parte geométrica desliga os ataques e o vento. As vigas e as cabines continuam funcionando.
 - `test_tower_traps` isola os perigos na cena, incluindo pausa, dano, reposição de piso, volta da cabine, descida, recompensa por explodir as malas perto de um soldado e morte na porta da casa de máquinas.
 - `percurso_torre` usa comandos, sem alterar a posição ou os PV durante o percurso. Mantém inimigos, vento e transições. Chega à apresentação da Girafa, sem medir a vitória.

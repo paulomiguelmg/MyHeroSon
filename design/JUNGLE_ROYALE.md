@@ -299,7 +299,7 @@ Adaptar a [Planta-mãe](../my-hero-son/entities/bosses/jungle_mother/boss_jungle
 - [Forma Base](../my-hero-son/data/forms/base_form.tres) — corrida 135 px/s, impulso 480 px/s, gravidade 1350 px/s², dash 315 px/s por 0,45 s e um dash aéreo. O salto simples idealizado sobe cerca de 85 px. Medir no jogo os limites reais e deixar folga para antecipação.
 - [Gerador das salas](../tools/build_jungle_rooms.py) — produz as cinco cenas da Selva. Antes de regenerar, conferir diferenças entre o script e as cenas atuais. Rodar primeiro numa cópia de trabalho descartável. Evitar perder arte manual, entradas ou ajustes feitos depois da geração.
 - [Dano](../my-hero-son/components/hitbox_component.gd), [recebimento de dano](../my-hero-son/components/hurtbox_component.gd) e [vida](../my-hero-son/components/health_component.gd) — reutilizar a infraestrutura de combate. Não introduzir outra barra de vida ou um segundo sistema global.
-- [Sala](../my-hero-son/levels/room.gd), [portas](../my-hero-son/levels/props/scene_door.gd) e [arena](../my-hero-son/levels/tiger_arena.gd) — preservar entrada, câmera, retorno, pausa e adaptação ao tablet.
+- [Sala](../my-hero-son/levels/room.gd), [portas](../my-hero-son/levels/props/scene_door.gd) e [arena](../my-hero-son/levels/full_width_arena.gd) — preservar entrada, câmera, retorno, pausa e adaptação ao tablet.
 
 ### Organização proposta para recursos novos
 

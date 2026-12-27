@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://levels/tiger_arena.gd" id="1_arena"]
+[ext_resource type="Script" path="res://levels/full_width_arena.gd" id="1_arena"]
 [ext_resource type="Script" path="res://levels/props/tiger_masonry.gd" id="2_layout"]
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://entities/bosses/tiger/boss_tiger.tscn" id="4_boss"]

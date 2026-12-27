@@ -193,6 +193,18 @@ func _run() -> void:
 		"perto da parede o herói continua na tela (%.0f px da borda)" % (_player.global_position.x - left_edge))
 	_check(_camera.offset.x > 0.0, "e a câmera ainda desliza um pouco (%.0f)" % _camera.offset.x)
 	Input.action_release(&"special")
+	await _frames(70)
+
+	# 8c. Ao voltar à cobertura, o zoom já enquadra as duas paredes.
+	_camera.limit_right = 768
+	_camera.zoom = Vector2.ONE * _camera.get_viewport_rect().size.x / 768.0
+	await _place(Vector2(300, FLOOR_Y))
+	Input.action_press(&"special")
+	await _frames(40)
+	_check(is_zero_approx(_camera.offset.x), "periscópio não desloca a arena inteira para fora do quadro")
+	Input.action_release(&"special")
+	_camera.zoom = Vector2.ONE
+	_camera.limit_right = 10000000
 	_camera.limit_left = -10000000
 	await _frames(70)
 

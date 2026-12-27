@@ -222,6 +222,8 @@ def write_room(room: TowerRoom) -> None:
     out = ['[gd_scene format=3]', '']
     for t, p, rid in EXT:
         if rid in used:
+            if rid == 'room' and room.section == 3:
+                p = 'res://levels/props/tower/shaft.gd'
             out.append(f'[ext_resource type="{t}" path="{p}" id="{rid}"]')
     out.append('')
     root = ''.join(part.capitalize() for part in room.name.split('_'))
@@ -517,10 +519,13 @@ ARENA_PERCH_Y = 120
 def arena_tiles() -> tuple:
     """Tiles do visual da cobertura: chão com as faixas do heliponto e as
     duas colunas das bordas; e a parede do fundo das casas de máquinas."""
-    r = TowerRoom('arena', 48, 18, 'Cobertura')
-    r.fill(-1, 15, 48, 17)
-    r.fill(-1, -7, 0, 14)
-    r.fill(47, -7, 48, 14)
+    # O enquadramento de 768 px deixa 82 px abaixo dos pés para o HUD.
+    # Apenas a camada visual se prolonga. A colisão pertence a Layout.
+    r = TowerRoom('arena', 48, 21, 'Cobertura')
+    r.fill(-1, 15, 48, 20)
+    # Em 4:3 a câmera revela mais céu. As colunas chegam ao topo nesse recorte.
+    r.fill(-1, -19, 0, 14)
+    r.fill(47, -19, 48, 14)
     cells = {}
     for (x, y), _k in r.cells.items():
         a = steel_atlas(r, x, y)
@@ -556,7 +561,7 @@ def write_arena() -> None:
     texs = sorted({s[1] for s in sprites} | {'tower_railing', 'tower_catwalk', 'tower_scaffold',
                                             'tower_helipad_lights'})
     ext = [
-        ('Script', 'res://levels/boss_arena.gd', '1_arena'),
+        ('Script', 'res://levels/full_width_arena.gd', '1_arena'),
         ('Script', 'res://levels/greybox_layout.gd', '2_layout'),
         ('PackedScene', 'res://entities/player/player.tscn', '3_player'),
         ('PackedScene', 'res://entities/bosses/giraffe/boss_giraffe.tscn', '4_boss'),
@@ -640,7 +645,7 @@ def write_arena() -> None:
         'script = ExtResource("40_entry")', 'entry_id = &"from_bat"', 'facing = -1', '',
         '[node name="DoorToTower" parent="." instance=ExtResource("8_door")]', 'position = Vector2(28, 248)',
         'target_scene = "res://levels/rooms/room_tower_05.tscn"', 'target_entry = &"from_giraffe"', '',
-        '[node name="Hud" parent="." instance=ExtResource("5_hud")]', '',
+        '[node name="Hud" parent="." instance=ExtResource("5_hud")]', 'clear_walls = true', '',
     ]
     with open(os.path.join(ROOT, ARENA_PATH), 'w', encoding='utf-8', newline='\n') as f:
         f.write('\n'.join(out))

@@ -120,6 +120,12 @@ func _wait_blade(x: float, y: float) -> void:
 
 func _shaft() -> void:
 	await _walk(42)
+	var camera := _player.get_node("Camera2D") as Camera2D
+	var saws: Array[TowerTrap] = []
+	for child in _room.get_children():
+		if child is TowerTrap and child.kind == TowerTrap.Kind.SAW:
+			saws.append(child)
+	var seen := {}
 	var side := -1
 	var jump := HOLD
 	Input.action_press(&"jump")
@@ -128,6 +134,17 @@ func _shaft() -> void:
 			return
 		if _player.position.y <= 170:
 			break
+		var half := camera.get_viewport_rect().size / camera.zoom * 0.5
+		var view := Rect2(camera.get_screen_center_position() - half, half * 2)
+		for saw in saws:
+			if saw.phase != TowerTrap.Phase.WARN or seen.has(saw):
+				continue
+			seen[saw] = true
+			var space := saw.global_position.y - view.position.y
+			print(saw.name, " começou a girar a ", roundi(space), " px do topo")
+			if space < TowerTrap.BLADE_RADIUS or not view.has_point(saw.global_position):
+				_fail("serra fora de quadro no início do giro")
+				return
 		_steer(side)
 		jump -= 1
 		if jump == 0:
@@ -139,6 +156,9 @@ func _shaft() -> void:
 			jump = HOLD
 		await _tick()
 	_release()
+	if seen.size() != saws.size() or saws.is_empty():
+		_fail("passagem sem conferir todas as serras do poço")
+		return
 	await _walk(344,true)
 	await _hop(391,160,12)
 	await _walk(590,true,true)

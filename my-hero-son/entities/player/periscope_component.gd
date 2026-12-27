@@ -42,7 +42,7 @@ func _get_distance() -> float:
 ## para a tela não mostrar o lado de fora da sala. Também não deixa o herói
 ## sair da tela (perto da parede a câmera já começa longe dele).
 func _clamp_to_limits(goal: Vector2) -> Vector2:
-	var half: Vector2 = camera.get_viewport_rect().size / 2.0
+	var half: Vector2 = camera.get_viewport_rect().size / camera.zoom / 2.0
 	var low: Vector2 = Vector2(camera.limit_left, camera.limit_top) + half
 	var high: Vector2 = Vector2(camera.limit_right, camera.limit_bottom) - half
 	if low.x > high.x or low.y > high.y:

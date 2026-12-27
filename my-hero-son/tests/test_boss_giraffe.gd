@@ -48,6 +48,7 @@ func _run() -> void:
 	_boss.idle_time = 999.0
 	_boss.enraged_idle_time = 999.0
 	_boss.contact_hitbox.active = false
+	await _check_perch_camera()
 	await _reset_boss(Vector2(380, FLOOR_Y))
 
 	# 2. Mira: o laser aparece e segue o herói.
@@ -226,6 +227,37 @@ func _run() -> void:
 	_check(GameState.is_boss_defeated(&"giraffe"), "Girafa marcada como derrotada")
 	_check(not is_instance_valid(_boss), "a Girafa some depois da morte")
 	_check(_arena.exit_hint.visible, "a mensagem de vitória aparece")
+	var view := _camera_view()
+	_check(view.has_point(_arena.exit_door.global_position) and view.has_point(_arena.get_node("DoorToTower").global_position),
+		"vitória mantém as duas saídas no quadro")
+
+
+func _camera_view() -> Rect2:
+	var camera := _player.get_node("Camera2D") as Camera2D
+	var size := camera.get_viewport_rect().size / camera.zoom
+	return Rect2(camera.get_screen_center_position() - size * 0.5, size)
+
+
+func _check_perch_camera() -> void:
+	var camera := _player.get_node("Camera2D") as PlayerCamera
+	var start := _camera_view()
+	for perch: Vector2 in _boss.perch_points:
+		await _reset_boss(perch)
+		var left := perch.x < _boss.get_perch_center_x()
+		_place_player(Vector2(716 if left else 52, FLOOR_Y))
+		_player.set_facing(-1 if left else 1)
+		camera.snap_to_player()
+		_boss.get_node("StateMachine").transition_to(&"Snipe")
+		await _frames(6)
+		var view := _camera_view()
+		var body := Rect2(_boss.global_position - Vector2(54, 128), Vector2(108, 128))
+		_check(view.encloses(body) and view.has_point(_boss.get_muzzle_position()) and _laser.visible,
+			"poleiro %s mostra a Girafa e o rifle durante a mira" % perch)
+		_check(view.has_point(_player.global_position) and view.is_equal_approx(start),
+			"poleiro %s mantém Miguel no quadro sem deslocar a arena" % perch)
+		if _arena.TABLET.enabled():
+			var below := (view.end.y - FLOOR_Y) * camera.zoom.y
+			_check(below >= _arena.TABLET.FLOOR_MARGIN - 1, "mantém os pés acima dos comandos de toque")
 
 
 ## Trotando, o ritmo da animação bate com a velocidade: o casco apoiado
