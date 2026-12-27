@@ -40,6 +40,13 @@ Paulo fechou a Forma Base com **Aurora, opção 04, cel shading pré-renderizado
 
 Antes de mostrar Miguel, siga a [conferência visual da Forma Base](references/movimento.md#forma-base-de-miguel). Confira o sprite em execução e a resolução final. Arquivos iguais podem produzir imagens diferentes. Preserve os originais, as edições locais e a última versão aprovada. Faça experiências em cópia recuperável e investigue divergências antes de substituir recursos ou gastar créditos.
 
+## Continuidade visual da campanha 2D
+
+- Antes de refazer uma área, confira a transição a partir da área anterior. Use a [Recepção do Jungle Royale](../../../my-hero-son/levels/rooms/room_jungle_01.tscn) e a [direção de arte do cassino](../../../design/JUNGLE_ROYALE.md#arte) como referências de acabamento. Preserve a identidade de cada lugar. Compare na mesma resolução o relevo, o brilho dos materiais, a sombra de contato, os contornos e a profundidade atrás de Miguel.
+- Escolha uma tela representativa antes de repetir a arte pelas salas. Compare no Godot a referência e a candidata com Miguel Aurora na mesma escala. Confira uma peça em movimento e a vista ao fundo durante o deslocamento da câmera. Registre separadamente o que passou nos testes de percurso e o que Paulo aprovou visualmente.
+- Para objetos em destaque, consulte o acervo e avalie o Tripo, inclusive a pré-renderização de peças separadas em 2D. A colisão e o movimento podem continuar em GDScript. Para a paisagem, avalie uma pintura própria em camadas, com luz e perspectiva coerentes durante todo o percurso. Siga as autorizações de custo e envio acima.
+- **Regressão da Girafa.** Na [Torre Vértice](../../../design/TORRE_VERTICE.md), a revisão `7135eb9` passou nos testes, mas a cidade antiga e as peças planas destoaram do cassino. Ao retomar, compare especificamente a entrada, as portas, os elevadores, os bagageiros, as plataformas e a vista pelas janelas. A versão jogável é a referência de mecânica. A direção de arte segue em revisão.
+
 ## Comunicação durante a revisão
 
 Antes de mostrar uma imagem, identifique a etapa na mensagem e na própria prancha. Numere os testes e as prévias na tarefa. Para vídeos, identifique a etapa na abertura ou na legenda. Na primeira prévia, indique a origem do material e se houve consumo de créditos externos.

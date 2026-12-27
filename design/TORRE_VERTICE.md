@@ -2,6 +2,14 @@
 
 Revisão da campanha 2D em 27/12/2026 na Dev. Base de comparação `45f6edc`. O nome Vértice e a fachada de hotel são propostas de direção visual. A organização do vilão ocupa o prédio. No alto, a Girafa guarda o heliponto.
 
+## Arte em revisão
+
+Paulo gostou da estética da torre, mas apontou a diferença de acabamento em relação ao cassino. A comparação das entradas a 1024 × 768 mostrou a fachada e o balcão do [Jungle Royale](JUNGLE_ROYALE.md#arte) com relevo, reflexos e sombras. No Saguão, os perfis dourados, a cabine e a bagagem têm superfícies planas. A cidade ainda usa `tower_far.png`. Os testes de percurso abaixo não encerram a revisão de arte.
+
+**Proposta para a primeira amostra** — Comparar o Saguão com a Recepção e o Santuário no Godot, com Miguel Aurora na mesma escala. Manter a arquitetura vertical da torre e experimentar metal polido, vidro e pedra com luz quente. Avaliar no Tripo o conjunto de elevador e moldura, seguido pelo carrinho com malas. Separar as peças móveis na renderização para usar as colisões e os tempos já testados.
+
+Para a vista, compor uma cidade tecnológica à noite em camadas. Perto da entrada, o jogador vê o complexo iluminado do cassino. Durante a subida, os prédios próximos saem do enquadramento mais rápido que o horizonte. Conferir no heliponto se a paisagem se mantém coerente e se a mira da Girafa continua visível. Avaliar a amostra antes de repetir os materiais pelos cinco setores.
+
 ## Percurso
 
 As cinco salas têm 640 px de largura. A câmera acompanha a altura. Os números nas lajes e a vista da cidade orientam o jogador. Os setores preservam as entradas da campanha, as bandeiras e os faróis `shaft` e `roof`. Não houve mudança no combate do chefe, nas Formas ou no canhão.
