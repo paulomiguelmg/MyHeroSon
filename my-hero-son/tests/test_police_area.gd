@@ -453,6 +453,7 @@ func _test_facade() -> void:
 		and _solid_at(ground, car.end - Vector2(1, 3)) and not _solid_at(ground, car.end + Vector2(1, -3)),
 		"01: limites da barricada e da viatura")
 	_check_patrol("01")
+	_check_officer_height(&"hostage_facade")
 	await _place(Vector2(287, 272))
 	var warned := false
 	var struck := false
@@ -496,6 +497,16 @@ func _test_facade() -> void:
 	GameState.reset()
 
 
+func _check_officer_height(id: StringName) -> void:
+	var cell := _find_hostage(id)
+	var officer := cell.get_officer()
+	var uniform := officer.get_child(0) as Sprite2D
+	var height := uniform.region_rect.size.y * uniform.global_scale.y
+	var feet := uniform.global_position.y + height * .5
+	_check(absf(height - 64.0 * 1.20) < .8 and absf(feet - cell.global_position.y) < .1,
+		"%s: policial 20%% mais alto que Aurora, botas no piso (%.1f px)" % [id, height])
+
+
 func _check_patrol(label: String) -> void:
 	var count := 0
 	for unit in _room.get_children():
@@ -507,6 +518,8 @@ func _check_patrol(label: String) -> void:
 func _test_reception() -> void:
 	await _open(POLICE_02, false)
 	_check_patrol("02")
+	_check_officer_height(&"hostage_lobby")
+	_check_officer_height(&"hostage_records")
 	var rear: PigGrunt = _room.get_node("PigGrunt3")
 	var low := rear.position.x
 	var high := low

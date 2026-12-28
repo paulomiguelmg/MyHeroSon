@@ -2,7 +2,11 @@ extends Hostage
 
 const KIT := preload("res://assets/sprites/central/street.png")
 const CONSTABLE := preload("res://assets/sprites/central/officer.png")
-const POSES := [Rect2(161, 0, 404, 724), Rect2(740, 0, 567, 718), Rect2(1470, 0, 610, 720)]
+## Recortes do topo do quepe à sola. A referência é a arte do Aurora em pé
+## (64 px), não os 48 px de sua colisão. A corrida mantém a mesma escala.
+const POSES := [Rect2(161, 2, 404, 721), Rect2(740, 7, 567, 700), Rect2(1470, 8, 610, 714)]
+const OFFICER_HEIGHT := 64.0 * 1.2
+const UNIFORM_SCALE := OFFICER_HEIGHT / 721.0
 @export var hop_barrier := true
 var _time := 0.0
 var _uniform: Sprite2D
@@ -25,15 +29,17 @@ func _ready() -> void:
 	_uniform.texture = CONSTABLE
 	_uniform.region_enabled = true
 	_uniform.region_rect = POSES[0]
-	_uniform.scale = Vector2.ONE * .064
-	_uniform.position.y = -26
+	_uniform.scale = Vector2.ONE * UNIFORM_SCALE
+	_uniform.position.y = -OFFICER_HEIGHT * .5
 	_officer.add_child(_uniform)
 	# Barras e trava ficam na frente do policial até o resgate.
 	$Door.show()
-	for bar in $Door.get_children():
+	var bars := $Door.get_children()
+	for i in bars.size():
+		var bar := bars[i] as ColorRect
 		bar.color = Color("8db2c7")
-		bar.size = Vector2(1.5, 49)
-		bar.position.y = -54
+		bar.size = Vector2(1.5, 76)
+		bar.position = Vector2([-23, -13, 12, 22][i], -77)
 	for x in [-9, 6]:
 		var frame := ColorRect.new()
 		frame.color = Color("283452")
@@ -56,17 +62,24 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	if not is_rescued():
-		_uniform.position.y = -26 + sin(_time * 4) * .65
+		# Respira com as botas apoiadas, inclusive no arquivo de 80 px.
+		var height := OFFICER_HEIGHT - .35 * (1.0 - cos(_time * 4))
+		_uniform.scale.y = height / _uniform.region_rect.size.y
+		_uniform.position.y = -height * .5
 		return
 	var travel := _officer.position.x
 	if travel > 0:
 		_uniform.region_rect = POSES[1 + floori(travel / 14) % 2]
+		_uniform.scale.y = UNIFORM_SCALE
 		# Passa por cima da barreira baixa entre a cela e o saguão.
 		var u := clampf((travel - 55.0) / 112.0, 0.0, 1.0)
 		var hop := 26 * sin(PI * u) if hop_barrier else 0.0
-		_uniform.position.y = -23 - hop - 2 * absf(sin(travel * .224))
+		var half_height := _uniform.region_rect.size.y * UNIFORM_SCALE * .5
+		_uniform.position.y = -half_height - hop - 2 * absf(sin(travel * .224))
 
 
 func _draw() -> void:
-	draw_texture_rect_region(KIT, Rect2(-34, -67, 68, 68), Rect2(482, 348, 394, 353))
-	draw_line(Vector2(-5, -61), Vector2(5, -61), Color("70ffbc") if is_rescued() else Color("ff9831"), 2)
+	# Batente fino para preservar a altura livre do arquivo e a posição da tranca.
+	draw_texture_rect_region(KIT, Rect2(-42, -80, 84, 4), Rect2(482, 348, 394, 53))
+	draw_texture_rect_region(KIT, Rect2(-42, -76, 84, 76), Rect2(482, 401, 394, 300))
+	draw_line(Vector2(-5, -78), Vector2(5, -78), Color("70ffbc") if is_rescued() else Color("ff9831"), 2)

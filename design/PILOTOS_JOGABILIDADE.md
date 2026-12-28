@@ -30,7 +30,7 @@ As quatro imagens originais em [central](../my-hero-son/assets/sprites/central/)
 | `skyline.png` | Panorâmica acompanhando a câmera. A soleira fica alinhada ao patamar, inclusive em uma janela alta. |
 | `street.png` | Atlas de viatura, barreiras, poste, cela, viga e piso. A quina iluminada identifica o apoio físico. |
 | `squad.png` | Guardas com pivô nas botas e sabotador com pivô na mão. Conferir marcha, preparação, ataque, abertura, queda e fuga. A porca usa o mesmo atlas e gira em voo. |
-| `officer.png` | Três poses, com escala de 0,064 e pivô nos pés. Conferir a saída pela barreira baixa e a cela vazia após a volta. |
+| `officer.png` | Policiais adultos em pé devem medir 20% a mais que Miguel adolescente. Usar 76,8 px da sola ao quepe para os 64 px visuais do Aurora. Manter a escala na corrida e conferir a altura livre da cela. |
 
 Os [scripts da Central](../my-hero-son/levels/props/central/) usam filtro linear e os recortes dos atlas. O [gerador](../tools/build_police_rooms.py) mantém o chão de colisão e ajusta a largura da primeira barricada e da viatura. As Formas, os arquivos de Miguel e os identificadores de progresso permanecem iguais.
 
