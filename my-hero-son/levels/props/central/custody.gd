@@ -3,6 +3,7 @@ extends Hostage
 const KIT := preload("res://assets/sprites/central/street.png")
 const CONSTABLE := preload("res://assets/sprites/central/officer.png")
 const POSES := [Rect2(161, 0, 404, 724), Rect2(740, 0, 567, 718), Rect2(1470, 0, 610, 720)]
+@export var hop_barrier := true
 var _time := 0.0
 var _uniform: Sprite2D
 
@@ -62,7 +63,8 @@ func _process(delta: float) -> void:
 		_uniform.region_rect = POSES[1 + floori(travel / 14) % 2]
 		# Passa por cima da barreira baixa entre a cela e o saguão.
 		var u := clampf((travel - 55.0) / 112.0, 0.0, 1.0)
-		_uniform.position.y = -23 - 26 * sin(PI * u) - 2 * absf(sin(travel * .224))
+		var hop := 26 * sin(PI * u) if hop_barrier else 0.0
+		_uniform.position.y = -23 - hop - 2 * absf(sin(travel * .224))
 
 
 func _draw() -> void:

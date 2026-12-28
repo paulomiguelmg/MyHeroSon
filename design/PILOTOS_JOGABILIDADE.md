@@ -12,8 +12,8 @@ As oito frentes do plano 02 continuam valendo. Em cada região, revisar os duelo
 
 | Ordem | Objetivo de jogo e direção visual | Estado |
 | --- | --- | --- |
-| 01 · Fachada | Apresentar o bloqueio de rua, a patrulha de escudo, o arremesso de cima e a oportunidade de resgatar o primeiro policial. | Cenário e personagens integrados. Avaliar em movimento. |
-| 02 · Recepção | Distinguir a rota pública do arquivo elevado. Conferir o balcão de triagem, as divisórias e o encontro dos dois sabotadores. | Pendente |
+| 01 · Fachada | Passar pela viatura e pelos três guardas e libertar o primeiro policial sob os arremessos do sabotador. | Viatura ampliada. Conferir a escala em jogo. |
+| 02 · Recepção | Distinguir a rota pública do arquivo elevado. Conferir o balcão de triagem, a divisória e o encontro dos dois sabotadores. | Interior e patrulha integrados. Conferir o ritmo. |
 | 03 · Carceragem | Integrar o mecanismo A/B à arquitetura das celas. Validar o risco da passarela com os novos inimigos e a volta pelo farol. | Apenas o piloto mecânico foi revisado. |
 | 04 · Arquivo | Distinguir o cofre opcional da rota da Forma Base. Testar a descoberta e a quebra do bloqueio pelo Rinoceronte. | Pendente |
 | 05 · Garagem | Trabalhar veículos, iluminação de emergência, último farol e preparação para o pátio. | Pendente |
@@ -32,9 +32,17 @@ As quatro imagens originais em [central](../my-hero-son/assets/sprites/central/)
 | `squad.png` | Guardas com pivô nas botas e sabotador com pivô na mão. Conferir marcha, preparação, ataque, abertura, queda e fuga. A porca usa o mesmo atlas e gira em voo. |
 | `officer.png` | Três poses, com escala de 0,064 e pivô nos pés. Conferir a saída pela barreira baixa e a cela vazia após a volta. |
 
-Os [scripts exclusivos da Fachada](../my-hero-son/levels/props/central/) usam filtro linear e os recortes dos atlas. O [gerador](../tools/build_police_rooms.py) mantém o chão de colisão e ajusta a largura da primeira barricada e da viatura. Os scripts das outras salas, as Formas, os arquivos de Miguel e os identificadores de progresso permanecem iguais.
+Os [scripts da Central](../my-hero-son/levels/props/central/) usam filtro linear e os recortes dos atlas. O [gerador](../tools/build_police_rooms.py) mantém o chão de colisão e ajusta a largura da primeira barricada e da viatura. As Formas, os arquivos de Miguel e os identificadores de progresso permanecem iguais.
 
 **Teste no PC** — abra a Fachada com F6. Passe pelo primeiro guarda por cima, observe o macaco na viga e tente libertar o policial durante a patrulha. Depois volte da Recepção. Confira se a arte mostra onde pisar, quando o escudo abre e de onde parte a porca. A primeira trajetória atingia a quina da viga. Com o arco corrigido, passou pela quina em direção à viatura. Na travessia automatizada com a Forma Base, Miguel chegou ao pórtico com um resgate e 15 dos 16 PV, tanto na janela padrão quanto na simulação alta. Falta a avaliação humana da leitura e do ritmo.
+
+### Viatura e Recepção · segunda revisão
+
+A viatura de 112 × 35 px repetia o defeito de escala corrigido na [Rua 01](AURORA_RUA_01.md). A carroceria alongada agora mede 192 × 64 px. O [teste da Central](../my-hero-son/tests/test_police_area.gd) compara a escala mínima com o carro familiar de 150 × 58 px e verifica os pés de Miguel no teto e no capô. Em novos cenários, comparar a altura do teto com Miguel antes de definir a colisão.
+
+Na [Recepção](../my-hero-son/levels/rooms/room_police_02.tscn), a janela chuvosa, as telas da central de operações e o brasão atrás do balcão ligam o interior à avenida. O fundo `dispatch.png` e os móveis de `fixtures.png` são originais gerados por descrição com ImageGen. Os personagens vêm da Fachada. Três guardas por sala patrulham trechos separados para preservar as entradas e a visão das celas.
+
+**Teste no PC** — use F6 em cada sala. Na Recepção, observe se o primeiro salto sobre o balcão permite ler a guarda e a porca. Liberte o policial ao lado das telas. Cruze por baixo do arquivo com a Base e volte com a Forma Tigre para subir pelas paredes lisas e resgatar o segundo policial. Confira se ainda é possível retomar o controle ao voltar da Carceragem.
 
 ## Histórico e próximas regiões
 

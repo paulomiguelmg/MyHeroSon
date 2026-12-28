@@ -3,6 +3,7 @@ extends Node2D
 const SKY := preload("res://assets/sprites/central/skyline.png")
 const KIT := preload("res://assets/sprites/central/street.png")
 const CAR := Rect2(6, 0, 1018, 314)
+const CRUISER := Rect2(336, 208, 192, 64)
 const BARRIER := Rect2(1056, 68, 718, 245)
 const LIGHT := Rect2(80, 326, 314, 374)
 const GATE := Rect2(482, 348, 394, 353)
@@ -108,11 +109,11 @@ func _street() -> void:
 	_art(PAVEMENT, Rect2(896, 240, 256, 47))
 	_art(BEAM, Rect2(896, 281, 256, 54), Color("8d9cba"))
 	_art(BARRIER, Rect2(208, 239, 64, 34))
-	_art(CAR, Rect2(376, 238, 112, 35))
+	_art(CAR, CRUISER)
 	_art(BARRIER, Rect2(766, 255, 36, 18))
 	var flash := .5 + .5 * sin(_time * 9)
-	_glow(Vector2(421, 241), Color("26aaff"), 18, flash)
-	_glow(Vector2(432, 241), Color("ff392c"), 17, 1.0 - flash)
+	_glow(Vector2(413, 213), Color("26aaff"), 23, flash)
+	_glow(Vector2(434, 213), Color("ff392c"), 22, 1.0 - flash)
 	# A viga está presa por dois cabos. O macaco agarra a cinta inferior.
 	for x in [519, 569]:
 		draw_line(Vector2(x, -160), Vector2(x, 148), NIGHT, 2)

@@ -117,6 +117,7 @@ func _run() -> void:
 	await _test_boss_door()
 	await _test_rooms_sanity()
 	await _test_facade()
+	await _test_reception()
 	await _test_checkpoints()
 	await _test_records_climb()
 	await _test_vault()
@@ -445,9 +446,14 @@ func _test_facade() -> void:
 	_check(guard.get_script() == preload("res://levels/props/central/guard.gd")
 		and sapper.get_script() == preload("res://levels/props/central/sapper.gd"),
 		"01: patrulha e sabotador da fachada")
-	_check(_solid_at(ground, Vector2(209, 242)) and _solid_at(ground, Vector2(479, 242))
-		and not _solid_at(ground, Vector2(481, 242)), "01: limite da barricada e da viatura")
-	await _place(Vector2(295, 272))
+	var car: Rect2 = preload("res://levels/props/central/facade.gd").CRUISER
+	_check(car.size.x >= 150 and car.size.y >= 58 and car.end.y == 272,
+		"01: viatura respeita a escala da Rua 01 e encosta na rua")
+	_check(_solid_at(ground, Vector2(209, 242)) and _solid_at(ground, car.position + Vector2(1, 18))
+		and _solid_at(ground, car.end - Vector2(1, 3)) and not _solid_at(ground, car.end + Vector2(1, -3)),
+		"01: limites da barricada e da viatura")
+	_check_patrol("01")
+	await _place(Vector2(287, 272))
 	var warned := false
 	var struck := false
 	var opened := false
@@ -466,7 +472,8 @@ func _test_facade() -> void:
 
 	await _open(POLICE_01, false)
 	sapper = _room.get_node("MonkeyGrunt1")
-	await _place(Vector2(393, 240))
+	await _place(Vector2(408, 188))
+	_check_floor(car.position.y, "01: Miguel pousa no teto")
 	var clear := false
 	for i in 150:
 		await get_tree().physics_frame
@@ -476,6 +483,8 @@ func _test_facade() -> void:
 		if clear:
 			break
 	_check(clear, "01: porca passa pela quina da viga rumo à viatura")
+	await _place(Vector2(484, 204))
+	_check_floor(224, "01: Miguel pousa no capô")
 	await _close()
 	GameState.reset()
 	GameState.rescue_hostage(&"hostage_facade")
@@ -483,6 +492,38 @@ func _test_facade() -> void:
 	var cell := _find_hostage(&"hostage_facade")
 	_check(cell.is_rescued() and not cell.has_officer() and not cell.get_lock_hurtbox(),
 		"01: ao retornar, cela aberta sem oficial ou tranca duplicados")
+	await _close()
+	GameState.reset()
+
+
+func _check_patrol(label: String) -> void:
+	var count := 0
+	for unit in _room.get_children():
+		if unit is PigGrunt and unit.get_script() == preload("res://levels/props/central/guard.gd"):
+			count += 1
+	_check(count == 3, "%s: três guardas da Central" % label)
+
+
+func _test_reception() -> void:
+	await _open(POLICE_02, false)
+	_check_patrol("02")
+	var rear: PigGrunt = _room.get_node("PigGrunt3")
+	var low := rear.position.x
+	var high := low
+	for i in 330:
+		await get_tree().physics_frame
+		low = minf(low, rear.position.x)
+		high = maxf(high, rear.position.x)
+	_check(low < 1330 and high > 1390 and high < 1410,
+		"02: patrulha da saída faz a volta e deixa a chegada da Carceragem livre")
+	_check(_room.get_node("Precinct").get_script() == preload("res://levels/props/central/reception.gd")
+		and _room.get_node("Ground").collision_enabled, "02: interior da Central com colisões ativas")
+	for name_key in ["MonkeyGrunt1", "MonkeyGrunt2"]:
+		_check(_room.get_node(name_key).get_script() == preload("res://levels/props/central/sapper.gd"),
+			"02: %s na luminária" % name_key)
+	var records := _find_hostage(&"hostage_records")
+	_check(records.global_position.x + records.run_speed * records.run_time < 1264,
+		"02: policial desaparece antes da parede do arquivo")
 	await _close()
 	GameState.reset()
 

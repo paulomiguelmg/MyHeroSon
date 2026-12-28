@@ -1,12 +1,13 @@
 extends PigGrunt
 
-## Só a patrulha da fachada. Distâncias em texels a partir do apoio das botas.
+## Patrulha da Central. Distâncias em texels a partir do apoio das botas.
 const ATLAS := preload("res://assets/sprites/central/squad.png")
 const POSES := [
 	Rect2(9, 60, 328, 411), Rect2(386, 65, 340, 404),
 	Rect2(758, 3, 344, 465), Rect2(1096, 90, 440, 380)
 ]
 const SOLES := [Vector2(155, 407), Vector2(162, 401), Vector2(131, 459), Vector2(132, 374)]
+@export var patrol := Vector2.ZERO
 var _stride := 0.0
 var _pace := 0.0
 
@@ -23,6 +24,15 @@ func _physics_process(delta: float) -> void:
 	if _phase == Phase.WALK:
 		_stride += absf(position.x - old_x) / 10.0
 	queue_redraw()
+
+
+func _should_turn() -> bool:
+	if patrol.x < patrol.y:
+		if direction < 0 and position.x <= patrol.x:
+			return true
+		if direction > 0 and position.x >= patrol.y:
+			return true
+	return super()
 
 
 func _walk() -> void:
