@@ -67,8 +67,9 @@ func _process(delta: float) -> void:
 		_uniform.scale.y = height / _uniform.region_rect.size.y
 		_uniform.position.y = -height * .5
 		return
-	var travel := _officer.position.x
+	var travel := absf(_officer.position.x)
 	if travel > 0:
+		_uniform.flip_h = run_speed < 0
 		_uniform.region_rect = POSES[1 + floori(travel / 14) % 2]
 		_uniform.scale.y = UNIFORM_SCALE
 		# Passa por cima da barreira baixa entre a cela e o saguão.

@@ -2,6 +2,13 @@ extends Node2D
 
 ## As duas grades usam o mesmo acionamento. O farol vem depois do
 ## destravamento definitivo. O refém também pode abrir as duas por dentro.
+const KIT := preload("res://assets/sprites/central/mechanisms.png")
+const MOTOR := Rect2(516, 103, 508, 406)
+const GEAR := Rect2(1123, 607, 372, 373)
+const RODS := Rect2(179, 112, 153, 345)
+const STOP := Rect2(179, 466, 153, 85)
+const MONITOR := Rect2(28, 654, 431, 283)
+const CONSOLE := Rect2(1162, 45, 288, 495)
 const FLAG := &"police_cells_unlocked"
 const POSTS := [Vector2(256, 256), Vector2(754, 288)]
 const GATES := [Vector2(496, 288), Vector2(856, 240)]
@@ -33,6 +40,7 @@ var _near := -1
 
 
 func _ready() -> void:
+	texture_filter = TEXTURE_FILTER_LINEAR
 	z_index = -1
 	for i in POSTS.size():
 		var target := LeverTarget.new()
@@ -141,18 +149,17 @@ func _draw_drive() -> void:
 func _draw_panel(station: int) -> void:
 	# A guarita fica a 600 px de B. Cada posto mostra as duas grades,
 	# inclusive quando uma delas recua por segurança no meio da manobra.
-	var anchor := Vector2(0, -106) if station == 0 else Vector2(0, -173)
+	var anchor := Vector2(0, -116) if station == 0 else Vector2(0, -178)
 	var center: Vector2 = POSTS[station] + anchor
-	if station == 1:
-		# Acima da viga, fora do balanço do macaco e da linha de tiro da cela.
-		draw_rect(Rect2(center.x - 4, TOP + 21, 8, center.y - TOP - 21), INK)
-		draw_rect(Rect2(center.x - 2, TOP + 21, 4, center.y - TOP - 21), METAL)
+	# Suspensão no teto da guarita ou na corrente sobre a segunda viga.
+	var hook := TOP if station == 0 else TOP + 16
+	draw_rect(Rect2(center.x - 4, hook, 8, center.y - hook), INK)
+	draw_rect(Rect2(center.x - 2, hook, 4, center.y - hook), METAL)
 	draw_set_transform(center)
-	draw_rect(Rect2(-39, -21, 78, 42), INK)
-	draw_rect(Rect2(-37, -19, 74, 38), METAL, false, 1.0)
+	draw_texture_rect_region(KIT, Rect2(-49, -31, 98, 62), MONITOR)
 	for i in 2:
 		var x := -18.0 if i == 0 else 18.0
-		var y := roundf(26.0 * _drop[i] / (GATES[i].y - TOP))
+		var y := roundf(26.0 * _fraction(i))
 		var tint := FREE if _drop[i] < 1.0 else COPPER
 		draw_rect(Rect2(x - 15, -14, 30, 28), Color("233653"))
 		draw_string(font, Vector2(x - 16, 5), "A" if i == 0 else "B", HORIZONTAL_ALIGNMENT_CENTER, 14, 13, tint)
@@ -164,40 +171,54 @@ func _draw_panel(station: int) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
+func _fraction(i: int) -> float:
+	return _drop[i] / (GATES[i].y - TOP)
+
+
+func _draw_gate(i: int) -> void:
+	var x: float = GATES[i].x
+	var h: float = _drop[i]
+	# O batente acompanha a extremidade do colisor. As barras passam
+	# atrás do motor em vez de encolher quando a grade sobe.
+	for side in [-1, 1]:
+		var rail := Vector2(x + side * 14, TOP)
+		var base := Vector2(rail.x, GATES[i].y)
+		draw_line(rail, base, INK, 4)
+		draw_line(rail, base, Color("526882"), 1)
+	if h >= 1.0:
+		var bottom := TOP + h
+		while bottom > TOP:
+			var height := minf(bottom - TOP, 56.0)
+			var length := RODS.size.y * height / 56.0
+			var region := Rect2(RODS.position.x, RODS.end.y - length, RODS.size.x, length)
+			draw_texture_rect_region(KIT, Rect2(x - 12, bottom - height, 24, height), region)
+			draw_texture_rect_region(KIT, Rect2(x - 12, bottom - 12, 24, 12), STOP)
+			bottom -= 56
+	draw_texture_rect_region(KIT, Rect2(x - 33, TOP - 37, 66, 53), MOTOR)
+	var center := Vector2(x, TOP - 7)
+	draw_set_transform(center, h / 16.0)
+	draw_texture_rect_region(KIT, Rect2(-18, -18, 36, 36), GEAR)
+	draw_set_transform(Vector2.ZERO)
+	var tint := FREE if h < 1 else COPPER
+	draw_circle(center, 11, INK)
+	draw_string(font, center + Vector2(-10, 5), "A" if i == 0 else "B", HORIZONTAL_ALIGNMENT_CENTER, 20, 14, tint)
+	draw_line(Vector2(x - 14, TOP + 12), Vector2(x + 14, TOP + 12), tint, 3)
+
+
 func _draw() -> void:
 	_draw_drive()
-	for i in 2:
-		var x: float = GATES[i].x
-		var h: float = _drop[i]
-		for side in [-1, 1]:
-			draw_rect(Rect2(x + side * 14 - 2, TOP, 4, GATES[i].y - TOP), Color("26344c"))
-		if h > 1:
-			for k in [-8, 0, 8]:
-				draw_rect(Rect2(x+k-3, TOP, 6, h), INK)
-				draw_rect(Rect2(x+k-2, TOP, 3, h), METAL)
-				draw_rect(Rect2(x+k-2, TOP, 1, h), Color("e6eef9"))
-			for dy in range(8, int(h), 40):
-				draw_rect(Rect2(x-12, TOP+h-dy, 24, 5), INK)
-				draw_rect(Rect2(x-11, TOP+h-dy, 22, 1), METAL)
-			draw_rect(Rect2(x-12, TOP+h-6, 24, 6), COPPER)
-			for dx in [-10,-2,6]:
-				draw_line(Vector2(x+dx,TOP+h-1),Vector2(x+dx+4,TOP+h-6),INK,3.)
-		draw_rect(Rect2(x-23, TOP, 46, 24), INK)
-		draw_rect(Rect2(x-22, TOP+1, 44, 22), METAL, false, 1.)
-		var color := FREE if h < 1 else COPPER
-		draw_string(font, Vector2(x-20, TOP+16), "A" if i == 0 else "B", HORIZONTAL_ALIGNMENT_CENTER, 40, 13, color)
-		draw_rect(Rect2(x-14, TOP+20, 28, 2), color)
+	for i in GATES.size():
+		_draw_gate(i)
 	for i in POSTS.size():
 		_draw_panel(i)
-		var pos: Vector2 = POSTS[i]
-		draw_set_transform(pos)
-		draw_rect(Rect2(-6,-22,12,22), INK)
-		draw_rect(Rect2(-12,-39,24,22), Color("243653"))
-		draw_rect(Rect2(-12,-39,24,22), METAL, false, 1.)
-		var tip := Vector2(6.0 - 12.0 * _drop[0] / (GATES[0].y - TOP), -36)
-		draw_line(Vector2(0,-22),tip,METAL,3)
-		draw_circle(tip,4,FREE if phase == Phase.RELEASED else COPPER)
+		draw_set_transform(POSTS[i])
+		draw_texture_rect_region(KIT, Rect2(-16, -45, 32, 45), CONSOLE)
+		var tip := Vector2(9.0 - 18.0 * _fraction(0), -45)
+		draw_line(Vector2(0, -35), tip, INK, 5)
+		draw_line(Vector2(0, -35), tip, METAL, 3)
+		draw_circle(tip, 5, INK)
+		draw_circle(tip, 4, FREE if phase == Phase.RELEASED else COPPER)
 		if _near == i:
-			draw_rect(Rect2(-48,-81,96,18), INK)
-			draw_string(font,Vector2(-46,-68),"↓  ALAVANCA",HORIZONTAL_ALIGNMENT_CENTER,92,11,COPPER)
-	draw_set_transform(Vector2.ZERO)
+			draw_rect(Rect2(-48, -81, 96, 18), INK)
+			draw_string(font, Vector2(-46, -68), "↓  ALAVANCA", HORIZONTAL_ALIGNMENT_CENTER, 92, 11, COPPER)
+		draw_set_transform(Vector2.ZERO)

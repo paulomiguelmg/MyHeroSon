@@ -7,7 +7,9 @@ O [plano de melhorias](design/PILOTOS_JOGABILIDADE.md#ordem-da-revisão) orienta
 - [x] Integrar o cenário, a patrulha, o sabotador e o resgate da [Fachada](my-hero-son/levels/rooms/room_police_01.tscn) na campanha.
 - [x] Corrigir a escala da viatura, reforçar as duas patrulhas e integrar o novo interior da [Recepção](my-hero-son/levels/rooms/room_police_02.tscn).
 - [ ] 🎮 Avaliar a viatura, o espaço de reação entre os guardas e a descoberta do arquivo elevado.
-- [ ] Revisar Carceragem, Arquivo e Garagem, com composição própria para cada sala.
+- [x] Integrar os dois postos, as grades, a patrulha e a fuga pela passarela na [Carceragem](my-hero-son/levels/rooms/room_police_03.tscn).
+- [ ] 🎮 Conferir se os painéis permitem prever a troca A/B e se vale arriscar a passarela pelo resgate.
+- [ ] Revisar Arquivo e Garagem, com composição própria para cada sala.
 - [ ] Revisar a dupla de chefes, o efeito dos resgates, a recompensa e o retorno pelo QG. A recompensa depende de decisão de Paulo.
 
 ## Marcos da primeira implementação
@@ -193,3 +195,4 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 | 2026-12-19 | Central da Polícia: porta na sacada da avenida das torres (`room_city_02`) → 5 salas de delegacia → arena da dupla Porco samurai + Macaco ninja. 5 reféns (3 no caminho, 2 escondidos: arquivo da 02 só com a escalada do Tigre e cofre da 04 só com a investida ou a broca do Rinoceronte) que ajudam na luta; porquinhos e macaquinhos; Porco samurai refeito (anda, corre, combo de 3 cortes, tornado, katana bumerangue); rifle da Girafa não atravessa mais parede fina (3 gerações no visual de delegacia, 51 no porco, ordem do dono) | Entrar pela sacada da avenida (subir pulando ao lado dela) e atravessar as 5 salas sem Forma nenhuma; abrir cada tranca com tiro/golpe (inimigo e kunai não abrem); achar os 2 escondidos; lutar com 0 reféns (vencível) e com 5 (curas e a guarda do porco quebrando); ver o porco se mexendo (andar, correr, combo, tornado, bumerangue, duas katanas em fúria); morrer com um dos dois já caído e ver os dois voltarem; voltar à arena vencida (portas abertas, policiais comemorando). 🎮 ritmo do combo (o mesmo chefe pode agir 2 vezes seguidas), janela do pulo por cima do tornado, velocidades de andar e correr do porco, vida dos dois |
 | 2026-12-28 | Central da Polícia · Fachada refeita | F6 em `room_police_01.tscn`. Ver se a marcha, o bastão e o arremesso são legíveis, soltar o policial e voltar da Recepção para conferir a cela. |
 | 2026-12-28 | Central da Polícia · Viatura, patrulhas e Recepção | Pousar no capô e no teto, passar pelos três guardas de cada sala e voltar ao arquivo elevado com a Forma Tigre. |
+| 2026-12-28 | Central da Polícia · Carceragem | Testar a troca das grades pelo corredor, resgatar o policial pela passarela em outra tentativa e conferir a volta pelo farol. |

@@ -6,7 +6,7 @@ extends Node2D
 ## do herói (tiro e golpe, camada `player_hitbox`) a acertam: tiros de
 ## inimigos e chefes, kunais e ondas do porco passam reto.
 ## Quebrada a tranca: grava a marca (`GameState.rescue_hostage`, que salva),
-## o policial agradece na HUD e sai correndo para a direita até sumir.
+## o policial agradece na HUD e sai correndo até sumir.
 ## Com a marca já gravada, a cela nasce aberta e vazia.
 ## A origem fica no chão, no meio da cela. Placeholder desenhado por
 ## retângulos até a arte.
@@ -25,7 +25,7 @@ const HIT_FLASH_COLOR: Color = Color(1.0, 0.55, 0.45)
 @export var thanks_text: String = "OBRIGADO, MIGUEL!"
 ## Espera (s) antes de sair correndo, para a frase aparecer com ele na tela.
 @export var thanks_delay: float = 0.35
-## Corrida de saída: velocidade (px/s) e duração (s); some aos poucos no fim.
+## Corrida de saída em px/s. Sinal negativo segue para a esquerda.
 @export var run_speed: float = 150.0
 @export var run_time: float = 1.4
 @export var fade_time: float = 0.4

@@ -14,7 +14,7 @@ As oito frentes do plano 02 continuam valendo. Em cada região, revisar os duelo
 | --- | --- | --- |
 | 01 · Fachada | Passar pela viatura e pelos três guardas e libertar o primeiro policial sob os arremessos do sabotador. | Viatura ampliada. Conferir a escala em jogo. |
 | 02 · Recepção | Distinguir a rota pública do arquivo elevado. Conferir o balcão de triagem, a divisória e o encontro dos dois sabotadores. | Interior e patrulha integrados. Conferir o ritmo. |
-| 03 · Carceragem | Integrar o mecanismo A/B à arquitetura das celas. Validar o risco da passarela com os novos inimigos e a volta pelo farol. | Apenas o piloto mecânico foi revisado. |
+| 03 · Carceragem | Integrar o mecanismo A/B à arquitetura das celas. Validar o risco da passarela com os novos inimigos e a volta pelo farol. | Arte, resgate e patrulha integrados. Avaliar a leitura dos postos. |
 | 04 · Arquivo | Distinguir o cofre opcional da rota da Forma Base. Testar a descoberta e a quebra do bloqueio pelo Rinoceronte. | Pendente |
 | 05 · Garagem | Trabalhar veículos, iluminação de emergência, último farol e preparação para o pátio. | Pendente |
 | Pátio e QG | Animar a dupla, testar as janelas entre ataques, conferir apoio com 0, 1 e 5 resgates e definir o prêmio com Paulo. | Pendente |
@@ -43,6 +43,26 @@ A viatura de 112 × 35 px repetia o defeito de escala corrigido na [Rua 01](AURO
 Na [Recepção](../my-hero-son/levels/rooms/room_police_02.tscn), a janela chuvosa, as telas da central de operações e o brasão atrás do balcão ligam o interior à avenida. O fundo `dispatch.png` e os móveis de `fixtures.png` são originais gerados por descrição com ImageGen. Os personagens vêm da Fachada. Três guardas por sala patrulham trechos separados para preservar as entradas e a visão das celas.
 
 **Teste no PC** — use F6 em cada sala. Na Recepção, observe se o primeiro salto sobre o balcão permite ler a guarda e a porca. Liberte o policial ao lado das telas. Cruze por baixo do arquivo com a Base e volte com a Forma Tigre para subir pelas paredes lisas e resgatar o segundo policial. Confira se ainda é possível retomar o controle ao voltar da Carceragem.
+
+### Carceragem · revisão da sala 03
+
+Em [room_police_03.tscn](../my-hero-son/levels/rooms/room_police_03.tscn), dois pisos de celas enquadram a guarita. A passarela atravessa a grade A. Há um guarda em cada extremo da sala e outro sob a passarela. O sabotador vigia o segundo posto. O policial mede 76,8 px em pé e foge para a esquerda, pelo trecho que já está aberto quando a tranca quebra.
+
+| Recurso | Integração |
+| --- | --- |
+| [cellblock.png](../my-hero-son/assets/sprites/central/cellblock.png) | Pintura de fundo de 780 × 224 px no trecho central, com recortes laterais. Os apoios continuam no mapa de colisão. |
+| [mechanisms.png](../my-hero-son/assets/sprites/central/mechanisms.png) | Peças recortadas com filtro linear. Engrenagens giram pelo centro. Cada módulo de grade desce até 56 px. O batente, a colisão e as miniaturas usam o mesmo deslocamento. |
+
+As duas imagens são originais do ImageGen, geradas por descrição. Reaproveitamos o elenco, os materiais e o farol. Nenhuma arte privada enviada ao Tripo ou ao Higgsfield e nenhum crédito desses serviços consumido.
+
+Repetimos os comandos da rodada 4 no Godot 4.8 com a Forma Base, a 60 passos por segundo, desde a entrada da Recepção até passar pelo farol `cells`. Uma execução por rota e versão, com a mesma semente. A comparação mede o custo dessas duas travessias específicas.
+
+| Rota | Antes | Agora | Resgates |
+| --- | --- | --- | --- |
+| Duas alavancas pelo corredor | 7,80 s · 15/16 PV | 8,00 s · 14/16 PV | 0 |
+| Tiros na tranca pela passarela | 8,45 s · 15/16 PV | 9,22 s · 13/16 PV | 1 |
+
+**Teste no PC** — abra a sala com F6. Na primeira tentativa, use para baixo em cada posto e confira a posição de B antes de saltar a divisória. Reinicie a sala com o progresso da tentativa limpo. Na segunda, suba na passarela depois de abrir A e atire na tranca. Confira a abertura das duas grades, a corrida do policial e o retorno ao farol. Falta avaliar com Paulo a clareza dos painéis e o risco do resgate.
 
 ## Histórico e próximas regiões
 

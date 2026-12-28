@@ -118,6 +118,7 @@ func _run() -> void:
 	await _test_rooms_sanity()
 	await _test_facade()
 	await _test_reception()
+	await _test_cellblock()
 	await _test_checkpoints()
 	await _test_records_climb()
 	await _test_vault()
@@ -541,12 +542,47 @@ func _test_reception() -> void:
 	GameState.reset()
 
 
+func _test_cellblock() -> void:
+	GameState.reset()
+	await _open(POLICE_03, false)
+	_check_patrol("03")
+	_check_officer_height(&"hostage_cells")
+	_check(_room.get_node("Precinct").get_script() == preload("res://levels/props/central/cellblock.gd")
+		and _room.get_node("MonkeyGrunt1").get_script() == preload("res://levels/props/central/sapper.gd"),
+		"03: galeria e sabotador da Central")
+	var ground := _room.get_node("Ground") as TileMapLayer
+	var cell := _find_hostage(&"hostage_cells")
+	var end := cell.position + Vector2(cell.run_time * cell.run_speed, 0)
+	_check(end.x < 496 and _solid_below(ground, end),
+		"03: fuga passa pela grade A e termina sobre a passarela")
+	var watch := _room.get_node("PigGrunt3") as PigGrunt
+	var left := watch.position.x
+	var right := left
+	for i in 300:
+		await get_tree().physics_frame
+		left = minf(left, watch.position.x)
+		right = maxf(right, watch.position.x)
+	_check(left > 520 and right < 700 and right - left > 80 and watch.is_on_floor(),
+		"03: guarda percorre o corredor sem ocupar a grade A ou a alavanca B")
+	await _close()
+	GameState.reset()
+
+
 func _test_interlock() -> void:
 	GameState.reset()
 	await _open(POLICE_03, true)
 	await _place(Vector2(56, 288))
 	await _run_to(256)
-	await _use_lever()
+	await _tap(&"move_down")
+	await _physics_frames(10)
+	var gates := _room.get_node("Interlock")
+	for i in 2:
+		var bar: CollisionShape2D = gates._bars[i]
+		var bottom: float = bar.position.y + bar.shape.size.y * .5
+		var expected: float = gates.TOP + gates._fraction(i) * (gates.GATES[i].y - gates.TOP)
+		_check(gates._fraction(i) > 0 and gates._fraction(i) < 1 and is_equal_approx(bottom, expected),
+			"03: painel %d acompanha a posição física durante a troca" % i)
+	await _physics_frames(36)
 	await _run_to(754)
 	_check_at(754, 288, "03: entra pela guarita com a Base")
 	await _use_lever()
@@ -740,8 +776,12 @@ func _test_routes() -> void:
 	await _use_lever()
 	await _run_to(364)
 	await _hop(427)
-	await _rescue(_find_hostage(&"hostage_cells"), "03: carceragem")
+	var cell := _find_hostage(&"hostage_cells")
+	await _rescue(cell, "03: carceragem")
 	await _physics_frames(46)
+	var runner := cell.get_officer()
+	_check(is_instance_valid(runner) and runner.position.x < 0 and runner.get_child(0).flip_h,
+		"03: o policial corre de frente para a grade A")
 	_check(GameState.has_flag(&"police_cells_unlocked"), "03: policial libera as duas grades")
 	await _run_to(1350.0)
 	_check_at(1350.0, 288.0, "03: atravessa a carceragem")

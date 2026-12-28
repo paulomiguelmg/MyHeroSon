@@ -71,7 +71,7 @@ MONKEY_HANG_GAP = 6
 ## Cenas extras da área.
 EXT = [
     *[('Script', f'res://levels/props/central/{name}.gd', name)
-      for name in ('facade', 'reception', 'custody', 'guard', 'sapper')],
+      for name in ('facade', 'reception', 'cellblock', 'custody', 'guard', 'sapper')],
     ('Script', 'res://levels/props/cell_interlock.gd', 'interlock'),
     ('Script', 'res://levels/room.gd', 'room'),
     ('PackedScene', 'res://entities/player/player.tscn', 'player'),
@@ -319,7 +319,11 @@ def write_room(room: PoliceRoom) -> None:
         if room.cells.get((x, y)) == CONCRETE:
             continue
         back[(x, y)] = (BACK_KINDS.index(back_kind(room, x, y, kind)), BACK_ROW)
-    central_art = {'room_police_01': 'facade', 'room_police_02': 'reception'}.get(room.name)
+    central_art = {
+        'room_police_01': 'facade',
+        'room_police_02': 'reception',
+        'room_police_03': 'cellblock',
+    }.get(room.name)
     if not central_art and not room.outdoor:  # luz embaixo de cada luminária
         for x0, x1, y in girder_runs(room):
             room.ceiling_lamp((x0 + x1 + 1) * TS // 2, (y + 1) * TS)
@@ -489,7 +493,6 @@ def police_03() -> PoliceRoom:
     caminho e o farol `cells` antes da descida ao subsolo."""
     r = PoliceRoom('room_police_03', 88, 23, 'Carceragem')
     r.outdoor = False
-    r.backwall(0, 4, 87, 17)
     r.fill(0, 0, 87, 3)               # teto
     r.fill(0, 18, 87, 22)             # chão
     r.fill(14, 16, 17, 17)            # posto do guarda (32 px)
@@ -503,22 +506,14 @@ def police_03() -> PoliceRoom:
     r.edge_door('ExitRight', 'right', 13, 17, 'room_police_04', 'from_police_03')
     r.checkpoint('Checkpoint', foot(62, 18), 'cells')
     r.hostage('HostageCells', foot(40, 13), 'hostage_cells', 'FINALMENTE LIVRE!')
-    r.pig('PigGrunt1', foot(22, 18))
-    r.pig('PigGrunt2', foot(72, 18), 1)
+    # A grade A já abriu. O policial sai pela esquerda sobre a passarela.
+    r.nodes[-1] += ('\nscript = ExtResource("custody")\nhop_barrier = false'
+                    '\nrun_speed = -150.0')
+    r.patrol(1, 22, 18, 315, 451)
+    r.patrol(2, 72, 18, 1096, 1268, 1)
+    r.patrol(3, 38, 18, 548, 678)
     r.monkey('MonkeyGrunt1', 47, 9)
-    for x0, x1 in ((20 * TS, 25 * TS), (27 * TS, 34 * TS), (56 * TS, 60 * TS), (66 * TS, 80 * TS)):
-        r.bars(x0, x1, 18 * TS)
-    r.bars(27 * TS, 34 * TS, 13 * TS, 48)
-    r.cover('guard_post', 14, 16)
-    r.sign(40 * TS - 24, 7 * TS, 48, 'BLOCO A')
-    r.sign(56 * TS, 11 * TS, 48, 'BLOCO B')
-    r.siren(22 * TS + 2, 14 * TS - 8)
-    r.siren(73 * TS - 6, 14 * TS - 8)
-    r.deco('camera', 12 * TS, 5 * TS, anchor='left_top', z=-4)
-    r.sprite('bench', 6 * TS, 18 * TS)
-    r.sprite('locker', 10 * TS, 18 * TS)
-    r.sprite('cabinet', 63 * TS, 18 * TS)
-    r.sprite('sign_arrow', 82 * TS, 18 * TS)
+    r.nodes[-1] += '\nscript = ExtResource("sapper")'
     r.add('[node name="Interlock" type="Node2D" parent="."]\nscript = ExtResource("interlock")')
     return r
 
