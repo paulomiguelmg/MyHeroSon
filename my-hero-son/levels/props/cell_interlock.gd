@@ -43,7 +43,7 @@ func _ready() -> void:
 		area.shape = RectangleShape2D.new()
 		area.shape.size = Vector2(24, 22)
 		target.add_child(area)
-		target.pulled.connect(_switch.bind(i))
+		target.pulled.connect(_switch.bind(i, true))
 		add_child(target)
 	for gate: Vector2 in GATES:
 		var body := StaticBody2D.new()
@@ -77,10 +77,17 @@ func _finish() -> void:
 	queue_redraw()
 
 
-func _switch(station: int) -> void:
+func _switch(station: int, remote := false) -> void:
 	if phase == Phase.RELEASED:
 		return
-	phase = Phase.INSIDE if station == 0 or phase != Phase.INSIDE else Phase.EXIT
+	# O rifle abre a grade do posto. Só a alavanca interna inverte
+	# o percurso, para tiros de combate não desfazerem a escolha.
+	var next := Phase.INSIDE
+	if station == 1 and (remote or phase == Phase.INSIDE):
+		next = Phase.EXIT
+	if next == phase:
+		return
+	phase = next
 	Audio.play(&"reel_stop", hero.global_position)
 	queue_redraw()
 
@@ -92,7 +99,7 @@ func _physics_process(delta: float) -> void:
 	if phase != Phase.RELEASED and (foot.x > 896 or GameState.has_flag(GameState.hostage_flag(&"hostage_cells"))):
 		_finish()
 	var station := -1
-	if phase != Phase.RELEASED and hero.is_on_floor():
+	if phase != Phase.RELEASED and hero.is_on_floor() and not hero.is_movement_locked() and hero.can_attack():
 		for i in POSTS.size():
 			var offset: Vector2 = foot - POSTS[i]
 			if absf(offset.x) <= 33 and absf(offset.y) < 6:
@@ -116,7 +123,49 @@ func _physics_process(delta: float) -> void:
 		set_physics_process(false)
 
 
+func _draw_drive() -> void:
+	# Os dois motores dividem uma corrente. O curso vem das grades reais.
+	var a: Vector2 = GATES[0]
+	var b: Vector2 = GATES[1]
+	var shift := fposmod((_drop[0] - _drop[1]) * .25, 16.0)
+	for side in [-1, 1]:
+		var y: float = TOP + 12 + side * 6
+		draw_rect(Rect2(a.x, y - 3, b.x - a.x, 6), INK)
+		draw_rect(Rect2(a.x, y - 1, b.x - a.x, 2), METAL)
+		var x := a.x + 24.0 + fposmod(shift * side, 16.0)
+		while x < b.x - 23:
+			draw_rect(Rect2(x, y - 2, 6, 4), COPPER)
+			x += 16.0
+
+
+func _draw_panel(station: int) -> void:
+	# A guarita fica a 600 px de B. Cada posto mostra as duas grades,
+	# inclusive quando uma delas recua por segurança no meio da manobra.
+	var anchor := Vector2(0, -106) if station == 0 else Vector2(0, -173)
+	var center: Vector2 = POSTS[station] + anchor
+	if station == 1:
+		# Acima da viga, fora do balanço do macaco e da linha de tiro da cela.
+		draw_rect(Rect2(center.x - 4, TOP + 21, 8, center.y - TOP - 21), INK)
+		draw_rect(Rect2(center.x - 2, TOP + 21, 4, center.y - TOP - 21), METAL)
+	draw_set_transform(center)
+	draw_rect(Rect2(-39, -21, 78, 42), INK)
+	draw_rect(Rect2(-37, -19, 74, 38), METAL, false, 1.0)
+	for i in 2:
+		var x := -18.0 if i == 0 else 18.0
+		var y := roundf(26.0 * _drop[i] / (GATES[i].y - TOP))
+		var tint := FREE if _drop[i] < 1.0 else COPPER
+		draw_rect(Rect2(x - 15, -14, 30, 28), Color("233653"))
+		draw_string(font, Vector2(x - 16, 5), "A" if i == 0 else "B", HORIZONTAL_ALIGNMENT_CENTER, 14, 13, tint)
+		draw_rect(Rect2(x - 1, -13, 14, 26), INK)
+		for k in 3:
+			draw_rect(Rect2(x + k * 4, -13, 2, y), METAL)
+		draw_rect(Rect2(x - 2, y - 14, 15, 3), tint)
+		draw_rect(Rect2(x - 15, 15, 30, 1), tint)
+	draw_set_transform(Vector2.ZERO)
+
+
 func _draw() -> void:
+	_draw_drive()
 	for i in 2:
 		var x: float = GATES[i].x
 		var h: float = _drop[i]
@@ -139,18 +188,15 @@ func _draw() -> void:
 		draw_string(font, Vector2(x-20, TOP+16), "A" if i == 0 else "B", HORIZONTAL_ALIGNMENT_CENTER, 40, 13, color)
 		draw_rect(Rect2(x-14, TOP+20, 28, 2), color)
 	for i in POSTS.size():
+		_draw_panel(i)
 		var pos: Vector2 = POSTS[i]
 		draw_set_transform(pos)
 		draw_rect(Rect2(-6,-22,12,22), INK)
 		draw_rect(Rect2(-12,-39,24,22), Color("243653"))
 		draw_rect(Rect2(-12,-39,24,22), METAL, false, 1.)
-		var tip := Vector2(6 if phase == Phase.INSIDE else -6,-36)
+		var tip := Vector2(6.0 - 12.0 * _drop[0] / (GATES[0].y - TOP), -36)
 		draw_line(Vector2(0,-22),tip,METAL,3)
 		draw_circle(tip,4,FREE if phase == Phase.RELEASED else COPPER)
-		for j in 2:
-			var active: bool = _drop[j] < 1
-			draw_rect(Rect2(-13 + j * 14,-51,12,11),INK)
-			draw_string(font,Vector2(-13 + j * 14,-42),"A" if j == 0 else "B",HORIZONTAL_ALIGNMENT_CENTER,12,10,FREE if active else COPPER)
 		if _near == i:
 			draw_rect(Rect2(-48,-81,96,18), INK)
 			draw_string(font,Vector2(-46,-68),"↓  ALAVANCA",HORIZONTAL_ALIGNMENT_CENTER,92,11,COPPER)

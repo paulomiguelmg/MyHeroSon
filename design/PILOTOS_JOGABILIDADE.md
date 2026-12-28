@@ -2,6 +2,31 @@
 
 A pergunta desta rodada é se vale a pena observar o inimigo, escolher um caminho e usar a Forma certa. Uma vitória automática revela uma estratégia fácil de repetir. Uma derrota automática, sozinha, não prova que a luta ficou divertida.
 
+## Ordem da revisão
+
+| Frente | Situação e próxima decisão |
+| --- | --- |
+| A · Santuário | Paulo aprovou a prévia do Tigre da rodada 3. Observar a reação ao rugido em partidas humanas. |
+| B · Carceragem | Painéis e comandos revisados na rodada 4. Avaliar a leitura dos dois postos sem dar a solução. |
+| C · Torre Vértice | Comparar tempo e dano na saída curta e na alta do Poço. Repetir com apenas o Tigre, todas as Formas e um save antigo. Revisar as mensagens de recompensa. |
+| Outros duelos | Investigar o Rinoceronte primeiro. Das nove tentativas sem direção, sete venceram. Separar o dano na preparação, na corrida e no atordoamento. |
+| Restante do plano 02 | Ampliar as travessias e os usos das Formas, recompensar retornos, ajustar a dificuldade entre faróis, alinhar arte e animações, atualizar o QG e revisar som, controles e progresso salvo. |
+
+## Rodada 4 · os dois postos da Carceragem
+
+O segundo portão fica 600 px depois da guarita. Cada posto agora mostra as duas grades em miniatura. O painel acompanha a posição física, inclusive se o mecanismo precisar recuar. O segundo fica acima da viga para deixar livre a área do macaco. A prévia visual está em avaliação.
+
+Antes, mirar para baixo com o rifle na guarita também puxava a alavanca. Outro disparo no segundo posto invertia a saída. Agora, cada alvo remoto abre a grade correspondente. Para voltar pelo corredor, solte a mira e acione o segundo posto para baixo. A passarela continua permitindo resgatar o policial e liberar ambas as grades.
+
+| Forma Base, inimigos ativos, semente 3519 | Passos até x ≥ 1050 | Tempo a 60 Hz | Vida | Resgates |
+| --- | ---: | ---: | ---: | ---: |
+| Guarita e segundo posto | 468 | 7,80 s | 15/16 | 0 |
+| Guarita e tiro na tranca pela passarela | 507 | 8,45 s | 15/16 | 1 |
+
+Nos dois percursos, Miguel entrou pela Recepção e ativou o farol `cells`. São execuções dirigidas, uma por rota. As três corridas automáticas de `sequencia.gd` sem interação continuam parando na 03. Em `test_police_area.tscn`, os testes isolados cobrem a mira, disparos repetidos, bloqueio de visão, retorno manual, recuo das grades ocupadas, morte antes da passagem e recarga no farol com zero e cinco resgates.
+
+**Teste de direção** — na primeira guarita, observar se a pessoa consegue prever qual grade estará fechada no corredor. Depois de uma inversão errada, verificar se consegue retomar a rota por conta própria.
+
 ## Rodada 3 · rugido na parede e canhão no chão
 
 No [Santuário](../my-hero-son/levels/rooms/room_boss_tiger.tscn), observe a cabeça antes do bote. A cada três subidas normais, em ordem sorteada, o Tigre dá um bote direto, faz uma travessia seguida de rugido curto ou cruza duas vezes e varre o piso no sentido contrário. A reação a saltos repetidos continua direta, fora desse sorteio.

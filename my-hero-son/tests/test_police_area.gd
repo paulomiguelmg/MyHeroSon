@@ -122,6 +122,9 @@ func _run() -> void:
 	await _test_vault_safe()
 	await _test_archive_steps()
 	await _test_interlock()
+	await _test_lever_controls()
+	await _test_cells_restart()
+	await _test_gate_safety()
 	await _test_routes()
 
 
@@ -449,6 +452,117 @@ func _test_interlock() -> void:
 	await _run_to(56)
 	_check_at(56, 288, "03: volta pela direita após recarregar")
 	await _close()
+
+
+func _test_lever_controls() -> void:
+	GameState.reset()
+	await _open(POLICE_03, true)
+	var gates := _room.get_node("Interlock")
+	await _place(Vector2(420, 208))
+	var target := gates.get_child(1) as HostageLockHurtbox
+	_check(not target.hero_sees_lock(), "03: grade A bloqueia a linha de tiro até o segundo posto")
+	await _place(Vector2(256, 256))
+	_check(_player.get_form_component().switch_to(GIRAFFE_FORM), "03: equipa o rifle")
+	await _physics_frames(20)
+	Input.action_press(&"shoot")
+	await _physics_frames(12)
+	await _tap(&"move_down")
+	await _physics_frames(2)
+	_check(_player.is_movement_locked() and gates.phase == gates.Phase.ARRIVAL,
+		"03: mirar o rifle para baixo não aciona a alavanca")
+	_release_all()
+	await _close()
+
+	await _open(POLICE_03, true)
+	gates = _room.get_node("Interlock")
+	await _place(Vector2(256, 256))
+	await _use_lever()
+	await _place(Vector2(600, 288))
+	_player.get_form_component().switch_to(GIRAFFE_FORM)
+	_player.set_facing(1)
+	await _physics_frames(20)
+	await _tap(&"shoot")
+	await _physics_frames(60)
+	_check(gates.phase == gates.Phase.EXIT, "03: rifle abre B à distância com linha livre")
+	await _tap(&"shoot")
+	await _physics_frames(60)
+	_check(gates.phase == gates.Phase.EXIT, "03: disparo repetido não fecha a própria saída")
+	await _place(Vector2(754, 288))
+	await _use_lever()
+	_check(gates.phase == gates.Phase.INSIDE, "03: retorno manual reabre A pelo corredor")
+	await _use_lever()
+	_check(gates.phase == gates.Phase.EXIT, "03: aciona de novo para corrigir um erro")
+	await _close()
+
+
+func _test_gate_safety() -> void:
+	GameState.reset()
+	await _open(POLICE_03, true)
+	var gates := _room.get_node("Interlock")
+	await _place(Vector2(256, 256))
+	await _use_lever()
+	await _place(Vector2(754, 288))
+	await _tap(&"move_down")
+	await _physics_frames(9)
+	await _place(Vector2(496, 288))
+	await _physics_frames(16)
+	_check(gates._bars[0].disabled, "03: grade A recua ao encontrar Miguel no vão")
+	await _run_to(572)
+	await _physics_frames(44)
+	_check(not gates._bars[0].disabled and is_equal_approx(gates._drop[0], 224.0),
+		"03: grade A fecha depois que Miguel sai")
+	await _place(Vector2(754, 288))
+	await _tap(&"move_down")
+	await _physics_frames(9)
+	await _place(Vector2(856, 240))
+	await _physics_frames(16)
+	_check(gates._bars[1].disabled, "03: grade B recua sem prender Miguel na divisória")
+	await _run_to(754)
+	await _physics_frames(44)
+	_check(not gates._bars[1].disabled and is_equal_approx(gates._drop[1], 176.0),
+		"03: grade B fecha depois que Miguel volta")
+	await _close()
+
+
+func _test_cells_restart() -> void:
+	GameState.reset()
+	await _open(POLICE_03, true)
+	await _place(Vector2(256, 256))
+	await _use_lever()
+	await _place(Vector2(600, 288))
+	_player.get_health().invulnerable = false
+	_player.get_health().take_damage(99, Vector2(580, 288))
+	await _physics_frames(2)
+	_check(_player.get_health().is_dead() and not GameState.has_flag(&"police_cells_unlocked"),
+		"03: morte no corredor não grava a passagem")
+	GameState.pending_arrival = _room.get_respawn_arrival()
+	await _close()
+	await _open(POLICE_03, true)
+	var gates := _room.get_node("Interlock")
+	_check(gates.phase == gates.Phase.ARRIVAL and _player.position.x < 224 and not _player.get_health().is_dead(),
+		"03: reinício antes da guarita com A fechada")
+	await _close()
+
+	for rescued in [false, true]:
+		GameState.reset()
+		if rescued:
+			for ids: Array in HOSTAGES.values():
+				for id: StringName in ids:
+					GameState.rescue_hostage(id)
+		GameState.set_checkpoint(POLICE_03, &"cells", &"base")
+		_check(GameState.save_game(), "03: salva o farol de teste")
+		GameState.reset()
+		_check(GameState.continue_game() == POLICE_03, "03: carrega o farol da carceragem")
+		await _open(POLICE_03, true)
+		gates = _room.get_node("Interlock")
+		await _physics_frames(46)
+		_check(gates.phase == gates.Phase.RELEASED and _player.position.x > 896
+			and GameState.rescued_hostage_count() == (5 if rescued else 0),
+			"03: farol mantém retorno livre com %d resgates" % GameState.rescued_hostage_count())
+		await _run_to(56)
+		_check_at(56, 288, "03: volta do farol pela carceragem")
+		await _close()
+	GameState.reset()
 
 
 func _test_routes() -> void:
