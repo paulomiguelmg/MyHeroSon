@@ -506,60 +506,18 @@ def tower_05() -> TowerRoom:
 # ---------------------------------------------------------------------------
 # Arena da Girafa: a cobertura do prédio
 # ---------------------------------------------------------------------------
-## A geometria da luta NÃO muda (o código e os testes da Girafa dependem
-## dela): o `Layout` (greybox invisível) e os `Steps` continuam com os mesmos
-## blocos; só o visual é novo. Os tiles do visual ficam 8 px abaixo da grade
-## (`RoofTiles` em y = 8) para o chão (y = 248) cair numa linha de tiles.
+## O desenho da cobertura não fornece colisões. As caixas e os degraus
+## continuam definidos em Layout e Steps.
 ARENA_PATH = 'levels/rooms/room_boss_giraffe.tscn'
 ARENA_STEPS = [(200, 192, 72), (340, 140, 88), (496, 192, 72)]
 ARENA_FLOOR_Y = 248
 ARENA_PERCH_Y = 120
 
 
-def arena_tiles() -> tuple:
-    """Tiles do visual da cobertura: chão com as faixas do heliponto e as
-    duas colunas das bordas; e a parede do fundo das casas de máquinas."""
-    # O enquadramento de 768 px deixa 82 px abaixo dos pés para o HUD.
-    # Apenas a camada visual se prolonga. A colisão pertence a Layout.
-    r = TowerRoom('arena', 48, 21, 'Cobertura')
-    r.fill(-1, 15, 48, 20)
-    # Em 4:3 a câmera revela mais céu. As colunas chegam ao topo nesse recorte.
-    r.fill(-1, -19, 0, 14)
-    r.fill(47, -19, 48, 14)
-    cells = {}
-    for (x, y), _k in r.cells.items():
-        a = steel_atlas(r, x, y)
-        if y == 15 and 1 <= x <= 46:
-            if x in (16, 31):
-                a = TOP_VARIANTS[1]
-            elif 17 <= x <= 30:
-                a = TOP_VARIANTS[0]
-        cells[(x, y)] = a
-    back = {}
-    for y in range(9, 15):
-        for x in list(range(1, 4)) + list(range(44, 47)):
-            back[(x, y)] = (BACK_KINDS.index('shaft'), BACK_ROW)
-    return tile_data(cells), tile_data(back)
-
-
 def write_arena() -> None:
-    ground, back = arena_tiles()
-    sprites = [
-        # (nome, textura, x, y dos pés, z, extra)
-        ('Helicopter', 'tower_helicopter', 384, ARENA_FLOOR_Y, -4, ''),
-        ('WaterTank', 'tower_water_tank', 72, ARENA_FLOOR_Y, -3, ''),
-        ('Antenna', 'tower_antenna', 696, ARENA_FLOOR_Y, -3, ''),
-        ('Hvac1', 'tower_hvac', 160, ARENA_FLOOR_Y, -4, ''),
-        ('Hvac2', 'tower_hvac', 610, ARENA_FLOOR_Y, -4, 'flip_h = true'),
-        ('Windsock', 'tower_windsock', 300, ARENA_FLOOR_Y, -4, 'hframes = 2'),
-        ('StairDoor', 'tower_stair_door', 32, ARENA_FLOOR_Y, -3, ''),
-        ('StairDoorBat', 'tower_stair_door', 736, ARENA_FLOOR_Y, -3, 'flip_h = true'),
-    ]
-    sizes = {}
-    for _n, tex, *_r in sprites:
-        sizes[tex] = Image.open(os.path.join(ROOT, PROPS_DIR, tex + '.png')).size
-    texs = sorted({s[1] for s in sprites} | {'tower_railing', 'tower_catwalk', 'tower_scaffold',
-                                            'tower_helipad_lights'})
+    # Peças ortográficas em pixels lógicos; o heliponto ao fundo usa densidade 3.
+    parts = ['mirante', 'passarela72', 'passarela88', 'tirante', 'laje', 'reservatorio',
+             'torre', 'guarda', 'perfil', 'pista', 'farol']
     ext = [
         ('Script', 'res://levels/full_width_arena.gd', '1_arena'),
         ('Script', 'res://levels/greybox_layout.gd', '2_layout'),
@@ -568,12 +526,12 @@ def write_arena() -> None:
         ('PackedScene', 'res://ui/hud/hud.tscn', '5_hud'),
         ('Script', 'res://levels/props/tower/city.gd', '6_city'),
         ('PackedScene', 'res://levels/props/scene_door.tscn', '8_door'),
-        ('TileSet', 'res://assets/tilesets/tower_tileset.tres', '9_tileset'),
+        ('Script', 'res://levels/props/tower/helipad.gd', 'lights'),
         ('Script', 'res://levels/room_entry.gd', '40_entry'),
-    ] + [('Texture2D', f'res://{PROPS_DIR}/{t}.png', t) for t in texs]
+    ] + [('Texture2D', f'res://assets/sprites/vertice/cobertura/{p}.png', p) for p in parts]
     out = ['[gd_scene format=3]', '']
     out += [f'[ext_resource type="{t}" path="{p}" id="{i}"]' for t, p, i in ext]
-    out += ['', '[sub_resource type="CanvasItemMaterial" id="Add"]', 'blend_mode = 1', '']
+    out.append('')
     out += [
         '[node name="RoomBossGiraffe" type="Node2D" node_paths=PackedStringArray("player", "boss", '
         '"exit_hint", "exit_door", "doors_after_victory")]',
@@ -586,40 +544,47 @@ def write_arena() -> None:
         'mouse_filter = 2', f'color = {SKY}', '',
         '[node name="FarCity" type="Sprite2D" parent="."]', 'z_index = -9',
         'script = ExtResource("6_city")', 'section = 6', '',
-        '[node name="BackWall" type="TileMapLayer" parent="."]', 'z_index = -5', 'position = Vector2(0, 8)',
-        f'modulate = {BACKWALL_TINT}', f'tile_map_data = PackedByteArray("{back}")',
-        'tile_set = ExtResource("9_tileset")', 'collision_enabled = false', '',
-        '[node name="Decor" type="Node2D" parent="."]', '',
-        '[node name="Railing" type="Sprite2D" parent="Decor"]', 'z_index = -4',
-        f'position = Vector2(16, {ARENA_FLOOR_Y - 16})', 'texture = ExtResource("tower_railing")',
-        'centered = false', 'texture_repeat = 2', 'region_enabled = true', 'region_rect = Rect2(0, 0, 736, 16)', '',
+        '[node name="BackWall" type="Sprite2D" parent="."]', 'z_index = -6',
+        'position = Vector2(384, 210)', 'texture = ExtResource("pista")',
+        'texture_filter = 2', 'scale = Vector2(0.333333, 0.333333)',
+        'modulate = Color(0.60, 0.69, 0.84, 1)', '',
+        '[node name="Decor" type="Node2D" parent="."]', 'texture_filter = 2',
+        'script = ExtResource("lights")', '',
     ]
-    for name, tex, x, y, z, extra in sprites:
-        w, h = sizes[tex]
-        if 'hframes' in extra:
-            w //= 2
-        out += [f'[node name="{name}" type="Sprite2D" parent="Decor"]', f'z_index = {z}',
-                f'position = Vector2({x}, {y})', f'texture = ExtResource("{tex}")', 'centered = false',
-                f'offset = Vector2({-(w // 2)}, {-h})']
-        if extra:
-            out.append(extra)
+
+    def piece(name, texture, x, y, z, flip=False, repeat=None, scale_y=0.25, tint=None, offset=None):
+        out.extend([f'[node name="{name}" type="Sprite2D" parent="Decor"]', f'z_index = {z}',
+                    f'position = Vector2({x}, {y})', f'scale = Vector2(0.25, {scale_y:g})',
+                    f'texture = ExtResource("{texture}")', 'centered = false'])
+        if flip:
+            out.append('flip_h = true')
+        if repeat:
+            w, h = repeat
+            out.extend(['texture_repeat = 2', 'region_enabled = true',
+                        f'region_rect = Rect2(0, 0, {w * 4}, {h * 4})'])
+        if offset:
+            out.append(f'offset = Vector2({offset[0]}, {offset[1]})')
+        if tint:
+            out.append(f'modulate = Color({tint}, 1)')
         out.append('')
-    for i, (x, y, w) in enumerate(ARENA_STEPS):
-        out += [f'[node name="Catwalk{i + 1}" type="Sprite2D" parent="Decor"]', 'z_index = -1',
-                f'position = Vector2({x}, {y})', 'texture = ExtResource("tower_catwalk")', 'centered = false',
-                'texture_repeat = 2', 'region_enabled = true', f'region_rect = Rect2(0, 0, {w}, 8)', '']
-        for j, px in enumerate((x + 8, x + w - 8)):
-            out += [f'[node name="Strut{i + 1}{j + 1}" type="Sprite2D" parent="Decor"]', 'z_index = -4',
-                    f'position = Vector2({px - 2}, {y + 8})', 'texture = ExtResource("tower_scaffold")',
-                    'centered = false', 'texture_repeat = 2', 'region_enabled = true',
-                    f'region_rect = Rect2(0, 0, 4, {ARENA_FLOOR_Y - y - 8})', '']
-    out += ['[node name="HelipadLights" type="Sprite2D" parent="Decor"]', 'z_index = 1',
-            'material = SubResource("Add")', f'position = Vector2(256, {ARENA_FLOOR_Y - 2})',
-            'texture = ExtResource("tower_helipad_lights")', 'centered = false', 'texture_repeat = 2',
-            'region_enabled = true', 'region_rect = Rect2(0, 0, 256, 4)', '']
-    out += ['[node name="RoofTiles" type="TileMapLayer" parent="."]', 'z_index = -1', 'position = Vector2(0, 8)',
-            f'tile_map_data = PackedByteArray("{ground}")', 'tile_set = ExtResource("9_tileset")',
-            'collision_enabled = false', '']
+
+    piece('Railing', 'guarda', 0, 216, -5, repeat=(768, 32), tint='0.58, 0.64, 0.72')
+    piece('WaterTank', 'reservatorio', 30, 19, -5, tint='0.49, 0.61, 0.76')
+    # A antena gira pelo pé durante o colapso.
+    piece('Antenna', 'torre', 718, 121, -5, tint='0.73, 0.79, 0.9', offset=(-128, -768))
+    for side in range(2):
+        piece(f'Perch{side}', 'mirante', 640 if side else 16, ARENA_PERCH_Y, -3, flip=side,
+              tint='0.88, 0.93, 1')
+        piece(f'Edge{side}', 'perfil', 752 if side else 0, -264, -2, flip=side, repeat=(16, 512))
+        piece(f'Search{side}', 'farol', 582 if side else 158, 201, -5)
+    for i, (x, y, w) in enumerate(ARENA_STEPS, 1):
+        piece(f'Catwalk{i}', f'passarela{w}', x, y, -1)
+        for j, px in enumerate((x + 8, x + w - 8), 1):
+            piece(f'Strut{i}{j}', 'tirante', px - 4, y + 8, -4, scale_y=(ARENA_FLOOR_Y - y - 8) / 400)
+    out += ['[node name="RoofTiles" type="Sprite2D" parent="."]', 'z_index = -1',
+            'position = Vector2(0, 248)', 'scale = Vector2(0.25, 0.25)', 'texture_filter = 2',
+            'texture = ExtResource("laje")', 'centered = false', 'texture_repeat = 2',
+            'region_enabled = true', 'region_rect = Rect2(0, 0, 3072, 384)', '']
     out += [
         '[node name="Layout" type="StaticBody2D" parent="."]', 'script = ExtResource("2_layout")',
         'block_color = Color(0, 0, 0, 0)', 'outline_color = Color(0, 0, 0, 0)',

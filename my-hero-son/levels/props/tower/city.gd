@@ -11,6 +11,10 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	process_priority = 100
 	_process(0.0)
+	# O pai ajusta o zoom depois do _ready dos filhos. Na volta do
+	# checkpoint já há imagem sob o fade antes do primeiro _process.
+	if section == 6:
+		_process.call_deferred(0.0)
 
 
 func _process(_delta: float) -> void:
@@ -24,6 +28,9 @@ func _process(_delta: float) -> void:
 	# A aproximação gradual desloca o primeiro plano da pintura mais
 	# depressa que as torres do horizonte, sem esticar a imagem.
 	var width := maxf(view.x + 48, lerpf(948, 1060, altitude))
+	# No heliponto o plano abre para 768 px. Revela a avenida sob a lua.
+	if section == 6:
+		width = view.x + 64.0
 	var ratio := maxf(width / texture.get_width(), view.y / texture.get_height())
 	scale = Vector2.ONE * ratio
 	var margin := (texture.get_size() * ratio - view) * 0.5

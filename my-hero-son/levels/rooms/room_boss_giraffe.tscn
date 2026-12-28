@@ -7,21 +7,19 @@
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="5_hud"]
 [ext_resource type="Script" path="res://levels/props/tower/city.gd" id="6_city"]
 [ext_resource type="PackedScene" path="res://levels/props/scene_door.tscn" id="8_door"]
-[ext_resource type="TileSet" path="res://assets/tilesets/tower_tileset.tres" id="9_tileset"]
+[ext_resource type="Script" path="res://levels/props/tower/helipad.gd" id="lights"]
 [ext_resource type="Script" path="res://levels/room_entry.gd" id="40_entry"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/tower_antenna.png" id="tower_antenna"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/tower_catwalk.png" id="tower_catwalk"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/tower_helicopter.png" id="tower_helicopter"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/tower_helipad_lights.png" id="tower_helipad_lights"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/tower_hvac.png" id="tower_hvac"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/tower_railing.png" id="tower_railing"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/tower_scaffold.png" id="tower_scaffold"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/tower_stair_door.png" id="tower_stair_door"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/tower_water_tank.png" id="tower_water_tank"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/tower_windsock.png" id="tower_windsock"]
-
-[sub_resource type="CanvasItemMaterial" id="Add"]
-blend_mode = 1
+[ext_resource type="Texture2D" path="res://assets/sprites/vertice/cobertura/mirante.png" id="mirante"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vertice/cobertura/passarela72.png" id="passarela72"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vertice/cobertura/passarela88.png" id="passarela88"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vertice/cobertura/tirante.png" id="tirante"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vertice/cobertura/laje.png" id="laje"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vertice/cobertura/reservatorio.png" id="reservatorio"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vertice/cobertura/torre.png" id="torre"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vertice/cobertura/guarda.png" id="guarda"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vertice/cobertura/perfil.png" id="perfil"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vertice/cobertura/pista.png" id="pista"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vertice/cobertura/farol.png" id="farol"]
 
 [node name="RoomBossGiraffe" type="Node2D" node_paths=PackedStringArray("player", "boss", "exit_hint", "exit_door", "doors_after_victory")]
 script = ExtResource("1_arena")
@@ -47,181 +45,171 @@ z_index = -9
 script = ExtResource("6_city")
 section = 6
 
-[node name="BackWall" type="TileMapLayer" parent="."]
-z_index = -5
-position = Vector2(0, 8)
-modulate = Color(0.85, 0.88, 1, 1)
-tile_map_data = PackedByteArray("AAABAAkAAAACAAcAAAACAAkAAAACAAcAAAADAAkAAAACAAcAAAAsAAkAAAACAAcAAAAtAAkAAAACAAcAAAAuAAkAAAACAAcAAAABAAoAAAACAAcAAAACAAoAAAACAAcAAAADAAoAAAACAAcAAAAsAAoAAAACAAcAAAAtAAoAAAACAAcAAAAuAAoAAAACAAcAAAABAAsAAAACAAcAAAACAAsAAAACAAcAAAADAAsAAAACAAcAAAAsAAsAAAACAAcAAAAtAAsAAAACAAcAAAAuAAsAAAACAAcAAAABAAwAAAACAAcAAAACAAwAAAACAAcAAAADAAwAAAACAAcAAAAsAAwAAAACAAcAAAAtAAwAAAACAAcAAAAuAAwAAAACAAcAAAABAA0AAAACAAcAAAACAA0AAAACAAcAAAADAA0AAAACAAcAAAAsAA0AAAACAAcAAAAtAA0AAAACAAcAAAAuAA0AAAACAAcAAAABAA4AAAACAAcAAAACAA4AAAACAAcAAAADAA4AAAACAAcAAAAsAA4AAAACAAcAAAAtAA4AAAACAAcAAAAuAA4AAAACAAcAAAA=")
-tile_set = ExtResource("9_tileset")
-collision_enabled = false
+[node name="BackWall" type="Sprite2D" parent="."]
+z_index = -6
+position = Vector2(384, 210)
+texture = ExtResource("pista")
+texture_filter = 2
+scale = Vector2(0.333333, 0.333333)
+modulate = Color(0.60, 0.69, 0.84, 1)
 
 [node name="Decor" type="Node2D" parent="."]
+texture_filter = 2
+script = ExtResource("lights")
 
 [node name="Railing" type="Sprite2D" parent="Decor"]
-z_index = -4
-position = Vector2(16, 232)
-texture = ExtResource("tower_railing")
+z_index = -5
+position = Vector2(0, 216)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("guarda")
 centered = false
 texture_repeat = 2
 region_enabled = true
-region_rect = Rect2(0, 0, 736, 16)
-
-[node name="Helicopter" type="Sprite2D" parent="Decor"]
-z_index = -4
-position = Vector2(384, 248)
-texture = ExtResource("tower_helicopter")
-centered = false
-offset = Vector2(-60, -33)
+region_rect = Rect2(0, 0, 3072, 128)
+modulate = Color(0.58, 0.64, 0.72, 1)
 
 [node name="WaterTank" type="Sprite2D" parent="Decor"]
-z_index = -3
-position = Vector2(72, 248)
-texture = ExtResource("tower_water_tank")
+z_index = -5
+position = Vector2(30, 19)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("reservatorio")
 centered = false
-offset = Vector2(-56, -200)
+modulate = Color(0.49, 0.61, 0.76, 1)
 
 [node name="Antenna" type="Sprite2D" parent="Decor"]
+z_index = -5
+position = Vector2(718, 121)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("torre")
+centered = false
+offset = Vector2(-128, -768)
+modulate = Color(0.73, 0.79, 0.9, 1)
+
+[node name="Perch0" type="Sprite2D" parent="Decor"]
 z_index = -3
-position = Vector2(696, 248)
-texture = ExtResource("tower_antenna")
+position = Vector2(16, 120)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("mirante")
 centered = false
-offset = Vector2(-56, -340)
+modulate = Color(0.88, 0.93, 1, 1)
 
-[node name="Hvac1" type="Sprite2D" parent="Decor"]
-z_index = -4
-position = Vector2(160, 248)
-texture = ExtResource("tower_hvac")
+[node name="Edge0" type="Sprite2D" parent="Decor"]
+z_index = -2
+position = Vector2(0, -264)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("perfil")
 centered = false
-offset = Vector2(-24, -32)
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 2048)
 
-[node name="Hvac2" type="Sprite2D" parent="Decor"]
-z_index = -4
-position = Vector2(610, 248)
-texture = ExtResource("tower_hvac")
+[node name="Search0" type="Sprite2D" parent="Decor"]
+z_index = -5
+position = Vector2(158, 201)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("farol")
 centered = false
-offset = Vector2(-24, -32)
+
+[node name="Perch1" type="Sprite2D" parent="Decor"]
+z_index = -3
+position = Vector2(640, 120)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("mirante")
+centered = false
 flip_h = true
+modulate = Color(0.88, 0.93, 1, 1)
 
-[node name="Windsock" type="Sprite2D" parent="Decor"]
-z_index = -4
-position = Vector2(300, 248)
-texture = ExtResource("tower_windsock")
+[node name="Edge1" type="Sprite2D" parent="Decor"]
+z_index = -2
+position = Vector2(752, -264)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("perfil")
 centered = false
-offset = Vector2(-16, -56)
-hframes = 2
-
-[node name="StairDoor" type="Sprite2D" parent="Decor"]
-z_index = -3
-position = Vector2(32, 248)
-texture = ExtResource("tower_stair_door")
-centered = false
-offset = Vector2(-16, -56)
-
-[node name="StairDoorBat" type="Sprite2D" parent="Decor"]
-z_index = -3
-position = Vector2(736, 248)
-texture = ExtResource("tower_stair_door")
-centered = false
-offset = Vector2(-16, -56)
 flip_h = true
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 2048)
+
+[node name="Search1" type="Sprite2D" parent="Decor"]
+z_index = -5
+position = Vector2(582, 201)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("farol")
+centered = false
 
 [node name="Catwalk1" type="Sprite2D" parent="Decor"]
 z_index = -1
 position = Vector2(200, 192)
-texture = ExtResource("tower_catwalk")
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("passarela72")
 centered = false
-texture_repeat = 2
-region_enabled = true
-region_rect = Rect2(0, 0, 72, 8)
 
 [node name="Strut11" type="Sprite2D" parent="Decor"]
 z_index = -4
-position = Vector2(206, 200)
-texture = ExtResource("tower_scaffold")
+position = Vector2(204, 200)
+scale = Vector2(0.25, 0.12)
+texture = ExtResource("tirante")
 centered = false
-texture_repeat = 2
-region_enabled = true
-region_rect = Rect2(0, 0, 4, 48)
 
 [node name="Strut12" type="Sprite2D" parent="Decor"]
 z_index = -4
-position = Vector2(262, 200)
-texture = ExtResource("tower_scaffold")
+position = Vector2(260, 200)
+scale = Vector2(0.25, 0.12)
+texture = ExtResource("tirante")
 centered = false
-texture_repeat = 2
-region_enabled = true
-region_rect = Rect2(0, 0, 4, 48)
 
 [node name="Catwalk2" type="Sprite2D" parent="Decor"]
 z_index = -1
 position = Vector2(340, 140)
-texture = ExtResource("tower_catwalk")
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("passarela88")
 centered = false
-texture_repeat = 2
-region_enabled = true
-region_rect = Rect2(0, 0, 88, 8)
 
 [node name="Strut21" type="Sprite2D" parent="Decor"]
 z_index = -4
-position = Vector2(346, 148)
-texture = ExtResource("tower_scaffold")
+position = Vector2(344, 148)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("tirante")
 centered = false
-texture_repeat = 2
-region_enabled = true
-region_rect = Rect2(0, 0, 4, 100)
 
 [node name="Strut22" type="Sprite2D" parent="Decor"]
 z_index = -4
-position = Vector2(418, 148)
-texture = ExtResource("tower_scaffold")
+position = Vector2(416, 148)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("tirante")
 centered = false
-texture_repeat = 2
-region_enabled = true
-region_rect = Rect2(0, 0, 4, 100)
 
 [node name="Catwalk3" type="Sprite2D" parent="Decor"]
 z_index = -1
 position = Vector2(496, 192)
-texture = ExtResource("tower_catwalk")
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("passarela72")
 centered = false
-texture_repeat = 2
-region_enabled = true
-region_rect = Rect2(0, 0, 72, 8)
 
 [node name="Strut31" type="Sprite2D" parent="Decor"]
 z_index = -4
-position = Vector2(502, 200)
-texture = ExtResource("tower_scaffold")
+position = Vector2(500, 200)
+scale = Vector2(0.25, 0.12)
+texture = ExtResource("tirante")
 centered = false
-texture_repeat = 2
-region_enabled = true
-region_rect = Rect2(0, 0, 4, 48)
 
 [node name="Strut32" type="Sprite2D" parent="Decor"]
 z_index = -4
-position = Vector2(558, 200)
-texture = ExtResource("tower_scaffold")
+position = Vector2(556, 200)
+scale = Vector2(0.25, 0.12)
+texture = ExtResource("tirante")
 centered = false
-texture_repeat = 2
-region_enabled = true
-region_rect = Rect2(0, 0, 4, 48)
 
-[node name="HelipadLights" type="Sprite2D" parent="Decor"]
-z_index = 1
-material = SubResource("Add")
-position = Vector2(256, 246)
-texture = ExtResource("tower_helipad_lights")
-centered = false
-texture_repeat = 2
-region_enabled = true
-region_rect = Rect2(0, 0, 256, 4)
-
-[node name="RoofTiles" type="TileMapLayer" parent="."]
+[node name="RoofTiles" type="Sprite2D" parent="."]
 z_index = -1
-position = Vector2(0, 8)
-tile_map_data = PackedByteArray("AAD//+3/AAAGAAAAAAAAAO3/AAAEAAEAAAAvAO3/AAAGAAAAAAAwAO3/AAAEAAEAAAD//+7/AAAHAAAAAAAAAO7/AAAFAAEAAAAvAO7/AAAHAAAAAAAwAO7/AAAFAAEAAAD//+//AAAHAAAAAAAAAO//AAAFAAEAAAAvAO//AAAHAAAAAAAwAO//AAAFAAEAAAD///D/AAAHAAAAAAAAAPD/AAAFAAEAAAAvAPD/AAAHAAAAAAAwAPD/AAAFAAEAAAD///H/AAAHAAAAAAAAAPH/AAAFAAEAAAAvAPH/AAAHAAAAAAAwAPH/AAAFAAEAAAD///L/AAAHAAAAAAAAAPL/AAAFAAEAAAAvAPL/AAAHAAAAAAAwAPL/AAAFAAEAAAD///P/AAAHAAAAAAAAAPP/AAAFAAEAAAAvAPP/AAAHAAAAAAAwAPP/AAAFAAEAAAD///T/AAAHAAAAAAAAAPT/AAAFAAEAAAAvAPT/AAAHAAAAAAAwAPT/AAAFAAEAAAD///X/AAAHAAAAAAAAAPX/AAAFAAEAAAAvAPX/AAAHAAAAAAAwAPX/AAAFAAEAAAD///b/AAAHAAAAAAAAAPb/AAAFAAEAAAAvAPb/AAAHAAAAAAAwAPb/AAAFAAEAAAD///f/AAAHAAAAAAAAAPf/AAAFAAEAAAAvAPf/AAAHAAAAAAAwAPf/AAAFAAEAAAD///j/AAAHAAAAAAAAAPj/AAAFAAEAAAAvAPj/AAAHAAAAAAAwAPj/AAAFAAEAAAD///n/AAAHAAAAAAAAAPn/AAAFAAEAAAAvAPn/AAAHAAAAAAAwAPn/AAAFAAEAAAD///r/AAAHAAAAAAAAAPr/AAAFAAEAAAAvAPr/AAAHAAAAAAAwAPr/AAAFAAEAAAD///v/AAAHAAAAAAAAAPv/AAAFAAEAAAAvAPv/AAAHAAAAAAAwAPv/AAAFAAEAAAD///z/AAAHAAAAAAAAAPz/AAAFAAEAAAAvAPz/AAAHAAAAAAAwAPz/AAAFAAEAAAD///3/AAAHAAAAAAAAAP3/AAAFAAEAAAAvAP3/AAAHAAAAAAAwAP3/AAAFAAEAAAD///7/AAAHAAAAAAAAAP7/AAAFAAEAAAAvAP7/AAAHAAAAAAAwAP7/AAAFAAEAAAD/////AAAHAAAAAAAAAP//AAAFAAEAAAAvAP//AAAHAAAAAAAwAP//AAAFAAEAAAD//wAAAAAHAAAAAAAAAAAAAAAFAAEAAAAvAAAAAAAHAAAAAAAwAAAAAAAFAAEAAAD//wEAAAAHAAAAAAAAAAEAAAAFAAEAAAAvAAEAAAAHAAAAAAAwAAEAAAAFAAEAAAD//wIAAAAHAAAAAAAAAAIAAAAFAAEAAAAvAAIAAAAHAAAAAAAwAAIAAAAFAAEAAAD//wMAAAAHAAAAAAAAAAMAAAAFAAEAAAAvAAMAAAAHAAAAAAAwAAMAAAAFAAEAAAD//wQAAAAHAAAAAAAAAAQAAAAFAAEAAAAvAAQAAAAHAAAAAAAwAAQAAAAFAAEAAAD//wUAAAAHAAAAAAAAAAUAAAAFAAEAAAAvAAUAAAAHAAAAAAAwAAUAAAAFAAEAAAD//wYAAAAHAAAAAAAAAAYAAAAFAAEAAAAvAAYAAAAHAAAAAAAwAAYAAAAFAAEAAAD//wcAAAAHAAAAAAAAAAcAAAAFAAEAAAAvAAcAAAAHAAAAAAAwAAcAAAAFAAEAAAD//wgAAAAHAAAAAAAAAAgAAAAFAAEAAAAvAAgAAAAHAAAAAAAwAAgAAAAFAAEAAAD//wkAAAAHAAAAAAAAAAkAAAAFAAEAAAAvAAkAAAAHAAAAAAAwAAkAAAAFAAEAAAD//woAAAAHAAAAAAAAAAoAAAAFAAEAAAAvAAoAAAAHAAAAAAAwAAoAAAAFAAEAAAD//wsAAAAHAAAAAAAAAAsAAAAFAAEAAAAvAAsAAAAHAAAAAAAwAAsAAAAFAAEAAAD//wwAAAAHAAAAAAAAAAwAAAAFAAEAAAAvAAwAAAAHAAAAAAAwAAwAAAAFAAEAAAD//w0AAAAHAAAAAAAAAA0AAAAFAAEAAAAvAA0AAAAHAAAAAAAwAA0AAAAFAAEAAAD//w4AAAAHAAAAAAAAAA4AAAAFAAEAAAAvAA4AAAAHAAAAAAAwAA4AAAAFAAEAAAD//w8AAAAHAAAAAAAAAA8AAAAHAAEAAAABAA8AAAAGAAEAAAACAA8AAAAGAAEAAAADAA8AAAAGAAEAAAAEAA8AAAAGAAEAAAAFAA8AAAACAAMAAAAGAA8AAAAGAAEAAAAHAA8AAAAGAAEAAAAIAA8AAAAAAAMAAAAJAA8AAAAGAAEAAAAKAA8AAAAGAAEAAAALAA8AAAAGAAEAAAAMAA8AAAADAAMAAAANAA8AAAAGAAEAAAAOAA8AAAAGAAEAAAAPAA8AAAAGAAEAAAAQAA8AAAABAAMAAAARAA8AAAAAAAMAAAASAA8AAAAAAAMAAAATAA8AAAAAAAMAAAAUAA8AAAAAAAMAAAAVAA8AAAAAAAMAAAAWAA8AAAAAAAMAAAAXAA8AAAAAAAMAAAAYAA8AAAAAAAMAAAAZAA8AAAAAAAMAAAAaAA8AAAAAAAMAAAAbAA8AAAAAAAMAAAAcAA8AAAAAAAMAAAAdAA8AAAAAAAMAAAAeAA8AAAAAAAMAAAAfAA8AAAABAAMAAAAgAA8AAAAGAAEAAAAhAA8AAAAGAAEAAAAiAA8AAAAGAAEAAAAjAA8AAAAGAAEAAAAkAA8AAAAGAAEAAAAlAA8AAAAGAAEAAAAmAA8AAAAGAAEAAAAnAA8AAAAGAAEAAAAoAA8AAAAGAAEAAAApAA8AAAAGAAEAAAAqAA8AAAAGAAEAAAArAA8AAAAGAAEAAAAsAA8AAAAGAAEAAAAtAA8AAAADAAMAAAAuAA8AAAAGAAEAAAAvAA8AAAAHAAEAAAAwAA8AAAAFAAEAAAD//xAAAAAHAAAAAAAAABAAAAAHAAEAAAABABAAAAAHAAEAAAACABAAAAAHAAEAAAADABAAAAAHAAEAAAAEABAAAAAHAAEAAAAFABAAAAAHAAEAAAAGABAAAAAHAAEAAAAHABAAAAAHAAEAAAAIABAAAAAHAAEAAAAJABAAAAAHAAEAAAAKABAAAAAHAAEAAAALABAAAAAHAAEAAAAMABAAAAADAAIAAAANABAAAAAAAAIAAAAOABAAAAAHAAEAAAAPABAAAAAHAAEAAAAQABAAAAAHAAEAAAARABAAAAAHAAEAAAASABAAAAAHAAEAAAATABAAAAAHAAEAAAAUABAAAAAHAAEAAAAVABAAAAAHAAEAAAAWABAAAAAHAAEAAAAXABAAAAAHAAEAAAAYABAAAAAHAAEAAAAZABAAAAAHAAEAAAAaABAAAAAHAAEAAAAbABAAAAAHAAEAAAAcABAAAAAHAAEAAAAdABAAAAAHAAEAAAAeABAAAAAHAAEAAAAfABAAAAAAAAIAAAAgABAAAAAHAAEAAAAhABAAAAAHAAEAAAAiABAAAAAHAAEAAAAjABAAAAAHAAEAAAAkABAAAAAHAAEAAAAlABAAAAADAAIAAAAmABAAAAAHAAEAAAAnABAAAAABAAIAAAAoABAAAAAHAAEAAAApABAAAAAHAAEAAAAqABAAAAAHAAEAAAArABAAAAAHAAEAAAAsABAAAAAHAAEAAAAtABAAAAAHAAEAAAAuABAAAAAHAAEAAAAvABAAAAAHAAEAAAAwABAAAAAFAAEAAAD//xEAAAAHAAAAAAAAABEAAAAAAAIAAAABABEAAAAHAAEAAAACABEAAAAHAAEAAAADABEAAAAHAAEAAAAEABEAAAAHAAEAAAAFABEAAAAHAAEAAAAGABEAAAAHAAEAAAAHABEAAAAHAAEAAAAIABEAAAAHAAEAAAAJABEAAAABAAIAAAAKABEAAAAHAAEAAAALABEAAAABAAIAAAAMABEAAAAHAAEAAAANABEAAAAHAAEAAAAOABEAAAAHAAEAAAAPABEAAAAHAAEAAAAQABEAAAAHAAEAAAARABEAAAAHAAEAAAASABEAAAAHAAEAAAATABEAAAAHAAEAAAAUABEAAAAHAAEAAAAVABEAAAADAAIAAAAWABEAAAAHAAEAAAAXABEAAAAHAAEAAAAYABEAAAABAAIAAAAZABEAAAAHAAEAAAAaABEAAAAHAAEAAAAbABEAAAAAAAIAAAAcABEAAAAHAAEAAAAdABEAAAAHAAEAAAAeABEAAAAHAAEAAAAfABEAAAAHAAEAAAAgABEAAAAHAAEAAAAhABEAAAAHAAEAAAAiABEAAAAHAAEAAAAjABEAAAAHAAEAAAAkABEAAAAHAAEAAAAlABEAAAAHAAEAAAAmABEAAAAHAAEAAAAnABEAAAAHAAEAAAAoABEAAAAHAAEAAAApABEAAAAHAAEAAAAqABEAAAAHAAEAAAArABEAAAAHAAEAAAAsABEAAAAHAAEAAAAtABEAAAAHAAEAAAAuABEAAAAAAAIAAAAvABEAAAAHAAEAAAAwABEAAAAFAAEAAAD//xIAAAAHAAAAAAAAABIAAAAHAAEAAAABABIAAAAHAAEAAAACABIAAAAHAAEAAAADABIAAAAHAAEAAAAEABIAAAAHAAEAAAAFABIAAAADAAIAAAAGABIAAAAHAAEAAAAHABIAAAAHAAEAAAAIABIAAAAHAAEAAAAJABIAAAAHAAEAAAAKABIAAAAHAAEAAAALABIAAAAHAAEAAAAMABIAAAAHAAEAAAANABIAAAAHAAEAAAAOABIAAAAHAAEAAAAPABIAAAAHAAEAAAAQABIAAAAHAAEAAAARABIAAAAHAAEAAAASABIAAAAHAAEAAAATABIAAAAHAAEAAAAUABIAAAAHAAEAAAAVABIAAAAHAAEAAAAWABIAAAAHAAEAAAAXABIAAAAHAAEAAAAYABIAAAAHAAEAAAAZABIAAAAHAAEAAAAaABIAAAAHAAEAAAAbABIAAAAHAAEAAAAcABIAAAAHAAEAAAAdABIAAAAHAAEAAAAeABIAAAAHAAEAAAAfABIAAAAHAAEAAAAgABIAAAAHAAEAAAAhABIAAAAHAAEAAAAiABIAAAADAAIAAAAjABIAAAAHAAEAAAAkABIAAAAHAAEAAAAlABIAAAAHAAEAAAAmABIAAAABAAIAAAAnABIAAAAAAAIAAAAoABIAAAAHAAEAAAApABIAAAAHAAEAAAAqABIAAAAHAAEAAAArABIAAAAHAAEAAAAsABIAAAAHAAEAAAAtABIAAAAHAAEAAAAuABIAAAAHAAEAAAAvABIAAAAHAAEAAAAwABIAAAAFAAEAAAD//xMAAAAHAAAAAAAAABMAAAAHAAEAAAABABMAAAAHAAEAAAACABMAAAAHAAEAAAADABMAAAAAAAIAAAAEABMAAAAHAAEAAAAFABMAAAAHAAEAAAAGABMAAAAHAAEAAAAHABMAAAAHAAEAAAAIABMAAAAHAAEAAAAJABMAAAAHAAEAAAAKABMAAAAHAAEAAAALABMAAAAHAAEAAAAMABMAAAAHAAEAAAANABMAAAAHAAEAAAAOABMAAAAHAAEAAAAPABMAAAAHAAEAAAAQABMAAAAAAAIAAAARABMAAAAHAAEAAAASABMAAAAHAAEAAAATABMAAAAHAAEAAAAUABMAAAAHAAEAAAAVABMAAAAHAAEAAAAWABMAAAAHAAEAAAAXABMAAAAHAAEAAAAYABMAAAAHAAEAAAAZABMAAAAHAAEAAAAaABMAAAAHAAEAAAAbABMAAAABAAIAAAAcABMAAAAHAAEAAAAdABMAAAAHAAEAAAAeABMAAAAHAAEAAAAfABMAAAAHAAEAAAAgABMAAAAHAAEAAAAhABMAAAAHAAEAAAAiABMAAAAHAAEAAAAjABMAAAAHAAEAAAAkABMAAAAHAAEAAAAlABMAAAAHAAEAAAAmABMAAAAHAAEAAAAnABMAAAAHAAEAAAAoABMAAAAHAAEAAAApABMAAAAHAAEAAAAqABMAAAAHAAEAAAArABMAAAAHAAEAAAAsABMAAAAAAAIAAAAtABMAAAAHAAEAAAAuABMAAAAHAAEAAAAvABMAAAAHAAEAAAAwABMAAAAFAAEAAAD//xQAAAADAAAAAAAAABQAAAADAAEAAAABABQAAAADAAEAAAACABQAAAADAAEAAAADABQAAAADAAEAAAAEABQAAAADAAEAAAAFABQAAAADAAEAAAAGABQAAAADAAEAAAAHABQAAAADAAEAAAAIABQAAAADAAEAAAAJABQAAAADAAEAAAAKABQAAAADAAEAAAALABQAAAADAAEAAAAMABQAAAADAAEAAAANABQAAAADAAEAAAAOABQAAAADAAEAAAAPABQAAAADAAEAAAAQABQAAAADAAEAAAARABQAAAADAAEAAAASABQAAAADAAEAAAATABQAAAADAAEAAAAUABQAAAADAAEAAAAVABQAAAADAAEAAAAWABQAAAADAAEAAAAXABQAAAADAAEAAAAYABQAAAADAAEAAAAZABQAAAADAAEAAAAaABQAAAADAAEAAAAbABQAAAADAAEAAAAcABQAAAADAAEAAAAdABQAAAADAAEAAAAeABQAAAADAAEAAAAfABQAAAADAAEAAAAgABQAAAADAAEAAAAhABQAAAADAAEAAAAiABQAAAADAAEAAAAjABQAAAADAAEAAAAkABQAAAADAAEAAAAlABQAAAADAAEAAAAmABQAAAADAAEAAAAnABQAAAADAAEAAAAoABQAAAADAAEAAAApABQAAAADAAEAAAAqABQAAAADAAEAAAArABQAAAADAAEAAAAsABQAAAADAAEAAAAtABQAAAADAAEAAAAuABQAAAADAAEAAAAvABQAAAADAAEAAAAwABQAAAABAAEAAAA=")
-tile_set = ExtResource("9_tileset")
-collision_enabled = false
+position = Vector2(0, 248)
+scale = Vector2(0.25, 0.25)
+texture_filter = 2
+texture = ExtResource("laje")
+centered = false
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 0, 3072, 384)
 
 [node name="Layout" type="StaticBody2D" parent="."]
 script = ExtResource("2_layout")

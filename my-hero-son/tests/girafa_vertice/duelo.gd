@@ -100,7 +100,7 @@ func _on_breach(index: int) -> void:
 	for side in [1, 2]:
 		var strut := get_node("Decor/Strut%d%d" % [index + 1, side]) as Sprite2D
 		strut.rotation = 0.23 if side == 1 else -0.23
-		strut.scale.y = 0.74
+		strut.scale.y *= 0.74
 		strut.modulate = Color("ab735b")
 		var debris := Sprite2D.new()
 		debris.texture = RUBBLE

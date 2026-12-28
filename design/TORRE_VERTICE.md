@@ -13,6 +13,20 @@ Na revisão `7135eb9`, o percurso já funcionava, mas os perfis, a cabine e as m
 - **Vista.** A pintura noturna do Higgsfield mede 2336 × 1752. [A câmera](../my-hero-son/levels/props/tower/city.gd) move e aproxima uma única pintura ao longo dos cinco setores. Vidros, colunas, cabos e plataformas se movem em relação à cidade. A cúpula iluminada fica para trás e a lua aparece na cobertura.
 - **Créditos.** Seis gerações no Tripo com referência de 30 créditos por modelo e uma imagem no Higgsfield com estimativa de 0,75 crédito. Os serviços têm saldos distintos. O débito final não foi confirmado. Foram usadas descrições em texto, sem envio dos arquivos do jogo.
 
+### Heliponto
+
+O topo usa o azul esmaltado do Saguão, vidro fumê, luz fria de pouso e o V em latão nas duas casas de acesso. A pista em perspectiva fica atrás da luta. O dirigível do hotel atravessa a vista da cidade e continua voando quando o teto cai. A baliza acompanha a inclinação da antena. O helicóptero antigo ficou fora da cena para deixar os apoios visíveis. Esta direção está em avaliação.
+
+- A [campanha](../my-hero-son/levels/rooms/room_boss_giraffe.tscn) e a [prévia jogável](../my-hero-son/tests/girafa_vertice/duelo.tscn) usam o mesmo cenário. Só a prévia traz a Girafa articulada, os reforços em V feitos com a viga do Tripo, as granadas e a queda. As luzes de pouso são ambientais e independentes dos ataques.
+- O piso começa em y = 248. As duas torres começam em x = 16 e 640, com topo em y = 120. O teste de área compara a arte das cinco plataformas com as colisões de `Layout` e `Steps`. Os tirantes nascem sob os degraus e encurtam junto com os pistões quando a viga quebra.
+- O [modelo da cobertura](../reference/bosses/giraffe/vertice/heliponto.py) gera 13 peças transparentes no Blender 5.2 com Cycles. O jogo usa os [PNGs](../my-hero-son/assets/sprites/vertice/cobertura) a ¼ do tamanho, exceto a pista a ⅓ e o dirigível mais distante. Não houve novo gasto no Tripo nem no Higgsfield.
+
+Para rever os renders sem substituir os arquivos do jogo, rode na raiz do repositório e compare a saída antes de importar.
+
+```powershell
+blender -b --factory-startup --python-exit-code 1 --python reference/bosses/giraffe/vertice/heliponto.py -- build/heliponto
+```
+
 ## Percurso
 
 As cinco salas têm 640 px de largura. A câmera acompanha a altura. Os números nas lajes e a vista da cidade orientam o jogador. Os setores preservam as entradas da campanha, as bandeiras e os faróis `shaft` e `roof`. Não houve mudança no combate do chefe, nas Formas ou no canhão.

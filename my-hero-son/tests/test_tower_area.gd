@@ -135,7 +135,22 @@ func _test_arena_geometry() -> void:
 	_check(boss.get("perch_points") == ARENA_PERCHES, "cobertura: poleiros da Girafa (caixa d'água e antena)")
 	_check(arena.get_node_or_null("Decor/WaterTank") != null and arena.get_node_or_null("Decor/Antenna") != null,
 		"cobertura: caixa d'água e torre de antena no lugar dos poleiros")
+	var floor_art := arena.get_node("RoofTiles") as Sprite2D
+	_check(floor_art.position == ARENA_BLOCKS[0].position and
+		floor_art.region_rect.size.x * floor_art.scale.x == ARENA_BLOCKS[0].size.x,
+		"cobertura: laje cobre toda a largura do chão")
+	for i in ARENA_STEPS.size():
+		_check_surface(arena, "Catwalk%d" % (i + 1), ARENA_STEPS[i])
+	for i in ARENA_PERCHES.size():
+		_check_surface(arena, "Perch%d" % i, ARENA_BLOCKS[4 + i])
 	arena.free()
+
+
+func _check_surface(arena: Node, piece: String, block: Rect2) -> void:
+	var art := arena.get_node_or_null("Decor/" + piece) as Sprite2D
+	_check(art != null and art.texture != null and not art.centered and art.position == block.position
+		and art.texture.get_width() * art.scale.x == block.size.x,
+		"cobertura: %s alinhada à superfície de colisão" % piece)
 
 
 # ---------------------------------------------------------------------------
