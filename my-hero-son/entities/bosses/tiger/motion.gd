@@ -30,6 +30,10 @@ const TOUCH := [
 	Vector2(-49, -102), Vector2(19, -80), Vector2(68, -26), Vector2(-80, -21),
 	Vector2(18, -13), Vector2(30, -6), Vector3(-9, -9, 9), Vector3(165, 233, 240), 1.0, 0.12
 ]
+const RECOIL := [
+	Vector2(-28, -88), Vector2(14, -129), Vector2(72, -82), Vector2(-68, -51),
+	Vector2(13, -20), Vector2(22, 15), Vector3(18, 22, 9), Vector3(210, 125, 68), 1.0, 0.6
+]
 
 # Aproximação expressa no sentido da próxima saída. A cabeça vira antes dos ombros.
 const REACH := [
@@ -88,6 +92,7 @@ func _far_angle(pose: Array) -> float:
 
 
 func animate(boss: BossTiger, state: Node, delta: float) -> void:
+	jaw_open = 0.0
 	visible = state is Crossing or state is Pounce
 	if not visible:
 		return
@@ -100,6 +105,13 @@ func animate(boss: BossTiger, state: Node, delta: float) -> void:
 	palm_angle = 0.0
 	if state is Crossing:
 		_cross(state)
+	elif state.retreat and boss.get_pose() == BossTiger.POSE_LEAP:
+		var u: float = state.retreat_progress()
+		if u < .4:
+			_between(LOAD, RECOIL, smoothstep(0., .4, u))
+		else:
+			_between(RECOIL, TOUCH, smoothstep(.53, 1., u))
+		tail.z += 64.0 * sin(PI * u)
 	else:
 		_jump(boss, delta)
 	queue_redraw()
@@ -108,6 +120,18 @@ func animate(boss: BossTiger, state: Node, delta: float) -> void:
 func _cross(move: Crossing) -> void:
 	var u := move.progress()
 	match move.step:
+		Crossing.Step.ROAR:
+			palm = true
+			roll = 1.0
+			load_arm = 1.0
+			var roar := move.boss.roar
+			_between(GRIP, MARK, smoothstep(0.0, .40, move.elapsed()))
+			jaw_open = roar.aperture
+			var aim := atan2(roar.impact.y - shoulder.y * scale.y, absf(roar.impact.x))
+			gaze = lerp_angle(gaze, aim - .48, jaw_open)
+			shoulder.x += jaw_open * (10.0 if roar.hitbox.active else -5.0)
+			reach.x -= 25.0 * jaw_open
+			other_angle += .55 * jaw_open
 		Crossing.Step.COIL:
 			_between(READY, LOAD, smoothstep(0.0, 0.9, u))
 		Crossing.Step.GRIP, Crossing.Step.AIM, Crossing.Step.SLIDE:
@@ -124,7 +148,10 @@ func _cross(move: Crossing) -> void:
 				# O braço continua empurrando até a extensão das pernas.
 				load_arm = 1.0 - release
 			else:
-				_between(GRIP if move.crossings != 1 else COIL, pose, smoothstep(0.0, 0.34, u))
+				var start := GRIP if move.crossings != 1 else COIL
+				if move.step == Crossing.Step.AIM and move.pattern != Crossing.Pattern.DIRECT:
+					start = MARK
+				_between(start, pose, smoothstep(0.0, 0.34, u))
 				tail.z += 37.0 * sin(u * PI)
 		Crossing.Step.APPROACH, Crossing.Step.CROSS:
 			var eta := move.remaining()

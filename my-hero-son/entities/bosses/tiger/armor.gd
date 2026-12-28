@@ -33,8 +33,8 @@ var _shift := Vector2.ZERO
 
 func advance(delta: float) -> void:
 	_time += delta
-	flare = move_toward(flare, 0., delta * 9.)
-	barrel = move_toward(barrel, float(boss.aiming), delta * 6.)
+	flare = move_toward(flare, 0., delta * 13.)
+	barrel = move_toward(barrel, float(boss.aiming), delta * 8.)
 	_angle = 0.
 	_shift = Vector2.ZERO
 	if clock.animation != BossTiger.POSE_RUN:
@@ -163,10 +163,11 @@ func strike_center() -> Vector2:
 func _draw() -> void:
 	if barrel > 0.:
 		# Módulo retrátil sobre o antebraço. A boca coincide com o projétil.
-		var tip := BossTiger.MUZZLE - Vector2(4. * flare, 0)
-		var length := 64. * barrel
-		var pivot := tip - Vector2(64, 0)
-		draw_texture_rect_region(WEAPON, Rect2(pivot - Vector2(16, 24),
+		var length := boss.cannon.LENGTH * barrel
+		var tip := Vector2(length, 0)
+		var pivot := BossTiger.MUZZLE - Vector2(boss.cannon.LENGTH + 7.0 * flare, 0)
+		draw_set_transform(pivot)
+		draw_texture_rect_region(WEAPON, Rect2(Vector2(-16, -24),
 			Vector2(length + 16, 44)), Rect2(0, 360, (length + 16) * 3, 132))
 		if barrel >= .95:
 			draw_circle(tip, 10 + flare * 7, Color(1, .38, .03, .23))

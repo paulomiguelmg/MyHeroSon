@@ -2,6 +2,22 @@
 
 A pergunta desta rodada é se vale a pena observar o inimigo, escolher um caminho e usar a Forma certa. Uma vitória automática revela uma estratégia fácil de repetir. Uma derrota automática, sozinha, não prova que a luta ficou divertida.
 
+## Rodada 3 · rugido na parede e canhão no chão
+
+No [Santuário](../my-hero-son/levels/rooms/room_boss_tiger.tscn), observe a cabeça antes do bote. A cada três subidas normais, em ordem sorteada, o Tigre dá um bote direto, faz uma travessia seguida de rugido curto ou cruza duas vezes e varre o piso no sentido contrário. A reação a saltos repetidos continua direta, fora desse sorteio.
+
+A faixa do rugido fica definida quando a boca começa a abrir. A carga dura 0,62 s. O raio curto percorre 228 px em 0,48 s e o longo percorre 300 px em 0,64 s. O núcleo tira 2 PV uma única vez. Depois de 0,18 s sem raio, o Tigre mira o bote na nova posição de Miguel. No chão, o recuo de perto leva o Tigre em direção à extremidade oposta em 0,46 s de voo. Com distância suficiente no pouso, ele arma o canhão e solta três tiros a 660 px/s.
+
+| Ensaio por entrada | Rodada 2 | Rodada 3 |
+| --- | --- | --- |
+| Vitórias com pulos e tiros no mesmo lugar | 0/39 | 0/39 |
+| PV restantes do Tigre contra tiro parado, nas três cadências | 7, 9, 3 | 17, 15, 13 |
+| PV restantes do Tigre contra pulo e tiro, nas três cadências originais | 18, 24, 13 | 20, 20, 19 |
+
+As duas entradas deram resultados iguais. Em `test_tiger_hunt.tscn`, Miguel parado perdeu 2 PV nas quatro combinações de parede e varredura. Ao correr após 12 quadros de aviso e usar dash no quadro seguinte, saiu sem dano. A interrupção remove o raio e o dano no mesmo passo.
+
+**Para avaliar com controle em mãos** — ver se dá para reconhecer o rugido pela boca, escapar da faixa sem decorar a ordem e ter tempo de reagir ao bote seguinte. A leitura visual e a dificuldade ainda dependem desse teste.
+
 ## Rodada 2 · o Tigre e os saltos repetidos
 
 Após a abertura, o Tigre observa os saltos de Miguel. Dois saltos na mesma região (até 64 px da posição inicial, com no máximo 1,6 s de intervalo) permitem trocar a próxima ação por um bote da parede. O Tigre termina o ataque atual antes de decidir. Mudar de posição ou dar uma pausa interrompe a sequência. A reação depende do salto, inclusive sem disparar. O chefe não consulta os botões do jogador.

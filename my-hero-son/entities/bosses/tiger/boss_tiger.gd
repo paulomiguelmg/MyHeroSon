@@ -143,6 +143,7 @@ var parrying := false
 var parry_flash := 0.0
 var warning := false
 var aiming := false
+var cannon := preload("res://entities/bosses/tiger/cannon.gd").new()
 var marked := false
 var ambush_aim := false
 var mark := Vector2.ZERO
@@ -154,6 +155,7 @@ var _on_all_fours: bool = false
 ## Animação que entra quando a atual acabar (vazio = nenhuma).
 var _queued_pose: StringName = &""
 
+@onready var roar := preload("res://entities/bosses/tiger/roar.gd").new()
 @onready var armor = $Visual/Armor
 @onready var contact_hitbox: HitboxComponent = $ContactHitbox
 @onready var claw_hitbox: HitboxComponent = $ClawHitbox
@@ -169,6 +171,7 @@ var _queued_pose: StringName = &""
 
 func _ready() -> void:
 	super()
+	add_child(roar)
 	flash_target = armor
 	shake_target = _visual
 	for child: Node in _state_machine.get_children():
@@ -205,6 +208,8 @@ func _physics_process(delta: float) -> void:
 	_state_machine.physics_update(delta)
 	move_and_slide()
 	armor.advance(delta)
+	if roar.visible:
+		roar.align(armor.motion)
 	if is_instance_valid(_claw_glint):
 		_claw_glint.global_position = _claw_tip()
 	_align_claws()
@@ -304,7 +309,8 @@ func _draw() -> void:
 		draw_line(end - Vector2(15, 2), end + Vector2(15, -2), Color.WHITE, 2.0)
 	if aiming and warning and armor.barrel >= .95:
 		var start := MUZZLE * Vector2(facing, 1)
-		draw_dashed_line(start, start + Vector2(620 * facing, 0), Color(1, .65, .15, .56), 1.5, 7.0)
+		var direction := Vector2(facing, 0)
+		draw_dashed_line(start, start + direction * 800, Color(1, .65, .15, .56), 1.5, 7.0)
 
 
 func set_facing(direction: int) -> void:

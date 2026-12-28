@@ -5,7 +5,7 @@ extends BossTigerState
 ## Percurso original entre apoios em pixels. O vão maior conserva a velocidade horizontal.
 const BASE_SPAN := 552.0
 
-enum Step { COIL, APPROACH, GRIP, CROSS, SLIDE, AIM, DIVE, REST }
+enum Step { COIL, APPROACH, GRIP, CROSS, SLIDE, AIM, DIVE, REST, ROAR }
 var step := Step.COIL
 var crossings := 0
 var _time := 0.0
@@ -19,6 +19,8 @@ var _right := 0.0
 var _wall := 1
 var _ambush := false
 var _connected := false
+enum Pattern { DIRECT, SHORT, LONG }
+var pattern := Pattern.DIRECT
 
 
 func elapsed() -> float:
@@ -39,6 +41,7 @@ func remaining() -> float:
 
 func enter(_previous_state: StringName, data: Dictionary) -> void:
 	_ambush = data.get("ambush", false)
+	pattern = data.get("pattern", 0)
 	_connected = false
 	if _ambush:
 		boss.contact_hitbox.hit_landed.connect(_on_hit)
@@ -88,6 +91,13 @@ func _grip(duration: float) -> void:
 
 
 func physics_update(delta: float) -> void:
+	if step == Step.ROAR:
+		_time = maxf(0., _time - delta)
+		boss.roar.advance(elapsed())
+		if _time <= 0.0:
+			boss.roar.stop()
+			_aim()
+		return
 	if step in [Step.APPROACH, Step.CROSS, Step.SLIDE, Step.DIVE]:
 		# move_and_slide aplica o último passo antes da troca de apoio.
 		if _time >= _duration:
@@ -135,18 +145,18 @@ func _arrive() -> void:
 	match step:
 		Step.APPROACH, Step.SLIDE:
 			if _ambush:
-				_aim()
+				_prepare_dive()
 			else:
 				step = Step.GRIP
 				_grip(.14)
 		Step.CROSS:
 			crossings += 1
-			if crossings == 1:
+			if crossings == 1 and pattern != Pattern.SHORT:
 				_grip(.48)
 				_flight(Step.SLIDE, Vector2(boss.global_position.x, _floor - 98), .26, 0.)
 				boss.braced = true
 			else:
-				_aim()
+				_prepare_dive()
 		Step.DIVE:
 			step = Step.REST
 			boss.velocity = Vector2.ZERO
@@ -157,8 +167,19 @@ func _arrive() -> void:
 			boss.play_pose(BossTiger.POSE_RECOVER, BossTiger.POSE_IDLE, _time)
 
 
-func _aim() -> void:
+func _prepare_dive() -> void:
 	_grip(.48)
+	if pattern != Pattern.DIRECT and not _ambush:
+		_duration = boss.roar.prepare(boss, _floor, _right - _left, pattern == Pattern.SHORT)
+		_time = _duration
+		step = Step.ROAR
+	else:
+		_aim()
+
+
+func _aim() -> void:
+	_time = .48
+	_duration = _time
 	step = Step.AIM
 	boss.mark = Vector2(clampf(boss.target.global_position.x, _left + 12, _right - 12), _floor)
 	boss.marked = true
@@ -173,6 +194,7 @@ func _on_hit(_hurtbox: HurtboxComponent) -> void:
 
 
 func exit() -> void:
+	boss.roar.stop()
 	boss.ambush_aim = false
 	if _ambush:
 		boss.contact_hitbox.hit_landed.disconnect(_on_hit)

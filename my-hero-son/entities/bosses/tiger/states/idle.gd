@@ -7,6 +7,7 @@ extends BossTigerState
 ## Atravessa a arena, pressiona de perto e alterna com o ataque à distância.
 ## A distância decide qual opção faz sentido em cada abertura.
 var _turns := 0
+var _patterns: Array[int] = []
 
 var _timer: float = 0.0
 ## Quanto tempo (s) o herói está do outro lado.
@@ -45,11 +46,20 @@ func physics_update(delta: float) -> void:
 		return
 	_behind_timer = 0.0
 	if _timer <= 0.0 and boss.is_on_floor() and boss.target != null:
-		if boss.consume_repeated_jumps():
-			boss.last_attack = CROSSING
-			change_state(CROSSING, {"ambush": true})
+		var ambush := boss.consume_repeated_jumps()
+		var attack := CROSSING if ambush else _choose_attack()
+		boss.last_attack = attack
+		if attack == CROSSING:
+			# O contra-ataque aos pulos repetidos continua imediato.
+			var pattern := 0
+			if not ambush:
+				if _patterns.is_empty():
+					_patterns.assign([0, 1, 2])
+					_patterns.shuffle()
+				pattern = _patterns.pop_back()
+			change_state(CROSSING, {"ambush": ambush, "pattern": pattern})
 		else:
-			change_state(_choose_attack())
+			change_state(attack)
 
 
 func _is_target_behind() -> bool:
@@ -86,5 +96,4 @@ func _choose_attack() -> StringName:
 	if choice == boss.last_attack:
 		choice = DASH if distance > 140. else CROSSING
 	_turns += 1
-	boss.last_attack = choice
 	return choice

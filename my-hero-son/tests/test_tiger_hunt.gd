@@ -20,6 +20,11 @@ func _ready() -> void:
 		arena.queue_free()
 		await get_tree().process_frame
 	for side in [-1, 1]:
+		await _retreat_and_fire(side)
+		await _interrupt_roar(side)
+		for pattern in [1, 2]:
+			for evade in [false, true]:
+				await _wall_roar(side, pattern, evade)
 		await _ambush(side, false)
 		await _ambush(side, true)
 		for evade in [false, true]:
@@ -92,7 +97,7 @@ func _ambush(side: int, escape: bool) -> void:
 	await get_tree().process_frame
 
 
-func _fight(attack: StringName, side: int, evade: bool) -> void:
+func _ready_arena(side: int) -> BossArena:
 	_release()
 	GameState.reset()
 	var arena: BossArena = ARENA.instantiate()
@@ -111,6 +116,92 @@ func _fight(attack: StringName, side: int, evade: bool) -> void:
 	hero.set_facing(-side)
 	tiger.set_facing(side)
 	await get_tree().physics_frame
+	return arena
+
+
+func _retreat_and_fire(side: int) -> void:
+	var arena := await _ready_arena(side)
+	hero.position = Vector2(400 + side * 300, 240)
+	tiger.position = hero.position - Vector2(side * 68, 0)
+	var start := tiger.position
+	machine.transition_to(&"Pounce")
+	var peak := 240.0
+	var safe := true
+	var elapsed := 0
+	while elapsed < 90 and machine.current_state.name == &"Pounce":
+		await get_tree().physics_frame
+		peak = minf(peak, tiger.position.y)
+		safe = safe and not tiger.is_body_harmful() and tiger.facing == side
+		elapsed += 1
+	var distance := (start.x - tiger.position.x) * side
+	_check(distance > 520 and peak < 105 and elapsed <= 50,
+		"recuo %d: %.0f px, altura %.0f, canhão em %d passos" % [side, distance, 240-peak, elapsed])
+	_check(safe and tiger.aiming and machine.current_state.name == &"Burst",
+		"recuo de costas, sem dano de contato, prepara rajada no pouso")
+	arena.queue_free()
+	await get_tree().process_frame
+
+
+func _interrupt_roar(side: int) -> void:
+	var arena := await _ready_arena(side)
+	machine.transition_to(&"Crossing", {"pattern": 1})
+	for tick in 220:
+		await get_tree().physics_frame
+		if tiger.roar.hitbox.active:
+			break
+	_check(tiger.roar.hitbox.active, "inicia o rugido antes de interromper")
+	machine.transition_to(&"Idle")
+	_check(not tiger.roar.visible and not tiger.roar.hitbox.active and not tiger.braced,
+		"interromper o rugido remove o feixe e o dano no mesmo passo")
+	arena.queue_free()
+	await get_tree().process_frame
+
+
+func _wall_roar(side: int, pattern: int, evade: bool) -> void:
+	var arena := await _ready_arena(side)
+	machine.transition_to(&"Crossing", {"pattern": pattern})
+	var first := -1
+	var active := 0
+	var hp := 0
+	var aligned := true
+	var start := Vector2.ZERO
+	var reach := 0.0
+	var beam := tiger.roar
+	for tick in 380:
+		await get_tree().physics_frame
+		if beam.visible:
+			if first < 0:
+				first = tick
+				hp = hero.get_health().current_health
+				start = beam.impact
+			if evade and tick == first + 12:
+				Input.action_press(&"move_right" if side > 0 else &"move_left")
+			if evade and tick == first + 13:
+				Input.action_press(&"dash")
+			aligned = aligned and tiger.braced and not tiger.is_body_harmful() \
+				and not tiger.aiming and tiger.armor.barrel == 0 and not tiger.marked
+			if beam.hitbox.active:
+				active += 1
+				var m = tiger.armor.motion
+				reach = (beam.impact.x - start.x) * tiger.facing
+				aligned = aligned and m.jaw_open > .95 and tick - first >= 32 \
+					and m.to_global(m.muzzle_point()).distance_to(beam.to_global(beam.mouth)) < .1 \
+					and absf(beam.to_global(beam.impact).y - 240) < 1.0
+		if tiger.marked:
+			break
+	_release()
+	var loss := hp - hero.get_health().current_health
+	_check(aligned and active >= 28 and (reach > 210 if pattern == 1 else reach < -280),
+		"rugido %d/%d: %d passos, varreu %.0f px da boca ao piso" % [side, pattern, active, reach])
+	_check(loss == (0 if evade else 2), "rugido, dash %s: perdeu %d PV" % [evade, loss])
+	_check(tiger.marked and tiger.braced and not beam.visible and not beam.hitbox.active,
+		"raio apagado antes do bote")
+	arena.queue_free()
+	await get_tree().process_frame
+
+
+func _fight(attack: StringName, side: int, evade: bool) -> void:
+	var arena := await _ready_arena(side)
 	var hp := hero.get_health().current_health
 	var hp_boss := tiger.health.current_health
 	if attack == &"Crossing":
@@ -254,9 +345,10 @@ func _fight(attack: StringName, side: int, evade: bool) -> void:
 					if first_mark >= 0 and tick == first_mark + 54:
 						Input.action_press("shoot")
 				&"Burst":
-					if tick == 52:
+					# Deste ponto, o primeiro pulso passa em cerca de 43 quadros.
+					if tick == 29:
 						Input.action_press("jump")
-					if tick == 76:
+					if tick == 53:
 						Input.action_release("jump")
 				&"Barrage":
 					if warning >= 0 and tick == warning + 6:

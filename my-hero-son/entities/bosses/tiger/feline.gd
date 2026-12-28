@@ -14,6 +14,12 @@ const CHEST := [19, Vector2(219, 129), Vector2(209, 72),
 const HEAD := [17, Vector2(243, 61), Vector2(264, 61),
 	[167, 80, 175, 30, 249, 16, 297, 65, 289, 85, 277, 91, 269, 89, 262, 98, 244, 88,
 	235, 77, 228, 75, 218, 70, 210, 67, 200, 66, 184, 71, 178, 81]]
+# A mandíbula roda pela articulação atrás da presa. O focinho acompanha a cabeça.
+const UPPER := [17, Vector2(244, 61), Vector2(265, 61),
+	[167, 80, 175, 30, 249, 16, 297, 65, 287, 77, 280, 78, 274, 81, 271, 77,
+	258, 76, 249, 87, 244, 88, 235, 77, 228, 75, 218, 70, 210, 67, 200, 66, 184, 71, 178, 81]]
+const JAW := [17, Vector2(259, 76), Vector2(280, 76),
+	[251, 84, 256, 76, 267, 77, 274, 81, 285, 78, 287, 85, 277, 91, 269, 89, 262, 98]]
 const FRONT := [40, Vector2(211, 55), Vector2(232, 55),
 	[168, 19, 244, 3, 264, 27, 252, 46, 236, 78, 215, 91, 188, 79, 174, 53]]
 const CAP := [0, Vector2(257, 116), Vector2(278, 116),
@@ -52,6 +58,7 @@ var other_angle: float
 var reach: Vector2
 var stride: Vector2
 var gaze: float
+var jaw_open := 0.0
 var tail: Vector3
 var turn := 1.0
 var profile := 1.0
@@ -68,7 +75,7 @@ var _contours := {}
 
 
 func _ready() -> void:
-	for piece in [CHEST, HEAD, FRONT, CAP, ARM, BRACER, CLAWS, GRIP_HAND, PALM, THIGH, SHIN, FOOT, TUFT, PLATE]:
+	for piece in [CHEST, HEAD, UPPER, JAW, FRONT, CAP, ARM, BRACER, CLAWS, GRIP_HAND, PALM, THIGH, SHIN, FOOT, TUFT, PLATE]:
 		_cache_piece(piece)
 
 
@@ -146,6 +153,14 @@ func _tail() -> void:
 	_part(TUFT, p, angle)
 
 
+func _head_center() -> Vector2:
+	return shoulder + Vector2(25 * turn + jaw_open * 8, -12 - roll * 4.0).rotated(gaze)
+
+
+func muzzle_point() -> Vector2:
+	return _head_center() + Vector2(39, 18 + jaw_open * 7).rotated(gaze)
+
+
 func _draw() -> void:
 	var spine := hip.angle_to_point(shoulder)
 	var across := Vector2.from_angle(spine + PI / 2.0)
@@ -157,13 +172,19 @@ func _draw() -> void:
 	_tail()
 	_leg(hip + across * 10.0, ankle + stride, FAR)
 	_arm(shoulder + across * (12.0 * profile), wrist + reach, FAR, other_angle)
-	var head := shoulder + Vector2(25 * turn, -12 - roll * 4.0).rotated(gaze)
+	var head := _head_center()
 	draw_line(shoulder, head, Color("282532"), 32.0, true)
 	draw_circle(head + Vector2(-8, 7), 20.0, INK)
 	_part(CHEST, hip, spine, WHITE, hip.distance_to(shoulder))
 	_leg(hip - across * 9.0, ankle, WHITE)
 	if absf(turn) < 0.45:
 		_part(FRONT, head, gaze)
+	elif jaw_open > .01:
+		var hinge := head + Vector2(16, 15).rotated(gaze)
+		draw_line(hinge, muzzle_point(), Color("441525"), 14.0, true)
+		draw_line(hinge, muzzle_point(), Color("ff8423"), 7.0 * jaw_open, true)
+		_part(JAW, hinge, gaze + .74 * jaw_open)
+		_part(UPPER, head + Vector2.RIGHT.rotated(gaze), gaze)
 	else:
 		_part(HEAD, head, gaze)
 	_arm(near, wrist, WHITE, claw_angle)
