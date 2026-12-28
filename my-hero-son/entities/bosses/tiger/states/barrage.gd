@@ -7,6 +7,7 @@ var index := 0
 var _base_damage := 0
 var _time := 0.0
 var _duration := 1.0
+var _stop_x := 0.0
 
 
 func progress() -> float:
@@ -22,6 +23,7 @@ func _begin(next: Step, duration: float) -> void:
 func enter(_previous_state: StringName, _data: Dictionary) -> void:
 	index = 0
 	_base_damage = boss.claw_hitbox.damage
+	boss.parrying = true
 	_begin(Step.DROP, .2)
 	boss.face_target()
 	boss.set_on_all_fours(true)
@@ -44,6 +46,9 @@ func physics_update(delta: float) -> void:
 			var gap := (boss.target.global_position.x - boss.global_position.x) * boss.facing
 			if gap < 118. or _time <= 0. or boss.is_on_wall():
 				_begin(Step.BRANDISH, .44)
+				# O bote fica comprometido no aviso. Se Miguel cruzar,
+				# o Tigre não acompanha a esquiva nem vira o X.
+				_stop_x = boss.target.global_position.x - 42.0 * boss.facing
 				boss.set_on_all_fours(false)
 				boss.spawn_dust(boss.global_position, -boss.facing)
 				boss.set_telegraph(true)
@@ -55,10 +60,9 @@ func physics_update(delta: float) -> void:
 				_start_cut()
 		Step.CUT:
 			var u := progress()
-			boss.velocity.x = boss.facing * sin(u * PI) * (360. if index == 2 else 245.)
-			# Mantém espaço para fechar o X quando Miguel está contra a parede.
-			if (boss.target.global_position.x - boss.global_position.x) * boss.facing < 42.:
-				boss.velocity.x = 0.
+			var reach := maxf(0., (_stop_x - boss.global_position.x) * boss.facing)
+			var speed: float = sin(u * PI) * [245., 380., 360.][index]
+			boss.velocity.x = boss.facing * minf(speed, reach / delta)
 			boss.claw_hitbox.active = u >= .25 and u <= .90
 			if _time <= 0.:
 				boss.velocity.x = 0.
@@ -78,6 +82,8 @@ func physics_update(delta: float) -> void:
 
 
 func _start_cut() -> void:
+	# A manopla livre defende até o golpe com as duas garras.
+	boss.parrying = index < 2
 	_begin(Step.CUT, [.17, .15, .22][index])
 	boss.set_telegraph(false)
 	boss.claw_hitbox.reset_hits()
@@ -86,6 +92,7 @@ func _start_cut() -> void:
 
 
 func exit() -> void:
+	boss.parrying = false
 	boss.set_claw_active(false)
 	boss.claw_hitbox.damage = _base_damage
 	boss.set_pose_speed(1.)

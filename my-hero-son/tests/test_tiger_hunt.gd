@@ -10,6 +10,15 @@ var failures := 0
 func _ready() -> void:
 	GameState.save_path = "user://tiger_hunt_%d.save" % OS.get_process_id()
 	GameState.reset()
+	for entry in [&"start", &"from_giraffe"]:
+		GameState.pending_arrival = RoomArrival.to_entry(ARENA.resource_path, entry)
+		var arena: BossArena = ARENA.instantiate()
+		add_child(arena)
+		var gap := arena.boss.position.x - arena.player.position.x
+		_check(is_equal_approx(gap, 577.0 if entry == &"start" else -577.0),
+			"entrada %s conserva a distância até o chefe" % entry)
+		arena.queue_free()
+		await get_tree().process_frame
 	for side in [-1, 1]:
 		for evade in [false, true]:
 			await _fight(&"Crossing", side, evade)
@@ -82,6 +91,18 @@ func _fight(attack: StringName, side: int, evade: bool) -> void:
 	_check(skin.is_visible_in_tree() and not tiger.get_node("Visual/Sprite").visible,
 		label + " exibe apenas o corpo V3")
 	machine.transition_to(attack)
+	if attack == &"Barrage":
+		var shot: Projectile = preload("res://entities/projectiles/sniper_shot.tscn").instantiate()
+		arena.add_child(shot)
+		shot.global_position = tiger.global_position + Vector2(36 * side, -30)
+		shot.direction = -side
+		_check(tiger._parry_shot(shot.hitbox), label + " a manopla apara o projétil frontal")
+		shot.global_position.y -= 36
+		_check(not tiger._parry_shot(shot.hitbox), label + " tiro alto passa")
+		shot.global_position = tiger.global_position + Vector2(-36 * side, -30)
+		shot.direction = side
+		_check(not tiger._parry_shot(shot.hitbox), label + " retaguarda exposta")
+		shot.free()
 	for tick in 310:
 		await get_tree().physics_frame
 		# Desconta a translação, mas conserva o espelhamento visto pelo jogador.
@@ -193,6 +214,7 @@ func _fight(attack: StringName, side: int, evade: bool) -> void:
 			and not tiger.claw_hitbox.active
 			and not tiger.braced
 			and not tiger.marked
+			and not tiger.parrying
 		),
 		label + " recupera a guarda"
 	)

@@ -158,6 +158,7 @@ def glass_atlas(room: TowerRoom, x: int, y: int) -> tuple:
 # ---------------------------------------------------------------------------
 EXT = [
     ('Script', 'res://levels/props/tower/lift.gd', 'lift'),
+    ('Script', 'res://levels/props/tower/clutch.gd', 'clutch'),
     ('Script', 'res://levels/props/tower/transfer.gd', 'transfer'),
     ('Script', 'res://levels/props/tower/gallery.gd', 'gallery'),
     ('Script', 'res://levels/props/tower/deck.gd', 'deck'),
@@ -400,6 +401,9 @@ def tower_01() -> TowerRoom:
     trap(r, 'PortaRestaurante', 0, 308, f)
     trap(r, 'SerraRestaurante', 2, 32, f-4, 1, 118, -22)
     kit(r, 164, b-8)
+    r.add('[node name="Clutch" type="StaticBody2D" parent="."]\n'
+          'position = Vector2(204, 1136)\ncollision_mask = 0\nscript = ExtResource("clutch")')
+    r.add('[node name="CollisionShape2D" type="CollisionShape2D" parent="Clutch"]')
     return r
 
 
@@ -434,7 +438,21 @@ def tower_03() -> TowerRoom:
     gate(r, 'DoorToTower02', 88, 1, 'room_tower_02', 'from_tower_03', 'from_tower_02', 'SUÍTES', True)
     gate(r, 'ExitTop', 10, 1, 'room_tower_04', 'from_tower_03', 'from_tower_04', 'FACHADA')
     r.checkpoint('Checkpoint', (426, 88*TS), 'shaft', facing=-1)
-    landing(r, 74, 5, 2, thin=True)
+    # Desvio de manutenção. Soltar no primeiro vão expõe Miguel à serra.
+    # Continuar pela chapa custa mais tempo e desemboca acima dela.
+    r.smooth_plate('ServiceGlass', 15, 64, 2, 19)
+    r.clear(7, 69, 9, 73)
+    r.clear(7, 59, 9, 63)
+    # Persianas só cedem de dentro para fora. Pelo poço, a parede
+    # permanece contínua para os saltos alternados da Forma Base.
+    for row in (64, 74):
+        r.add(f'[node name="Louver{row}" type="Node2D" parent="."]\n'
+              f'position = Vector2(112, {row*TS})\nrotation = -1.5707963\n'
+              'script = ExtResource("deck")\nwidth = 80\nthin = true\ngive_way = 0')
+    r.give_way = 1.05
+    landing(r, 74, 5, 9, thin=True)
+    r.give_way = 0.0
+    landing(r, 64, 5, 10, thin=True, braced=True)
     landing(r, 58, 5, 2, thin=True)
     landing(r, 36, 5, 2, thin=True)
     trap(r, 'SerraFundo', 2, 32, 69, 1, 36)

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/aurora/piloto_vertice.gd" id="pilot"]
+
+[node name="PilotoVertice" type="Node"]
+script = ExtResource("pilot")

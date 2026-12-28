@@ -83,6 +83,8 @@ func _run() -> void:
 	await _test_rooms_sanity()
 	await _test_checkpoints()
 	await _test_wind()
+	await _test_clutch()
+	await _test_shaft_exits()
 	await _test_routes()
 	await _test_optional_climb()
 
@@ -305,6 +307,70 @@ func _test_optional_climb() -> void:
 # ---------------------------------------------------------------------------
 # Rotas (robô com a Forma base)
 # ---------------------------------------------------------------------------
+func _test_clutch() -> void:
+	GameState.reset()
+	await _open(TOWER_01, true)
+	_check(not (_room.get_node("Lift") as TowerLift).clutch_locked, "manutenção para save sem Tigre")
+	await _close()
+	GameState.unlock_form(TIGER_FORM)
+	await _open(TOWER_01, true)
+	var lift := _room.get_node("Lift") as TowerLift
+	await _place(Vector2(120, 1312))
+	Input.action_press(&"move_right")
+	Input.action_press(&"jump")
+	await _physics_frames(75)
+	_release_all()
+	_check(lift.clutch_locked and _player.position.x < 204, "salto da Base não puxa a embreagem")
+	await _run_to(160)
+	_check(_player.get_form_component().switch_to(TIGER_FORM), "assume o Tigre no saguão")
+	for attempt in 2:
+		Input.action_press(&"move_right")
+		Input.action_press(&"special")
+		Input.action_press(&"move_up")
+		await _physics_frames(62 if attempt == 0 else 155)
+		_release_all()
+		if attempt == 0:
+			_check(_player.position.y < 1290 and lift.clutch_locked, "curso parcial só move o cabo")
+			await _physics_frames(52)
+			_check(_player.is_on_floor() and lift.clutch_locked, "queda devolve a roda sem abrir")
+	_check(not lift.clutch_locked and GameState.has_flag(&"tower_lobby_clutch"), "96 px escalados soltam a cabine")
+	await _close()
+	await _open(TOWER_01, true)
+	_check(not (_room.get_node("Lift") as TowerLift).clutch_locked, "cabine continua livre ao voltar")
+	await _close()
+	GameState.reset()
+
+
+func _test_shaft_exits() -> void:
+	for high in [false, true]:
+		GameState.reset()
+		GameState.unlock_form(TIGER_FORM)
+		await _open(TOWER_03, true)
+		await _run_to(218)
+		_check(_player.get_form_component().switch_to(TIGER_FORM), "03: Tigre sob a chapa")
+		Input.action_press(&"jump")
+		for i in 20:
+			await _physics_frames(1)
+			if _player.position.y < 1360:
+				break
+		Input.action_release(&"jump")
+		Input.action_press(&"move_right")
+		Input.action_press(&"special")
+		Input.action_press(&"move_up")
+		for i in 420:
+			await _physics_frames(1)
+			if _player.position.y <= (1030 if high else 1166):
+				break
+		_release_all()
+		await _run_to(88, false)
+		_check_at(88, 1024 if high else 1184, "03: entra no poço pela veneziana")
+		await _physics_frames(74)
+		_check(_player.position.y < 1030 if high else _player.position.y > 1190,
+			"03: só o apoio de cima resiste à espera")
+		await _close()
+	GameState.reset()
+
+
 func _test_routes() -> void:
 	GameState.reset()
 	await _stairs(TOWER_01, 1, [3, 3, 3, 3, 3, 3], 448, 580)

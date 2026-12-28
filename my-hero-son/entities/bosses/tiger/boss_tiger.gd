@@ -136,6 +136,8 @@ var _claw_glint: BossGlint
 @export var wall_hit_shake_time: float = 0.3
 
 var braced := false
+var parrying := false
+var parry_flash := 0.0
 var warning := false
 var aiming := false
 var marked := false
@@ -166,6 +168,7 @@ func _ready() -> void:
 		if state:
 			state.boss = self
 	setup_body_hitbox(contact_hitbox)
+	($Hurtbox as GuardHurtbox).guard_check = _parry_shot
 	set_claw_active(false)
 	_apply_posture()
 	set_facing(facing)
@@ -173,9 +176,23 @@ func _ready() -> void:
 	_sprite.animation_finished.connect(_on_animation_finished)
 	_state_machine.state_changed.connect(_on_state_changed)
 	_state_machine.start()
+	if get_parent() is BossArena:
+		get_parent().ready.connect(_position_for_entry, CONNECT_ONE_SHOT)
+
+
+## A sala posiciona Miguel depois do _ready dos filhos. O Tigre deve
+## começar a queda do lado oposto, inclusive na entrada do Vértice.
+func _position_for_entry() -> void:
+	if is_queued_for_deletion() or not target:
+		return
+	var center_x := (get_parent() as BossArena).fight_camera_limits.get_center().x
+	if target.global_position.x > center_x and global_position.x > center_x:
+		global_position.x = 2 * center_x - global_position.x
+		face_target()
 
 
 func _physics_process(delta: float) -> void:
+	parry_flash = move_toward(parry_flash, 0.0, delta * 7.0)
 	_state_machine.physics_update(delta)
 	move_and_slide()
 	armor.advance(delta)
@@ -183,6 +200,22 @@ func _physics_process(delta: float) -> void:
 		_claw_glint.global_position = _claw_tip()
 	_align_claws()
 	queue_redraw()
+
+
+## As manoplas cobrem a linha baixa de frente. Espada, costas e tiros
+## altos continuam livres. A direção vem do projétil, não de Miguel.
+func _parry_shot(hit: HitboxComponent) -> bool:
+	if not parrying or hit.global_position.y < global_position.y - 56.0:
+		return false
+	var shot := hit.get_parent() as Projectile
+	if not shot:
+		return false
+	var dx := shot.aim_direction.x if shot.aim_direction != Vector2.ZERO else float(shot.direction)
+	if dx * facing >= -0.1:
+		return false
+	parry_flash = 1.0
+	spawn_sparks(to_world_point(Vector2(33, -32)), Vector2(facing, -0.6), SPARK_COLOR, 5)
+	return true
 
 
 func _claw_tip() -> Vector2:
@@ -204,6 +237,16 @@ func _align_claws() -> void:
 
 
 func _draw() -> void:
+	if parrying:
+		# Três lâminas de energia acompanham a proteção do antebraço.
+		for i in 3:
+			var offset := 4.0 * i
+			var a := Vector2((25 + offset) * facing, -8 - offset)
+			var b := Vector2((41 + offset) * facing, -30 - offset)
+			var c := Vector2((32 + offset) * facing, -53 - offset)
+			var blade := PackedVector2Array([a, b, c])
+			draw_polyline(blade, Color(1, .36, .04, .38), 4.0, true)
+			draw_polyline(blade, SPARK_COLOR.lerp(Color.WHITE, parry_flash), 1.2 + parry_flash, true)
 	if marked:
 		var end := to_local(mark)
 		draw_dashed_line(Vector2(0, -32), end, Color(1, .63, .13, .65), 1.6, 9.0)

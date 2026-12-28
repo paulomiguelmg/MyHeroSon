@@ -14,6 +14,7 @@ const TEAL := Color("76e6dd")
 
 @export var rise := 192.0
 var ride := Ride.BOARD
+var clutch_locked := false
 var _base := Vector2.ZERO
 var _time := 0.0
 var _hero: Player
@@ -43,7 +44,7 @@ func _physics_process(delta: float) -> void:
 	var aboard := absf(local.x) < HALF-9 and absf(local.y)<4 and _hero.is_on_floor()
 	match ride:
 		Ride.BOARD:
-			if aboard:
+			if aboard and not clutch_locked:
 				_state(Ride.CLOSE)
 				Audio.play(&"reel_stop",global_position,0)
 		Ride.CLOSE:

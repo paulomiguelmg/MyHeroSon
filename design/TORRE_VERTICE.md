@@ -27,15 +27,21 @@ Para rever os renders sem substituir os arquivos do jogo, rode na raiz do reposi
 blender -b --factory-startup --python-exit-code 1 --python reference/bosses/giraffe/vertice/heliponto.py -- build/heliponto
 ```
 
+## Próxima revisão da Girafa · andar em chamas
+
+Ideia de Paulo para a fase, ainda sem andar definido. Um incêndio bloqueia a passagem interna de um dos andares. Miguel precisa sair do prédio e atravessar a fachada andando de lado, rente à parede, até conseguir voltar para dentro depois do trecho em chamas.
+
+Na revisão, estudar como mostrar o apoio dos pés, o contato das mãos e a altura da queda durante a travessia lateral. A fumaça e as chamas precisam explicar o desvio e deixar visível o ponto de reentrada. Avaliar a ligação com a Fachada sem substituir a escalada já existente.
+
 ## Percurso
 
 As cinco salas têm 640 px de largura. A câmera acompanha a altura. Os números nas lajes e a vista da cidade orientam o jogador. Os setores preservam as entradas da campanha, as bandeiras e os faróis `shaft` e `roof`. Não houve mudança no combate do chefe, nas Formas ou no canhão.
 
 | Setor | Subida jogável | Decisão e consequência | Recuperação |
 | --- | ---: | --- | --- |
-| Saguão · 01–07 | 1.152 px | Observar o trinco, recuar ou atravessar no dash. Saltar o carrinho ou atirar nas malas de longe. | A primeira viga aguenta 1,22 s. Um erro devolve Miguel ao andar de baixo. |
+| Saguão · 01–07 | 1.152 px | Puxar a embreagem com as garras. Depois, observar o trinco, recuar ou atravessar no dash. Saltar o carrinho ou atirar nas malas de longe. | Soltar cedo devolve Miguel ao piso seguro. A primeira viga aguenta 1,22 s. |
 | Suítes · 08–14 | 1.536 px | Esperar a retração da serra antes de sair da laje. Um tiro nas malas também pode atingir a patrulha. | Apoios de 1 s. A viga reforçada com cura permite parar. |
-| Poço · 15–21 | 1.248 px | Alternar as paredes, subir entre as serras e vencer a guarda da casa de máquinas. | Farol no fundo e três apoios fixos. O recuo da torreta não derruba mais pelo vão no topo. |
+| Poço · 15–21 | 1.248 px | Alternar as paredes ou entrar pela chapa do Tigre. A abertura baixa fica junto da primeira serra. A alta desemboca acima dela. | Farol no fundo, apoio de 1,05 s na saída baixa e três descansos fixos. O recuo da torreta não derruba mais pelo vão no topo. |
 | Fachada · 22–29 | 1.472 px | Ganhar impulso nas rajadas contrárias, inverter o sentido e antecipar o disco da fachada. | Apoios de 0,90 s e dois descansos. A chapa lisa lateral guarda a cápsula opcional do Tigre. |
 | Cúpula · 30–37 | 1.472 px | Combinar portas, explosões e serras em patamares de alturas diferentes. O teto baixo favorece o tiro no carrinho. | Apoios de 0,78 s. O farol no último patamar separa a subida da arena. |
 
@@ -56,6 +62,8 @@ As duas travessias com comandos chegaram à luta no passo 9.257, com 7 PV e oito
 
 ## Como reproduzir
 
+Para jogar com o Tigre já adquirido, abra [piloto_vertice.tscn](../my-hero-son/tests/aurora/piloto_vertice.tscn) com F6. O atalho usa um perfil separado. Encoste no vidro com a Forma Tigre e segure Especial e Cima por 96 px de escalada. A roda libera a passagem e a cabine. O salto da Girafa sozinho não move o cabo. A abertura persiste na campanha. Entrar diretamente na sala pelo editor ou chegar sem a Forma usa a passagem de manutenção e não concede o Tigre.
+
 Abra [o Saguão](../my-hero-son/levels/rooms/room_tower_01.tscn) com F6 no Godot 4.8 estável, Compatibility. Para assistir ao percurso com entradas simuladas, use [percurso_torre.tscn](../my-hero-son/tests/aurora/percurso_torre.tscn). Para reproduzir os tempos, rode na raiz a 60 Hz fixos.
 
 ```powershell
@@ -64,6 +72,7 @@ godot --headless --path my-hero-son --fixed-fps 60 res://tests/test_tower_traps.
 godot --headless --path my-hero-son --fixed-fps 60 res://tests/test_boss_giraffe.tscn
 godot --headless --path my-hero-son --fixed-fps 60 --resolution 1024x768 res://tests/test_boss_giraffe.tscn -- --ipad
 godot --headless --path my-hero-son --fixed-fps 60 res://tests/aurora/percurso_torre.tscn
+godot --headless --path my-hero-son --fixed-fps 60 res://tests/aurora/percurso_torre.tscn -- --com-tigre
 godot --headless --path my-hero-son --fixed-fps 60 --resolution 1024x768 res://tests/aurora/percurso_torre.tscn -- --ipad
 ```
 

@@ -121,6 +121,7 @@ func _run() -> void:
 	await _test_vault()
 	await _test_vault_safe()
 	await _test_archive_steps()
+	await _test_interlock()
 	await _test_routes()
 
 
@@ -424,6 +425,32 @@ func _try_climb_without_claws() -> float:
 # ---------------------------------------------------------------------------
 # Rotas (robô com a Forma base)
 # ---------------------------------------------------------------------------
+func _use_lever() -> void:
+	await _tap(&"move_down")
+	await _physics_frames(46)
+
+
+func _test_interlock() -> void:
+	GameState.reset()
+	await _open(POLICE_03, true)
+	await _place(Vector2(56, 288))
+	await _run_to(256)
+	await _use_lever()
+	await _run_to(754)
+	_check_at(754, 288, "03: entra pela guarita com a Base")
+	await _use_lever()
+	await _run_to(1000)
+	_check_at(1000, 288, "03: contrapeso abre caminho até o farol")
+	_check(GameState.has_flag(&"police_cells_unlocked") and not _find_hostage(&"hostage_cells").is_rescued(),
+		"03: saída permanente sem resgatar")
+	await _close()
+	await _open(POLICE_03, true)
+	await _place(Vector2(1340, 288))
+	await _run_to(56)
+	_check_at(56, 288, "03: volta pela direita após recarregar")
+	await _close()
+
+
 func _test_routes() -> void:
 	GameState.reset()
 	# Avenida: do pedestal da torre para a passarela e a sacada da porta.
@@ -487,7 +514,13 @@ func _test_routes() -> void:
 	# 03 carceragem: refém no caminho e o farol.
 	await _open(POLICE_03, true)
 	await _place(Vector2(56, 288))
+	await _run_to(256)
+	await _use_lever()
+	await _run_to(364)
+	await _hop(427)
 	await _rescue(_find_hostage(&"hostage_cells"), "03: carceragem")
+	await _physics_frames(46)
+	_check(GameState.has_flag(&"police_cells_unlocked"), "03: policial libera as duas grades")
 	await _run_to(1350.0)
 	_check_at(1350.0, 288.0, "03: atravessa a carceragem")
 	await _run_to(56.0)

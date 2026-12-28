@@ -70,6 +70,7 @@ MONKEY_HANG_GAP = 6
 
 ## Cenas extras da área.
 EXT = [
+    ('Script', 'res://levels/props/cell_interlock.gd', 'interlock'),
     ('Script', 'res://levels/room.gd', 'room'),
     ('PackedScene', 'res://entities/player/player.tscn', 'player'),
     ('PackedScene', 'res://ui/hud/hud.tscn', 'hud'),
@@ -501,7 +502,7 @@ def police_03() -> PoliceRoom:
     r.fill(0, 0, 87, 3)               # teto
     r.fill(0, 18, 87, 22)             # chão
     r.fill(14, 16, 17, 17)            # posto do guarda (32 px)
-    r.girder(26, 34, 13)              # passarela das celas de cima
+    r.girder(24, 42, 13)              # tiro da passarela alcança a cela superior
     r.girder(46, 48, 9)               # luminária
     r.fill(52, 15, 54, 17)            # divisória do bloco B (48 px)
     r.start = foot(3, 18)
@@ -510,7 +511,7 @@ def police_03() -> PoliceRoom:
     r.edge_door('ExitLeft', 'left', 13, 17, 'room_police_02', 'from_police_03')
     r.edge_door('ExitRight', 'right', 13, 17, 'room_police_04', 'from_police_03')
     r.checkpoint('Checkpoint', foot(62, 18), 'cells')
-    r.hostage('HostageCells', foot(40, 18), 'hostage_cells', 'FINALMENTE LIVRE!')
+    r.hostage('HostageCells', foot(40, 13), 'hostage_cells', 'FINALMENTE LIVRE!')
     r.pig('PigGrunt1', foot(22, 18))
     r.pig('PigGrunt2', foot(72, 18), 1)
     r.monkey('MonkeyGrunt1', 47, 9)
@@ -518,7 +519,7 @@ def police_03() -> PoliceRoom:
         r.bars(x0, x1, 18 * TS)
     r.bars(27 * TS, 34 * TS, 13 * TS, 48)
     r.cover('guard_post', 14, 16)
-    r.sign(40 * TS - 24, 11 * TS, 48, 'BLOCO A')
+    r.sign(40 * TS - 24, 7 * TS, 48, 'BLOCO A')
     r.sign(56 * TS, 11 * TS, 48, 'BLOCO B')
     r.siren(22 * TS + 2, 14 * TS - 8)
     r.siren(73 * TS - 6, 14 * TS - 8)
@@ -527,6 +528,7 @@ def police_03() -> PoliceRoom:
     r.sprite('locker', 10 * TS, 18 * TS)
     r.sprite('cabinet', 63 * TS, 18 * TS)
     r.sprite('sign_arrow', 82 * TS, 18 * TS)
+    r.add('[node name="Interlock" type="Node2D" parent="."]\nscript = ExtResource("interlock")')
     return r
 
 

@@ -27,6 +27,9 @@ func _play() -> void:
 	GameState.save_path = "user://test_tower_route_%d.json" % OS.get_process_id()
 	GameState.reset()
 	seed(3519)
+	var campaign := OS.get_cmdline_user_args().has("--com-tigre")
+	if campaign:
+		GameState.unlock_form(preload("res://data/forms/tiger_form.tres"))
 	for action: StringName in InputMap.get_actions():
 		InputMap.action_erase_events(action)
 	tree.change_scene_to_file("res://levels/rooms/room_tower_01.tscn")
@@ -51,6 +54,8 @@ func _play() -> void:
 				await _tick()
 			break
 		var stage := index+1
+		if campaign and stage == 1:
+			await _clutch()
 		match stage:
 			3: await _shaft()
 			4: await _facade()
@@ -65,6 +70,31 @@ func _play() -> void:
 	GameState.save_path = GameState.DEFAULT_SAVE_PATH
 	print("FALHOU: " if _failed else "PASSOU: ", "Saguão à Girafa ", _ticks," passos, ", _hits," impactos")
 	await TestExit.finish(tree, int(_failed))
+
+
+func _clutch() -> void:
+	await _walk(153)
+	Input.action_press(&"form_next")
+	await _tick()
+	Input.action_release(&"form_next")
+	_steer(1)
+	Input.action_press(&"special")
+	Input.action_press(&"move_up")
+	for i in 185:
+		await _tick()
+		if GameState.has_flag(&"tower_lobby_clutch"):
+			break
+	_steer(0)
+	Input.action_release(&"special")
+	Input.action_release(&"move_up")
+	for i in 60:
+		await _tick()
+	Input.action_press(&"form_prev")
+	await _tick()
+	Input.action_release(&"form_prev")
+	await _tick()
+	if not GameState.has_flag(&"tower_lobby_clutch") or _player.form.id != &"base":
+		_fail("embreagem")
 
 
 func _stairs(stage: int) -> void:
