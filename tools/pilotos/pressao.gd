@@ -13,15 +13,30 @@ func audit():
 		InputMap.action_erase_events(action)
 	var rooms = ["tiger", "giraffe", "bat", "eagle", "rhino", "police"]
 	var args = OS.get_cmdline_user_args()
-	if args.size() > 0:
+	var configs = [[3519, 12, 60], [176, 15, 72], [823, 10, 51]]
+	var modes = ["shoot", "melee", "hop"]
+	var entry := &"start"
+	if args.has("--saltos") or args.has("--direita"):
+		rooms = ["tiger"]
+		if args.has("--direita"):
+			entry = &"from_giraffe"
+		if args.has("--saltos"):
+			modes = ["hop"]
+			configs.clear()
+			for shot_gap in [10, 12, 15]:
+				for jump_gap in [42, 46, 49, 51, 54, 57, 60, 63, 66, 69, 72, 78, 84]:
+					configs.append([3519, shot_gap, jump_gap])
+	elif args.size() > 0:
 		rooms = [args[0]]
-	for config in [[3519, 12, 60], [176, 15, 72], [823, 10, 51]]:
-		for mode in ["shoot", "melee", "hop"]:
+	for config in configs:
+		if args.has("--saltos"):
+			print("CADENCIA tiro=", config[1], " salto=", config[2])
+		for mode in modes:
 			for id in rooms:
 				state.reset()
 				seed(config[0])
 				var path = "res://levels/rooms/room_boss_" + id + ".tscn"
-				state.pending_arrival = load("res://levels/room_arrival.gd").to_entry(path, &"start")
+				state.pending_arrival = load("res://levels/room_arrival.gd").to_entry(path, entry)
 				change_scene_to_file(path)
 				await scene_changed
 				var room = current_scene

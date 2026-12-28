@@ -17,6 +17,8 @@ var _floor := 0.0
 var _left := 0.0
 var _right := 0.0
 var _wall := 1
+var _ambush := false
+var _connected := false
 
 
 func elapsed() -> float:
@@ -35,7 +37,11 @@ func remaining() -> float:
 	return _duration - elapsed()
 
 
-func enter(_previous_state: StringName, _data: Dictionary) -> void:
+func enter(_previous_state: StringName, data: Dictionary) -> void:
+	_ambush = data.get("ambush", false)
+	_connected = false
+	if _ambush:
+		boss.contact_hitbox.hit_landed.connect(_on_hit)
 	boss.set_on_all_fours(true)
 	_floor = boss.global_position.y
 	_left = boss.wall_limit(-1)
@@ -92,6 +98,8 @@ func physics_update(delta: float) -> void:
 		if step == Step.SLIDE:
 			u = u * u
 		var point := _start.lerp(_goal, u) - Vector2(0, 4. * _arc * u * (1. - u))
+		if step == Step.DIVE and _ambush:
+			point = BossTiger.ambush_point(_start, _goal, u)
 		boss.velocity = (point - boss.global_position) / delta
 		return
 	_time -= delta
@@ -102,7 +110,8 @@ func physics_update(delta: float) -> void:
 	match step:
 		Step.COIL:
 			boss.spawn_dust(boss.global_position)
-			_flight(Step.APPROACH, Vector2(_left if _wall < 0 else _right, _floor - 98), .34, 34.)
+			var height := 164.0 if _ambush else 98.0
+			_flight(Step.APPROACH, Vector2(_left if _wall < 0 else _right, _floor - height), .34, 34.)
 		Step.GRIP:
 			_wall *= -1
 			boss.spawn_glint(Vector2(0, -46), BossTiger.GLINT_COLOR, false)
@@ -114,7 +123,10 @@ func physics_update(delta: float) -> void:
 			)
 		Step.AIM:
 			boss.marked = false
-			_flight(Step.DIVE, boss.mark, .36, 12.)
+			var duration := .36
+			if _ambush:
+				duration = maxf(duration, absf(boss.mark.x - boss.global_position.x) / 1050.0)
+			_flight(Step.DIVE, boss.mark, duration, 12.)
 		Step.REST:
 			change_state(IDLE)
 
@@ -122,33 +134,48 @@ func physics_update(delta: float) -> void:
 func _arrive() -> void:
 	match step:
 		Step.APPROACH, Step.SLIDE:
-			step = Step.GRIP
-			_grip(.14)
+			if _ambush:
+				_aim()
+			else:
+				step = Step.GRIP
+				_grip(.14)
 		Step.CROSS:
 			crossings += 1
-			_grip(.48)
 			if crossings == 1:
+				_grip(.48)
 				_flight(Step.SLIDE, Vector2(boss.global_position.x, _floor - 98), .26, 0.)
 				boss.braced = true
 			else:
-				step = Step.AIM
-				boss.mark = Vector2(
-					clampf(boss.target.global_position.x, _left + 12, _right - 12), _floor
-				)
-				boss.marked = true
-				boss.set_telegraph(true)
-				boss.spawn_glint(Vector2(24, -50), BossTiger.GLINT_COLOR)
+				_aim()
 		Step.DIVE:
 			step = Step.REST
 			boss.velocity = Vector2.ZERO
 			boss.set_body_attack(0)
 			boss.land_impact()
-			_time = .52
+			_time = .20 if _connected else .52
 			_duration = _time
 			boss.play_pose(BossTiger.POSE_RECOVER, BossTiger.POSE_IDLE, _time)
 
 
+func _aim() -> void:
+	_grip(.48)
+	step = Step.AIM
+	boss.mark = Vector2(clampf(boss.target.global_position.x, _left + 12, _right - 12), _floor)
+	boss.marked = true
+	boss.ambush_aim = _ambush
+	boss.set_telegraph(true)
+	boss.spawn_glint(Vector2(24, -50), BossTiger.GLINT_COLOR)
+
+
+func _on_hit(_hurtbox: HurtboxComponent) -> void:
+	if step == Step.DIVE:
+		_connected = true
+
+
 func exit() -> void:
+	boss.ambush_aim = false
+	if _ambush:
+		boss.contact_hitbox.hit_landed.disconnect(_on_hit)
 	boss.marked = false
 	boss.braced = false
 	boss.set_body_attack(0)

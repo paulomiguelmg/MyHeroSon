@@ -1,8 +1,34 @@
-# Pilotos de jogabilidade · rodada 1
+# Pilotos de jogabilidade
 
 A pergunta desta rodada é se vale a pena observar o inimigo, escolher um caminho e usar a Forma certa. Uma vitória automática revela uma estratégia fácil de repetir. Uma derrota automática, sozinha, não prova que a luta ficou divertida.
 
-## Comparação com a revisão de direção 02
+## Rodada 2 · o Tigre e os saltos repetidos
+
+Após a abertura, o Tigre observa os saltos de Miguel. Dois saltos na mesma região (até 64 px da posição inicial, com no máximo 1,6 s de intervalo) permitem trocar a próxima ação por um bote da parede. O Tigre termina o ataque atual antes de decidir. Mudar de posição ou dar uma pausa interrompe a sequência. A reação depende do salto, inclusive sem disparar. O chefe não consulta os botões do jogador.
+
+Ao agarrar a parede o Tigre fixa o ponto de queda e avisa por 0,48 s. Depois disso Miguel pode sair de baixo sem ser seguido. Se acertar, o Tigre pousa e se recupera em 0,20 s. Se errar, fica exposto por 0,52 s. Um novo bote exige um salto adicional. A vida do chefe, o dano dos dois e as oportunidades de acertar tiros altos continuam iguais.
+
+| Vitórias de Miguel em rotinas sem direção | Piloto 1 | Piloto 2 |
+| --- | ---: | ---: |
+| Tigre, salto e tiro nas três cadências originais | 2/3 | 0/3 |
+| Tigre, só tiro ou só espada | 0/6 | 0/6 |
+| Seis confrontos com os comandos originais | 17/54 | 15/54 |
+| Tigre, varredura de 39 combinações pela esquerda | 14/39 | 0/39 |
+
+A varredura é um ensaio separado. Para a coluna anterior, foi usada a decisão do estado Idle de `d07dff8`. Foram cruzados três intervalos de tiro e 13 de salto com semente 3519. A repetição espelhada pela direita terminou em 0/39. Nas cadências originais, o Tigre ficou com 18, 24 e 13 PV em ambas as entradas. Nas 45 lutas dos demais chefes, 62 tentativas de salas e nove percursos contínuos, os resultados coincidiram com a rodada 1.
+
+**Teste de justiça.** Com um dash iniciado após a mira, Miguel escapou sem dano pelos dois lados. Sem desviar, perdeu 3 PV. A interrupção foi conferida antes e durante o mergulho. As rotinas que saltam pelas costas ou recuam em resposta às garras venceram com 8 e 9 PV. Elas conhecem os estados do chefe. Ainda cabe a quem joga avaliar se consegue reconhecer a tempo o momento de sair do lugar.
+
+Para repetir a varredura, use na raiz do repositório os comandos abaixo. Remova `--saltos` para executar as nove tentativas originais pela direita.
+
+```powershell
+$teste = (Resolve-Path "tools/pilotos/pressao.gd").Path
+godot --headless --fixed-fps 60 --path my-hero-son --script $teste -- --saltos
+godot --headless --fixed-fps 60 --path my-hero-son --script $teste -- --saltos --direita
+godot --headless --fixed-fps 60 --path my-hero-son res://tests/test_tiger_hunt.tscn
+```
+
+## Rodada 1 · comparação com a revisão de direção 02
 
 Mesma campanha 2D em Godot 4.8 estável, mesmas sementes e comandos a 60 passos por segundo. Os três programas originais estão em [tools/pilotos](../tools/pilotos). Os números das lutas são vitórias de Miguel sem apertar uma direção.
 

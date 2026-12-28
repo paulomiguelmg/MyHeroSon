@@ -45,7 +45,11 @@ func physics_update(delta: float) -> void:
 		return
 	_behind_timer = 0.0
 	if _timer <= 0.0 and boss.is_on_floor() and boss.target != null:
-		change_state(_choose_attack())
+		if boss.consume_repeated_jumps():
+			boss.last_attack = CROSSING
+			change_state(CROSSING, {"ambush": true})
+		else:
+			change_state(_choose_attack())
 
 
 func _is_target_behind() -> bool:

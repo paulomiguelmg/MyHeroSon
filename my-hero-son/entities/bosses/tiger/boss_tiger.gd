@@ -39,6 +39,9 @@ const GLINT_COLOR: Color = Color(1.0, 0.75, 0.25)
 const SPARK_COLOR: Color = Color(1.0, 0.8, 0.45)
 ## Cor da poeira das faíscas de chão.
 const DUST_COLOR: Color = Color(0.7, 0.68, 0.75)
+## O recuo de um acerto desloca Miguel cerca de 50 px.
+const JUMP_ZONE := 64.0
+const JUMP_MEMORY := 1.6
 
 @export_group("Comportamento")
 ## Pausa (s) entre ataques.
@@ -141,7 +144,12 @@ var parry_flash := 0.0
 var warning := false
 var aiming := false
 var marked := false
+var ambush_aim := false
 var mark := Vector2.ZERO
+var _jump_origin := 0.0
+var _jump_time := 0.0
+var _jump_count := 0
+var _jumping := false
 var _on_all_fours: bool = false
 ## Animação que entra quando a atual acabar (vazio = nenhuma).
 var _queued_pose: StringName = &""
@@ -192,6 +200,7 @@ func _position_for_entry() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_watch_jumps(delta)
 	parry_flash = move_toward(parry_flash, 0.0, delta * 7.0)
 	_state_machine.physics_update(delta)
 	move_and_slide()
@@ -200,6 +209,37 @@ func _physics_process(delta: float) -> void:
 		_claw_glint.global_position = _claw_tip()
 	_align_claws()
 	queue_redraw()
+
+
+## Observa o início de saltos reais durante o duelo. Não lê comandos,
+## não conta o ataque de abertura e esquece a sequência ao mudar de lugar.
+func _watch_jumps(delta: float) -> void:
+	if not is_instance_valid(target) or last_attack == &"":
+		return
+	var x := target.global_position.x
+	_jump_time -= delta
+	if absf(x - _jump_origin) > JUMP_ZONE or _jump_time <= 0.0:
+		_jump_count = 0
+	var jumping := target.get_state_name() == PlayerState.JUMP
+	if jumping and not _jumping:
+		if _jump_count == 0:
+			_jump_origin = x
+		_jump_count = mini(_jump_count + 1, 2)
+		_jump_time = JUMP_MEMORY
+	_jumping = jumping
+
+
+func consume_repeated_jumps() -> bool:
+	if _jump_count < 2:
+		return false
+	# O último salto ainda é a referência. Repetir o bote exige outro salto.
+	_jump_count = 1
+	return true
+
+
+## A mira e o corpo descrevem a mesma curva, travada ao fincar as garras.
+static func ambush_point(start: Vector2, end: Vector2, u: float) -> Vector2:
+	return Vector2(lerpf(start.x, end.x, 1.0 - pow(1.0 - u, 3.0)), lerpf(start.y, end.y, u * u))
 
 
 ## As manoplas cobrem a linha baixa de frente. Espada, costas e tiros
@@ -249,7 +289,16 @@ func _draw() -> void:
 			draw_polyline(blade, SPARK_COLOR.lerp(Color.WHITE, parry_flash), 1.2 + parry_flash, true)
 	if marked:
 		var end := to_local(mark)
-		draw_dashed_line(Vector2(0, -32), end, Color(1, .63, .13, .65), 1.6, 9.0)
+		var amber := Color(1, .63, .13, .65)
+		if ambush_aim:
+			var start := Vector2(0, -32)
+			var count := ceili((absf(end.x) + end.y - start.y) / 16.0)
+			for i in count:
+				var a := ambush_point(start, end, float(i) / count)
+				var b := ambush_point(start, end, (i + .6) / count)
+				draw_line(a, b, amber, 1.6, true)
+		else:
+			draw_dashed_line(Vector2(0, -32), end, amber, 1.6, 9.0)
 		for side in [-1, 1]:
 			draw_line(end + Vector2(side * 24, -7), end + Vector2(side * 12, -1), GLINT_COLOR, 3.0)
 		draw_line(end - Vector2(15, 2), end + Vector2(15, -2), Color.WHITE, 2.0)

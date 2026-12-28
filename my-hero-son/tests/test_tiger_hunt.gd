@@ -20,6 +20,8 @@ func _ready() -> void:
 		arena.queue_free()
 		await get_tree().process_frame
 	for side in [-1, 1]:
+		await _ambush(side, false)
+		await _ambush(side, true)
 		for evade in [false, true]:
 			await _fight(&"Crossing", side, evade)
 			await _fight(&"Burst", side, evade)
@@ -28,6 +30,66 @@ func _ready() -> void:
 	if FileAccess.file_exists(GameState.save_path):
 		DirAccess.remove_absolute(GameState.save_path)
 	TestExit.finish(get_tree(), failures)
+
+
+## Mesma cadência da primeira tentativa de tools/pilotos/pressao.gd.
+## Depois que o Tigre finca as garras, há 12 quadros de reação antes do dash.
+func _ambush(side: int, escape: bool) -> void:
+	_release()
+	GameState.reset()
+	seed(3519)
+	var entry := &"start" if side > 0 else &"from_giraffe"
+	GameState.pending_arrival = RoomArrival.to_entry(ARENA.resource_path, entry)
+	var arena: BossArena = ARENA.instantiate()
+	add_child(arena)
+	hero = arena.player
+	tiger = arena.boss as BossTiger
+	machine = tiger.get_node("StateMachine")
+	var notice := -1
+	var hp := 0
+	var locked := Vector2.ZERO
+	var direction := &"move_right" if side > 0 else &"move_left"
+	for tick in 620:
+		if tiger.marked and tiger.ambush_aim and notice < 0:
+			notice = tick
+			hp = hero.get_health().current_health
+			locked = tiger.mark
+		if tick % 12 == 0:
+			Input.action_press(&"shoot")
+		if tick % 12 == 4:
+			Input.action_release(&"shoot")
+		if escape and notice >= 0 and tick >= notice + 12:
+			Input.action_release(&"jump")
+			Input.action_press(direction)
+			if tick == notice + 13:
+				Input.action_press(&"dash")
+		elif tick % 60 == 0:
+			Input.action_press(&"jump")
+		elif tick % 60 == 19:
+			Input.action_release(&"jump")
+		await get_tree().physics_frame
+		if notice >= 0 and tick - notice >= 57:
+			break
+	_release()
+	var label := "emboscada %s %s" % [entry, "dash" if escape else "pulo repetido"]
+	_check(notice > 0, label + " avisa antes de mergulhar")
+	_check(tiger.mark == locked and tiger.position.distance_to(locked) < 2, label + " mantém o ponto de queda")
+	var lost := hp - hero.get_health().current_health
+	_check(lost == (0 if escape else tiger.pounce_damage), label + " dano %d" % lost)
+	# Interromper na mira ou no mergulho deve devolver a arena sem dano residual.
+	machine.transition_to(&"Crossing", {"ambush": true})
+	var reached := false
+	for tick in 140:
+		await get_tree().physics_frame
+		reached = tiger.marked if escape else tiger.is_body_harmful()
+		if reached:
+			break
+	_check(reached, label + " alcança a fase de interrupção")
+	machine.transition_to(&"Idle")
+	_check(not tiger.is_body_harmful() and not tiger.marked and not tiger.braced
+		and not tiger.ambush_aim and not tiger.warning, label + " limpa a interrupção")
+	arena.queue_free()
+	await get_tree().process_frame
 
 
 func _fight(attack: StringName, side: int, evade: bool) -> void:
