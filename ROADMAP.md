@@ -1,5 +1,16 @@
 # Roteiro de desenvolvimento
 
+## Prioridade atual · revisão por região
+
+O [plano de melhorias](design/PILOTOS_JOGABILIDADE.md#ordem-da-revisão) orienta as revisões da campanha existente. Começar pela **Central da Polícia**. Uma sala só fica pronta depois de conferir travessia, arte, inimigos em movimento, som, resgate e retorno. Os marcos abaixo registram a primeira implementação.
+
+- [x] Integrar o cenário, a patrulha, o sabotador e o resgate da [Fachada](my-hero-son/levels/rooms/room_police_01.tscn) na campanha.
+- [ ] 🎮 Avaliar a Fachada em movimento com Miguel Aurora. Conferir a viatura, a leitura do escudo, o arremesso e a saída do policial.
+- [ ] Aplicar a direção aprovada à Recepção, Carceragem, Arquivo e Garagem, com composição própria para cada sala.
+- [ ] Revisar a dupla de chefes, o efeito dos resgates, a recompensa e o retorno pelo QG. A recompensa depende de decisão de Paulo.
+
+## Marcos da primeira implementação
+
 Lista de tarefas **em ordem**. O Claude pega a primeira tarefa `[ ]` que não estiver bloqueada, implementa na `Dev`, valida e marca `[x]`, anotando a data e o que testar.
 
 - Visão e escopo: `design/GAME_BRIEF.md`. Regras técnicas: `CLAUDE.md`.
@@ -179,3 +190,4 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 | 2026-12-15 | Sons mais metálicos e lâmina laser: golpes de lâmina/garra/asa com zumbido de sabre de luz; pulo, pouso, wall-jump, passos, socos e acertos com chapa de armadura, servo e jato hidráulico. | Golpear (K/F) no ar e no chão: parece laser? Correr e pular: os passos e o pulo soam de robô sem cansar? Ainda tem som "bobo"? Dizer qual. 🎮 |
 | 2026-12-15 | Sons com gravações reais (Kenney, CC0): passos, pousos, pulo, tiros, acertos, socos, explosões, bloco quebrando e porta. Cada Forma ganhou golpe, acerto e tiro com som próprio e separado, para ajustar um por vez. | Jogar com cada Forma e dizer qual som trocar pelo nome (ex.: "claw_hit fraco", "passo alto demais"); a lista dos nomes está em `tools/build_sfx_recorded.py`. 🎮 |
 | 2026-12-19 | Central da Polícia: porta na sacada da avenida das torres (`room_city_02`) → 5 salas de delegacia → arena da dupla Porco samurai + Macaco ninja. 5 reféns (3 no caminho, 2 escondidos: arquivo da 02 só com a escalada do Tigre e cofre da 04 só com a investida ou a broca do Rinoceronte) que ajudam na luta; porquinhos e macaquinhos; Porco samurai refeito (anda, corre, combo de 3 cortes, tornado, katana bumerangue); rifle da Girafa não atravessa mais parede fina (3 gerações no visual de delegacia, 51 no porco, ordem do dono) | Entrar pela sacada da avenida (subir pulando ao lado dela) e atravessar as 5 salas sem Forma nenhuma; abrir cada tranca com tiro/golpe (inimigo e kunai não abrem); achar os 2 escondidos; lutar com 0 reféns (vencível) e com 5 (curas e a guarda do porco quebrando); ver o porco se mexendo (andar, correr, combo, tornado, bumerangue, duas katanas em fúria); morrer com um dos dois já caído e ver os dois voltarem; voltar à arena vencida (portas abertas, policiais comemorando). 🎮 ritmo do combo (o mesmo chefe pode agir 2 vezes seguidas), janela do pulo por cima do tornado, velocidades de andar e correr do porco, vida dos dois |
+| 2026-12-28 | Central da Polícia · Fachada refeita | F6 em `room_police_01.tscn`. Ver se a marcha, o bastão e o arremesso são legíveis, soltar o policial e voltar da Recepção para conferir a cela. |

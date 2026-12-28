@@ -70,6 +70,8 @@ MONKEY_HANG_GAP = 6
 
 ## Cenas extras da área.
 EXT = [
+    *[('Script', f'res://levels/props/central/{name}.gd', name)
+      for name in ('facade', 'custody', 'guard', 'sapper')],
     ('Script', 'res://levels/props/cell_interlock.gd', 'interlock'),
     ('Script', 'res://levels/room.gd', 'room'),
     ('PackedScene', 'res://entities/player/player.tscn', 'player'),
@@ -314,12 +316,14 @@ def write_room(room: PoliceRoom) -> None:
         for x0, x1, y in girder_runs(room):
             room.ceiling_lamp((x0 + x1 + 1) * TS // 2, (y + 1) * TS)
 
-    used = {'room', 'player', 'hud', 'tileset', 'entry', 'door', 'bg_far'}
+    facade = room.name == 'room_police_01'
+    used = {'room', 'player', 'hud', 'tileset', 'entry', 'door'}
+    used.add('facade' if facade else 'bg_far')
     body = '\n'.join(room.nodes)
     for _t, _p, rid in EXT:
         if f'ExtResource("{rid}")' in body:
             used.add(rid)
-    if room.outdoor:
+    if room.outdoor and not facade:
         used.add('bg_mid')
     for d in room.decor_sprites:
         used.add(SPRITES[d[0]])
@@ -332,7 +336,10 @@ def write_room(room: PoliceRoom) -> None:
     for t, p, rid in EXT:
         if rid in used:
             out.append(f'[ext_resource type="{t}" path="{p}" id="{rid}"]')
-    out += ['', '[sub_resource type="CanvasItemMaterial" id="Material_add"]', 'blend_mode = 1', '']
+    if not facade:
+        out += ['', '[sub_resource type="CanvasItemMaterial" id="Material_add"]', 'blend_mode = 1', '']
+    else:
+        out.append('')
     root = ''.join(part.capitalize() for part in room.name.split('_'))
     out += [f'[node name="{root}" type="Node2D"]',
             'script = ExtResource("room")',
@@ -342,7 +349,10 @@ def write_room(room: PoliceRoom) -> None:
             f'offset_left = {-margin}.0', f'offset_top = {-margin}.0',
             f'offset_right = {W + margin}.0', f'offset_bottom = {H + margin}.0',
             'mouse_filter = 2', f'color = {SKY}', '']
-    if room.outdoor:
+    if facade:
+        out += ['[node name="Precinct" type="Node2D" parent="."]',
+                'z_index = -5', 'script = ExtResource("facade")', '']
+    elif room.outdoor:
         # Cidade ao longe e a sede da polícia, alinhadas com a rua.
         sy = room.street_y
         out += ['[node name="FarCity" type="Parallax2D" parent="."]', 'z_index = -9',
@@ -378,6 +388,7 @@ def write_room(room: PoliceRoom) -> None:
                 f'position = Vector2({x}, {y})', '']
     out += decor_nodes(room.decor_sprites)
     out += ['[node name="Ground" type="TileMapLayer" parent="."]',
+            *(['self_modulate = Color(1, 1, 1, 0)'] if facade else []),
             f'tile_map_data = PackedByteArray("{tile_data(ground)}")',
             'tile_set = ExtResource("tileset")', '']
     out += ['[node name="Player" parent="." instance=ExtResource("player")]',
@@ -394,44 +405,30 @@ def write_room(room: PoliceRoom) -> None:
 # Salas
 # ---------------------------------------------------------------------------
 def police_01() -> PoliceRoom:
-    """Fachada: rua em frente à central, com viaturas tombadas e
+    """Fachada: rua em frente à central, com uma viatura avariada e
     barricadas; um refém numa cela improvisada no meio do caminho e a
     escadaria da entrada no fim (saída pela borda direita)."""
     r = PoliceRoom('room_police_01', 72, 23, 'Fachada da central')
-    r.street_y = 17 * TS
-    r.shade_y = r.street_y + 24
     r.fill(0, 17, 71, 22)             # rua
-    r.fill(14, 15, 16, 16)            # barricada de concreto (32 px)
-    r.fill(24, 15, 28, 16)            # viatura tombada (32 px)
+    r.fill(13, 15, 16, 16)            # barricada de concreto (32 px)
+    r.fill(24, 15, 29, 16)            # viatura avariada (32 px)
     r.fill(48, 16, 49, 16)            # cavalete (16 px)
     r.fill(56, 15, 71, 16)            # escadaria da entrada (32 px)
     r.girder(32, 35, 9)               # poste de luz caído (luminária)
-    r.backwall(52, 3, 71, 14, kind='stone')   # fachada do prédio
-    r.backwall(52, 8, 71, 8, kind='stone2')
-    for x0, y0 in ((55, 5), (61, 5), (67, 5), (55, 10), (61, 10)):
-        r.backwall(x0, y0, x0 + 2, y0 + 2, kind='window')
     r.start = foot(4, 17)
     r.entry('EntryFromCity', 'from_city', foot(4, 17))
     r.entry('EntryFromPolice02', 'from_police_02', foot(67, 15), facing=-1, air=True)
     r.door('DoorToCity', foot(1, 17), 'room_city_02', 'from_police')
+    # A arte cobre a moldura antiga. Preserva o som da porta para a cidade.
+    r.nodes[-1] += '\nmodulate = Color(1, 1, 1, 0)'
     r.edge_door('ExitRight', 'right', 9, 14, 'room_police_02', 'from_police_01')
     r.hostage('HostageFacade', foot(42, 17), 'hostage_facade', 'VALEU, MIGUEL!')
-    r.pig('PigGrunt1', foot(20, 17))
-    r.pig('PigGrunt2', foot(38, 17), 1)
+    r.nodes[-1] += '\nscript = ExtResource("custody")'
+    for number, x, facing in [(1, 20, -1), (2, 38, 1)]:
+        r.pig(f'PigGrunt{number}', foot(x, 17), facing)
+        r.nodes[-1] += '\nscript = ExtResource("guard")'
     r.monkey('MonkeyGrunt1', 34, 9)
-    r.sign(57 * TS, 2 * TS + 4, 12 * TS, 'CENTRAL DE POLICIA')
-    r.cover('barricade', 14, 15)
-    r.cover('car_flipped', 24, 15)
-    r.cover('sawhorse', 48, 16)
-    r.siren(70 * TS, 15 * TS - 4)
-    r.sprite('fence', 0, 17 * TS, width=13 * TS)
-    r.sprite('cone', 11 * TS, 17 * TS)
-    r.sprite('cone', 30 * TS, 17 * TS)
-    r.sprite('tape', 44 * TS, 17 * TS - 14, width=6 * TS)
-    r.sprite('rubble', 31 * TS + 8, 17 * TS)
-    r.sprite('puddle_lit', 52 * TS, 17 * TS)
-    r.lamp(8 * TS, 17 * TS)
-    r.lamp(53 * TS, 17 * TS)
+    r.nodes[-1] += '\nscript = ExtResource("sapper")'
     return r
 
 

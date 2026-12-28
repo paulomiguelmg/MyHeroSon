@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/enemies/monkey_grunt/monkey_bolt.tscn" id="1_bolt"]
+[ext_resource type="Texture2D" path="res://assets/sprites/central/squad.png" id="2_atlas"]
+
+[node name="Nut" instance=ExtResource("1_bolt")]
+
+[node name="Visual" parent="." index="3"]
+color = Color(1, 0.52, 0.14, 0.45)
+
+[node name="Copper" type="Sprite2D" parent="Visual"]
+texture_filter = 2
+texture = ExtResource("2_atlas")
+region_enabled = true
+region_rect = Rect2(1067, 727, 60, 59)
+region_filter_clip_enabled = true
+scale = Vector2(0.19, 0.19)

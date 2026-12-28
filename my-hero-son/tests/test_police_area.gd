@@ -116,6 +116,7 @@ func _run() -> void:
 	_test_hostage_ids()
 	await _test_boss_door()
 	await _test_rooms_sanity()
+	await _test_facade()
 	await _test_checkpoints()
 	await _test_records_climb()
 	await _test_vault()
@@ -431,6 +432,59 @@ func _try_climb_without_claws() -> float:
 func _use_lever() -> void:
 	await _tap(&"move_down")
 	await _physics_frames(46)
+
+
+func _test_facade() -> void:
+	GameState.reset()
+	await _open(POLICE_01, false)
+	var guard: PigGrunt = _room.get_node("PigGrunt1")
+	var sapper: MonkeyGrunt = _room.get_node("MonkeyGrunt1")
+	var ground: TileMapLayer = _room.get_node("Ground")
+	_check(_room.has_node("Precinct") and ground.self_modulate.a == 0 and ground.collision_enabled,
+		"01: cenário próprio com colisão de tiles preservada")
+	_check(guard.get_script() == preload("res://levels/props/central/guard.gd")
+		and sapper.get_script() == preload("res://levels/props/central/sapper.gd"),
+		"01: patrulha e sabotador da fachada")
+	_check(_solid_at(ground, Vector2(209, 242)) and _solid_at(ground, Vector2(479, 242))
+		and not _solid_at(ground, Vector2(481, 242)), "01: limite da barricada e da viatura")
+	await _place(Vector2(295, 272))
+	var warned := false
+	var struck := false
+	var opened := false
+	for i in 55:
+		await get_tree().physics_frame
+		match guard.get_phase():
+			PigGrunt.Phase.WINDUP:
+				warned = guard.is_guarding() and not guard.attack_hitbox.active
+			PigGrunt.Phase.STRIKE:
+				struck = warned and guard.attack_hitbox.active and not guard.is_guarding()
+			PigGrunt.Phase.RECOVER:
+				opened = struck and not guard.is_guarding() and not guard.attack_hitbox.active
+	_check(opened and _player.get_health().current_health < _player.get_health().max_health,
+		"01: bastão avisa, acerta e deixa abertura")
+	await _close()
+
+	await _open(POLICE_01, false)
+	sapper = _room.get_node("MonkeyGrunt1")
+	await _place(Vector2(393, 240))
+	var clear := false
+	for i in 150:
+		await get_tree().physics_frame
+		for node in _room.get_children():
+			if node is SpitterSeed and node.position.x < 490 and not node.is_burst():
+				clear = true
+		if clear:
+			break
+	_check(clear, "01: porca passa pela quina da viga rumo à viatura")
+	await _close()
+	GameState.reset()
+	GameState.rescue_hostage(&"hostage_facade")
+	await _open(POLICE_01, false)
+	var cell := _find_hostage(&"hostage_facade")
+	_check(cell.is_rescued() and not cell.has_officer() and not cell.get_lock_hurtbox(),
+		"01: ao retornar, cela aberta sem oficial ou tranca duplicados")
+	await _close()
+	GameState.reset()
 
 
 func _test_interlock() -> void:

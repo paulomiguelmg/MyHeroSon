@@ -4,6 +4,40 @@ A pergunta desta rodada é se vale a pena observar o inimigo, escolher um caminh
 
 ## Ordem da revisão
 
+Paulo definiu a revisão por região. A prioridade é a [Central da Polícia](#central-da-polícia). Para cada sala, combinar desafio, arte, animação dos inimigos, som e continuidade antes de repetir a direção nas demais. Uma mudança de alavanca ou um teste automático isolado não encerra a revisão da sala.
+
+As oito frentes do plano 02 continuam valendo. Em cada região, revisar os duelos, a travessia, o uso das Formas, as recompensas de retorno, a dificuldade entre faróis, a direção de arte e animação, as respostas do QG e a integração de áudio, controles e salvamento. O encerramento da campanha continua fora desta rodada.
+
+## Central da Polícia
+
+| Ordem | Objetivo de jogo e direção visual | Estado |
+| --- | --- | --- |
+| 01 · Fachada | Apresentar o bloqueio de rua, a patrulha de escudo, o arremesso de cima e a oportunidade de resgatar o primeiro policial. | Cenário e personagens integrados. Avaliar em movimento. |
+| 02 · Recepção | Distinguir a rota pública do arquivo elevado. Conferir o balcão de triagem, as divisórias e o encontro dos dois sabotadores. | Pendente |
+| 03 · Carceragem | Integrar o mecanismo A/B à arquitetura das celas. Validar o risco da passarela com os novos inimigos e a volta pelo farol. | Apenas o piloto mecânico foi revisado. |
+| 04 · Arquivo | Distinguir o cofre opcional da rota da Forma Base. Testar a descoberta e a quebra do bloqueio pelo Rinoceronte. | Pendente |
+| 05 · Garagem | Trabalhar veículos, iluminação de emergência, último farol e preparação para o pátio. | Pendente |
+| Pátio e QG | Animar a dupla, testar as janelas entre ataques, conferir apoio com 0, 1 e 5 resgates e definir o prêmio com Paulo. | Pendente |
+
+### Fachada · registro da primeira revisão
+
+Em [room_police_01.tscn](../my-hero-son/levels/rooms/room_police_01.tscn), a direção parte da cidade tecnológica vista da avenida. A sede tem pórtico de aço claro, brasão de estrela, vidro azul e uma linha de luz fria no piso. Âmbar identifica obstáculos. As lentes vermelhas distinguem os invasores do uniforme do refém. A referência de acabamento é a Recepção do Jungle Royale. O mobiliário, o brasão e o cenário são próprios da Central.
+
+As quatro imagens originais em [central](../my-hero-son/assets/sprites/central/) foram geradas por descrição com ImageGen. Sem envio de arquivos privados. O Tripo foi consultado para modelos e movimentos. O Higgsfield cotou 0,5 crédito para uma imagem 2K em qualidade baixa. Nenhuma tarefa paga foi enviada a esses serviços.
+
+| Recurso | Integração e critério de revisão |
+| --- | --- |
+| `skyline.png` | Panorâmica acompanhando a câmera. A soleira fica alinhada ao patamar, inclusive em uma janela alta. |
+| `street.png` | Atlas de viatura, barreiras, poste, cela, viga e piso. A quina iluminada identifica o apoio físico. |
+| `squad.png` | Guardas com pivô nas botas e sabotador com pivô na mão. Conferir marcha, preparação, ataque, abertura, queda e fuga. A porca usa o mesmo atlas e gira em voo. |
+| `officer.png` | Três poses, com escala de 0,064 e pivô nos pés. Conferir a saída pela barreira baixa e a cela vazia após a volta. |
+
+Os [scripts exclusivos da Fachada](../my-hero-son/levels/props/central/) usam filtro linear e os recortes dos atlas. O [gerador](../tools/build_police_rooms.py) mantém o chão de colisão e ajusta a largura da primeira barricada e da viatura. Os scripts das outras salas, as Formas, os arquivos de Miguel e os identificadores de progresso permanecem iguais.
+
+**Teste no PC** — abra a Fachada com F6. Passe pelo primeiro guarda por cima, observe o macaco na viga e tente libertar o policial durante a patrulha. Depois volte da Recepção. Confira se a arte mostra onde pisar, quando o escudo abre e de onde parte a porca. A primeira trajetória atingia a quina da viga. Com o arco corrigido, passou pela quina em direção à viatura. Na travessia automatizada com a Forma Base, Miguel chegou ao pórtico com um resgate e 15 dos 16 PV, tanto na janela padrão quanto na simulação alta. Falta a avaliação humana da leitura e do ritmo.
+
+## Histórico e próximas regiões
+
 | Frente | Situação e próxima decisão |
 | --- | --- |
 | A · Santuário | Paulo aprovou a prévia do Tigre da rodada 3. Observar a reação ao rugido em partidas humanas. |
