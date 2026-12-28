@@ -121,6 +121,7 @@ func _run() -> void:
 	await _test_cellblock()
 	await _test_checkpoints()
 	await _test_records_climb()
+	await _test_archive_discovery()
 	await _test_vault()
 	await _test_vault_safe()
 	await _test_archive_steps()
@@ -353,6 +354,39 @@ func _test_records_climb() -> void:
 
 ## Cofre (04): atrás de um bloco rachado. A Forma base para no bloco; a
 ## investida/dash da Forma Rinoceronte quebra (e grava) e solta o refém.
+func _test_archive_discovery() -> void:
+	GameState.reset()
+	await _open(POLICE_04, false)
+	_check_patrol("04")
+	_check_officer_height(&"hostage_vault")
+	var vault := _room.get_node("Vault")
+	var cell := _find_hostage(&"hostage_vault")
+	var ground := _room.get_node("Ground") as TileMapLayer
+	_check(not _solid_at(ground, cell.position - Vector2(0, 80)),
+		"04: há espaço para o quepe e a moldura")
+	await _place(Vector2(1032, 224))
+	await _physics_frames(40)
+	_check(not vault.discovered and not cell.visible, "04: passagem para a garagem mantém a estante fechada")
+	await _place(Vector2(1000, 320))
+	await _physics_frames(40)
+	_check(vault.discovered and vault.slide == 1 and not cell.visible,
+		"04: descer ao duto revela o cofre sem entregar o policial")
+	_check(_player.get_form_component().switch_to(RHINO_FORM), "04: equipa a broca")
+	await _physics_frames(20)
+	_player.set_facing(1)
+	await _tap(&"shoot")
+	await _physics_frames(85)
+	_check(GameState.has_flag(&"police_vault") and cell.visible and not cell.is_rescued(),
+		"04: broca abre o cofre sem contar o resgate")
+	await _close()
+	await _open(POLICE_04, true)
+	cell = _find_hostage(&"hostage_vault")
+	_check(cell.visible and cell.has_officer() and not _room.has_node("CrackedWall")
+		and _room.get_node("Vault").discovered, "04: volta com cofre aberto e policial ainda preso")
+	await _close()
+	GameState.reset()
+
+
 func _test_vault() -> void:
 	GameState.reset()
 	await _open(POLICE_04, true)
@@ -381,6 +415,15 @@ func _test_vault() -> void:
 	var persist: StringName = &"police_vault"
 	_check(GameState.has_flag(persist), "04: o bloco quebrado fica gravado (%s)" % persist)
 	await _rescue(hostage, "04: cofre")
+	await _physics_frames(37)
+	var runner := hostage.get_officer()
+	_check(is_instance_valid(runner) and runner.position.x < 0 and runner.get_child(0).flip_h,
+		"04: o policial sai pelo duto à esquerda")
+	await _close()
+	await _open(POLICE_04, true)
+	hostage = _find_hostage(&"hostage_vault")
+	_check(hostage.visible and hostage.is_rescued() and not hostage.has_officer()
+		and not _room.has_node("CrackedWall"), "04: retorno após resgate mantém a câmara aberta e vazia")
 	await _close()
 	GameState.reset()
 

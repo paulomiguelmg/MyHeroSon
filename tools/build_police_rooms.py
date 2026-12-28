@@ -71,7 +71,7 @@ MONKEY_HANG_GAP = 6
 ## Cenas extras da área.
 EXT = [
     *[('Script', f'res://levels/props/central/{name}.gd', name)
-      for name in ('facade', 'reception', 'cellblock', 'custody', 'guard', 'sapper')],
+      for name in ('facade', 'reception', 'cellblock', 'archive', 'vault', 'custody', 'guard', 'sapper')],
     ('Script', 'res://levels/props/cell_interlock.gd', 'interlock'),
     ('Script', 'res://levels/room.gd', 'room'),
     ('PackedScene', 'res://entities/player/player.tscn', 'player'),
@@ -323,6 +323,7 @@ def write_room(room: PoliceRoom) -> None:
         'room_police_01': 'facade',
         'room_police_02': 'reception',
         'room_police_03': 'cellblock',
+        'room_police_04': 'archive',
     }.get(room.name)
     if not central_art and not room.outdoor:  # luz embaixo de cada luminária
         for x0, x1, y in girder_runs(room):
@@ -530,7 +531,6 @@ def police_04() -> PoliceRoom:
     Rinoceronte quebra)."""
     r = PoliceRoom('room_police_04', 82, 23, 'Subsolo e arquivo morto')
     r.outdoor = False
-    r.backwall(0, 4, 81, 19)
     r.fill(0, 0, 81, 3)               # teto
     r.fill(0, 18, 81, 22)             # chão
     r.fill(14, 16, 16, 17)            # estantes (32, 48, 32 px)
@@ -542,26 +542,25 @@ def police_04() -> PoliceRoom:
     r.clear(57, 18, 81, 19)           # porão embaixo da laje (chão em y = 320)
     r.fill(56, 17, 56, 19)            # degrau de volta no poço (y = 272)
     r.fill(59, 14, 71, 14)            # laje (y = 224, 80 px livres embaixo)
-    r.fill(72, 4, 81, 15)             # teto do cofre
-    r.cracked('CrackedWall', 72, 16, 3, 4, 'police_vault')
+    r.fill(72, 4, 81, 13)             # câmara com 96 px livres para o policial
+    r.cracked('CrackedWall', 72, 14, 3, 6, 'police_vault')
+    r.nodes[-1] += '\nvisible = false'  # a chapa e os fragmentos são desenhados pelo Vault
     r.start = foot(3, 18)
     r.entry('EntryFromPolice03', 'from_police_03', foot(3, 18), air=True)
     r.entry('EntryFromPolice05', 'from_police_05', foot(66, 14), facing=-1)
     r.edge_door('ExitLeft', 'left', 13, 17, 'room_police_03', 'from_police_04')
     r.door('DoorToGarage', foot(70, 14), 'room_police_05', 'from_police_04')
-    r.hostage('HostageVault', foot(80, 20), 'hostage_vault', 'PENSEI QUE NINGUEM VIRIA!')
-    r.pig('PigGrunt1', foot(33, 18))
+    r.nodes[-1] += '\nmodulate = Color(1, 1, 1, 0)'  # preserva o som da porta
+    r.hostage('HostageVault', foot(78, 20), 'hostage_vault', 'PENSEI QUE NINGUEM VIRIA!')
+    r.nodes[-1] += ('\nscript = ExtResource("custody")\nz_index = -3'
+                    '\nhop_barrier = false\nrun_speed = -150.0')
+    r.add('[node name="Vault" type="Node2D" parent="."]\n'
+          'z_index = -2\nscript = ExtResource("vault")')
+    r.patrol(1, 33, 18, 472, 582)
+    r.patrol(2, 21, 18, 295, 393, 1)
+    r.patrol(3, 44, 18, 677, 746)
     r.monkey('MonkeyGrunt1', 21, 8)
-    r.cover('shelf', 14, 16)
-    r.cover('shelf_tall', 26, 15)
-    r.cover('shelf', 38, 16)
-    r.sign(62 * TS, 11 * TS, 6 * TS, 'GARAGEM')
-    r.sprite('cabinet', 6 * TS, 18 * TS)
-    r.sprite('cabinet', 7 * TS + 2, 18 * TS)
-    r.sprite('cabinet', 33 * TS, 18 * TS)
-    r.sprite('rubble', 44 * TS, 18 * TS)
-    r.sprite('sign_danger', 55 * TS, 14 * TS)
-    r.sprite('cabinet', 78 * TS, 20 * TS)
+    r.nodes[-1] += '\nscript = ExtResource("sapper")'
     return r
 
 

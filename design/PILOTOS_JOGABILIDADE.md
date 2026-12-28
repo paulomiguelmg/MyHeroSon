@@ -15,7 +15,7 @@ As oito frentes do plano 02 continuam valendo. Em cada região, revisar os duelo
 | 01 · Fachada | Passar pela viatura e pelos três guardas e libertar o primeiro policial sob os arremessos do sabotador. | Viatura ampliada. Conferir a escala em jogo. |
 | 02 · Recepção | Distinguir a rota pública do arquivo elevado. Conferir o balcão de triagem, a divisória e o encontro dos dois sabotadores. | Interior e patrulha integrados. Conferir o ritmo. |
 | 03 · Carceragem | Integrar o mecanismo A/B à arquitetura das celas. Validar o risco da passarela com os novos inimigos e a volta pelo farol. | Arte, resgate e patrulha integrados. Avaliar a leitura dos postos. |
-| 04 · Arquivo | Distinguir o cofre opcional da rota da Forma Base. Testar a descoberta e a quebra do bloqueio pelo Rinoceronte. | Pendente |
+| 04 · Arquivo | Distinguir o cofre opcional da rota da Forma Base. Testar a descoberta e a quebra do bloqueio pelo Rinoceronte. | Integrado. Avaliar a descoberta sem instrução. |
 | 05 · Garagem | Trabalhar veículos, iluminação de emergência, último farol e preparação para o pátio. | Pendente |
 | Pátio e QG | Animar a dupla, testar as janelas entre ataques, conferir apoio com 0, 1 e 5 resgates e definir o prêmio com Paulo. | Pendente |
 
@@ -63,6 +63,23 @@ Repetimos os comandos da rodada 4 no Godot 4.8 com a Forma Base, a 60 passos por
 | Tiros na tranca pela passarela | 8,45 s · 15/16 PV | 9,22 s · 13/16 PV | 1 |
 
 **Teste no PC** — abra a sala com F6. Na primeira tentativa, use para baixo em cada posto e confira a posição de B antes de saltar a divisória. Reinicie a sala com o progresso da tentativa limpo. Na segunda, suba na passarela depois de abrir A e atire na tranca. Confira a abertura das duas grades, a corrida do policial e o retorno ao farol. Falta avaliar com Paulo a clareza dos painéis e o risco do resgate.
+
+### Arquivo · revisão da sala 04
+
+O [Arquivo](../my-hero-son/levels/rooms/room_police_04.tscn) guarda caixas de evidências entre o braço de triagem e o painel de perícia. Três guardas patrulham os intervalos entre armários e um sabotador cobre a primeira passagem. A porta da Garagem continua acessível pela laje. O vão de 48 px leva ao duto onde o conduíte termina sob uma estante móvel.
+
+| Recurso | Integração |
+| --- | --- |
+| [records.png](../my-hero-son/assets/sprites/central/records.png) | Pintura de fundo com 792 × 224 px no trecho inicial. O recorte de arquivos à direita sobe nos trilhos ao entrar no duto. |
+| [vault.png](../my-hero-son/assets/sprites/central/vault.png) | Disco de 122 × 124 px com pivô no centro e chapa de 48 × 96 px alinhada ao bloco físico. A chapa se fragmenta e a porta sobe 109 px. |
+
+Ambas são artes originais geradas por descrição com ImageGen e usam filtro linear. Reutilizamos os personagens, as luminárias e as engrenagens da Central. Sem envio de arquivos privados ou uso de créditos do Tripo ou Higgsfield.
+
+A altura livre da câmara passou de 64 para 96 px. O policial mede 76,8 px e escapa para a esquerda. A broca e a investida rompem o bloqueio. A abertura (`police_vault`) e o resgate (`hostage_vault`) continuam independentes. O [teste da área](../my-hero-son/tests/test_police_area.gd) cobre o sigilo na rota superior, os ataques contra a tranca protegida, a fuga e o retorno antes e depois de salvar o policial.
+
+Com os mesmos comandos e a mesma semente na Forma Base, a travessia automática até a transição para a Garagem passou de 539 para 563 passos de física e de 15 para 13 PV restantes. Na rota opcional, a investida rompeu o bloqueio no passo 620 e o resgate ocorreu no 753. O ensaio equipou o Rinoceronte diretamente no duto. Essas medições descrevem uma execução por caminho.
+
+**Avaliação no PC** — abrir a sala com F6 e observar se o jogador investiga o vão espontaneamente. Com o Rinoceronte disponível, verificar se reconhece a pista, abre a câmara e entende que ainda precisa libertar o policial. A próxima sala é a Garagem.
 
 ## Histórico e próximas regiões
 

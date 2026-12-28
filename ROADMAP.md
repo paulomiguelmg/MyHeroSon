@@ -9,7 +9,9 @@ O [plano de melhorias](design/PILOTOS_JOGABILIDADE.md#ordem-da-revisão) orienta
 - [ ] 🎮 Avaliar a viatura, o espaço de reação entre os guardas e a descoberta do arquivo elevado.
 - [x] Integrar os dois postos, as grades, a patrulha e a fuga pela passarela na [Carceragem](my-hero-son/levels/rooms/room_police_03.tscn).
 - [ ] 🎮 Conferir se os painéis permitem prever a troca A/B e se vale arriscar a passarela pelo resgate.
-- [ ] Revisar Arquivo e Garagem, com composição própria para cada sala.
+- [x] Integrar o [Arquivo](my-hero-son/levels/rooms/room_police_04.tscn), a patrulha e a abertura do cofre com a Forma Rinoceronte.
+- [ ] 🎮 Conferir se o acesso ao duto desperta curiosidade e se a chapa rachada sugere a habilidade certa.
+- [ ] Revisar a Garagem, conferindo a escala dos veículos com a Rua 01 e a Fachada.
 - [ ] Revisar a dupla de chefes, o efeito dos resgates, a recompensa e o retorno pelo QG. A recompensa depende de decisão de Paulo.
 
 ## Marcos da primeira implementação
@@ -196,3 +198,4 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 | 2026-12-28 | Central da Polícia · Fachada refeita | F6 em `room_police_01.tscn`. Ver se a marcha, o bastão e o arremesso são legíveis, soltar o policial e voltar da Recepção para conferir a cela. |
 | 2026-12-28 | Central da Polícia · Viatura, patrulhas e Recepção | Pousar no capô e no teto, passar pelos três guardas de cada sala e voltar ao arquivo elevado com a Forma Tigre. |
 | 2026-12-28 | Central da Polícia · Carceragem | Testar a troca das grades pelo corredor, resgatar o policial pela passarela em outra tentativa e conferir a volta pelo farol. |
+| 2026-12-28 | Central da Polícia · Arquivo | Chegar à Garagem pela laje. Em outra passagem, explorar o duto, romper a chapa com a broca ou a investida e voltar depois do resgate. |
