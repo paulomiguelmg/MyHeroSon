@@ -1,5 +1,4 @@
-"""Monta as salas da Central da Polícia (room_police_01 a 05) e o visual
-da arena da dupla (room_boss_police).
+"""Monta as salas da Central da Polícia (room_police_01 a 05).
 
 Uso: python tools/build_police_rooms.py [--ascii]
 
@@ -13,10 +12,8 @@ as janelas gradeadas mostram o fundo da cidade. Os blocos de colisão que
 são móveis ou carros ganham um enfeite "de cobrir" do mesmo tamanho
 (viatura tombada, barricada, balcão, mesas, estantes, furgão...).
 
-Atenção: rodar de novo **substitui** as cenas room_police_*.tscn e o
-visual da arena (os nós de cenário entre `Background` e `Perches` do
-room_boss_police.tscn; a luta, as portas e a colisão não mudam). Para
-mudar a geometria, mude aqui e rode de novo.
+Atenção: rodar de novo **substitui** as cenas room_police_*.tscn.
+A arena da dupla é editada diretamente em room_boss_police.tscn.
 Com --ascii, só imprime o desenho (# concreto, = viga, ~ fundo, | parede
 lisa, X bloco rachado).
 
@@ -34,7 +31,6 @@ de uma chaminé de paredes lisas (só a escalada da Forma Tigre) e
 Rinoceronte, `break_blocks`).
 """
 import os
-import re
 import sys
 
 from PIL import Image
@@ -46,7 +42,6 @@ from build_area_rooms import RoomDef, foot, cell_hash, tile_data, TS, CONCRETE  
 ROOT = area.ROOT
 ROOMS_DIR = area.ROOMS_DIR
 PROPS_DIR = 'assets/sprites/props'
-ARENA = os.path.join(ROOT, ROOMS_DIR, 'room_boss_police.tscn')
 
 ## Linha das paredes do fundo no police_tileset (ver gen_police_sprites.py).
 BACK_ROW = 5
@@ -600,136 +595,6 @@ def police_05() -> PoliceRoom:
 ROOMS = [police_01, police_02, police_03, police_04, police_05]
 
 
-# ---------------------------------------------------------------------------
-# Arena da dupla (pátio interno): só o visual
-# ---------------------------------------------------------------------------
-## A colisão da arena é do GreyboxLayout (chão em y = 248, paredes de 16 px,
-## teto de -90 a -74, degraus finos em y = 172). Os tiles do visual ficam
-## numa grade deslocada 8 px para baixo, para o chão cair numa linha dela.
-ARENA_GRID_Y = 8
-ARENA_FLOOR_ROW = 15      # 8 + 15 * 16 = 248
-ARENA_COLS = 40
-ARENA_TOP_ROW = -7        # teto: linhas -7 e -6 (até y = -72)
-ARENA_WALL_TOP = 6        # parede do fundo a partir de y = 104
-## Celas no fundo (colunas, linhas) e as luminárias dos poleiros do Macaco.
-ARENA_CELLS = [(3, 12), (27, 36)]
-ARENA_CELL_TOP = 9
-ARENA_LAMPS = (72, 296, 520)
-ARENA_STEPS = (128, 416)
-
-
-def arena_nodes() -> tuple:
-    """Nós do cenário da arena e as texturas que eles usam."""
-    room = PoliceRoom('room_boss_police', ARENA_COLS, 24, 'Pátio da central')
-    for x in range(ARENA_COLS):
-        for y in (ARENA_TOP_ROW, ARENA_TOP_ROW + 1, ARENA_FLOOR_ROW, ARENA_FLOOR_ROW + 1):
-            room.cells[(x, y)] = CONCRETE
-    for y in range(ARENA_TOP_ROW, ARENA_FLOOR_ROW + 2):
-        room.cells[(0, y)] = CONCRETE
-        room.cells[(ARENA_COLS - 1, y)] = CONCRETE
-    tiles = {c: area.concrete_atlas(room, c[0], c[1]) for c in room.cells}
-    back = {}
-    for y in range(ARENA_WALL_TOP, ARENA_FLOOR_ROW):
-        for x in range(1, ARENA_COLS - 1):
-            kind = back_kind(room, x, y, 'auto')
-            if y == ARENA_WALL_TOP:
-                kind = 'stone2'
-            for c0, c1 in ARENA_CELLS:
-                if c0 <= x <= c1 and y >= ARENA_CELL_TOP:
-                    kind = 'bars'
-            back[(x, y)] = (BACK_KINDS.index(kind), BACK_ROW)
-    floor_y = ARENA_GRID_Y + ARENA_FLOOR_ROW * TS
-    wall_y = ARENA_GRID_Y + ARENA_WALL_TOP * TS
-    ceil_y = ARENA_GRID_Y + (ARENA_TOP_ROW + 2) * TS
-    decor = []
-    for x in ARENA_LAMPS:
-        decor.append(('hang_lamp', x, ceil_y, False, -5, 0, 'left_top'))
-        decor.append(('lamp_glow', x + 24, 46 + 2, False, -4, 0, 'top'))
-    for x in ARENA_STEPS:
-        decor.append(('catwalk', x, 172, False, -1, 0, 'left_top'))
-    for c0, c1 in ARENA_CELLS:
-        mid = (c0 + c1 + 1) * TS // 2
-        decor.append(('siren', mid, ARENA_GRID_Y + ARENA_CELL_TOP * TS - 2, False, -4, 0, 'feet'))
-        decor.append(('siren_glow', mid, ARENA_GRID_Y + ARENA_CELL_TOP * TS - 28, False, -4, 0, 'top'))
-    decor += [
-        ('board', 320, wall_y + 34, False, -4, 0, 'top'),
-        ('bench', 248, floor_y, False, -4, 0, 'feet'),
-        ('cooler', 392, floor_y, False, -4, 0, 'feet'),
-        ('camera', 30, wall_y + 4, False, -4, 0, 'left_top'),
-        ('camera', 610, wall_y + 4, True, -4, 0, 'left_top'),
-        ('cone', 236, floor_y, False, -1, 0, 'feet'),
-        ('cone', 560, floor_y, False, -1, 0, 'feet'),
-    ]
-    out = ['[node name="Background" type="ColorRect" parent="."]', 'z_index = -10',
-           'offset_left = -400.0', 'offset_top = -400.0', 'offset_right = 1200.0', 'offset_bottom = 600.0',
-           'mouse_filter = 2', f'color = {SKY}', '',
-           '[node name="FarCity" type="Parallax2D" parent="."]', 'z_index = -9',
-           'scroll_scale = Vector2(0.1, 0)', 'repeat_size = Vector2(640, 0)', 'repeat_times = 3', '',
-           '[node name="Sprite2D" type="Sprite2D" parent="FarCity"]',
-           f'position = Vector2(0, {360 - FAR_HEIGHT})', 'texture = ExtResource("p_bg_far")',
-           'centered = false', '',
-           # a sede da polícia em volta do pátio, com o pé atrás da parede
-           '[node name="MidStation" type="Parallax2D" parent="."]', 'z_index = -8',
-           'scroll_scale = Vector2(0.3, 0)', 'repeat_size = Vector2(640, 0)', 'repeat_times = 3', '',
-           '[node name="Sprite2D" type="Sprite2D" parent="MidStation"]',
-           f'position = Vector2(0, {wall_y + 90 + 24 - MID_HEIGHT})', 'texture = ExtResource("p_bg_mid")',
-           'centered = false', '',
-           '[node name="BackWall" type="TileMapLayer" parent="."]', 'z_index = -7',
-           f'position = Vector2(0, {ARENA_GRID_Y})', f'modulate = {BACKWALL_TINT}',
-           f'tile_map_data = PackedByteArray("{tile_data(back)}")',
-           'tile_set = ExtResource("p_tileset")', 'collision_enabled = false', '',
-           '[node name="Decor" type="Node2D" parent="."]', '']
-    decor_lines = decor_nodes(decor)
-    decor_lines = [re.sub(r'ExtResource\("([a-z_]+)"\)', lambda m: f'ExtResource("p_{m.group(1)}")', ln)
-                   for ln in decor_lines]
-    out += decor_lines
-    out += ['[node name="Sign" type="Label" parent="Decor"]', 'z_index = -3',
-            'offset_left = 236.0', f'offset_top = {wall_y + 18}.0', 'offset_right = 404.0',
-            f'offset_bottom = {wall_y + 34}.0', f'theme_override_colors/font_color = {SIGN_TEXT}',
-            'theme_override_font_sizes/font_size = 8', 'text = "CENTRAL DE POLICIA"',
-            'horizontal_alignment = 1', '',
-            '[node name="ArenaTiles" type="TileMapLayer" parent="."]',
-            f'position = Vector2(0, {ARENA_GRID_Y})',
-            f'tile_map_data = PackedByteArray("{tile_data(tiles)}")',
-            'tile_set = ExtResource("p_tileset")', 'collision_enabled = false', '']
-    textures = {'bg_far', 'bg_mid'} | {SPRITES[d[0]] for d in decor}
-    return out, textures
-
-
-def write_arena() -> None:
-    """Troca só os nós de cenário da arena (de `Background` até antes de
-    `Perches`); a colisão do GreyboxLayout fica invisível (o visual é dos
-    tiles e enfeites)."""
-    with open(ARENA, encoding='utf-8') as f:
-        text = f.read()
-    nodes, textures = arena_nodes()
-    # tira o que uma rodada anterior pôs
-    text = re.sub(r'\[ext_resource [^\n]*id="p_[a-z_]+"\]\n', '', text)
-    text = re.sub(r'\n\[sub_resource type="CanvasItemMaterial" id="Material_add"\]\nblend_mode = 1\n', '\n', text)
-    ext = [f'[ext_resource type="TileSet" path="res://assets/tilesets/police_tileset.tres" id="p_tileset"]']
-    for tex in sorted(textures):
-        if tex.startswith('bg_'):
-            ext.append(f'[ext_resource type="Texture2D" path="res://assets/backgrounds/police_{tex[3:]}.png" '
-                       f'id="p_{tex}"]')
-        else:
-            ext.append(f'[ext_resource type="Texture2D" path="res://{PROPS_DIR}/{tex}.png" id="p_{tex}"]')
-    last_ext = list(re.finditer(r'\[ext_resource [^\n]*\]\n', text))[-1]
-    text = (text[:last_ext.end()] + '\n'.join(ext) + '\n\n'
-            '[sub_resource type="CanvasItemMaterial" id="Material_add"]\nblend_mode = 1\n'
-            + text[last_ext.end():])
-    a = text.index('[node name="Background"')
-    b = text.index('[node name="Perches"')
-    text = text[:a] + '\n'.join(nodes) + '\n' + text[b:]
-    for name in ('Layout', 'Steps'):
-        head = f'[node name="{name}" type="StaticBody2D" parent="."]\n'
-        i = text.index(head) + len(head)
-        if not text[i:].startswith('visible = false'):
-            text = text[:i] + 'visible = false\n' + text[i:]
-    text = re.sub(r'\n{3,}', '\n\n', text)
-    with open(ARENA, 'w', encoding='utf-8', newline='\n') as f:
-        f.write(text)
-
-
 if __name__ == '__main__':
     only_ascii = '--ascii' in sys.argv
     for build in ROOMS:
@@ -740,6 +605,3 @@ if __name__ == '__main__':
         else:
             write_room(room)
             print(f'{room.name}.tscn escrita')
-    if not only_ascii:
-        write_arena()
-        print('room_boss_police.tscn: visual da arena trocado')

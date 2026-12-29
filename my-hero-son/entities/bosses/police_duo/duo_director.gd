@@ -4,7 +4,7 @@ extends Node
 ## Diretor da dupla da Central da Polícia (nó filho da arena). Decide quem
 ## ataca, para os dois não atacarem juntos:
 ## - Só um ataca por vez, alternando (porco, macaco, porco...). Cada um
-##   sorteia o ataque com `Boss.pick_attack`. Entre um ataque e outro há uma
+##   escolhe o ataque na sua vez. Entre um ataque e outro há uma
 ##   pausa (`gap_time`), e quem vai atacar precisa estar pronto (porco em
 ##   guarda, macaco parado na viga).
 ## - A cada `combo_every` ataques, a vez seguinte (seja de quem for) é o
@@ -41,6 +41,8 @@ const SOLO_GAP_SCALE: float = 0.6
 var _attacker: Boss
 var _gap_timer: float = 0.0
 var _pig_next: bool = true
+var _next_crossfire := true
+var _flank_timer := 0.0
 var _attacks_since_combo: int = 0
 var _combo: ComboPhase = ComboPhase.NONE
 var _combo_timer: float = 0.0
@@ -66,6 +68,12 @@ func _physics_process(delta: float) -> void:
 		return
 	if _attacker != null:
 		if is_instance_valid(_attacker) and not _attacker.health.is_dead() and _is_busy(_attacker):
+			if _attacker == pig and _is_alive(monkey) and _forced_owner == null:
+				# Reposicionamento inofensivo enquanto o samurai prende a atenção.
+				_flank_timer -= delta
+				if _flank_timer <= 0.0 and monkey.is_ready_to_attack():
+					monkey.swing_to(monkey.flank_perch())
+					_flank_timer = 1.25
 			return
 		_attacker = null
 		_gap_timer = get_gap()
@@ -118,7 +126,15 @@ func _start_next_turn() -> void:
 	if actor == pig:
 		_start_pig(pig.pick_attack(BossSamuraiPig.ATTACK_CHOICES, BossSamuraiPig.MAX_REPEATS))
 	else:
-		_start_monkey(monkey.pick_attack(BossNinjaMonkey.ACTION_CHOICES, BossNinjaMonkey.MAX_REPEATS))
+		# Alterna pressão à distância e uma janela de contra-ataque no chão.
+		# Se Miguel fugiu para o outro extremo, feche distância antes do bote.
+		if not _next_crossfire and absf(monkey.get_target_point().x - monkey.global_position.x) > 345.0:
+			var next := monkey.flank_perch()
+			if absf(monkey.get_target_point().x - monkey.get_perch_point(next).x) < 345.0:
+				monkey.swing_to(next)
+				return
+		_start_monkey(BossNinjaMonkey.ATTACK_CROSSFIRE if _next_crossfire else BossNinjaMonkey.ATTACK_DIVE)
+		_next_crossfire = not _next_crossfire
 
 
 func _start_forced(pig_alive: bool, monkey_alive: bool) -> void:
@@ -143,6 +159,7 @@ func _start_forced(pig_alive: bool, monkey_alive: bool) -> void:
 func _start_pig(attack: StringName) -> void:
 	if not pig.is_ready_to_attack():
 		return
+	_flank_timer = 0.12
 	pig.start_attack(attack)
 	_begin_turn(pig, attack)
 	_pig_next = false

@@ -2,7 +2,7 @@ extends BossNinjaMonkeyState
 
 ## Chuva de kunais (o ataque em dupla: força o herói a sair dos degraus):
 ## 1. Preparação: avermelhado, joga as kunais para cima (`rain_windup_time`).
-## 2. Marcas em cima dos dois degraus (`rain_mark_time`).
+## 2. Marcas em cima dos degraus (`rain_mark_time`).
 ## A chuva cobre cada degrau de ponta a ponta e finca nele.
 ## 3. As kunais caem do teto nas marcas; fica `rain_recover_time` e volta à viga.
 

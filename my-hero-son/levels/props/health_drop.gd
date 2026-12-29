@@ -31,6 +31,8 @@ const CROSS_THIN: float = 2.0
 @export var blink_before_end: float = 2.0
 @export var blink_time: float = 0.1
 
+## Ignora plataformas mais altas que o destino da cura lançada.
+var target_floor_y := -INF
 ## Velocidade (px/s) enquanto cai (quem joga pode dar um arco).
 var velocity: Vector2 = Vector2.ZERO
 
@@ -72,7 +74,9 @@ func _draw() -> void:
 func _fall(delta: float) -> void:
 	velocity.y = minf(velocity.y + fall_gravity * delta, max_fall_speed)
 	var motion: Vector2 = velocity * delta
-	var mask: int = WORLD_LAYER if velocity.y < 0.0 else WORLD_LAYER | PLATFORM_LAYER
+	var mask: int = WORLD_LAYER
+	if velocity.y >= 0.0 and global_position.y + motion.y >= target_floor_y - 1.0:
+		mask |= PLATFORM_LAYER
 	var query := PhysicsRayQueryParameters2D.create(global_position, global_position + motion, mask)
 	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():

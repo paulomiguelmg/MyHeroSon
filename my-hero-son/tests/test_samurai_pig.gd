@@ -28,7 +28,7 @@ const MIN_STALK_TRAVEL: float = 150.0
 const WALL_PUSH_SPEED: float = 400.0
 const WALL_PUSH_MAX_STEPS: int = 30
 ## Parede da direita da arena (face de dentro).
-const WALL_RIGHT_X: float = 624.0
+const WALL_RIGHT_X: float = 944.0
 
 var _failures: int = 0
 var _arena: BossArena
@@ -429,10 +429,10 @@ func _test_boomerang_wall_spawn() -> void:
 	var turn_delay: float = _pig.turn_delay
 	_pig.turn_delay = 99.0
 	# o herói entre o porco e a parede: ele arremessa para a parede
-	_place_player(Vector2(614, FLOOR_Y), -1)
+	_place_player(Vector2(WALL_RIGHT_X - 10, FLOOR_Y), -1)
 	await _wait_player_ready()
 	_player.get_health().invulnerable = true
-	await _reset_pig(Vector2(592, FLOOR_Y), 1)
+	await _reset_pig(Vector2(WALL_RIGHT_X - 32, FLOOR_Y), 1)
 	_pig.start_attack(&"throw")
 	var max_x: float = 0.0
 	var seen: bool = false
@@ -459,9 +459,9 @@ func _test_retreat_away_from_hero_behind() -> void:
 	var turn_delay: float = _pig.turn_delay
 	_pig.turn_delay = 99.0
 	_pig.hop_back_chance = 1.0
-	_place_player(Vector2(596, FLOOR_Y), -1)
+	_place_player(Vector2(WALL_RIGHT_X - 28, FLOOR_Y), -1)
 	_player.get_health().invulnerable = true
-	await _reset_pig(Vector2(566, FLOOR_Y), -1)
+	await _reset_pig(Vector2(WALL_RIGHT_X - 58, FLOOR_Y), -1)
 	var max_x: float = _pig.global_position.x
 	var min_x: float = _pig.global_position.x
 	var left_floor: bool = false
@@ -470,7 +470,7 @@ func _test_retreat_away_from_hero_behind() -> void:
 		max_x = maxf(max_x, _pig.global_position.x)
 		min_x = minf(min_x, _pig.global_position.x)
 		left_floor = left_floor or not _pig.is_on_floor()
-	_check(left_floor and min_x < 540.0 and max_x <= 567.0,
+	_check(left_floor and min_x < WALL_RIGHT_X - 84.0 and max_x <= WALL_RIGHT_X - 57.0,
 		"herói atrás perto da parede: recua para longe dele (x de %.0f a %.0f)" % [min_x, max_x])
 	_pig.turn_delay = turn_delay
 	_pig.hop_back_chance = 0.6
@@ -564,10 +564,10 @@ func _test_combo_no_dead_zone() -> void:
 ## Combo começando logo depois de recuar contra a parede: o is_on_wall() do
 ## quadro anterior não faz ele desistir; ele vai até o herói e corta.
 func _test_combo_ignores_old_wall() -> void:
-	_place_player(Vector2(300, FLOOR_Y), 1)
+	_place_player(Vector2(WALL_RIGHT_X - 324, FLOOR_Y), 1)
 	await _wait_player_ready()
 	_player.get_health().invulnerable = true
-	await _reset_pig(Vector2(600, FLOOR_Y), -1)
+	await _reset_pig(Vector2(WALL_RIGHT_X - 24, FLOOR_Y), -1)
 	await _frames(1)
 	# recuando para a parede da direita (de costas para ela). A batida zera a
 	# velocidade, então ela é posta de novo a cada passo, e o último passo
