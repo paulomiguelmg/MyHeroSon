@@ -39,7 +39,10 @@ func physics_update(delta: float) -> void:
 	_timer -= delta
 	_elapsed += delta
 	boss.set_guard_time(_elapsed)
-	boss.set_moving_contact(not is_zero_approx(boss.velocity.x))
+	# A cabeça ultrapassa a passarela inferior. Andar por baixo dela
+	# não deve ferir quem já está no andar de cima. Saltos continuam perigosos.
+	var below := boss.target != null and boss.global_position.y - boss.target.global_position.y >= 74.0
+	boss.set_moving_contact(not below and not is_zero_approx(boss.velocity.x))
 	if not boss.is_on_floor():
 		# no ar (pulinho, salto por cima): segue o embalo
 		boss.update_ground_pose()

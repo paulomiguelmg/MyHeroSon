@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://levels/boss_arena.gd" id="1_arena"]
+[ext_resource type="Script" path="res://levels/full_width_arena.gd" id="1_arena"]
 [ext_resource type="Script" path="res://levels/greybox_layout.gd" id="2_layout"]
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://entities/bosses/police_duo/boss_samurai_pig.tscn" id="4_pig"]
@@ -10,7 +10,7 @@
 [ext_resource type="Script" path="res://entities/bosses/police_duo/duo_director.gd" id="8_director"]
 [ext_resource type="Script" path="res://levels/props/police_support.gd" id="9_support"]
 [ext_resource type="PackedScene" path="res://levels/props/scene_door.tscn" id="10_door"]
-[ext_resource type="Script" path="res://levels/props/central/courtyard.gd" id="p_court"]
+[ext_resource type="Script" path="res://levels/props/central/command.gd" id="11_command"]
 
 [node name="RoomBossPolice" type="Node2D" node_paths=PackedStringArray("player", "boss", "extra_bosses", "exit_hint", "doors_after_victory")]
 script = ExtResource("1_arena")
@@ -19,30 +19,36 @@ boss = NodePath("BossSamuraiPig")
 extra_bosses = [NodePath("BossNinjaMonkey")]
 exit_hint = NodePath("ExitHint")
 doors_after_victory = [NodePath("DoorToGarage")]
-fight_camera_limits = Rect2i(0, -90, 640, 360)
-open_camera_limits = Rect2i(0, -90, 640, 360)
+fight_camera_limits = Rect2i(0, -230, 960, 540)
+open_camera_limits = Rect2i(0, -230, 960, 540)
 
 [node name="Background" type="Node2D" parent="."]
-z_index = -10
-script = ExtResource("p_court")
+z_index = -9
+script = ExtResource("11_command")
 
 [node name="Perches" type="Node2D" parent="."]
 
 [node name="PerchLeft" type="Marker2D" parent="Perches"]
-position = Vector2(96, -20)
+position = Vector2(96, 40)
+
+[node name="PerchUpperLeft" type="Marker2D" parent="Perches"]
+position = Vector2(288, -44)
 
 [node name="PerchMid" type="Marker2D" parent="Perches"]
-position = Vector2(320, 40)
+position = Vector2(480, 40)
+
+[node name="PerchUpperRight" type="Marker2D" parent="Perches"]
+position = Vector2(672, -44)
 
 [node name="PerchRight" type="Marker2D" parent="Perches"]
-position = Vector2(544, -20)
+position = Vector2(864, 40)
 
 [node name="Layout" type="StaticBody2D" parent="."]
 visible = false
 script = ExtResource("2_layout")
 block_color = Color(0.2, 0.22, 0.3, 1)
 outline_color = Color(0.36, 0.4, 0.5, 1)
-blocks = Array[Rect2]([Rect2(0, 248, 640, 22), Rect2(0, -90, 16, 338), Rect2(624, -90, 16, 338), Rect2(16, -90, 608, 16)])
+blocks = Array[Rect2]([Rect2(0, 248, 960, 62), Rect2(0, -230, 16, 478), Rect2(944, -230, 16, 478), Rect2(16, -246, 928, 16)])
 
 [node name="Steps" type="StaticBody2D" parent="."]
 visible = false
@@ -50,17 +56,17 @@ z_index = -1
 collision_layer = 256
 collision_mask = 0
 script = ExtResource("2_layout")
-blocks = Array[Rect2]([Rect2(128, 172, 96, 6), Rect2(416, 172, 96, 6)])
+blocks = Array[Rect2]([Rect2(128, 172, 96, 6), Rect2(280, 96, 96, 6), Rect2(432, 172, 96, 6), Rect2(584, 96, 96, 6), Rect2(736, 172, 96, 6)])
 one_way = true
 block_color = Color(0.3, 0.34, 0.42, 1)
 outline_color = Color(0.55, 0.6, 0.7, 1)
 
 [node name="ExitHint" type="Label" parent="."]
-offset_left = 170.0
-offset_top = 0.0
-offset_right = 470.0
-offset_bottom = 30.0
-theme_override_font_sizes/font_size = 8
+offset_left = 330.0
+offset_top = -100.0
+offset_right = 630.0
+offset_bottom = -60.0
+theme_override_font_sizes/font_size = 14
 text = "DUPLA DERROTADA!
 (volte pela porta da garagem)"
 horizontal_alignment = 1
@@ -71,15 +77,16 @@ z_index = 1
 require_form_unlocks = true
 
 [node name="BossSamuraiPig" parent="." instance=ExtResource("4_pig")]
-position = Vector2(480, 248)
+position = Vector2(684, 248)
 
 [node name="BossNinjaMonkey" parent="." node_paths=PackedStringArray("perch_markers", "rain_steps") instance=ExtResource("7_monkey")]
-position = Vector2(320, 46)
+position = Vector2(480, 46)
 perch_markers = NodePath("../Perches")
 rain_steps = NodePath("../Steps")
 
 [node name="DuoDirector" type="Node" parent="." node_paths=PackedStringArray("pig", "monkey")]
 script = ExtResource("8_director")
+gap_time = 0.52
 pig = NodePath("../BossSamuraiPig")
 monkey = NodePath("../BossNinjaMonkey")
 
@@ -91,19 +98,19 @@ pig = NodePath("../BossSamuraiPig")
 spots = [NodePath("Spot1"), NodePath("Spot2"), NodePath("Spot3"), NodePath("Spot4"), NodePath("Spot5")]
 
 [node name="Spot1" type="Marker2D" parent="PoliceSupport"]
-position = Vector2(320, 232)
+position = Vector2(480, 232)
 
 [node name="Spot2" type="Marker2D" parent="PoliceSupport"]
-position = Vector2(274, 232)
+position = Vector2(434, 232)
 
 [node name="Spot3" type="Marker2D" parent="PoliceSupport"]
-position = Vector2(366, 232)
+position = Vector2(526, 232)
 
 [node name="Spot4" type="Marker2D" parent="PoliceSupport"]
-position = Vector2(228, 232)
+position = Vector2(388, 232)
 
 [node name="Spot5" type="Marker2D" parent="PoliceSupport"]
-position = Vector2(412, 232)
+position = Vector2(572, 232)
 
 [node name="EntryStart" type="Marker2D" parent="."]
 position = Vector2(80, 248)
@@ -118,4 +125,4 @@ target_scene = "res://levels/rooms/room_police_05.tscn"
 target_entry = &"from_boss"
 
 [node name="Hud" parent="." instance=ExtResource("5_hud")]
-stacked_bosses = true
+stack_boss_bars = true

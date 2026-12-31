@@ -161,10 +161,12 @@ func throw_drop() -> HealthDrop:
 		target_x = player.global_position.x - side * offset
 	var target: Vector2 = Vector2(clampf(target_x, range_x.x, range_x.y), player.global_position.y)
 	var drop: HealthDrop = drop_scene.instantiate() as HealthDrop
+	drop.target_floor_y = target.y
 	# arco: chega ao x do alvo em `throw_time`, na altura dos pés do herói
 	var gravity: float = drop.fall_gravity
-	drop.velocity = Vector2((target.x - start.x) / throw_time,
-		(target.y - start.y - 0.5 * gravity * throw_time * throw_time) / throw_time)
+	# A cura aplica a gravidade antes de mover a cada passo (Euler semi-implícito).
+	var gravity_speed := 0.5 * gravity * (throw_time + 1.0 / Engine.physics_ticks_per_second)
+	drop.velocity = (target - start) / throw_time - Vector2.DOWN * gravity_speed
 	drop.global_position = start
 	# A mesma maleta da socorrista. O QG e o camarote têm arte própria.
 	var kit := Sprite2D.new()

@@ -89,7 +89,15 @@ Em [test_police_area](../my-hero-son/tests/test_police_area.gd), a Base e o Rino
 
 ### Pátio · a dupla da Central
 
-**Direção.** O jogador escolhe entre subir para atacar o Ninja, ficar embaixo para punir a aterrissagem e cruzar o Samurai enquanto ele prepara o corte. A câmera mantém o pátio completo de 640 × 360. A vitória dos dois abre a porta à esquerda. Os arquivos da Forma Base e as regras de desbloqueio ficaram intactos.
+**Direção.** O jogador escolhe entre subir para atacar o Ninja, ficar embaixo para punir a aterrissagem e cruzar o Samurai enquanto ele prepara o corte. A câmera mantém a sala completa de 960 × 540. A vitória dos dois abre a porta à esquerda. Os arquivos da Forma Base e as regras de desbloqueio ficaram intactos.
+
+**Integração da sala de comando.** A revisão remota `69b1ff5` trouxe cinco guinchos, passarelas em duas alturas, as duas barras horizontais e 32 PV para cada chefe. O Macaco atira dois leques com uma troca de lado entre eles. A voadora trava o alvo antes da queda. Nas vigas altas (segunda e quarta), o disparo durante um salto a partir do chão passa por baixo. Usar o degrau lateral ou atacar quando ele aterrissa. O Samurai mantém o combo de três golpes, o tornado, o arremesso com retorno, o mergulho com ondas e o iai.
+
+**Dificuldade a conferir.** As quatro estratégias automáticas de `dupla.gd` perderam as 39 tentativas na sala maior, inclusive com os cinco resgates. A estratégia de subida agora segue os novos guinchos. O resultado indica que vale observar pessoas jogando. Medir se elas conseguem aproveitar a aterrissagem e pegar as maletas antes de mexer em dano ou vida.
+
+#### Histórico do pátio de 640 × 360
+
+A tabela e os números a seguir descrevem a versão `147f0c9`, antes da ampliação da sala e do fogo cruzado.
 
 | O que observar | Decisão | Resposta possível |
 | --- | --- | --- |
@@ -111,15 +119,17 @@ As sementes foram 3519, 176 e 823. Nas duas tentativas móveis com reforços na 
 
 **Por que ampliar o ensaio.** No ponto inicial da Dev, pular e atirar sem ajuda venceu 1/3. A primeira revisão venceu 0/3 nessas três combinações, mas deixou passar 20 de 39 ritmos quando as três vigas ainda estavam niveladas. Levantar as laterais reduziu o resultado para 3/39. Ainda vencem os pares de intervalos tiro/pulo 10/46, 10/51 e 12/49, com 2, 3 e 2 PV respectivamente. Essa comparação isola a altura na versão revisada. Os 39 ritmos foram testados com a semente 3519, sem resgates.
 
+#### Conferência na Dev atual
+
 **No PC.** Abrir a [Garagem](../my-hero-son/levels/rooms/room_police_05.tscn) ou o [Pátio](../my-hero-son/levels/rooms/room_boss_police.tscn) com F6. Observar uma primeira tentativa sem explicar as plataformas. Registrar se o jogador viu o Ninja largar o suporte, se entendeu quando voltar ao degrau e quanto dano sofreu para pegar uma cura. A dupla pode ser o primeiro chefe. Caso a rota sem resgates fique punitiva demais, testar primeiro uma recuperação maior depois da voadora. A recompensa de vitória e o prêmio dos cinco resgates aguardam a direção de Paulo.
 
 As artes da oficina, frota, pátio, Ninja e equipe foram criadas por descrição com ImageGen. O suporte foi gerado por texto no Tripo e renderizado no Blender como [sprite](../my-hero-son/assets/sprites/central/winch.png). O Ninja usa seis poses, pivôs da mão e dos pés, balanço e física de queda. Conferir a transição entre o mergulho e a aterrissagem em câmera lenta se o corte parecer abrupto.
 
 **Porco Samurai.** Os três atlas originais de [elmo e torso](../my-hero-son/assets/sprites/central/kabuto.png), [placas e articulações](../my-hero-son/assets/sprites/central/lamellar.png) e [katanas](../my-hero-son/assets/sprites/central/daisho.png) foram criados por descrição com ImageGen. O [desenho em camadas](../my-hero-son/entities/bosses/police_duo/samurai_armor.gd) acompanha os 18 clipes do SpriteFrames preservado. Ajustar os [movimentos](../my-hero-son/entities/bosses/police_duo/samurai_motion.gd) pelo instante de contato. Os estados do chefe continuam determinando o dano, a velocidade e as janelas de defesa.
 
-Na revisão visual, conferir as solas durante a guarda e o recuo, a mão livre enquanto a segunda katana voa e a passagem do terceiro corte para o tornado no duelo. A comparação com a versão da Garagem (`147f0c9`) usa as 39 combinações de semente, resgates e estratégia de `dupla.gd`. Conferir também os passos e a vida de ambos os lados. Este ensaio é diferente da variação de 39 ritmos de pulo e tiro.
+Na revisão visual, conferir as solas durante a guarda e o recuo, a mão livre enquanto a segunda katana voa e a passagem do terceiro corte para o tornado no duelo. A troca de arte foi medida em separado em cada arena. Na sala de 640 × 360, a versão da Garagem (`147f0c9`) e a arte nova tiveram 13 vitórias em 39 tentativas cada. Na sala de 960 × 540, repetindo o controle com a armadura desativada, ambas tiveram zero. Em cada par, os passos e a vida de ambos os lados coincidiram nas 39 combinações de semente, resgates e estratégia de `dupla.gd`. Este ensaio é diferente da variação de 39 ritmos de pulo e tiro.
 
-Para repetir a comparação a partir da raiz, com perfil de teste, usar os dois ensaios abaixo. O primeiro imprime os resultados das quatro estratégias. O segundo varia os intervalos entre saltos e tiros.
+Para medir a versão atual a partir da raiz, com perfil de teste, usar os dois ensaios abaixo. O primeiro imprime os resultados das quatro estratégias. O segundo varia os intervalos entre saltos e tiros.
 
 ```powershell
 godot --headless --fixed-fps 60 --path my-hero-son --script ../tools/pilotos/dupla.gd

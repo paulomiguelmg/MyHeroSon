@@ -60,7 +60,7 @@ color = Color(1, 0.35, 0.3, 1)
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("3_health")
-max_health = 20
+max_health = 32
 invincibility_time = 0.06
 
 [node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]

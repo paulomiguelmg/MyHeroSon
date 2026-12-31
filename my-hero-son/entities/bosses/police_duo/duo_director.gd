@@ -4,7 +4,7 @@ extends Node
 ## Diretor da dupla da Central da Polícia (nó filho da arena). Decide quem
 ## ataca, para os dois não atacarem juntos:
 ## - Só um ataca por vez, alternando (porco, macaco, porco...). Cada um
-##   sorteia o ataque com `Boss.pick_attack`. Entre um ataque e outro há uma
+##   escolhe o ataque na sua vez. Entre um ataque e outro há uma
 ##   pausa (`gap_time`), e quem vai atacar precisa estar pronto (porco em
 ##   guarda, macaco parado na viga).
 ## - A cada `combo_every` ataques, a vez seguinte (seja de quem for) é o
@@ -42,6 +42,8 @@ var _attacker: Boss
 var _shift_after_fan := false
 var _gap_timer: float = 0.0
 var _pig_next: bool = true
+var _next_crossfire := true
+var _flank_timer := 0.0
 var _attacks_since_combo: int = 0
 var _combo: ComboPhase = ComboPhase.NONE
 var _combo_timer: float = 0.0
@@ -67,6 +69,12 @@ func _physics_process(delta: float) -> void:
 		return
 	if _attacker != null:
 		if is_instance_valid(_attacker) and not _attacker.health.is_dead() and _is_busy(_attacker):
+			if _attacker == pig and _is_alive(monkey) and _forced_owner == null:
+				# Reposicionamento inofensivo enquanto o samurai prende a atenção.
+				_flank_timer -= delta
+				if _flank_timer <= 0.0 and monkey.is_ready_to_attack():
+					monkey.swing_to(monkey.flank_perch())
+					_flank_timer = 1.25
 			return
 		_attacker = null
 		_gap_timer = get_gap()
@@ -129,7 +137,15 @@ func _start_next_turn() -> void:
 	if actor == pig:
 		_start_pig(pig.pick_attack(_pig_options(), 1))
 	else:
-		_start_monkey(_choose_ninja_action())
+		# Alterna pressão à distância e uma janela de contra-ataque no chão.
+		# Se Miguel fugiu para o outro extremo, feche distância antes do bote.
+		if not _next_crossfire and absf(monkey.get_target_point().x - monkey.global_position.x) > 345.0:
+			var next := monkey.flank_perch()
+			if absf(monkey.get_target_point().x - monkey.get_perch_point(next).x) < 345.0:
+				monkey.swing_to(next)
+				return
+		_start_monkey(BossNinjaMonkey.ATTACK_CROSSFIRE if _next_crossfire else BossNinjaMonkey.ATTACK_DIVE)
+		_next_crossfire = not _next_crossfire
 
 
 ## Escolhe pelo alcance antes de sortear. Ainda há duas ou mais saídas
@@ -145,17 +161,6 @@ func _pig_options() -> Array[StringName]:
 	if distance < 100:
 		return [BossSamuraiPig.ATTACK_COMBO, BossSamuraiPig.ATTACK_SPIN, BossSamuraiPig.ATTACK_OVERHEAD]
 	return BossSamuraiPig.ATTACK_CHOICES
-
-
-func _choose_ninja_action() -> StringName:
-	var drops := monkey.find_floor_y(monkey.position.x, monkey.position.y) - monkey.position.y - monkey.body_length
-	var reach := monkey.dive_max_horizontal_speed * sqrt(2.0 * maxf(0.0, drops) / monkey.gravity)
-	if monkey.distance_to_target() > reach:
-		var ranged: Array[StringName] = [BossNinjaMonkey.ATTACK_KUNAI]
-		return monkey.pick_attack(ranged, 1)
-	# Se Miguel manteve a posição após o leque, a voadora agora alcança.
-	var choices: Array[StringName] = [BossNinjaMonkey.ATTACK_DIVE, BossNinjaMonkey.ATTACK_DIVE, BossNinjaMonkey.ATTACK_KUNAI]
-	return monkey.pick_attack(choices, 1)
 
 
 func _start_forced(pig_alive: bool, monkey_alive: bool) -> void:
@@ -180,6 +185,7 @@ func _start_forced(pig_alive: bool, monkey_alive: bool) -> void:
 func _start_pig(attack: StringName) -> void:
 	if not pig.is_ready_to_attack():
 		return
+	_flank_timer = 0.12
 	pig.start_attack(attack)
 	_begin_turn(pig, attack)
 	_pig_next = false

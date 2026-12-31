@@ -27,6 +27,7 @@ var damage: int = 0
 var hit_width: float = 0.0
 ## Finca também nos degraus finos (a chuva: não passa para quem está embaixo).
 var sticks_on_platforms: bool = false
+var step_y: float = INF
 
 var _stuck: bool = false
 var _timer: float = 0.0
@@ -49,6 +50,11 @@ func _physics_process(delta: float) -> void:
 	_timer += delta
 	queue_redraw()
 	if not _stuck:
+		# A ponta pode passar a plataforma inteira entre dois ticks de física.
+		if sticks_on_platforms and global_position.y + speed * delta + 5.0 >= step_y:
+			global_position.y = step_y - 5.0
+			_on_body_entered(null)
+			return
 		super(delta)
 		return
 	modulate.a = clampf(1.0 - (_timer / stuck_time), 0.0, 1.0)

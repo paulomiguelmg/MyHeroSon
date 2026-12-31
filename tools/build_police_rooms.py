@@ -1,5 +1,4 @@
-"""Monta as salas da Central da Polícia (room_police_01 a 05) e o visual
-da arena da dupla (room_boss_police).
+"""Monta as salas da Central da Polícia (room_police_01 a 05).
 
 Uso: python tools/build_police_rooms.py [--ascii]
 
@@ -13,10 +12,8 @@ as janelas gradeadas mostram o fundo da cidade. Os blocos de colisão que
 são móveis ou carros ganham um enfeite "de cobrir" do mesmo tamanho
 (viatura tombada, barricada, balcão, mesas, estantes, furgão...).
 
-Atenção: rodar de novo **substitui** as cenas room_police_*.tscn e o
-visual da arena (os nós de cenário entre `Background` e `Perches` do
-room_boss_police.tscn; a luta, as portas e a colisão não mudam). Para
-mudar a geometria, mude aqui e rode de novo.
+Atenção: rodar de novo **substitui** as cenas room_police_*.tscn.
+A arena da dupla é editada diretamente em room_boss_police.tscn.
 Com --ascii, só imprime o desenho (# concreto, = viga, ~ fundo, | parede
 lisa, X bloco rachado).
 
@@ -34,7 +31,6 @@ de uma chaminé de paredes lisas (só a escalada da Forma Tigre) e
 Rinoceronte, `break_blocks`).
 """
 import os
-import re
 import sys
 
 from PIL import Image
@@ -46,7 +42,6 @@ from build_area_rooms import RoomDef, foot, cell_hash, tile_data, TS, CONCRETE  
 ROOT = area.ROOT
 ROOMS_DIR = area.ROOMS_DIR
 PROPS_DIR = 'assets/sprites/props'
-ARENA = os.path.join(ROOT, ROOMS_DIR, 'room_boss_police.tscn')
 
 ## Linha das paredes do fundo no police_tileset (ver gen_police_sprites.py).
 BACK_ROW = 5
@@ -599,33 +594,6 @@ def police_05() -> PoliceRoom:
 ROOMS = [police_01, police_02, police_03, police_04, police_05]
 
 
-# ---------------------------------------------------------------------------
-# Arena da dupla (pátio interno): só o visual
-# ---------------------------------------------------------------------------
-def write_arena() -> None:
-    """Mantém colisões, câmera, chefes e caminhos da campanha."""
-    with open(ARENA, encoding='utf-8') as f:
-        text = f.read()
-    text = re.sub(r'\[ext_resource [^\n]*id="p_[a-z_]+"\]\n', '', text)
-    text = re.sub(r'\n\[sub_resource type="CanvasItemMaterial" id="Material_add"\]\nblend_mode = 1\n', '\n', text)
-    last_ext = list(re.finditer(r'\[ext_resource [^\n]*\]\n', text))[-1]
-    ext = '[ext_resource type="Script" path="res://levels/props/central/courtyard.gd" id="p_court"]\n'
-    text = text[:last_ext.end()] + ext + text[last_ext.end():]
-    nodes = ['[node name="Background" type="Node2D" parent="."]',
-             'z_index = -10', 'script = ExtResource("p_court")', '']
-    a = text.index('[node name="Background"')
-    b = text.index('[node name="Perches"')
-    text = text[:a] + '\n'.join(nodes) + '\n' + text[b:]
-    for name in ('Layout', 'Steps'):
-        head = f'[node name="{name}" type="StaticBody2D" parent="."]\n'
-        i = text.index(head) + len(head)
-        if not text[i:].startswith('visible = false'):
-            text = text[:i] + 'visible = false\n' + text[i:]
-    text = re.sub(r'\n{3,}', '\n\n', text)
-    with open(ARENA, 'w', encoding='utf-8', newline='\n') as f:
-        f.write(text)
-
-
 if __name__ == '__main__':
     only_ascii = '--ascii' in sys.argv
     for build in ROOMS:
@@ -636,6 +604,3 @@ if __name__ == '__main__':
         else:
             write_room(room)
             print(f'{room.name}.tscn escrita')
-    if not only_ascii:
-        write_arena()
-        print('room_boss_police.tscn: visual da arena trocado')

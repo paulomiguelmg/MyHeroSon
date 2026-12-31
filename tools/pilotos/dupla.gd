@@ -107,7 +107,7 @@ func _climb(room: Node, t: int) -> void:
 	Input.action_release("dash")
 	Input.action_release("move_left")
 	Input.action_release("move_right")
-	var step := 181.0 if ninja.position.x < 320.0 else 459.0
+	var step := clampf(ninja.position.x, 176.0, 784.0)
 	var dx: float = step - hero.position.x
 	if absf(dx) > 18.0:
 		Input.action_press("move_right" if dx > 0 else "move_left")

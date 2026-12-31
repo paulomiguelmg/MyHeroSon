@@ -13,8 +13,8 @@ const FLOOR_Y: float = 248.0
 const STEP_Y: float = 172.0
 const STEP_X: float = 176.0
 ## Vigas do macaco (Marker2D em Perches).
-const PERCH_YS: Array[float] = [-20.0, 40.0, -20.0]
-const PERCH_XS: Array[float] = [96.0, 320.0, 544.0]
+const PERCH_YS: Array[float] = [40.0, -44.0, 40.0, -44.0, 40.0]
+const PERCH_XS: Array[float] = [96.0, 288.0, 480.0, 672.0, 864.0]
 ## Ponto do golpe de teste em relação aos pés do porco (altura do peito).
 const HIT_HEIGHT: float = 56.0
 const HIT_SIDE_DISTANCE: float = 24.0
@@ -22,7 +22,7 @@ const HIT_SIDE_DISTANCE: float = 24.0
 const CHEST_HEIGHT: float = 26.0
 const SHOT_HEIGHT: float = 35.0
 ## Viga do meio (índice em `perches`).
-const MID_PERCH: int = 1
+const MID_PERCH: int = 2
 ## Semente fixa do sorteio dos ataques (o teste do diretor fica igual a cada vez).
 const TEST_SEED: int = 20261216
 ## Quadros mínimos e máximos do teste do revezamento (o laço segue até o
@@ -38,7 +38,7 @@ const TEST_DROP_INTERVAL: float = 1.5
 const TEST_GUARD_BREAK_INTERVAL: float = 1.2
 const TEST_SUPPORT_START: float = 0.2
 ## Abertura do posto de comando, incluindo o espaço para o salto.
-const SUPPORT_WINDOW := Rect2(204, 145, 232, 87)
+const SUPPORT_WINDOW := Rect2(364, 145, 232, 87)
 
 var _failures: int = 0
 var _arena: BossArena
@@ -112,6 +112,12 @@ func _run() -> void:
 	_check(_pig.is_on_floor() and absf(_pig.global_position.y - FLOOR_Y) < 1.0,
 		"o porco fica de pé no chão (y = %.0f)" % _pig.global_position.y)
 
+	var first := _arena.get_node("Hud/BossBar") as SegmentBar
+	var second := _arena.get_node("Hud/BossBar2") as SegmentBar
+	var title := _arena.get_node("Hud/BossName2") as Label
+	_check(first.horizontal and second.horizontal and first.get_rect().end.y < title.position.y
+		and title.get_rect().end.y <= second.position.y, "barras e nomes dos chefes não se sobrepõem")
+
 	# Daqui em diante o porco só ataca quando o teste mandar.
 	_pig.auto_attack = false
 
@@ -137,24 +143,18 @@ func _run() -> void:
 
 ## Arena: chão, teto, degraus finos, vigas do macaco e a entrada.
 func _check_arena() -> void:
-	_check(_arena.fight_camera_limits.size.x >= 640 and _arena.fight_camera_limits.size.y >= 360,
-		"a luta tem pelo menos 640x360")
-	_check(_arena.fight_camera_limits.position.y == -90, "o teto da arena fica em y = -90")
-	var steps: GreyboxLayout = _arena.get_node("Steps") as GreyboxLayout
-	_check(steps.collision_layer == 256 and steps.one_way, "degraus finos na camada hero_platform, de mão única")
-	_check(steps.blocks.has(Rect2(128, 172, 96, 6)) and steps.blocks.has(Rect2(416, 172, 96, 6)),
-		"degraus em (128..224, 172) e (416..512, 172)")
-	_check(_player.z_index > _pig.z_index and _player.z_index > _monkey.z_index,
-		"arena: Miguel fica visível ao cruzar os chefes")
+	_check(_arena.fight_camera_limits == Rect2i(0, -230, 960, 540), "arena 960x540, teto em -230")
+	_check(_arena.open_camera_limits == _arena.fight_camera_limits, "a câmera mantém a arena após a luta")
+	var steps := _arena.get_node("Steps") as GreyboxLayout
+	_check(steps.collision_layer == 256 and steps.one_way, "passarelas de mão única")
+	_check(steps.blocks == [Rect2(128, 172, 96, 6), Rect2(280, 96, 96, 6),
+		Rect2(432, 172, 96, 6), Rect2(584, 96, 96, 6), Rect2(736, 172, 96, 6)],
+		"cinco passarelas em dois níveis")
 	var perches: Node = _arena.get_node("Perches")
-	var xs: Array[float] = []
-	var ys: Array[float] = []
-	for perch: Node in perches.get_children():
-		var marker: Marker2D = perch as Marker2D
-		if marker:
-			ys.append(marker.position.y)
-			xs.append(marker.position.x)
-	_check(xs == PERCH_XS and ys == PERCH_YS, "duas vigas altas e a central acessível no pulo")
+	var valid := perches.get_child_count() == PERCH_XS.size()
+	for i in PERCH_XS.size():
+		valid = valid and (perches.get_child(i) as Marker2D).position == Vector2(PERCH_XS[i], PERCH_YS[i])
+	_check(valid, "cinco vigas em alturas alternadas")
 	var entry_ids: Array[StringName] = []
 	for node: Node in get_tree().get_nodes_in_group(RoomEntry.GROUP):
 		entry_ids.append((node as RoomEntry).entry_id)
@@ -205,7 +205,7 @@ func _shoot_and_wait() -> void:
 	Input.action_press(&"shoot")
 	await _frames(1)
 	Input.action_release(&"shoot")
-	await _frames(30)
+	await _frames(55)
 
 
 ## Corte relâmpago: aviso longo (brilho na lâmina) e atravessa a arena rente
@@ -444,19 +444,21 @@ func _test_monkey() -> void:
 		return
 	_check(_monkey.boss_id == &"ninja_monkey", "boss_id do macaco é ninja_monkey")
 	_check(_monkey.display_name == "MACACO NINJA", "nome na HUD: MACACO NINJA")
-	_check(_monkey.health.max_health == 20, "o macaco tem 20 de vida")
+	_check(_monkey.health.max_health == 32, "o macaco tem 32 de vida")
 	_check(not _monkey.persist_defeat, "o macaco não grava a derrota sozinho")
 	_check(not _monkey.is_body_harmful(), "macaco pendurado não causa dano de contato")
 	var perch_xs: Array[float] = []
 	for perch: Vector2 in _monkey.perches:
 		perch_xs.append(perch.x)
-	_check(perch_xs == PERCH_XS, "o macaco lê as 3 vigas da arena (%s)" % str(perch_xs))
+	_check(perch_xs == PERCH_XS, "o macaco lê as 5 vigas da arena (%s)" % str(perch_xs))
 	_check(_monkey_state() == &"Perch", "depois da apresentação o macaco fica na viga")
 	await _test_monkey_perched()
 	await _test_monkey_hurtbox()
 	await _test_high_perches()
 	await _test_kunai_fan()
 	await _test_kunai_wall()
+	await _test_crossfire()
+	await _test_dive_escape()
 	await _test_dive()
 	await _test_dive_at_step()
 	await _test_kunai_rain()
@@ -499,12 +501,12 @@ func _test_monkey_hurtbox() -> void:
 
 ## O jogador precisa ganhar altura. Só comandos reais de salto e disparo.
 func _test_high_perches() -> void:
-	for index: int in [0, 2]:
-		var side := -1 if index == 0 else 1
+	for index: int in [1, 3]:
+		var side := 1 if index == 1 else -1
 		await _snap_monkey(index)
 		var before := _monkey.health.current_health
 		for y: float in [FLOOR_Y, STEP_Y]:
-			_place_player(Vector2(STEP_X if side < 0 else 640.0 - STEP_X, y), side)
+			_place_player(Vector2(STEP_X if side > 0 else 960.0 - STEP_X, y), side)
 			await _wait_player_ready()
 			Input.action_press(&"jump")
 			await _frames(15)
@@ -581,6 +583,52 @@ func _test_kunai_wall() -> void:
 		"kunai: some %.2f s depois de fincar" % (frames / 60.0))
 
 
+## Dois leques distintos, um aviso para cada e nenhum contato na travessia.
+func _test_crossfire() -> void:
+	_clear_projectiles()
+	await _snap_monkey(MID_PERCH)
+	_place_player(Vector2(260, FLOOR_Y), 1)
+	_player.get_health().invulnerable = true
+	_monkey.start_attack(BossNinjaMonkey.ATTACK_CROSSFIRE)
+	var origins: Array[int] = []
+	var warned := false
+	var safe := true
+	var crossing_frames := 0
+	for f in 200:
+		await _frames(1)
+		if _monkey.is_ready_to_attack():
+			break
+		if _monkey.crossing:
+			crossing_frames += 1
+			safe = safe and _monkey.is_attacking() and not _monkey.is_body_harmful()
+		if _monkey.eye_lit:
+			warned = true
+		if warned and not _kunais().is_empty():
+			origins.append(_monkey.perch_index)
+			_check(_kunais().size() == 3, "fogo cruzado: três kunais por leque")
+			_clear_projectiles()
+			warned = false
+	_check(origins.size() == 2 and origins[0] != origins[1], "dois leques avisados de vigas distintas")
+	_check(safe and crossing_frames > 10, "salto sem dano mantém a vez do Macaco")
+	_check(_monkey.is_ready_to_attack() and not _monkey.crossing, "fim do fogo cruzado libera o turno")
+	_player.get_health().invulnerable = false
+
+
+func _test_dive_escape() -> void:
+	await _snap_monkey(MID_PERCH)
+	_place_player(Vector2(320, FLOOR_Y), 1)
+	await _wait_player_ready()
+	_monkey.start_attack(BossNinjaMonkey.ATTACK_DIVE)
+	await _frames(21)
+	# Depois do aviso vermelho o golpe não persegue mais o herói.
+	_place_player(Vector2(160, STEP_Y), 1)
+	var before := _player.get_health().current_health
+	await _wait_monkey_state(&"Landed", 120)
+	_check(absf(_monkey.global_position.x - 320) < 6, "voadora mantém o ponto anunciado")
+	_check(_player.get_health().current_health == before, "sair da marca evita o dano")
+	await _wait_monkey_state(&"Perch", 180)
+
+
 ## Voadora: despenca perto do herói e fica `landed_time` no chão (janela).
 func _test_dive() -> void:
 	await _snap_monkey(MID_PERCH)
@@ -641,17 +689,19 @@ func _test_kunai_rain() -> void:
 	_check(xs.size() == _monkey.rain_count, "chuva: %d kunais (%d)" % [_monkey.rain_count, xs.size()])
 	var on_steps: bool = true
 	for x: float in xs:
-		on_steps = on_steps and ((x >= 128.0 and x <= 224.0) or (x >= 416.0 and x <= 512.0))
+		on_steps = on_steps and _monkey.rain_steps.blocks.any(func(step: Rect2) -> bool:
+			return x >= step.position.x and x <= step.end.x)
 	_check(on_steps, "chuva: as kunais caem em cima dos degraus (%s)" % str(xs))
 	await _frames(40)
 	_check(_player.get_health().current_health < before,
 		"chuva: acerta quem está no degrau (%d -> %d)" % [before, _player.get_health().current_health])
 	_clear_projectiles()
 	await _wait_monkey_state(&"Perch", 120)
-	# o degrau inteiro: as duas pontas e entre as quedas, nos dois degraus
-	for x: float in [130.0, 156.0, 196.0, 222.0, 418.0, 510.0]:
+	# o degrau inteiro: as duas pontas e entre as quedas, nas passarelas inferiores
+	for x: float in [130.0, 156.0, 196.0, 222.0, 434.0, 526.0, 738.0, 830.0]:
 		_check(await _rain_hits(Vector2(x, STEP_Y)), "chuva: acerta no degrau em x = %.0f" % x)
-	# embaixo do degrau (a kunai finca nele) e no chão longe dos degraus
+	_check(await _rain_hits(Vector2(328, 96)), "chuva: cobre o alto esquerdo")
+	_check(await _rain_hits(Vector2(632, 96)), "chuva: cobre o alto direito")
 	_check(not await _rain_hits(Vector2(STEP_X, FLOOR_Y)), "chuva: no chão embaixo do degrau não acerta")
 	_check(not await _rain_hits(Vector2(320, FLOOR_Y)), "chuva: no chão longe dos degraus não acerta")
 
@@ -1193,7 +1243,7 @@ func _test_police_support() -> void:
 		_place_player(Vector2(x, FLOOR_Y), 1)
 		var delivery := support.throw_drop()
 		_check(delivery != null and (delivery.velocity.x * support.throw_time + delivery.position.x - x)
-			* signf(320.0 - x) > 64.0, "5 salvos: entrega fora do canto em x=%.0f" % x)
+			* signf(480.0 - x) > 64.0, "5 salvos: entrega fora do canto em x=%.0f" % x)
 
 	# porco em duelo (o macaco caiu): sem guarda, os policiais não atiram nele
 	await _new_arena(3, true)
