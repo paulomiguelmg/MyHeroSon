@@ -59,6 +59,7 @@ var catch_point: Vector2 = Vector2(30, -40)
 var turns_per_second: float = 5.0
 ## Faixa de quadros da katana girando (vazio = gira `katana_texture`).
 var spin_texture: Texture2D
+var armored := false
 var katana_texture: Texture2D
 
 var _phase: Phase = Phase.OUT
@@ -76,7 +77,10 @@ func _ready() -> void:
 	_start_x = global_position.x
 	hitbox.damage = damage
 	hitbox.active = true
-	if spin_texture:
+	if armored:
+		_sprite.visible = false
+		texture_filter = TEXTURE_FILTER_LINEAR
+	elif spin_texture:
 		_sprite.texture = spin_texture
 		_sprite.hframes = maxi(spin_texture.get_width() / maxi(spin_texture.get_height(), 1), 1)
 	elif katana_texture:
@@ -170,8 +174,24 @@ func _wall_ahead() -> bool:
 ## desenho em passos de 22,5° (robótico, sem borrar o pixel art).
 func _spin(delta: float) -> void:
 	_angle = fposmod(_angle + TAU * turns_per_second * delta * direction, TAU)
-	if _sprite.hframes > 1:
+	if armored:
+		queue_redraw()
+	elif _sprite.hframes > 1:
 		var turn: float = _angle if direction > 0 else TAU - _angle
 		_sprite.frame = int(turn / TAU * _sprite.hframes) % _sprite.hframes
 	else:
 		_sprite.rotation = snappedf(_angle, ROTATION_STEP)
+
+
+func _draw() -> void:
+	if not armored:
+		return
+	draw_set_transform(Vector2.ZERO, _angle, Vector2(direction, 1))
+	# A borda clara segue a circunferência de dano (24 px) inclusive na volta.
+	for i in 12:
+		var start := -.17 * (12 - i)
+		var strength := (i + 1.0) / 12
+		draw_arc(Vector2.ZERO, 20, start, start + .18, 3, Color(1, .08, .04, strength), 8 * strength, true)
+	draw_arc(Vector2.ZERO, 24, -1.6, 0, 20, Color(1, .83, .58, .95), 1.6, true)
+	var blade := SamuraiArmor.region(SamuraiArmor.SWORDS, SamuraiArmor.STEEL)
+	draw_texture_rect_region(SamuraiArmor.SWORDS, Rect2(-25, -4, 50, 8), blade)

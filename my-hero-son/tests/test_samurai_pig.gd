@@ -54,8 +54,36 @@ func _ready() -> void:
 	TestExit.finish(get_tree(), _failures)
 
 
+func _test_armor() -> void:
+	var armor := _pig.get_node_or_null("Visual/Body/SamuraiArmor") as SamuraiArmor
+	_check(armor != null and armor.is_visible_in_tree(), "armadura visível no corpo")
+	if not armor:
+		return
+	for head: Rect2 in SamuraiArmor.HEADS:
+		var region := SamuraiArmor.region(SamuraiArmor.HELM, head)
+		var atlas := Rect2(Vector2.ZERO, SamuraiArmor.HELM.get_size())
+		_check(atlas.encloses(region) and region.size.x > 100, "rosto dentro do atlas importado")
+	var covered := 0
+	for clip in _pig.body_frames.get_animation_names():
+		var motion := SamuraiArmor.Motion.new()
+		motion.sample(_pig, clip, .5)
+		if motion.grip.is_finite() and is_finite(motion.angle):
+			covered += 1
+	_check(covered == 18, "armadura acompanha as 18 poses sem perder o pivô")
+	for i in 3:
+		var wind := _pig.combo_windup_times[i]
+		var strike := _pig.combo_active_time
+		var duration := wind + strike + _pig.combo_follow_times[i]
+		var motion := SamuraiArmor.Motion.new()
+		motion.sample(_pig, _pig.POSE_CUTS[i], (wind + strike * .55) / duration)
+		var tip := motion.grip + Vector2.from_angle(motion.angle) * 47
+		var reach := _pig.combo_hitbox_offsets[i].x * 2
+		_check(absf(tip.x - reach) < 13, "corte %d alcança a zona de contato" % (i + 1))
+
+
 func _run() -> void:
 	_check(_pig.get_pose() != &"", "o porco usa o SpriteFrames de lado (pose %s)" % _pig.get_pose())
+	_test_armor()
 	await _test_stalk_moves()
 	await _test_hop_back()
 	await _test_leap_over()
@@ -264,6 +292,7 @@ func _test_boomerang() -> void:
 	_check(katana != null, "bumerangue: a katana sai voando")
 	if katana == null:
 		return
+	_check(katana.armored and not katana.get_node("Sprite").visible, "a katana nova substitui a antiga no voo")
 	_check(katana.is_in_group(Boss.PROJECTILE_GROUP) and katana.get_meta(Boss.PROJECTILE_OWNER_META, null) == _pig,
 		"bumerangue: projétil do chefe, marcado com o dono")
 	_check(katana.hitbox.collision_layer == 16 and katana.hitbox.collision_mask == 32,

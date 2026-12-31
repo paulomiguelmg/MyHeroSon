@@ -323,6 +323,7 @@ var guarding: bool = false
 ## O parceiro cobre os degraus. Abre uma pista para o iai em vez de
 ## encurralar Miguel na própria parede de onde sairia a investida.
 var preparing_lane := false
+var _armor: SamuraiArmor
 var _trail_clock := 0.0
 var _guard_stance: bool = false
 ## Tempo (s) que falta da guarda quebrada pelo apoio dos policiais.
@@ -395,17 +396,11 @@ func _physics_process(delta: float) -> void:
 	_state_machine.physics_update(delta)
 	move_and_slide()
 	_update_spin_blade(delta)
-	if slash_hitbox.active and _body.visible:
+	if slash_hitbox.active and _armor and _body.visible:
 		_trail_clock -= delta
 		if _trail_clock <= 0.0:
 			_trail_clock = 0.045
-			var trail := Afterimage.new()
-			trail.setup(_body, Color("ff5537"))
-			trail.start_alpha = .32
-			trail.lifetime = .13
-			trail.z_index = -1
-			get_parent().add_child(trail)
-			trail.global_transform = _body.global_transform
+			_armor.leave_echo(get_parent())
 	else:
 		_trail_clock = 0.0
 	_place_attack_areas()
@@ -610,6 +605,7 @@ func throw_katana() -> PigKatanaBoomerang:
 	katana.hang_time = boomerang_hang_time
 	katana.catch_point = throw_hand_point
 	katana.flight_y = global_position.y - boomerang_flight_height
+	katana.armored = _armor != null
 	katana.spin_texture = katana_spin_texture
 	katana.katana_texture = get_katana_texture()
 	# do peito até a mão: se a mão estiver dentro da parede, ela nasce
@@ -835,9 +831,16 @@ func _setup_art() -> void:
 	_body.sprite_frames = body_frames if has_art else null
 	_body.visible = has_art
 	if has_art:
-		var armor := ShaderMaterial.new()
-		armor.shader = preload("res://entities/bosses/police_duo/armor.gdshader")
-		_body.material = armor
+		# Conserva os quadros e sinais de tempo. O reflexo de dano e a
+		# orientação do Body chegam à armadura, sem a silhueta antiga.
+		_body.self_modulate.a = 0
+		_offhand.self_modulate.a = 0
+		_armor = SamuraiArmor.new()
+		_armor.name = "SamuraiArmor"
+		_armor.clock = _body
+		_armor.boss = self
+		_armor.position = -_body.position
+		_body.add_child(_armor)
 	_base_sprite.visible = not has_art
 	flash_target = _body if has_art else _base_sprite
 	if has_art:
