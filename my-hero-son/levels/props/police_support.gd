@@ -4,7 +4,7 @@ extends Node2D
 ## Apoio dos policiais salvos na arena da dupla (Central da Polícia).
 ## Entram na luta todos os policiais com a marca de salvo no GameState
 ## (`rescued_hostage_count`, inclusive de visitas anteriores), um em cada
-## `spots` (atrás das grades ao fundo), a cada tentativa da luta:
+## `spots` (na central de apoio ao fundo), a cada tentativa da luta:
 ## - com 1 ou mais: de tempos em tempos um policial joga uma cura
 ##   (HealthDrop) em arco perto do herói; mais policiais = mais curas
 ##   (`drop_interval / quantidade`);
@@ -13,7 +13,7 @@ extends Node2D
 ##   por `guard_break_time` (`BossSamuraiPig.break_guard`). É só um atalho:
 ##   a luta é vencível sem reféns.
 ## Os policiais não machucam ninguém e não são alvo (sem hitbox nem hurtbox).
-## Depois da vitória ficam comemorando (pulinhos). Placeholder por código.
+## Depois da vitória ficam comemorando (pulinhos).
 
 ## Um policial jogou uma cura.
 signal drop_thrown(drop: HealthDrop)
@@ -23,7 +23,13 @@ signal guard_broken
 const SHOT_SOUND: StringName = &"shoot_small"
 const TRACER_COLOR: Color = Color(1.0, 0.9, 0.45)
 ## Altura (px acima dos pés) da mão do policial (de onde sai a cura e o tiro).
-const HAND_HEIGHT: float = 24.0
+const HAND_HEIGHT: float = 48.0
+const SQUAD := preload("res://assets/sprites/central/backup_team.png")
+const OFFICER_HEIGHT := preload("res://levels/props/central/custody.gd").OFFICER_HEIGHT
+const UNIFORMS := [
+	Rect2(918, 0, 350, 720), Rect2(541, 28, 313, 692), Rect2(1343, 25, 322, 695),
+	Rect2(65, 8, 396, 712), Rect2(1764, 0, 340, 720),
+]
 ## Altura (px acima dos pés) do peito do porco, alvo do tiro.
 const PIG_CHEST_HEIGHT: float = 56.0
 
@@ -31,7 +37,7 @@ const PIG_CHEST_HEIGHT: float = 56.0
 @export var arena: BossArena
 ## O porco, alvo do tiro que abre a guarda.
 @export var pig: BossSamuraiPig
-## Onde cada policial salvo fica (atrás das grades ao fundo). Um por refém.
+## Onde cada policial salvo fica (na central de apoio ao fundo). Um por refém.
 @export var spots: Array[Marker2D] = []
 @export var drop_scene: PackedScene = preload("res://levels/props/health_drop.tscn")
 ## Tempo (s) entre curas com 1 policial (dividido pela quantidade).
@@ -44,10 +50,10 @@ const PIG_CHEST_HEIGHT: float = 56.0
 ## Espera (s) antes do primeiro apoio (a apresentação dos chefes).
 @export var start_delay: float = 2.0
 ## Arco da cura: tempo (s) de voo até a altura dos pés do herói, distância
-## máxima (px) do herói onde ela cai e limites (x) da arena para não cair
+## de referência (px) do herói onde ela cai e limites (x) da arena para não cair
 ## dentro da parede.
 @export var throw_time: float = 0.9
-@export var drop_spread: float = 40.0
+@export var drop_spread: float = 84.0
 @export var drop_min_x: float = 32.0
 @export var drop_max_x: float = 608.0
 ## Com a arena ligada, a faixa vem dos limites da luta
@@ -72,10 +78,21 @@ var _drops_alive: Array[HealthDrop] = []
 
 
 func _ready() -> void:
-	var count: int = mini(GameState.rescued_hostage_count(), spots.size())
+	var count: int = mini(GameState.rescued_hostage_count(), mini(spots.size(), UNIFORMS.size()))
 	for i: int in count:
 		var officer := PoliceOfficer.new()
 		officer.position = to_local(spots[i].global_position)
+		# O mesmo uniforme, escala e salto dos reféns da Central.
+		officer.self_modulate.a = 0.0
+		var uniform := Sprite2D.new()
+		uniform.texture = SQUAD
+		uniform.region_enabled = true
+		uniform.region_rect = UNIFORMS[i]
+		uniform.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		uniform.scale = Vector2.ONE * (OFFICER_HEIGHT / uniform.region_rect.size.y)
+		uniform.position.y = -OFFICER_HEIGHT * .5
+		uniform.modulate = Color("758cb3")
+		officer.add_child(uniform)
 		add_child(officer)
 		_officers.append(officer)
 	if arena and arena.is_all_defeated():
@@ -132,8 +149,16 @@ func throw_drop() -> HealthDrop:
 	var officer: PoliceOfficer = _take_officer()
 	officer.hop()
 	var start: Vector2 = officer.global_position + Vector2(0.0, -HAND_HEIGHT)
-	var target_x: float = player.global_position.x + randf_range(-drop_spread, drop_spread)
+	# Entrega a um deslocamento curto de distância. Reflete o lado nos
+	# cantos para a cura nunca cair automaticamente no jogador encurralado.
 	var range_x: Vector2 = get_drop_range()
+	var offset := drop_spread
+	var side := signf(player.velocity.x)
+	if is_zero_approx(side):
+		side = 1.0 if player.global_position.x < (range_x.x + range_x.y) * .5 else -1.0
+	var target_x := player.global_position.x + side * offset
+	if target_x < range_x.x or target_x > range_x.y:
+		target_x = player.global_position.x - side * offset
 	var target: Vector2 = Vector2(clampf(target_x, range_x.x, range_x.y), player.global_position.y)
 	var drop: HealthDrop = drop_scene.instantiate() as HealthDrop
 	# arco: chega ao x do alvo em `throw_time`, na altura dos pés do herói
@@ -141,6 +166,16 @@ func throw_drop() -> HealthDrop:
 	drop.velocity = Vector2((target.x - start.x) / throw_time,
 		(target.y - start.y - 0.5 * gravity * throw_time * throw_time) / throw_time)
 	drop.global_position = start
+	# A mesma maleta da socorrista. O QG e o camarote têm arte própria.
+	var kit := Sprite2D.new()
+	kit.texture = SQUAD
+	kit.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	kit.region_enabled = true
+	kit.region_rect = Rect2(675, 246, 151, 109)
+	kit.scale = Vector2.ONE * .12
+	kit.position.y = -6.5
+	drop.self_modulate.a = 0.0
+	drop.add_child(kit)
 	_add_to_arena(drop)
 	_drops_alive.append(drop)
 	drop_thrown.emit(drop)

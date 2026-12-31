@@ -71,7 +71,7 @@ MONKEY_HANG_GAP = 6
 ## Cenas extras da área.
 EXT = [
     *[('Script', f'res://levels/props/central/{name}.gd', name)
-      for name in ('facade', 'reception', 'cellblock', 'archive', 'vault', 'custody', 'guard', 'sapper')],
+      for name in ('facade', 'reception', 'cellblock', 'archive', 'garage', 'vault', 'custody', 'guard', 'sapper')],
     ('Script', 'res://levels/props/cell_interlock.gd', 'interlock'),
     ('Script', 'res://levels/room.gd', 'room'),
     ('PackedScene', 'res://entities/player/player.tscn', 'player'),
@@ -324,6 +324,7 @@ def write_room(room: PoliceRoom) -> None:
         'room_police_02': 'reception',
         'room_police_03': 'cellblock',
         'room_police_04': 'archive',
+        'room_police_05': 'garage',
     }.get(room.name)
     if not central_art and not room.outdoor:  # luz embaixo de cada luminária
         for x0, x1, y in girder_runs(room):
@@ -569,31 +570,29 @@ def police_05() -> PoliceRoom:
     `garage` e a porta do pátio interno (arena da dupla)."""
     r = PoliceRoom('room_police_05', 72, 23, 'Garagem')
     r.outdoor = False
-    r.backwall(0, 4, 71, 17)
-    r.fill(0, 0, 71, 3)               # teto
-    r.fill(0, 18, 71, 22)             # chão
-    r.fill(18, 16, 22, 17)            # viatura (32 px)
-    r.fill(34, 15, 38, 17)            # furgão (48 px)
-    r.girder(28, 30, 9)               # luminária
+    r.fill(0, 0, 71, 3)
+    r.fill(0, 18, 71, 22)
+    # Capô, cabine e porta-malas da viatura. O teto alto do furgão
+    # tem acesso pelo capô e pela caixa de ferramentas na traseira.
+    r.fill(14, 15, 25, 17)
+    r.fill(19, 14, 22, 14)
+    r.fill(34, 15, 36, 17)
+    r.fill(37, 12, 46, 17)
+    r.fill(47, 15, 49, 17)
+    r.girder(28, 30, 8)
     r.start = foot(4, 18)
     r.entry('EntryFromPolice04', 'from_police_04', foot(4, 18))
     r.entry('EntryFromBoss', 'from_boss', foot(66, 18), facing=-1)
     r.door('DoorToArchive', foot(1, 18), 'room_police_04', 'from_police_05')
+    r.nodes[-1] += '\nshow_frame = false'
     r.door('DoorToBoss', foot(70, 18), 'room_boss_police', 'start')
+    r.nodes[-1] += '\nshow_frame = false'
     r.checkpoint('Checkpoint', foot(56, 18), 'garage')
-    r.pig('PigGrunt1', foot(28, 18))
-    r.pig('PigGrunt2', foot(46, 18), 1)
-    r.monkey('MonkeyGrunt1', 29, 9)
-    r.cover('car', 18, 16)
-    r.cover('van', 34, 15, True)
-    r.sign(64 * TS, 12 * TS, 7 * TS, 'PATIO')
-    r.sprite('car', 8 * TS, 18 * TS, True)
-    r.sprite('cone', 25 * TS, 18 * TS)
-    r.sprite('cone', 26 * TS, 18 * TS)
-    r.sprite('puddle', 30 * TS, 18 * TS)
-    r.sprite('locker', 48 * TS, 18 * TS)
-    r.deco('camera', 60 * TS, 5 * TS, anchor='left_top', z=-4)
-    r.sprite('sign_arrow', 67 * TS, 18 * TS)
+    r.patrol(1, 11, 18, 133, 202)
+    r.patrol(2, 30, 18, 440, 519, 1)
+    r.patrol(3, 61, 18, 944, 1000)
+    r.monkey('MonkeyGrunt1', 29, 8)
+    r.nodes[-1] += '\nscript = ExtResource("sapper")'
     return r
 
 
@@ -603,120 +602,17 @@ ROOMS = [police_01, police_02, police_03, police_04, police_05]
 # ---------------------------------------------------------------------------
 # Arena da dupla (pátio interno): só o visual
 # ---------------------------------------------------------------------------
-## A colisão da arena é do GreyboxLayout (chão em y = 248, paredes de 16 px,
-## teto de -90 a -74, degraus finos em y = 172). Os tiles do visual ficam
-## numa grade deslocada 8 px para baixo, para o chão cair numa linha dela.
-ARENA_GRID_Y = 8
-ARENA_FLOOR_ROW = 15      # 8 + 15 * 16 = 248
-ARENA_COLS = 40
-ARENA_TOP_ROW = -7        # teto: linhas -7 e -6 (até y = -72)
-ARENA_WALL_TOP = 6        # parede do fundo a partir de y = 104
-## Celas no fundo (colunas, linhas) e as luminárias dos poleiros do Macaco.
-ARENA_CELLS = [(3, 12), (27, 36)]
-ARENA_CELL_TOP = 9
-ARENA_LAMPS = (72, 296, 520)
-ARENA_STEPS = (128, 416)
-
-
-def arena_nodes() -> tuple:
-    """Nós do cenário da arena e as texturas que eles usam."""
-    room = PoliceRoom('room_boss_police', ARENA_COLS, 24, 'Pátio da central')
-    for x in range(ARENA_COLS):
-        for y in (ARENA_TOP_ROW, ARENA_TOP_ROW + 1, ARENA_FLOOR_ROW, ARENA_FLOOR_ROW + 1):
-            room.cells[(x, y)] = CONCRETE
-    for y in range(ARENA_TOP_ROW, ARENA_FLOOR_ROW + 2):
-        room.cells[(0, y)] = CONCRETE
-        room.cells[(ARENA_COLS - 1, y)] = CONCRETE
-    tiles = {c: area.concrete_atlas(room, c[0], c[1]) for c in room.cells}
-    back = {}
-    for y in range(ARENA_WALL_TOP, ARENA_FLOOR_ROW):
-        for x in range(1, ARENA_COLS - 1):
-            kind = back_kind(room, x, y, 'auto')
-            if y == ARENA_WALL_TOP:
-                kind = 'stone2'
-            for c0, c1 in ARENA_CELLS:
-                if c0 <= x <= c1 and y >= ARENA_CELL_TOP:
-                    kind = 'bars'
-            back[(x, y)] = (BACK_KINDS.index(kind), BACK_ROW)
-    floor_y = ARENA_GRID_Y + ARENA_FLOOR_ROW * TS
-    wall_y = ARENA_GRID_Y + ARENA_WALL_TOP * TS
-    ceil_y = ARENA_GRID_Y + (ARENA_TOP_ROW + 2) * TS
-    decor = []
-    for x in ARENA_LAMPS:
-        decor.append(('hang_lamp', x, ceil_y, False, -5, 0, 'left_top'))
-        decor.append(('lamp_glow', x + 24, 46 + 2, False, -4, 0, 'top'))
-    for x in ARENA_STEPS:
-        decor.append(('catwalk', x, 172, False, -1, 0, 'left_top'))
-    for c0, c1 in ARENA_CELLS:
-        mid = (c0 + c1 + 1) * TS // 2
-        decor.append(('siren', mid, ARENA_GRID_Y + ARENA_CELL_TOP * TS - 2, False, -4, 0, 'feet'))
-        decor.append(('siren_glow', mid, ARENA_GRID_Y + ARENA_CELL_TOP * TS - 28, False, -4, 0, 'top'))
-    decor += [
-        ('board', 320, wall_y + 34, False, -4, 0, 'top'),
-        ('bench', 248, floor_y, False, -4, 0, 'feet'),
-        ('cooler', 392, floor_y, False, -4, 0, 'feet'),
-        ('camera', 30, wall_y + 4, False, -4, 0, 'left_top'),
-        ('camera', 610, wall_y + 4, True, -4, 0, 'left_top'),
-        ('cone', 236, floor_y, False, -1, 0, 'feet'),
-        ('cone', 560, floor_y, False, -1, 0, 'feet'),
-    ]
-    out = ['[node name="Background" type="ColorRect" parent="."]', 'z_index = -10',
-           'offset_left = -400.0', 'offset_top = -400.0', 'offset_right = 1200.0', 'offset_bottom = 600.0',
-           'mouse_filter = 2', f'color = {SKY}', '',
-           '[node name="FarCity" type="Parallax2D" parent="."]', 'z_index = -9',
-           'scroll_scale = Vector2(0.1, 0)', 'repeat_size = Vector2(640, 0)', 'repeat_times = 3', '',
-           '[node name="Sprite2D" type="Sprite2D" parent="FarCity"]',
-           f'position = Vector2(0, {360 - FAR_HEIGHT})', 'texture = ExtResource("p_bg_far")',
-           'centered = false', '',
-           # a sede da polícia em volta do pátio, com o pé atrás da parede
-           '[node name="MidStation" type="Parallax2D" parent="."]', 'z_index = -8',
-           'scroll_scale = Vector2(0.3, 0)', 'repeat_size = Vector2(640, 0)', 'repeat_times = 3', '',
-           '[node name="Sprite2D" type="Sprite2D" parent="MidStation"]',
-           f'position = Vector2(0, {wall_y + 90 + 24 - MID_HEIGHT})', 'texture = ExtResource("p_bg_mid")',
-           'centered = false', '',
-           '[node name="BackWall" type="TileMapLayer" parent="."]', 'z_index = -7',
-           f'position = Vector2(0, {ARENA_GRID_Y})', f'modulate = {BACKWALL_TINT}',
-           f'tile_map_data = PackedByteArray("{tile_data(back)}")',
-           'tile_set = ExtResource("p_tileset")', 'collision_enabled = false', '',
-           '[node name="Decor" type="Node2D" parent="."]', '']
-    decor_lines = decor_nodes(decor)
-    decor_lines = [re.sub(r'ExtResource\("([a-z_]+)"\)', lambda m: f'ExtResource("p_{m.group(1)}")', ln)
-                   for ln in decor_lines]
-    out += decor_lines
-    out += ['[node name="Sign" type="Label" parent="Decor"]', 'z_index = -3',
-            'offset_left = 236.0', f'offset_top = {wall_y + 18}.0', 'offset_right = 404.0',
-            f'offset_bottom = {wall_y + 34}.0', f'theme_override_colors/font_color = {SIGN_TEXT}',
-            'theme_override_font_sizes/font_size = 8', 'text = "CENTRAL DE POLICIA"',
-            'horizontal_alignment = 1', '',
-            '[node name="ArenaTiles" type="TileMapLayer" parent="."]',
-            f'position = Vector2(0, {ARENA_GRID_Y})',
-            f'tile_map_data = PackedByteArray("{tile_data(tiles)}")',
-            'tile_set = ExtResource("p_tileset")', 'collision_enabled = false', '']
-    textures = {'bg_far', 'bg_mid'} | {SPRITES[d[0]] for d in decor}
-    return out, textures
-
-
 def write_arena() -> None:
-    """Troca só os nós de cenário da arena (de `Background` até antes de
-    `Perches`); a colisão do GreyboxLayout fica invisível (o visual é dos
-    tiles e enfeites)."""
+    """Mantém colisões, câmera, chefes e caminhos da campanha."""
     with open(ARENA, encoding='utf-8') as f:
         text = f.read()
-    nodes, textures = arena_nodes()
-    # tira o que uma rodada anterior pôs
     text = re.sub(r'\[ext_resource [^\n]*id="p_[a-z_]+"\]\n', '', text)
     text = re.sub(r'\n\[sub_resource type="CanvasItemMaterial" id="Material_add"\]\nblend_mode = 1\n', '\n', text)
-    ext = [f'[ext_resource type="TileSet" path="res://assets/tilesets/police_tileset.tres" id="p_tileset"]']
-    for tex in sorted(textures):
-        if tex.startswith('bg_'):
-            ext.append(f'[ext_resource type="Texture2D" path="res://assets/backgrounds/police_{tex[3:]}.png" '
-                       f'id="p_{tex}"]')
-        else:
-            ext.append(f'[ext_resource type="Texture2D" path="res://{PROPS_DIR}/{tex}.png" id="p_{tex}"]')
     last_ext = list(re.finditer(r'\[ext_resource [^\n]*\]\n', text))[-1]
-    text = (text[:last_ext.end()] + '\n'.join(ext) + '\n\n'
-            '[sub_resource type="CanvasItemMaterial" id="Material_add"]\nblend_mode = 1\n'
-            + text[last_ext.end():])
+    ext = '[ext_resource type="Script" path="res://levels/props/central/courtyard.gd" id="p_court"]\n'
+    text = text[:last_ext.end()] + ext + text[last_ext.end():]
+    nodes = ['[node name="Background" type="Node2D" parent="."]',
+             'z_index = -10', 'script = ExtResource("p_court")', '']
     a = text.index('[node name="Background"')
     b = text.index('[node name="Perches"')
     text = text[:a] + '\n'.join(nodes) + '\n' + text[b:]

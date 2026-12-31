@@ -118,6 +118,17 @@ func _ready() -> void:
 		destination.free()
 	panel.close()
 	await _frames(10)
+	const GARAGE := "res://levels/rooms/room_police_05.tscn"
+	_check(GameState.continue_game() == CITY, "QG: reabre a sessão de campanha")
+	GameState.set_checkpoint(GARAGE, &"garage", &"base")
+	GameState.rescue_hostage(&"hostage_facade")
+	await _press(&"move_up")
+	_check(room._destinations[0].scene_path == GARAGE and room._destinations[0].entry_id == &"garage",
+		"QG: retomar leva ao farol anterior à dupla")
+	panel.close()
+	await _frames(10)
+	_check(GameState.load_game() and GameState.rescued_hostage_count() == 1,
+		"QG: mantém o apoio após recarregar")
 	room.queue_free()
 	await _frames(5)
 	await _check_field_support()

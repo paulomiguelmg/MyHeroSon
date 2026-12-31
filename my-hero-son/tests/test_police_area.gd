@@ -839,14 +839,30 @@ func _test_routes() -> void:
 	_check_at(56.0, 288.0, "04: volta até a saída da esquerda")
 	await _close()
 
-	# 05 garagem: até a porta da arena.
-	await _open(POLICE_05, true)
-	await _place(Vector2(72, 288))
-	await _run_to(1090.0)
-	_check_at(1090.0, 288.0, "05: chega à porta da arena")
-	await _run_to(72.0)
-	_check_at(72.0, 288.0, "05: volta até a porta do subsolo")
+	await _open(POLICE_05, false)
+	_check_patrol("05")
+	const GARAGE := preload("res://levels/props/central/garage.gd")
+	const FRONT := preload("res://levels/props/central/facade.gd")
+	_check(_room.get_node("Precinct").get_script() == GARAGE, "05: a oficina está visível na cena")
+	_check(GARAGE.CRUISER.size == FRONT.CRUISER.size and GARAGE.VAN.size.x > GARAGE.CRUISER.size.x
+		and GARAGE.VAN.size.y > GARAGE.CRUISER.size.y, "05: viatura da escala da fachada e furgão maior")
 	await _close()
+	# A cabine alta não pode prender o Rinoceronte em nenhum sentido.
+	for form: FormData in [null, RHINO_FORM]:
+		await _open(POLICE_05, true)
+		if form != null:
+			_player.get_form_component().switch_to(form)
+		var label := "05: %s" % _player.form.display_name
+		await _place(Vector2(72, 288))
+		await _run_to(336)
+		_check_at(336, 224, "%s sobe no teto da viatura" % label)
+		await _run_to(656)
+		_check_at(656, 192, "%s sobe no furgão" % label)
+		await _run_to(1090)
+		_check_at(1090, 288, "%s chega à porta da arena" % label)
+		await _run_to(72)
+		_check_at(72, 288, "%s volta até a porta do subsolo" % label)
+		await _close()
 	_check(GameState.rescued_hostage_count() == 3, "os 3 reféns do caminho foram salvos (%d)" % GameState.rescued_hostage_count())
 	GameState.reset()
 

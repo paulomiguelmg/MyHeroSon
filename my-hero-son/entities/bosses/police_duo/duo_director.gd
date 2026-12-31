@@ -29,7 +29,7 @@ const SOLO_GAP_SCALE: float = 0.6
 @export var pig: BossSamuraiPig
 @export var monkey: BossNinjaMonkey
 ## Pausa (s) entre o fim de um ataque e o começo do próximo.
-@export var gap_time: float = 0.9
+@export var gap_time: float = 0.56
 ## Ataques normais entre um ataque em dupla e o próximo.
 @export var combo_every: int = 4
 ## Tempo (s) entre as kunais da chuva caírem e o porco começar o corte.
@@ -39,6 +39,7 @@ const SOLO_GAP_SCALE: float = 0.6
 
 ## Quem está atacando agora pela vez do diretor (fora do combo).
 var _attacker: Boss
+var _shift_after_fan := false
 var _gap_timer: float = 0.0
 var _pig_next: bool = true
 var _attacks_since_combo: int = 0
@@ -69,6 +70,16 @@ func _physics_process(delta: float) -> void:
 			return
 		_attacker = null
 		_gap_timer = get_gap()
+		if _shift_after_fan:
+			_shift_after_fan = false
+			if _is_alive(monkey) and monkey.is_ready_to_attack() and monkey.perches.size() > 1:
+				# Fecha a distância depois do leque, sem gastar a próxima vez
+				# do ninja nem cruzar Miguel no meio de um corte do parceiro.
+				var next := monkey.get_nearest_perch(monkey.get_target_point())
+				if next == monkey.perch_index:
+					next = 1 if next != 1 and monkey.perches.size() == 3 else monkey.get_other_perch()
+				monkey.swing_to(next)
+				_gap_timer = maxf(_gap_timer, monkey.get_swing_duration() + 0.08)
 	_gap_timer -= delta
 	if _gap_timer > 0.0:
 		return
@@ -116,9 +127,35 @@ func _start_next_turn() -> void:
 	if not _is_ready(actor):
 		return
 	if actor == pig:
-		_start_pig(pig.pick_attack(BossSamuraiPig.ATTACK_CHOICES, BossSamuraiPig.MAX_REPEATS))
+		_start_pig(pig.pick_attack(_pig_options(), 1))
 	else:
-		_start_monkey(monkey.pick_attack(BossNinjaMonkey.ACTION_CHOICES, BossNinjaMonkey.MAX_REPEATS))
+		_start_monkey(_choose_ninja_action())
+
+
+## Escolhe pelo alcance antes de sortear. Ainda há duas ou mais saídas
+## para cada situação, inclusive com o último chefe em duelo.
+func _pig_options() -> Array[StringName]:
+	var distance := pig.distance_to_target()
+	# Evita duas pancadas aéreas idênticas e a katana passando
+	# sempre por baixo quando o herói permanece no mezanino.
+	if pig.target and pig.target.global_position.y < pig.global_position.y - 56:
+		return [BossSamuraiPig.ATTACK_OVERHEAD, BossSamuraiPig.ATTACK_OVERHEAD, BossSamuraiPig.ATTACK_SPIN, BossSamuraiPig.ATTACK_COMBO]
+	if distance > 210:
+		return [BossSamuraiPig.ATTACK_IAI, BossSamuraiPig.ATTACK_THROW, BossSamuraiPig.ATTACK_COMBO]
+	if distance < 100:
+		return [BossSamuraiPig.ATTACK_COMBO, BossSamuraiPig.ATTACK_SPIN, BossSamuraiPig.ATTACK_OVERHEAD]
+	return BossSamuraiPig.ATTACK_CHOICES
+
+
+func _choose_ninja_action() -> StringName:
+	var drops := monkey.find_floor_y(monkey.position.x, monkey.position.y) - monkey.position.y - monkey.body_length
+	var reach := monkey.dive_max_horizontal_speed * sqrt(2.0 * maxf(0.0, drops) / monkey.gravity)
+	if monkey.distance_to_target() > reach:
+		var ranged: Array[StringName] = [BossNinjaMonkey.ATTACK_KUNAI]
+		return monkey.pick_attack(ranged, 1)
+	# Se Miguel manteve a posição após o leque, a voadora agora alcança.
+	var choices: Array[StringName] = [BossNinjaMonkey.ATTACK_DIVE, BossNinjaMonkey.ATTACK_DIVE, BossNinjaMonkey.ATTACK_KUNAI]
+	return monkey.pick_attack(choices, 1)
 
 
 func _start_forced(pig_alive: bool, monkey_alive: bool) -> void:
@@ -153,6 +190,7 @@ func _start_pig(attack: StringName) -> void:
 func _start_monkey(action: StringName) -> void:
 	if not monkey.is_ready_to_attack():
 		return
+	_shift_after_fan = action == BossNinjaMonkey.ATTACK_KUNAI
 	monkey.start_action(action)
 	_begin_turn(monkey, action)
 	_pig_next = true
@@ -170,6 +208,7 @@ func _begin_turn(attacker: Boss, action: StringName) -> void:
 func _start_combo() -> void:
 	if not monkey.is_ready_to_attack():
 		return
+	pig.preparing_lane = true
 	monkey.start_attack(BossNinjaMonkey.ATTACK_RAIN)
 	_attacks_since_combo = 0
 	_combo = ComboPhase.RAIN
@@ -188,6 +227,7 @@ func _update_combo(delta: float) -> void:
 			if not _is_alive(pig) or not _is_alive(monkey):
 				_end_combo()
 			elif _combo_timer <= 0.0 and pig.is_ready_to_attack():
+				pig.preparing_lane = false
 				pig.start_attack(BossSamuraiPig.ATTACK_IAI)
 				turn_started.emit(pig, BossSamuraiPig.ATTACK_IAI)
 				_combo = ComboPhase.IAI
@@ -197,6 +237,8 @@ func _update_combo(delta: float) -> void:
 
 
 func _end_combo() -> void:
+	if is_instance_valid(pig):
+		pig.preparing_lane = false
 	_combo = ComboPhase.NONE
 	_attacker = null
 	_gap_timer = get_gap()
@@ -210,12 +252,11 @@ func _on_rain_dropped() -> void:
 		_combo_timer = combo_delay
 
 
-## Ainda atacando? (a troca de viga do macaco acaba na hora; a próxima vez
-## dele espera ele parar na viga.)
+## O contato no balanço também ocupa o turno.
 func _is_busy(attacker: Boss) -> bool:
 	if attacker == pig:
 		return pig.is_attacking()
-	return monkey.is_attacking()
+	return monkey.is_attacking() or monkey.flying
 
 
 func _is_ready(each: Boss) -> bool:

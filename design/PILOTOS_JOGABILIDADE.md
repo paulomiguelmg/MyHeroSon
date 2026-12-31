@@ -16,8 +16,8 @@ As oito frentes do plano 02 continuam valendo. Em cada região, revisar os duelo
 | 02 · Recepção | Distinguir a rota pública do arquivo elevado. Conferir o balcão de triagem, a divisória e o encontro dos dois sabotadores. | Interior e patrulha integrados. Conferir o ritmo. |
 | 03 · Carceragem | Integrar o mecanismo A/B à arquitetura das celas. Validar o risco da passarela com os novos inimigos e a volta pelo farol. | Arte, resgate e patrulha integrados. Avaliar a leitura dos postos. |
 | 04 · Arquivo | Distinguir o cofre opcional da rota da Forma Base. Testar a descoberta e a quebra do bloqueio pelo Rinoceronte. | Integrado. Avaliar a descoberta sem instrução. |
-| 05 · Garagem | Trabalhar veículos, iluminação de emergência, último farol e preparação para o pátio. | Pendente |
-| Pátio e QG | Animar a dupla, testar as janelas entre ataques, conferir apoio com 0, 1 e 5 resgates e definir o prêmio com Paulo. | Pendente |
+| 05 · Garagem | Trabalhar veículos, iluminação de emergência, último farol e preparação para o pátio. | Integrada. Conferir o intervalo entre a emboscada e o farol. |
+| Pátio e QG | Animar a dupla, testar as janelas entre ataques, conferir apoio com 0, 1 e 5 resgates e definir o prêmio com Paulo. | Combate e retomada testados. Faltam partida humana e decisão sobre prêmios. |
 
 ### Fachada · registro da primeira revisão
 
@@ -79,7 +79,48 @@ A altura livre da câmara passou de 64 para 96 px. O policial mede 76,8 px e esc
 
 Com os mesmos comandos e a mesma semente na Forma Base, a travessia automática até a transição para a Garagem passou de 539 para 563 passos de física e de 15 para 13 PV restantes. Na rota opcional, a investida rompeu o bloqueio no passo 620 e o resgate ocorreu no 753. O ensaio equipou o Rinoceronte diretamente no duto. Essas medições descrevem uma execução por caminho.
 
-**Avaliação no PC** — abrir a sala com F6 e observar se o jogador investiga o vão espontaneamente. Com o Rinoceronte disponível, verificar se reconhece a pista, abre a câmara e entende que ainda precisa libertar o policial. A próxima sala é a Garagem.
+**Avaliação no PC** — abrir a sala com F6 e observar se o jogador investiga o vão espontaneamente. Com o Rinoceronte disponível, verificar se reconhece a pista, abre a câmara e entende que ainda precisa libertar o policial.
+
+### Garagem · revisão da sala 05
+
+A [oficina](../my-hero-son/levels/rooms/room_police_05.tscn) fecha o percurso com uma janela para a cidade, pontes rolantes e giroflex alternado. A viatura mede 192 × 64 px, igual à da Fachada. O furgão tem 208 px de largura e o teto útil fica 96 px acima do chão. Os veículos anteriores ocupavam 80 px de largura cada. Capô, teto e caixa de ferramentas são apoios físicos. As entradas ficam fora dos limites das três patrulhas. O sabotador alcança a passagem entre os veículos.
+
+Em [test_police_area](../my-hero-son/tests/test_police_area.gd), a Base e o Rinoceronte alcançam os dois tetos e voltam pela caixa sem usar outra Forma. Com inimigos ativos, a Base chegou perto da porta do Pátio em 9 s com 13 de 16 PV em uma execução dirigida. A sala é uma preparação curta. Se a travessia ficar automática depois da primeira visita, o primeiro ajuste a experimentar é mudar o momento da emboscada.
+
+### Pátio · a dupla da Central
+
+**Direção.** O jogador escolhe entre subir para atacar o Ninja, ficar embaixo para punir a aterrissagem e cruzar o Samurai enquanto ele prepara o corte. A câmera mantém o pátio completo de 640 × 360. A vitória dos dois abre a porta à esquerda. Os arquivos da Forma Base e as regras de desbloqueio ficaram intactos.
+
+| O que observar | Decisão | Resposta possível |
+| --- | --- | --- |
+| O Ninja recebia rajadas destinadas ao Samurai enquanto esperava | Os guinchos das pontas ficam 60 px acima do central. Depois do leque ele troca de posição. O corpo acompanha a mão durante a travessia. | No centro, atacar do degrau ou no pulo. Nas laterais, saltar do degrau ou esperar pela voadora. |
+| Voadora lançada de muito longe | O diretor calcula o alcance horizontal usando altura, gravidade e velocidade máxima. Se faltar alcance, o Ninja usa três kunais e muda de suporte. | Deslocar-se quando ele solta a mão. A aterrissagem abre 1,2 s para o contra-ataque. Com a katana, esperar passar o primeiro corte de 0,15 s. |
+| Ritmo de dois inimigos alternando no vazio | Pausa nominal de 0,90 para 0,56 s. A troca após o leque reserva o tempo do balanço. O Samurai escolhe pelo alcance e altura e evita repetir a mesma escolha consecutiva. | Aproveitar a guarda aberta, cruzar para as costas ou saltar a investida. A dupla continua com 32 + 20 PV. |
+| Ataque em dupla | Após quatro ataques, as facas surgem sobre os degraus enquanto o Samurai busca espaço para arrancar. A preparação de 0,5 s usa as lâminas no teto. Após a soltura há 0,6 s antes da preparação do corte. | Sair do degrau e voltar para cima depois de as facas fincarem. Ver se o jogador percebe a sequência sem instrução. |
+| Resgate e risco | Kit lançado 84 px à frente, invertendo nos cantos. Um policial entrega a cada 9 s, três a cada 3 s e cinco a cada 1,8 s. Máximo de duas maletas. A partir de três, o disparo de apoio abre a guarda por 1,5 s a cada 7 s enquanto houver guarda. | Buscar a maleta ou atacar durante a abertura. O teste do QG verifica o retorno ao farol e os resgates persistentes. |
+
+**Resultados reproduzíveis.** Godot 4.8, 60 passos por segundo, Forma Base, sem invencibilidade ou dano artificial. Cada tentativa acaba na vitória exibida, na morte ou aos 45 s. O robô que pula e atira não aperta as setas. O recuo de um golpe pode deslocá-lo.
+
+| Comandos | Sem resgates | 1 salvo | 3 salvos | 5 salvos |
+| --- | --- | --- | --- | --- |
+| Pulo e tiro no mesmo lugar | 0/3 | 0/3 | 0/3 | 0/3 |
+| Tiro, pulo, corrida e dash | 0/3 | 0/3 | 2/3 | 2/3 |
+| Mesmo avanço, buscando o degrau sob o Ninja alto | 1/3 | 2/3 | 3/3 | 3/3 |
+
+As sementes foram 3519, 176 e 823. Nas duas tentativas móveis com reforços na semente 176, a vida da dupla chegou a zero no limite, mas a vitória não apareceu a tempo. No percurso com degraus, a única vitória sem resgates terminou com 6 PV. Com três salvos, uma vitória terminou com apenas 1 PV. O apoio dá margem para errar. O tamanho da amostra impede estimar a dificuldade para pessoas.
+
+**Por que ampliar o ensaio.** No ponto inicial da Dev, pular e atirar sem ajuda venceu 1/3. A primeira revisão venceu 0/3 nessas três combinações, mas deixou passar 20 de 39 ritmos quando as três vigas ainda estavam niveladas. Levantar as laterais reduziu o resultado para 3/39. Ainda vencem os pares de intervalos tiro/pulo 10/46, 10/51 e 12/49, com 2, 3 e 2 PV respectivamente. Essa comparação isola a altura na versão revisada. Os 39 ritmos foram testados com a semente 3519, sem resgates.
+
+**No PC.** Abrir a [Garagem](../my-hero-son/levels/rooms/room_police_05.tscn) ou o [Pátio](../my-hero-son/levels/rooms/room_boss_police.tscn) com F6. Observar uma primeira tentativa sem explicar as plataformas. Registrar se o jogador viu o Ninja largar o suporte, se entendeu quando voltar ao degrau e quanto dano sofreu para pegar uma cura. A dupla pode ser o primeiro chefe. Caso a rota sem resgates fique punitiva demais, testar primeiro uma recuperação maior depois da voadora. A recompensa de vitória e o prêmio dos cinco resgates aguardam a direção de Paulo.
+
+As artes da oficina, frota, pátio, Ninja e equipe foram criadas por descrição com ImageGen. O suporte foi gerado por texto no Tripo e renderizado no Blender como [sprite](../my-hero-son/assets/sprites/central/winch.png). O Samurai mantém os quadros originais de cada golpe, com luz de contorno e rastro no iai. O Ninja usa seis poses, pivôs da mão e dos pés, balanço e física de queda. Conferir a transição entre o mergulho e a aterrissagem em câmera lenta se o corte parecer abrupto.
+
+Para repetir a comparação a partir da raiz, com perfil de teste, usar os dois ensaios abaixo. O primeiro imprime os resultados das quatro estratégias. O segundo varia os intervalos entre saltos e tiros.
+
+```powershell
+godot --headless --fixed-fps 60 --path my-hero-son --script ../tools/pilotos/dupla.gd
+godot --headless --fixed-fps 60 --path my-hero-son --script ../tools/pilotos/pressao.gd -- police --saltos
+```
 
 ## Histórico e próximas regiões
 

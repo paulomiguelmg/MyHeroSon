@@ -320,6 +320,10 @@ const PLACEHOLDER_OUTLINE_COLOR: Color = Color(0.12, 0.12, 0.16)
 var guarding: bool = false
 
 ## O estado quer a guarda (andando ou parado).
+## O parceiro cobre os degraus. Abre uma pista para o iai em vez de
+## encurralar Miguel na própria parede de onde sairia a investida.
+var preparing_lane := false
+var _trail_clock := 0.0
 var _guard_stance: bool = false
 ## Tempo (s) que falta da guarda quebrada pelo apoio dos policiais.
 var _guard_broken_timer: float = 0.0
@@ -391,6 +395,19 @@ func _physics_process(delta: float) -> void:
 	_state_machine.physics_update(delta)
 	move_and_slide()
 	_update_spin_blade(delta)
+	if slash_hitbox.active and _body.visible:
+		_trail_clock -= delta
+		if _trail_clock <= 0.0:
+			_trail_clock = 0.045
+			var trail := Afterimage.new()
+			trail.setup(_body, Color("ff5537"))
+			trail.start_alpha = .32
+			trail.lifetime = .13
+			trail.z_index = -1
+			get_parent().add_child(trail)
+			trail.global_transform = _body.global_transform
+	else:
+		_trail_clock = 0.0
 	_place_attack_areas()
 	_update_offhand()
 
@@ -530,6 +547,7 @@ func set_slash_active(on: bool) -> void:
 	slash_hitbox.damage = iai_damage
 	slash_hitbox.active = on
 	if on:
+		Audio.play(&"slash", global_position, 0.0)
 		slash_hitbox.reset_hits()
 
 
@@ -538,6 +556,7 @@ func set_cut_active(index: int) -> void:
 	if index < 0:
 		cut_hitbox.active = false
 		return
+	Audio.play(&"slash", global_position, 0.0)
 	cut_hitbox.damage = combo_damages[index]
 	(_cut_shape.shape as RectangleShape2D).size = combo_hitbox_sizes[index]
 	cut_hitbox.set_meta(&"offset", combo_hitbox_offsets[index])
@@ -815,6 +834,10 @@ func _setup_art() -> void:
 	var has_art: bool = body_frames != null and not body_frames.get_animation_names().is_empty()
 	_body.sprite_frames = body_frames if has_art else null
 	_body.visible = has_art
+	if has_art:
+		var armor := ShaderMaterial.new()
+		armor.shader = preload("res://entities/bosses/police_duo/armor.gdshader")
+		_body.material = armor
 	_base_sprite.visible = not has_art
 	flash_target = _body if has_art else _base_sprite
 	if has_art:

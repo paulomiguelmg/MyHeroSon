@@ -27,6 +27,7 @@ func physics_update(delta: float) -> void:
 	match _phase:
 		Phase.WINDUP:
 			if _timer <= 0.0:
+				Audio.play(&"boss_warn", boss.global_position, 0.0)
 				_phase = Phase.MARK
 				_timer = boss.rain_mark_time
 				_drops = boss.get_rain_drops()
@@ -36,6 +37,7 @@ func physics_update(delta: float) -> void:
 			if _timer <= 0.0:
 				for drop: Rect2 in _drops:
 					boss.drop_rain_kunai(drop)
+				Audio.play(&"feather_medium", boss.global_position, 0.0)
 				boss.rain_dropped.emit()
 				boss.set_telegraph(false)
 				_phase = Phase.RECOVER

@@ -13,7 +13,7 @@ const FLOOR_Y: float = 248.0
 const STEP_Y: float = 172.0
 const STEP_X: float = 176.0
 ## Vigas do macaco (Marker2D em Perches).
-const PERCH_Y: float = 40.0
+const PERCH_YS: Array[float] = [-20.0, 40.0, -20.0]
 const PERCH_XS: Array[float] = [96.0, 320.0, 544.0]
 ## Ponto do golpe de teste em relação aos pés do porco (altura do peito).
 const HIT_HEIGHT: float = 56.0
@@ -37,8 +37,8 @@ const HOSTAGE_IDS: Array[StringName] = [&"hostage_a", &"hostage_b", &"hostage_c"
 const TEST_DROP_INTERVAL: float = 1.5
 const TEST_GUARD_BREAK_INTERVAL: float = 1.2
 const TEST_SUPPORT_START: float = 0.2
-## Cela ao fundo da arena (os policiais ficam atrás das grades).
-const CELL_RECT: Rect2 = Rect2(256, 150, 128, 98)
+## Abertura do posto de comando, incluindo o espaço para o salto.
+const SUPPORT_WINDOW := Rect2(204, 145, 232, 87)
 
 var _failures: int = 0
 var _arena: BossArena
@@ -124,7 +124,12 @@ func _run() -> void:
 	await _test_open_window()
 	await _test_break_guard()
 	await _test_duel()
+	# No teste individual da voadora, contato do parceiro em patrulha
+	# dava invencibilidade ao herói e escondia o dano que queríamos medir.
+	_pig.stalk_moves = false
+	await _reset_pig(Vector2(586, FLOOR_Y), -1)
 	await _test_monkey()
+	_pig.stalk_moves = true
 	await _test_victory()
 	await _test_director()
 	await _test_police_support()
@@ -139,13 +144,17 @@ func _check_arena() -> void:
 	_check(steps.collision_layer == 256 and steps.one_way, "degraus finos na camada hero_platform, de mão única")
 	_check(steps.blocks.has(Rect2(128, 172, 96, 6)) and steps.blocks.has(Rect2(416, 172, 96, 6)),
 		"degraus em (128..224, 172) e (416..512, 172)")
+	_check(_player.z_index > _pig.z_index and _player.z_index > _monkey.z_index,
+		"arena: Miguel fica visível ao cruzar os chefes")
 	var perches: Node = _arena.get_node("Perches")
 	var xs: Array[float] = []
+	var ys: Array[float] = []
 	for perch: Node in perches.get_children():
 		var marker: Marker2D = perch as Marker2D
-		if marker and absf(marker.position.y - PERCH_Y) < 0.5:
+		if marker:
+			ys.append(marker.position.y)
 			xs.append(marker.position.x)
-	_check(xs == PERCH_XS, "3 vigas do macaco em y = 40 (x %s)" % str(xs))
+	_check(xs == PERCH_XS and ys == PERCH_YS, "duas vigas altas e a central acessível no pulo")
 	var entry_ids: Array[StringName] = []
 	for node: Node in get_tree().get_nodes_in_group(RoomEntry.GROUP):
 		entry_ids.append((node as RoomEntry).entry_id)
@@ -445,6 +454,7 @@ func _test_monkey() -> void:
 	_check(_monkey_state() == &"Perch", "depois da apresentação o macaco fica na viga")
 	await _test_monkey_perched()
 	await _test_monkey_hurtbox()
+	await _test_high_perches()
 	await _test_kunai_fan()
 	await _test_kunai_wall()
 	await _test_dive()
@@ -485,6 +495,26 @@ func _test_monkey_hurtbox() -> void:
 	_check(_monkey.health.current_health < before,
 		"viga: tiro real do degrau acerta o macaco (%d -> %d)" % [before, _monkey.health.current_health])
 	_monkey.health.set_current(_monkey.health.max_health)
+
+
+## O jogador precisa ganhar altura. Só comandos reais de salto e disparo.
+func _test_high_perches() -> void:
+	for index: int in [0, 2]:
+		var side := -1 if index == 0 else 1
+		await _snap_monkey(index)
+		var before := _monkey.health.current_health
+		for y: float in [FLOOR_Y, STEP_Y]:
+			_place_player(Vector2(STEP_X if side < 0 else 640.0 - STEP_X, y), side)
+			await _wait_player_ready()
+			Input.action_press(&"jump")
+			await _frames(15)
+			Input.action_release(&"jump")
+			await _shoot_and_wait()
+			if y == FLOOR_Y:
+				_check(_monkey.health.current_health == before, "viga %d: pulo do chão passa por baixo" % index)
+			else:
+				_check(_monkey.health.current_health < before, "viga %d: pulo do degrau alcança o ninja" % index)
+		_monkey.health.set_current(_monkey.health.max_health)
 
 
 ## Leque de kunais mirado no peito do herói, com o olho aceso antes.
@@ -718,11 +748,30 @@ func _test_director() -> void:
 	_check(not _pig.auto_attack and not _monkey.auto_attack,
 		"diretor: com diretor, nenhum dos dois ataca sozinho (auto_attack desligado)")
 	await _test_director_turns()
+	await _test_reposition()
 	await _test_director_solo_pig()
 	await _test_director_solo_monkey()
 	await _test_kill_same_frame()
 	await _test_kill_during_defeat()
 	await _test_combo_deaths()
+
+
+func _test_reposition() -> void:
+	await _new_arena()
+	var bar: Control = _arena.get_node("Hud/BossBar")
+	var second: Control = _arena.get_node("Hud/BossName2")
+	_check(second.position.y > bar.position.y + bar.size.y, "HUD: segundo nome abaixo da barra inteira")
+	_pig.stalk_moves = false
+	_place_player(Vector2(64, FLOOR_Y), 1)
+	_director.force_next(_monkey, BossNinjaMonkey.ATTACK_KUNAI)
+	await _wait_monkey_state(&"Kunai", 120)
+	await _wait_monkey_state(&"Swing", 120)
+	_check(_monkey.flying and _monkey.hanging, "leque: muda de suporte sem gastar novo ataque")
+	var shape := _monkey.contact_hitbox.get_node("CollisionShape2D") as CollisionShape2D
+	_check(_monkey_hurt_rect().has_point(shape.global_position), "balanço: contato no corpo do ninja")
+	await _wait_monkey_state(&"Perch", 100)
+	_check(_monkey.perch_index == 0, "leque: fecha a distância até o lado de Miguel")
+	_check(_turns.size() == 1, "leque: parceiro espera terminar o balanço")
 
 
 ## Pelo menos 12 s (até o combo acabar e vir mais uma vez): só um ataca por
@@ -813,6 +862,7 @@ func _test_combo_deaths() -> void:
 	_kill(_monkey)
 	await _frames(2)
 	_check(not _director.is_combo_running(), "combo: macaco cai na chuva -> o combo acaba")
+	_check(not _pig.preparing_lane, "combo: morte do ninja libera a movimentação do parceiro")
 	await _check_survivor_attacks(_pig, "combo: macaco caiu na chuva")
 	# macaco cai na espera (kunais já caíram): o porco não faz o corte do combo
 	await _start_forced_combo()
@@ -1042,10 +1092,16 @@ func _test_police_support() -> void:
 	if support == null:
 		return
 	_check(support.spots.size() >= GameState.ALL_HOSTAGES, "apoio: um lugar para cada refém (%d)" % support.spots.size())
-	var behind_bars: bool = true
-	for spot: Marker2D in support.spots:
-		behind_bars = behind_bars and CELL_RECT.has_point(spot.global_position - Vector2(0.0, 1.0))
-	_check(behind_bars, "apoio: os lugares ficam na cela ao fundo")
+	var occupied: Array[Rect2] = []
+	for i in support.spots.size():
+		var uniform: Rect2 = PoliceSupport.UNIFORMS[i]
+		var height := PoliceSupport.OFFICER_HEIGHT
+		var size := Vector2(height * uniform.size.x / uniform.size.y, height)
+		var bounds := Rect2(support.spots[i].position - Vector2(size.x * .5, height), size)
+		_check(SUPPORT_WINDOW.encloses(bounds), "apoio: policial %d cabe inteiro no posto" % i)
+		for other in occupied:
+			_check(not bounds.intersects(other), "apoio: uniformes separados")
+		occupied.append(bounds)
 	_check(support.find_children("*", "HitboxComponent").is_empty() and support.find_children("*", "HurtboxComponent").is_empty(),
 		"apoio: os policiais não machucam nem são alvo")
 	_director.active = false
@@ -1088,6 +1144,8 @@ func _test_police_support() -> void:
 	if drop:
 		_check(absf(drop.global_position.x - _player.global_position.x) <= support.drop_spread + 1.0,
 			"a cura cai perto do herói (%.0f x %.0f)" % [drop.global_position.x, _player.global_position.x])
+		_check(absf(drop.global_position.x - _player.global_position.x) >= 64,
+			"apoio: kit exige deslocamento, sem cura automática no lugar")
 		health.set_current(health.max_health - 8)
 		var before: int = health.current_health
 		var heal: int = drop.heal_amount
@@ -1126,6 +1184,16 @@ func _test_police_support() -> void:
 	var breaks_at_win: int = _guard_breaks
 	await _frames(150)
 	_check(_drops.size() == drops_at_win and _guard_breaks == breaks_at_win, "vitória: sem mais cura nem tiros")
+
+	await _new_arena(5)
+	support = _arena.get_node("PoliceSupport") as PoliceSupport
+	_check(support.get_officer_count() == 5 and is_equal_approx(support.get_drop_interval(), 1.8),
+		"5 salvos: equipe completa e intervalo de 1,8 s")
+	for x: float in [26.0, 612.0]:
+		_place_player(Vector2(x, FLOOR_Y), 1)
+		var delivery := support.throw_drop()
+		_check(delivery != null and (delivery.velocity.x * support.throw_time + delivery.position.x - x)
+			* signf(320.0 - x) > 64.0, "5 salvos: entrega fora do canto em x=%.0f" % x)
 
 	# porco em duelo (o macaco caiu): sem guarda, os policiais não atiram nele
 	await _new_arena(3, true)

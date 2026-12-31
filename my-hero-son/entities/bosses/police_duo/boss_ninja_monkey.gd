@@ -7,7 +7,7 @@ signal rain_dropped
 
 ## Macaco ninja, o chefe do alto da dupla da Central da Polícia (ver
 ## reference/bosses/monkey/). Rápido e frágil: fica pendurado nas luminárias
-## (vigas) de cabeça para baixo, sem gravidade, e se balança de uma para
+## (vigas) por uma mão, sem gravidade, e se balança de uma para
 ## outra. Este script é o "corpo": física, visual e atalhos. As decisões
 ## ficam nos estados (pasta states/), como no Porco samurai.
 ##
@@ -18,14 +18,13 @@ signal rain_dropped
 ##   `landed_time` no chão (a janela: aí qualquer tiro pega) e volta a uma viga.
 ## - Chuva de kunais (`kunai_rain`, o ataque em dupla): marcas nos dois
 ##   degraus e, `rain_mark_time` depois, kunais caem do teto em cima deles.
-## Pendurado, só a parte de baixo (cabeça e braços) pega golpes: do chão o
+## Pendurado, só a parte de baixo (torso e pernas) pega golpes: do chão o
 ## tiro passa por baixo; do degrau ou pulando, acerta.
 ## Katana (o porco caiu): a voadora vira corte ao pousar e ele troca de viga
 ## mais rápido (`katana_speed_multiplier`).
 ##
-## Origem: nos pés quando está de pé; pendurado, no ponto em que os pés
-## seguram a viga (o corpo fica para baixo, desenho de cabeça para baixo).
-## Arte provisória: só a pose base parada.
+## Origem: nos pés quando está de pé; pendurado, no ponto em que a mão
+## segura a viga. As poses da prancha usam o mesmo pivô.
 
 ## Nomes dos ataques (o diretor da dupla usa).
 const ATTACK_KUNAI: StringName = &"kunai"
@@ -73,17 +72,17 @@ const KATANA_PICKUP_SHAKE: Vector2 = Vector2(2.0, 0.3)
 @export var rain_steps: GreyboxLayout
 
 @export_group("Corpo")
-## Onde os pés seguram a viga (px abaixo do Marker2D: embaixo da luminária).
+## Onde as mãos seguram a viga (px abaixo do Marker2D: embaixo da luminária).
 @export var hang_offset: float = 6.0
 ## Comprimento (px) do corpo: ao soltar da viga, os pés descem isso para o
 ## corpo continuar no mesmo lugar (de cabeça para cima).
 @export var body_length: float = 96.0
 ## Pontos do olho e da mão (de pé, olhando para a direita).
-@export var eye_point: Vector2 = Vector2(16, -81)
-@export var hand_point: Vector2 = Vector2(38, -31)
-## Hurtbox de pé (corpo inteiro) e pendurado (só a parte de baixo: cabeça e
-## braços, de `hanging_hurt_top` px abaixo dos pés até o fim do corpo).
-@export var standing_hurt_size: Vector2 = Vector2(36, 92)
+@export var eye_point: Vector2 = Vector2(1, -36)
+@export var hand_point: Vector2 = Vector2(21, -58)
+## Hurtbox na aterrissagem e pendurado (torso e pernas, a partir de
+## `hanging_hurt_top` px abaixo da mão até o fim do corpo).
+@export var standing_hurt_size: Vector2 = Vector2(42, 61)
 @export var hanging_hurt_size: Vector2 = Vector2(36, 60)
 @export var hanging_hurt_top: float = 40.0
 
@@ -141,13 +140,13 @@ const KATANA_PICKUP_SHAKE: Vector2 = Vector2(2.0, 0.3)
 ## Tempo (s) com o corte ligado ao pousar.
 @export var katana_active_time: float = 0.15
 ## Centro da área do corte (à frente, olhando para a direita).
-@export var katana_offset: Vector2 = Vector2(32, -16)
+@export var katana_offset: Vector2 = Vector2(32, -29)
 
 ## Posições das vigas (os Marker2D da arena).
 var perches: Array[Vector2] = []
 ## Viga onde está (ou para onde vai).
 var perch_index: int = 0
-## Pendurado na viga (sem gravidade, desenho de cabeça para baixo).
+## Pendurado pela mão na viga, sem gravidade.
 var hanging: bool = true
 ## Voando num balanço (a posição é posta pelo estado, sem física).
 var flying: bool = false
@@ -156,6 +155,18 @@ var has_katana: bool = false
 ## Olho aceso (aviso de ataque).
 var eye_lit: bool = false
 
+# Recortes individuais. Pivô da mão fechada nas três poses suspensas e
+# dos pés nas outras. As lâminas lançadas são os projéteis de verdade.
+enum Pose { GRIP, AIM, THROW, KICK, LAND, SLASH }
+const FRAMES := [
+	Rect2(124, 0, 363, 485), Rect2(630, 0, 377, 485), Rect2(1151, 0, 359, 499),
+	Rect2(0, 550, 507, 353), Rect2(542, 648, 411, 335), Rect2(954, 609, 582, 367),
+]
+const PIVOTS := [
+	Vector2(223, 30), Vector2(735, 30), Vector2(1247, 30),
+	Vector2(209, 878), Vector2(719, 963), Vector2(1300, 958),
+]
+var _sway := 0.0
 var _telegraph: bool = false
 var _katana_timer: float = 0.0
 var _hurt_shape: RectangleShape2D
@@ -165,14 +176,25 @@ var _hurt_shape: RectangleShape2D
 @onready var _hurtbox: HurtboxComponent = $Hurtbox
 @onready var _hurt_shape_node: CollisionShape2D = $Hurtbox/CollisionShape2D
 @onready var _visual: Node2D = $Visual
+@onready var _hand := Sprite2D.new()
 @onready var _sprite: Sprite2D = $Visual/Sprite
-@onready var _eye: CanvasItem = $Visual/Eye
+@onready var _eye: ColorRect = $Visual/Eye
 @onready var _state_machine: StateMachine = $StateMachine
 @onready var _state_label: Label = $StateLabel
 
 
 func _ready() -> void:
 	super()
+	# A mão passa à esquerda das facas soltas da prancha. Só a parte
+	# superior dessa faixa pertence ao personagem.
+	_hand.texture = _sprite.texture
+	_hand.region_enabled = true
+	_hand.region_rect = Rect2(1090, 201, 61, 156)
+	_hand.centered = false
+	_hand.flip_h = true
+	_hand.position = Vector2(96, 171)
+	_hand.visible = false
+	_sprite.add_child(_hand)
 	flash_target = _sprite
 	shake_target = _visual
 	# forma própria: o tamanho muda pendurado/de pé
@@ -190,10 +212,12 @@ func _ready() -> void:
 	set_facing(facing)
 	set_hanging(true)
 	global_position = get_perch_point(perch_index)
+	_eye.position = Vector2(eye_point.x - 2, -eye_point.y - 2)
 	set_eye_lit(false)
 	_state_label.visible = show_state_label
 	_state_machine.state_changed.connect(_on_state_changed)
 	_state_machine.start()
+	_update_art(0.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -204,6 +228,36 @@ func _physics_process(delta: float) -> void:
 	_state_machine.physics_update(delta)
 	if not hanging and not flying:
 		move_and_slide()
+	_update_art(delta)
+
+
+func _update_art(delta: float) -> void:
+	_sway = fmod(_sway + delta * 3.0, TAU)
+	var state := _state_machine.current_state.name
+	var pose := Pose.GRIP
+	if hanging:
+		if state == BossNinjaMonkeyState.KUNAI or state == BossNinjaMonkeyState.KUNAI_RAIN:
+			pose = Pose.AIM if _telegraph else Pose.THROW
+	elif flying:
+		pose = Pose.GRIP
+	elif state == BossNinjaMonkeyState.DIVE:
+		pose = Pose.KICK
+	else:
+		pose = Pose.SLASH if katana_hitbox.active else Pose.LAND
+	var rect: Rect2 = FRAMES[pose]
+	var pivot: Vector2 = PIVOTS[pose]
+	_sprite.region_rect = rect
+	_sprite.scale = Vector2.ONE * (0.215 if pose < Pose.KICK else 0.19)
+	_hand.visible = pose == Pose.THROW
+	_sprite.offset = Vector2(pivot.x - rect.end.x, rect.position.y - pivot.y)
+	_sprite.position.y = -body_length if flying and not hanging else 0.0
+	_sprite.rotation = 0.0
+	if pose == Pose.GRIP:
+		_sprite.rotation = 0.08 * sin(_sway) if not flying else 0.22
+		if state == BossNinjaMonkeyState.DIVE:
+			_sprite.rotation = -0.28
+	if pose == Pose.LAND:
+		_sprite.scale.y += 0.006 * sin(_sway * 2)
 
 
 func set_facing(direction: int) -> void:
@@ -219,7 +273,7 @@ func get_speed_multiplier() -> float:
 	return super() * (katana_speed_multiplier if has_katana else 1.0)
 
 
-## Pontos do macaco: pendurado, o desenho fica de cabeça para baixo.
+## O referencial muda dos pés para a mão ao agarrar o suporte.
 func to_world_point(local_point: Vector2) -> Vector2:
 	var y: float = -local_point.y if hanging else local_point.y
 	return global_position + Vector2(local_point.x * facing, y)
@@ -311,11 +365,12 @@ func get_other_perch() -> int:
 	return options.pick_random()
 
 
-## Pendura na viga (desenho de cabeça para baixo, hurtbox só embaixo) ou
+## Pendura na viga (hurtbox na altura do torso e pernas) ou
 ## fica de pé. Pendurado não tem gravidade.
 func set_hanging(on: bool) -> void:
 	hanging = on
-	_visual.scale.y = -1.0 if on else 1.0
+	# A antiga área de contato ficava acima da mão durante o balanço.
+	contact_hitbox.position.y = 104.0 if on else 0.0
 	if on:
 		velocity = Vector2.ZERO
 		_hurt_shape.size = hanging_hurt_size
@@ -360,6 +415,7 @@ func eye_glint() -> void:
 ## Leque de kunais mirado no peito do herói.
 func throw_kunais() -> void:
 	var origin: Vector2 = to_world_point(hand_point)
+	Audio.play(&"feather_small", origin, 0.0)
 	var base: Vector2 = (get_target_point() - origin).normalized()
 	for i: int in kunai_count:
 		var angle: float = (i - (kunai_count - 1) / 2.0) * kunai_spread_deg
@@ -392,6 +448,9 @@ func spawn_rain_mark(drop: Rect2) -> void:
 	var point := Vector2(drop.get_center().x, drop.position.y)
 	var fall_time: float = (point.y - rain_top) / rain_speed
 	var mark: KunaiMark = KunaiMark.create(rain_mark_time + fall_time)
+	mark.height = point.y - rain_top
+	mark.release = rain_mark_time
+	mark.count = maxi(1, int((drop.size.x + rain_overlap) / Kunai.CLUSTER_GAP))
 	mark.global_position = point
 	add_projectile(mark)
 
@@ -414,6 +473,7 @@ func find_floor_y(x: float, from_y: float) -> float:
 
 ## Pousou da voadora: tremor e poeira; com a katana, o corte à frente.
 func land_impact() -> void:
+	Audio.play(&"land_heavy", global_position, 0.0)
 	request_screen_shake(land_shake_strength, land_shake_time)
 	shake(LAND_SHAKE.x, LAND_SHAKE.y)
 	for side: int in [-1, 1]:
@@ -426,6 +486,7 @@ func land_impact() -> void:
 
 ## Corte da katana à frente (área `katana_hitbox`).
 func katana_slash() -> void:
+	Audio.play(&"slash", global_position, 0.0)
 	katana_hitbox.damage = katana_damage
 	katana_hitbox.reset_hits()
 	katana_hitbox.active = true

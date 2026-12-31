@@ -17,6 +17,8 @@ const HINT_TEXT_COLOR: Color = Color(0.75, 0.77, 0.9)
 
 ## Em arenas com ataques pelas paredes, reserve as duas laterais para o combate.
 @export var clear_walls := false
+## A segunda barra começa abaixo da primeira mesmo com a ordem invertida.
+@export var stacked_bosses := false
 ## Tempo (s) que uma mensagem fica na tela.
 @export var message_time: float = 3.5
 ## Tempo (s) que o aviso de controles fica na tela antes de sumir.
@@ -52,7 +54,7 @@ func _ready() -> void:
 	if clear_walls:
 		_player_bar.horizontal = true
 		_boss_bar.horizontal = true
-	if TABLET.enabled() or clear_walls:
+	if TABLET.enabled() or clear_walls or stacked_bosses:
 		get_viewport().size_changed.connect(_fit_bars)
 		_fit_bars()
 	_pause_menu.toggled.connect(_on_pause_toggled)
@@ -140,7 +142,7 @@ func _on_boss_fight_started(boss_id: StringName, display_name: String, max_healt
 	name_label.text = display_name
 	bar.max_value = max_health
 	bar.value = max_health
-	if clear_walls:
+	if clear_walls or stacked_bosses:
 		_fit_bars()
 	bar.visible = true
 	name_label.visible = true
@@ -195,3 +197,6 @@ func _fit_bars() -> void:
 	_boss_name_2.position = Vector2(safe.end.x - 80, safe.position.y + 84)
 	_boss_bar.position = Vector2(safe.end.x - 18, safe.position.y + 28)
 	_boss_bar_2.position = Vector2(safe.end.x - 18, safe.position.y + 96)
+	if stacked_bosses:
+		_boss_name_2.position.y = _boss_bar.position.y + _boss_bar.size.y + 4
+		_boss_bar_2.position.y = _boss_name_2.position.y + 12

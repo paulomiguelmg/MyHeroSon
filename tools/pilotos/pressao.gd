@@ -17,7 +17,7 @@ func audit():
 	var modes = ["shoot", "melee", "hop"]
 	var entry := &"start"
 	if args.has("--saltos") or args.has("--direita"):
-		rooms = ["tiger"]
+		rooms = ["police"] if args.has("police") and not args.has("--direita") else ["tiger"]
 		if args.has("--direita"):
 			entry = &"from_giraffe"
 		if args.has("--saltos"):

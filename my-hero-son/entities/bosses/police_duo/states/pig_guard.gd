@@ -46,6 +46,13 @@ func physics_update(delta: float) -> void:
 		return
 	_update_turn(delta)
 	if boss.stalk_moves and boss.target != null:
+		if boss.preparing_lane:
+			# Assume guarda longe o suficiente para o jogador enxergar a
+			# arrancada. Se já houver espaço, segura a posição.
+			var gap := maxf(0.0, 210.0 - boss.distance_to_target())
+			var goal := boss.global_position.x - _target_side() * gap
+			boss.move_to(goal, boss.run_speed, delta)
+			return
 		_plan_timer -= delta
 		if _plan_timer <= 0.0 and _plan():
 			return

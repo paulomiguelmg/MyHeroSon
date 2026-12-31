@@ -1,17 +1,11 @@
 class_name KunaiMark
 extends Node2D
 
-## Marca de aviso no chão/degrau onde uma kunai da chuva vai cair: uma setinha
-## vermelha piscando, desenhada por código. Some sozinha depois de `duration`.
-## Crie com `KunaiMark.create(duração)`, posicione (ponto da superfície) e
-## adicione à cena.
-
-const COLOR: Color = Color(1.0, 0.3, 0.25)
-const BLINK_TIME: float = 0.08
-## Tamanho (px) da setinha.
-const HALF_WIDTH: float = 4.0
-const HEIGHT: float = 5.0
-
+## Durante a preparação, as lâminas ficam suspensas sobre a faixa
+## atingida. Cada grupo real ocupa o lugar delas quando começa a cair.
+var height := 0.0
+var release := 0.0
+var count := 1
 var duration: float = 0.5
 
 var _time: float = 0.0
@@ -33,9 +27,11 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if int(_time / BLINK_TIME) % 2 == 1:
+	if _time >= release:
 		return
-	# setinha para baixo, com a ponta encostando na superfície
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(-HALF_WIDTH, -HEIGHT - 2.0), Vector2(HALF_WIDTH, -HEIGHT - 2.0), Vector2(0.0, -2.0)]), COLOR)
-	draw_rect(Rect2(-HALF_WIDTH - 2.0, -1.0, HALF_WIDTH * 2.0 + 4.0, 1.0), COLOR)
+	var pull := smoothstep(0.0, release, _time)
+	for i in count:
+		var x := (i - (count - 1) * .5) * Kunai.CLUSTER_GAP
+		draw_set_transform(Vector2(x, -height + 16.0 * (1.0 - pull)), PI * .5)
+		Kunai.draw_blade(self, true, false)
+	draw_set_transform(Vector2.ZERO)

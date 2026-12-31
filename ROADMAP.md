@@ -11,8 +11,10 @@ O [plano de melhorias](design/PILOTOS_JOGABILIDADE.md#ordem-da-revisão) orienta
 - [ ] 🎮 Conferir se os painéis permitem prever a troca A/B e se vale arriscar a passarela pelo resgate.
 - [x] Integrar o [Arquivo](my-hero-son/levels/rooms/room_police_04.tscn), a patrulha e a abertura do cofre com a Forma Rinoceronte.
 - [ ] 🎮 Conferir se o acesso ao duto desperta curiosidade e se a chapa rachada sugere a habilidade certa.
-- [ ] Revisar a Garagem, conferindo a escala dos veículos com a Rua 01 e a Fachada.
-- [ ] Revisar a dupla de chefes, o efeito dos resgates, a recompensa e o retorno pelo QG. A recompensa depende de decisão de Paulo.
+- [x] Integrar a [Garagem](my-hero-son/levels/rooms/room_police_05.tscn), conferir os tetos com a viatura da Fachada e atravessar nos dois sentidos com a Base e o Rinoceronte.
+- [x] Revisar o [Pátio](my-hero-son/levels/rooms/room_boss_police.tscn), as janelas da dupla e o apoio de 0, 1, 3 e 5 policiais. Conferir a retomada do farol pelo QG. [Comparação e roteiro de teste](design/PILOTOS_JOGABILIDADE.md#pátio--a-dupla-da-central).
+- [ ] 🎮 Avaliar a leitura dos suportes altos, a fuga do ataque em dupla e a dificuldade sem reforços com um jogador. Comparar com três resgates.
+- [ ] Paulo define o prêmio dos cinco resgates e a recompensa de vencer a dupla.
 
 ## Marcos da primeira implementação
 
@@ -82,7 +84,7 @@ Meta: uma área curta, com inimigos, vida e dano, o chefe Tigre, ganho da Forma 
 - [x] **3.7 Área da Águia: base aérea:** 5 salas com tileset e fundo próprios, vento, drone de patrulha, 2 faróis, cápsula secreta do Tigre no hangar, porta nos telhados da cidade 04.
 - [x] **3.8 Chefe Águia:** fiel ao conceito 1 do dono: mergulho de garras que crava no chão, leque de penas-lâmina, ventania.
 - [x] **3.9 Forma Águia:** planar (`glide`), penas-lâmina em leque, garras dos pés e mergulho no ar.
-- [x] **3.10 Central da Polícia (dupla Porco samurai + Macaco ninja):** arena com vários chefes (`BossArena.extra_bosses`, abre e grava só quando os dois caem), `DuoDirector` (revezamento e ataque combinado), Porco samurai que anda, corre e ataca (combo, tornado, katana bumerangue, iai, golpe de cima), Macaco ninja (kunais e mergulho; arte ainda parada), 5 reféns que ajudam na luta (cura e tiro que quebra a guarda), porquinho e macaquinho comuns, 5 salas de delegacia com tileset próprio e porta na avenida das torres. _Feito (dez/2026); prêmio de salvar os 5 reféns e a recompensa da dupla a decidir; arte animada do Macaco fica para depois._
+- [x] **3.10 Central da Polícia (dupla Porco samurai + Macaco ninja):** arena com vários chefes (`BossArena.extra_bosses`, abre e grava só quando os dois caem), `DuoDirector` (revezamento e ataque combinado), Porco samurai que anda, corre e ataca (combo, tornado, katana bumerangue, iai, golpe de cima), Macaco ninja (leque, voadora, chuva e ataque com katana), 5 reféns que ajudam na luta (cura e tiro que quebra a guarda), porquinho e macaquinho comuns, 5 salas de delegacia com tileset próprio e porta na avenida das torres. _Feito (dez/2026); prêmio de salvar os 5 reféns e a recompensa da dupla a decidir._
 - [x] **Recriar o chefe Tigre após a Via Norte** 🎮
   - Redesenhar o Tigre robótico e animar o corpo inteiro. Mostrar o peso nas passadas, o impulso das patas, a rotação dos ombros e do tronco e a cauda equilibrando as viradas. Ligar a guarda em pé à investida de quatro patas, ao salto e ao pisão.
   - Criar ataques de garras com alcances e ritmos distintos. Para o especial, usar o ritmo de *Berserker Barrage* como referência. O Tigre se agacha, avança alternando as garras, fecha com um corte cruzado e fica exposto ao contra-ataque.

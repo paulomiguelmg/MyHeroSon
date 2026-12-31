@@ -4,7 +4,7 @@ extends Projectile
 ## Kunai do Macaco ninja: voa reta (na direção de `aim_direction`), acerta o
 ## herói uma vez e some; ao bater no cenário fica fincada um instante (sem
 ## dano) e desaparece em `stuck_time`. Atravessa os degraus finos (só bate
-## na camada world). Desenhada por código (placeholder até a arte).
+## na camada world). A lâmina tem a mesma largura na preparação e na queda.
 
 const BLADE_COLOR: Color = Color(0.72, 0.76, 0.86)
 const EDGE_COLOR: Color = Color(1.0, 1.0, 1.0)
@@ -68,17 +68,22 @@ func _draw() -> void:
 	for i: int in count:
 		var side: float = (i - (count - 1) / 2.0) * CLUSTER_GAP
 		draw_set_transform(Vector2(0.0, side))
-		_draw_one()
+		draw_blade(self, int(_timer / blink_time) % 2 == 0, not _stuck)
 	draw_set_transform(Vector2.ZERO)
 
 
-func _draw_one() -> void:
-	# Desenhada olhando para +x (a rotação aponta para onde voa).
-	draw_rect(Rect2(-7, -1, 4, 2), HANDLE_COLOR)
-	draw_rect(Rect2(-9, -1, 2, 2), RING_COLOR)
-	draw_colored_polygon(PackedVector2Array([Vector2(-3, -2), Vector2(3, -2), Vector2(7, 0), Vector2(3, 2), Vector2(-3, 2)]), BLADE_COLOR)
-	var lit: bool = not _stuck and int(_timer / blink_time) % 2 == 0
-	draw_rect(Rect2(4, -1, 2, 1), EDGE_COLOR if lit else BLADE_COLOR)
+static func draw_blade(canvas: CanvasItem, lit: bool, in_flight: bool) -> void:
+	if in_flight:
+		canvas.draw_line(Vector2(-23, 0), Vector2(-6, 0), Color("ff614391"), 2)
+	canvas.draw_line(Vector2(-8, 0), Vector2(-2, 0), HANDLE_COLOR, 3)
+	canvas.draw_circle(Vector2(-8, 0), 2.5, RING_COLOR)
+	canvas.draw_circle(Vector2(-8, 0), 1.0, HANDLE_COLOR)
+	canvas.draw_colored_polygon(PackedVector2Array([
+		Vector2(-5, 0), Vector2(-2, -3.5), Vector2(9, 0), Vector2(-2, 3.5)]), Color("571c32"))
+	canvas.draw_colored_polygon(PackedVector2Array([
+		Vector2(-4, 0), Vector2(-2, -2.6), Vector2(8, 0)]), EDGE_COLOR if lit else BLADE_COLOR)
+	canvas.draw_colored_polygon(PackedVector2Array([
+		Vector2(-4, 0), Vector2(-2, 2.6), Vector2(8, 0)]), Color("f7503c"))
 
 
 ## Bateu no cenário: fica fincada e para de machucar.

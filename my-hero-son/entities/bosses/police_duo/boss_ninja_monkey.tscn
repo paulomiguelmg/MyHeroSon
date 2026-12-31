@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://entities/bosses/police_duo/boss_ninja_monkey.gd" id="1_boss"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ninja_monkey/ninja_monkey_base.png" id="2_base"]
+[ext_resource type="Texture2D" path="res://assets/sprites/central/acrobat.png" id="2_base"]
 [ext_resource type="Script" path="res://components/health_component.gd" id="3_health"]
 [ext_resource type="Script" path="res://components/hurtbox_component.gd" id="4_hurtbox"]
 [ext_resource type="Script" path="res://components/hitbox_component.gd" id="5_hitbox"]
@@ -43,7 +43,11 @@ shape = SubResource("Shape_body")
 [node name="Visual" type="Node2D" parent="."]
 
 [node name="Sprite" type="Sprite2D" parent="Visual"]
-position = Vector2(-10, -52)
+texture_filter = 2
+flip_h = true
+centered = false
+region_enabled = true
+region_filter_clip_enabled = true
 texture = ExtResource("2_base")
 
 [node name="Eye" type="ColorRect" parent="Visual"]
